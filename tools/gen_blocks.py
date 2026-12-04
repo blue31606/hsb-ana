@@ -11,7 +11,7 @@ connections:
     to 3 steps, logic inside always blocks is not, so a path through a register of the
     parent itself does not show up as an edge;
   - nets that reach more than FANOUT instances (times, enables, init_done) are listed
-    under the diagram instead of drawn; clocks and resets are left out;
+    under the diagram instead of drawn, unless they are axis or APB; clocks and resets are left out;
   - the signals of one edge are named by kind: axis (AXI-Stream: *axis*, *_t{valid,data,
     last,keep,user,ready}), APB (*apb*), otherwise the net names; tready, which runs the
     other way, is folded into the axis edge it belongs to;
@@ -27,10 +27,11 @@ that module, with one more page per module below it; modules under lib_axis/, li
 and misc/ go to docs/blocks/lib/. A module used in several places has one page, in the
 directory where it is first reached, and the other places link to it.
 
-Each diagram is written as Graphviz DOT next to its page and rendered to SVG with `dot`
-(Graphviz) under --write. Hand-drawn detail diagrams (tools/blocks_detail/*.dot, listed under
-"details" in tools/blocks_notes.py) are copied and rendered the same way. The check compares the
-Markdown and DOT text and that every SVG exists, so it does not depend on the Graphviz version.
+Each diagram is an SVG next to its page, laid out left to right with right-angle wiring by
+tools/blockdraw.py (Eclipse Layout Kernel through node + elkjs). Detail diagrams drawn by hand
+in tools/blocks_detail.py (listed under "details" in tools/blocks_notes.py) are drawn the same
+way. The check compares the Markdown, and the SVGs too when node and elkjs are installed
+(otherwise only that every SVG exists).
 
 Usage:  python3 tools/gen_blocks.py <path-to-holoscan-sensor-bridge> [--write]
   --write  rewrite docs/blocks/ and render the SVGs (files that are no longer generated are
@@ -44,6 +45,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scan_ports import balanced, split_top, strip  # noqa: E402
 from blocks_notes import NOTES  # noqa: E402
+from blockdraw import Panel, render_all, available  # noqa: E402
+from blocks_detail import DETAILS  # noqa: E402
 
 SHA = "41cecaa81ab906a55e7ec22e5e6989f7e602a4c8"
 URL = f"https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/{SHA}/"
@@ -334,7 +337,7 @@ def connectivity(mod):
         targets = {key(b) for b, q, m in loads}
         for a, p in outs:
             ts = targets - {key(a)}
-            if len(ts) > FANOUT and not (isinstance(a, tuple) and kind_of(p, n) != "sig"):
+            if len(ts) > FANOUT and kind_of(p, n) == "sig":
                 wide[n] = (a, len(ts))
                 continue
             for b, q, m in loads:
@@ -557,53 +560,12 @@ def split_logic(edges, note):
     return out, labels
 
 
-FONT = "Noto Sans CJK TC"
 REPO = "https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/"
-DETAIL_SRC = ROOT / "tools" / "blocks_detail"
 
 
-def q(s):
-    """A DOT string literal; '<br/>' in labels becomes a line break."""
-    s = s.replace("\\", "\\\\").replace('"', '\\"').replace("<br/>", "\\n")
-    return f'"{s}"'
-
-
-def dot_head(name):
-    return [f"digraph {q(name)} {{",
-            f'  graph [rankdir=LR, fontname={q(FONT)}, fontsize=12, nodesep=0.25, ranksep=0.7, '
-            f'pad=0.3, bgcolor="white", newrank=true];',
-            f'  node [fontname={q(FONT)}, fontsize=11, shape=box, style="rounded,filled", '
-            f'fillcolor="#ffffff", color="#555555"];',
-            f'  edge [fontname={q(FONT)}, fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];']
-
-
-def dot_graph(mod, drawn, edges, note, labels, pages):
-    ids = {}
-    lines = dot_head(mod.name)
-    io = sorted({k for e in edges for k in e if isinstance(k, tuple) and k[0] in ("IN", "OUT")})
-    for k in io:
-        nid = f"{k[0].lower()}{len(ids)}"
-        ids[k] = nid
-        lines.append(f'  {nid} [label={q(k[1])}, shape=ellipse, fillcolor="#eeeeee", color="#888888"];')
-    items = []                       # (frame path, node line)
-    used = [k for k in labels if any(k in e for e in edges) or
-            any(l[0] == labels[k]["id"] or l[1] == labels[k]["id"] for l in note.get("links", []))]
-    for k in used:
-        b = labels[k]
-        nid = "lg_" + b["id"]
-        ids[k] = nid
-        path = (("note", b["group"]),) if b.get("group") else ()
-        items.append((path, f'{nid} [label={q(b["label"])}, shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];'))
-    for n, inst in enumerate(drawn):
-        nid = f"n{n}"
-        ids[id(inst)] = nid
-        attrs = [f"label={q(inst.name + '<br/>' + inst.mod.name)}"]
-        if inst.mod.insts:
-            attrs += ["peripheries=2", 'fillcolor="#e8f0fb"']
-            if inst.mod.name in pages:
-                attrs.append(f"URL={q(REPO + str(pages[inst.mod.name]))}")
-        path = tuple((c["kind"], c["label"], c.get("cond", "")) for c in inst.ctx)
-        items.append((path, f"{nid} [{', '.join(attrs)}];"))
+def block_panel(mod, drawn, edges, note, labels, pages):
+    """The module's block view: one left-to-right panel with the axis / APB / control edges,
+    and under it the instances that have none of those (their signals are in the table)."""
     titles = {}
     for inst in drawn:
         for d in range(len(inst.ctx)):
@@ -612,54 +574,91 @@ def dot_graph(mod, drawn, edges, note, labels, pages):
                 inside = [i.name for i in drawn
                           if tuple((c["kind"], c["label"], c.get("cond", "")) for c in i.ctx[:d + 1]) == pk]
                 titles[pk] = ctx_title(inst.ctx[d], note, inside)
-    sg = [0]
-
-    def emit(prefix, depth):
-        ind = "  " * depth
-        for path, d in items:
-            if path == prefix:
-                lines.append(ind + d)
-        subs = []
-        for path, _ in items:
-            if len(path) > len(prefix) and path[:len(prefix)] == prefix:
-                nxt = path[:len(prefix) + 1]
-                if nxt not in subs:
-                    subs.append(nxt)
-        for nxt in subs:
-            t = nxt[-1][1] if nxt[-1][0] == "note" else titles.get(nxt, "")
-            lines.append(ind + f"subgraph cluster_{sg[0]} {{")
-            lines.append(ind + f'  label={q(t)}; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;')
-            sg[0] += 1
-            emit(nxt, depth + 1)
-            lines.append(ind + "}")
-    emit((), 1)
-    for (a, b), lst in sorted(edges.items(), key=lambda e: (str(ids.get(e[0][0])), str(ids.get(e[0][1])))):
-        if a not in ids or b not in ids:
+    nid = {}
+    io = sorted({k for e in edges for k in e if isinstance(k, tuple) and k[0] in ("IN", "OUT")})
+    for n, k in enumerate(io):
+        nid[k] = f"p{n}"
+    used = [k for k in labels if any(k in e for e in edges) or
+            any(l[0] == labels[k]["id"] or l[1] == labels[k]["id"] for l in note.get("links", []))]
+    for k in used:
+        nid[k] = "lg_" + labels[k]["id"]
+    for n, inst in enumerate(drawn):
+        nid[id(inst)] = f"n{n}"
+    wires, sigs = [], []
+    for (a, b), lst in sorted(edges.items(), key=lambda e: (str(nid.get(e[0][0])), str(nid.get(e[0][1])))):
+        kinds = {k for k, *_ in lst}
+        if a not in nid or b not in nid:
             continue
-        lab = label_of(lst)
-        solid = any(k != "sig" for k, *_ in lst)
-        style = "penwidth=1.6" if solid else 'style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false'
-        lines.append(f"  {ids[a]} -> {ids[b]} [label={q(lab)}, {style}];")
-    by_name = {i.name: ids[id(i)] for i in drawn}
+        if kinds == {"sig"}:
+            if not any(isinstance(x, tuple) and x[0] in ("IN", "OUT") and x[1] == "其他" for x in (a, b)):
+                sigs.append((-len({m for *_, m in lst}), nid[a], nid[b], label_of(lst)))
+            continue
+        kind = "bus" if "axis" in kinds else "apb"
+        wires.append((nid[a], nid[b], label_of(lst).replace("<br/>", "\n"), kind, False))
+    # Other signals are listed in the table. One is drawn only where it is what joins two parts of
+    # the drawing that the axis / APB edges leave apart (a spanning forest, widest nets first).
+    root = {}
+
+    def find(x):
+        while root.get(x, x) != x:
+            x = root[x]
+        return x
+    for a, b, *_ in wires:
+        root[find(a)] = find(b)
+    for _, a, b, lab in sorted(sigs):
+        if find(a) != find(b):
+            root[find(a)] = find(b)
+            wires.append((a, b, lab, "sig", False))
+    by_name = {i.name: nid[id(i)] for i in drawn}
     for x, y, lab, *arrow in note.get("links", []):
-        ex = ids.get(("LOGIC", x)) or by_name.get(x)
-        ey = ids.get(("LOGIC", y)) or by_name.get(y)
+        ex = nid.get(("LOGIC", x)) or by_name.get(x)
+        ey = nid.get(("LOGIC", y)) or by_name.get(y)
         if ex and ey:
-            both = ", dir=both" if arrow and arrow[0] == "<-->" else ""
-            lines.append(f'  {ex} -> {ey} [label={q(lab)}, color="#b07a00", fontcolor="#7a5500"{both}];')
-    ins = [ids[k] for k in io if k[0] == "IN"]
-    outs = [ids[k] for k in io if k[0] == "OUT"]
-    if ins:
-        lines.append("  { rank=source; " + "; ".join(ins) + "; }")
-    if outs:
-        lines.append("  { rank=sink; " + "; ".join(outs) + "; }")
-    lines.append("}")
-    return "\n".join(lines) + "\n"
+            wires.append((ex, ey, lab, "ctrl", bool(arrow and arrow[0] == "<-->")))
+    wired = {w[0] for w in wires} | {w[1] for w in wires}
+    main = Panel()
+    rest = Panel("沒有 axis / APB 連線的 instance 與本層邏輯（訊號見下方「連線明細」）",
+                 spacing={"elk.algorithm": "rectpacking", "elk.hierarchyHandling": "SEPARATE_CHILDREN",
+                          "elk.aspectRatio": "6", "elk.spacing.nodeNode": "16"})
+    groups = {}
+
+    def group_for(p, path):
+        parent = None
+        for d in range(len(path)):
+            key = (id(p),) + path[:d + 1]
+            if key not in groups:
+                last = path[d]
+                title = last[1] if last[0] == "note" else titles.get(path[:d + 1], "")
+                groups[key] = p.group(f"g{len(groups)}", title, parent)
+            parent = groups[key]
+        return parent
+    for k in io:
+        if k[0] == "IN" and nid[k] in wired:
+            main.node(nid[k], k[1], kind="port")
+    for k in used:
+        b = labels[k]
+        p = main if nid[k] in wired else rest
+        path = (("note", b["group"]),) if b.get("group") else ()
+        lines = b["label"].split("<br/>")
+        p.node(nid[k], lines[0], lines[1:], kind="logic", group=group_for(p, path))
+    for inst in drawn:
+        k = nid[id(inst)]
+        p = main if k in wired else rest
+        path = tuple((c["kind"], c["label"], c.get("cond", "")) for c in inst.ctx)
+        hier = bool(inst.mod.insts)
+        url = REPO + str(pages[inst.mod.name]) if hier and inst.mod.name in pages else None
+        p.node(k, inst.name, ["~" + inst.mod.name], kind="hier" if hier else "inst", url=url, group=group_for(p, path))
+    for k in io:
+        if k[0] == "OUT" and nid[k] in wired:
+            main.node(nid[k], k[1], kind="port")
+    for a, b, lab, kind, both in wires:
+        main.edge(a, b, lab, kind, both=both, priority=10 if kind == "bus" else None)
+    return [p for p in (main, rest) if p.nodes]
 
 
 def figure(stem, alt):
     return [f"[![{alt}]({stem}.svg)]({stem}.svg)", "",
-            f"點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`{stem}.dot`]({stem}.dot)。", ""]
+            "點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。", ""]
 
 
 def render(mod, mods, pages, docs):
@@ -690,7 +689,7 @@ def render(mod, mods, pages, docs):
         out += [note["intro"], ""]
     dot = None
     if drawn:
-        dot = dot_graph(mod, drawn, edges, note, labels, pages)
+        dot = block_panel(mod, drawn, edges, note, labels, pages)
         out += figure(page.stem, f"{mod.name} block view")
     for d in note.get("details", []):
         out += [f"## 細節：{d['title']}", "", d["text"], ""] + figure(d["file"], d["title"])
@@ -735,11 +734,13 @@ def render(mod, mods, pages, docs):
 def legend(page):
     tools = "/".join([".."] * (len(page.parent.parts) + 2)) + "/tools/blocks_notes.py"
     return [
-        "圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else "
-        "或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；"
+        "圖例：資料由左往右流，左邊是本模組的輸入埠、右邊是輸出埠（灰色圓角框），線只有水平與垂直兩種走向。"
+        "藍色雙框是本身還有子 instance 的模組，白框是葉節點，方框內第一行是 instance 名稱、第二行是 module；"
+        "虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；"
         "黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 "
-        f"[`tools/blocks_notes.py`]({tools}) 的人工註解；"
-        "粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連"
+        f"[`tools/blocks_notes.py`]({tools}) 的人工註解。"
+        "黑色粗線是 axis（標籤的 +N 是同一對 instance 之間另外的 N 條訊號），藍線是 APB，棕線是人工註解補上的控制關係；"
+        "其他訊號都列在下方「連線明細」，圖上只在它是兩個區塊之間唯一的關係時畫成灰色細虛線（同一組只畫一條）。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連"
         "（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。",
         "",
     ]
@@ -752,13 +753,13 @@ def build(up):
     find_instances(mods)
     pages = plan_pages(mods)
     docs = {p: p.read_text() for p in (ROOT / "docs" / "modules").glob("*.md")}
-    out = {}
+    out, figs = {}, {}
     for name, page in pages.items():
         text, dot = render(mods[name], mods, pages, docs)
         if dot:
-            out[page.with_suffix(".dot")] = dot
+            figs[page.with_suffix(".svg")] = dot
         for d in NOTES.get(name, {}).get("details", []):
-            out[page.parent / f"{d['file']}.dot"] = (DETAIL_SRC / f"{d['file']}.dot").read_text()
+            figs[page.parent / f"{d['file']}.svg"] = DETAILS[d["file"]]()
         lines = text.split("\n")
         if name == TOP:
             lines = top_intro(pages) + lines[1:]
@@ -786,7 +787,7 @@ def build(up):
             out[readme] = out[readme].rstrip() + "\n\n## 本目錄的其他頁面\n\n" + \
                 "\n".join(f"- [`{n}`]({n}.md)" for n in sub) + "\n"
     n_inst = sum(len(m.insts) for m in mods.values())
-    return out, len(mods), n_inst, len(pages)
+    return out, figs, len(mods), n_inst, len(pages)
 
 
 def top_intro(pages):
@@ -807,24 +808,22 @@ def top_intro(pages):
     ]
 
 
-def render_svg(dot_file):
-    import subprocess
-    r = subprocess.run(["dot", "-Tsvg", str(dot_file), "-o", str(dot_file.with_suffix(".svg"))],
-                       capture_output=True, text=True)
-    if r.returncode:
-        raise SystemExit(f"dot failed on {dot_file}: {r.stderr}")
-
-
 def main():
-    import shutil
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
     if not args:
         print(__doc__)
         return 2
-    out, n_mod, n_inst, n_pages = build(args[0])
+    out, figs, n_mod, n_inst, n_pages = build(args[0])
     write = "--write" in sys.argv
     stale = []
-    want = set(out) | {p.with_suffix(".svg") for p in out if p.suffix == ".dot"}
+    drawn = available()
+    if drawn:
+        out.update(render_all(figs))
+    elif write:
+        raise SystemExit("node with elkjs is needed to draw the diagrams (npm install elkjs)")
+    else:
+        print("note: node / elkjs not found; SVG content not compared, only that every SVG exists")
+    want = set(out) | set(figs)
     current = {p.relative_to(OUT) for p in OUT.rglob("*") if p.is_file()} if OUT.exists() else set()
     for page, text in out.items():
         f = OUT / page
@@ -840,14 +839,7 @@ def main():
         stale.append(f"{p} (no longer generated)")
         if write:
             (OUT / p).unlink()
-    if write:
-        if shutil.which("dot"):
-            for p in sorted(out):
-                if p.suffix == ".dot":
-                    render_svg(OUT / p)
-        else:
-            print("warning: Graphviz dot not found; SVGs not rendered")
-    n_svg = sum(1 for p in out if p.suffix == ".dot")
+    n_svg = len(figs)
     print(f"modules parsed: {n_mod}; instances: {n_inst}; pages: {sum(1 for p in out if p.suffix == '.md')} "
           f"({n_pages} module pages); diagrams: {n_svg}; {'rewritten' if write else 'out of date'}: {len(stale)}")
     for s in stale[:20]:

@@ -1,6 +1,6 @@
 # `rx_parser`
 
-圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：資料由左往右流，左邊是本模組的輸入埠、右邊是輸出埠（灰色圓角框），線只有水平與垂直兩種走向。藍色雙框是本身還有子 instance 的模組，白框是葉節點，方框內第一行是 instance 名稱、第二行是 module；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解。黑色粗線是 axis（標籤的 +N 是同一對 instance 之間另外的 N 條訊號），藍線是 APB，棕線是人工註解補上的控制關係；其他訊號都列在下方「連線明細」，圖上只在它是兩個區塊之間唯一的關係時畫成灰色細虛線（同一組只畫一條）。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/rx_parser/rx_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv)（866 行）。上層：[`HOLOLINK_top`](../README.md)（`rx_parser`）。行為說明見 [rx_parser](../../modules/rx_parser.md)。
 
@@ -8,9 +8,9 @@
 
 [![rx_parser block view](README.svg)](README.svg)
 
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`README.dot`](README.dot)。
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-連到多個 instance、沒有畫出的訊號：`buf_axis_tdata`（u_axis_inp_buffer → 5 個）、`buf_axis_tkeep`（u_axis_inp_buffer → 5 個）、`buf_axis_tlast`（u_axis_inp_buffer → 5 個）、`buf_rmv_axis_tuser`（u_vlan_remove → 5 個）、`hdr_dout`（hdr_buffer → 6 個）、`w_buf_axis_tvalid`（u_axis_inp_buffer → 5 個）。
+連到多個 instance、沒有畫出的訊號：`hdr_dout`（hdr_buffer → 6 個）。
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
 |---|---|---|---|---|
@@ -32,11 +32,17 @@
 | `u_roce_ack` | `讀出控制・分流` | ack_empty | `ack_empty` |
 | `u_roce_ack` | `u_vlan_remove` | buf_axis_tvalid | `buf_axis_tvalid` |
 | `u_roce_ack` | `u_axis_out_buffer` | buf_rmv_axis_tvalid | `buf_rmv_axis_tvalid` |
+| `u_axis_inp_buffer` | `u_vlan_remove` | axis | `buf_axis_tdata`、`buf_axis_tkeep`、`buf_axis_tlast`、`buf_axis_tvalid` |
+| `u_axis_inp_buffer` | `u_axis_out_buffer` | axis | `buf_rmv_axis_tdata`、`buf_rmv_axis_tkeep`、`buf_rmv_axis_tlast`、`buf_rmv_axis_tvalid` |
+| `u_axis_inp_buffer` | `o_btx_axis_*（輸出）` | axis | `o_btx_axis_tdata`、`o_btx_axis_tkeep`、`o_btx_axis_tlast`、`o_btx_axis_tvalid` |
+| `u_axis_inp_buffer` | `o_ptp_axis_*（輸出）` | axis | `o_ptp_axis_tdata`、`o_ptp_axis_tkeep`、`o_ptp_axis_tlast`、`o_ptp_axis_tvalid` |
+| `u_axis_inp_buffer` | `o_stx_axis_*（輸出）` | axis | `o_stx_axis_tdata`、`o_stx_axis_tkeep`、`o_stx_axis_tlast`、`o_stx_axis_tvalid` |
 | `u_axis_out_buffer` | `fcs_buffer` | buf_rls_afull | `buf_rls_afull` |
-| `u_vlan_remove` | `u_axis_out_buffer` | axis | `buf_rmv_axis_tdata`、`buf_rmv_axis_tkeep`、`buf_rmv_axis_tlast`、`buf_rmv_axis_tvalid` |
-| `u_vlan_remove` | `o_btx_axis_*（輸出）` | axis | `o_btx_axis_tdata`、`o_btx_axis_tkeep`、`o_btx_axis_tlast`、`o_btx_axis_tvalid` |
-| `u_vlan_remove` | `o_ptp_axis_*（輸出）` | axis | `o_ptp_axis_tdata`、`o_ptp_axis_tkeep`、`o_ptp_axis_tlast`、`o_ptp_axis_tvalid` |
+| `u_vlan_remove` | `u_axis_out_buffer` | axis | `buf_rmv_axis_tdata`、`buf_rmv_axis_tkeep`、`buf_rmv_axis_tlast`、`buf_rmv_axis_tuser`、`buf_rmv_axis_tvalid`、`is_ls` |
+| `u_vlan_remove` | `o_btx_axis_*（輸出）` | axis | `o_btx_axis_tdata`、`o_btx_axis_tkeep`、`o_btx_axis_tlast`、`o_btx_axis_tuser`、`o_btx_axis_tvalid` |
+| `u_vlan_remove` | `o_ptp_axis_*（輸出）` | axis | `o_ptp_axis_tdata`、`o_ptp_axis_tkeep`、`o_ptp_axis_tlast`、`o_ptp_axis_tuser`、`o_ptp_axis_tvalid` |
 | `u_vlan_remove` | `o_stx_axis_*（輸出）` | axis | `o_stx_axis_tdata`、`o_stx_axis_tkeep`、`o_stx_axis_tlast`、`o_stx_axis_tvalid` |
+| `u_vlan_remove` | `其他（輸出）` | o_dest_info | `o_dest_info` |
 | `u_reg_map` | `u_roce_ack` | cfg_ack_ctrl | `cfg_ack_ctrl` |
 | `fcs_buffer` | `讀出控制・分流` | fcs_empty | `fcs_empty` |
 | `fcs_buffer` | `u_vlan_remove` | buf_axis_tvalid | `buf_axis_tvalid` |

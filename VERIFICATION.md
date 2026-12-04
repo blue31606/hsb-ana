@@ -78,7 +78,7 @@ RTL 問題的描述、嚴重度、觸發條件、確認方法與建議修正只�
 | 模組之間（經由埠）的跨時脈 13 處：7 處是 `init_done` 前就固定的 EEPROM 資料，6 處是板級 I2C / SPI 輸入同步在錯的時脈（PE-17） | R（掃描 + 人工） | `scan_cdc_ports.py` |
 | `nv_hsb_ip` 的 115 個檔案、115 個模組 / package 都在文件中出現；文件表格的 23 個「行數」欄、22 個 reset 值與原始碼一致；308 個表格的欄數依 GitHub 的切法一致 | 自動 | `check_coverage.py` |
 | 各板級 `HOLOLINK_def.svh` 的 22 列設定（132 格）與 [boards.md](docs/boards.md#設定比較) 一致 | 自動 | `gen_board_table.py` |
-| [instance 方塊圖](docs/blocks/README.md)：`nv_hsb_ip` 的 107 個模組、264 個實例畫成 49 頁（51 張 SVG，含 3 張手繪細節圖），與原始碼同步（產生的檔案過期時檢查失敗）；連線是依埠方向與 net 名稱的推斷，經過模組內暫存器的路徑接到本層邏輯（主要模組的 FSM、RAM 等由人工註解命名） | 自動 | `gen_blocks.py` |
+| [instance 方塊圖](docs/blocks/README.md)：`nv_hsb_ip` 的 107 個模組、264 個實例畫成 49 頁（52 張 SVG，含 4 張手繪細節圖），與原始碼同步（產生的檔案過期時檢查失敗）；連線是依埠方向與 net 名稱的推斷，經過模組內暫存器的路徑接到本層邏輯（主要模組的 FSM、RAM 等由人工註解命名） | 自動 | `gen_blocks.py` |
 | `tests/` 草稿用到的埠、參數、task 參數個數與階層路徑都存在 | 自動 | `check_tests.py` |
 
 ## 時序圖
