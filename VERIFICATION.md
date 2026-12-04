@@ -71,13 +71,14 @@ RTL 問題的描述、嚴重度、觸發條件、確認方法與建議修正只�
 | host 寫入的 597 個常數值中，526 個可對到 `regmap_pkg` 暫存器且非 0，都沒有寫到 RTL 不讀的位元 | X | `check_host_regs.py --bits` |
 | host 讀取後做位元測試的 9 處中，8 處可對到 RTL 的 `stat_reg` 指派；1 處測試 RTL 固定為 0 的位元（NT-15） | X | `check_host_regs.py --reads` |
 | 暫存器索引的 185 個項目中，host 存取了 122 個；其餘 63 個逐一分類（依 reset 值運作、沒有作用、host 未使用的功能、除錯用狀態），見 [memory-map](docs/registers/memory-map.md#host-沒有存取的暫存器) | R + X | `check_unused.py` |
-| 文件中 622 個原始碼連結的行號都在檔案範圍內；231 個可依識別字判斷的連結中，204 個自動吻合、27 個人工確認 | 自動 + 人工 | `check_links.py` |
+| 文件中 903 個原始碼連結的行號都在檔案範圍內；452 個可依識別字判斷的連結中，425 個自動吻合、27 個人工確認 | 自動 + 人工 | `check_links.py` |
 | 80 個問題編號都在模組文件中有描述，`issues.md` 的編號連到該處 | 自動 | `check_issue_refs.py` |
 | 290 個實例中，握手 / 狀態類埠空接 131 處、輸入綁常數 14 處，全部人工分類；新問題併入 BR-7，其餘是已知問題或刻意設計 | R（掃描 + 人工） | `scan_ports.py` |
 | 檔案內跨時脈 23 處：5 處依名稱判定為同步器或準靜態設定，18 處人工確認，沒有新問題 | R（掃描 + 人工） | `scan_cdc.py`，見 [lib §HSB 中的使用檢查](docs/modules/lib.md#hsb-中的使用檢查) |
 | 模組之間（經由埠）的跨時脈 13 處：7 處是 `init_done` 前就固定的 EEPROM 資料，6 處是板級 I2C / SPI 輸入同步在錯的時脈（PE-17） | R（掃描 + 人工） | `scan_cdc_ports.py` |
-| `nv_hsb_ip` 的 115 個檔案、115 個模組 / package 都在文件中出現；文件表格的 23 個「行數」欄、22 個 reset 值與原始碼一致；212 個表格的欄數依 GitHub 的切法一致 | 自動 | `check_coverage.py` |
+| `nv_hsb_ip` 的 115 個檔案、115 個模組 / package 都在文件中出現；文件表格的 23 個「行數」欄、22 個 reset 值與原始碼一致；308 個表格的欄數依 GitHub 的切法一致 | 自動 | `check_coverage.py` |
 | 各板級 `HOLOLINK_def.svh` 的 22 列設定（132 格）與 [boards.md](docs/boards.md#設定比較) 一致 | 自動 | `gen_board_table.py` |
+| [instance 方塊圖](docs/blocks/README.md)：`nv_hsb_ip` 的 107 個模組、264 個實例畫成 49 頁，與原始碼同步（產生的檔案過期時檢查失敗）；連線是依埠方向與 net 名稱的推斷，經過模組內暫存器的路徑接到「本層邏輯」 | 自動 | `gen_blocks.py` |
 | `tests/` 草稿用到的埠、參數、task 參數個數與階層路徑都存在 | 自動 | `check_tests.py` |
 
 ## 時序圖

@@ -49,6 +49,7 @@
    - [完整暫存器索引](docs/registers/all-registers.md)：所有區塊的絕對位址，含原始碼註解比對（由 `tools/gen_allregs.py` 產生）
    - [位址空間與 RAM](docs/registers/memory-map.md)
    - [時序圖](docs/timing/)
+   - [Instance 方塊圖](docs/blocks/README.md)：依 RTL 的 instance 名稱，從 `HOLOLINK_top`（top view）一路往下每個模組一張，頂層模組各一個目錄（由 `tools/gen_blocks.py` 產生）
 5. **問題與驗證**：
    - [問題清單](docs/issues.md)：全部 RTL 問題的分級、觸發條件、確認方法與修正草稿。
    - [數值驗證](docs/verification-calcs.md)：`tools/verify/verify_calcs.py` 對 checksum、CRC、排程、版面等可計算結論的獨立比對。
@@ -71,7 +72,7 @@
 
 ## 工具與重新產生
 
-暫存器索引、板級設定表、時序圖由腳本產生；結論另有數值驗證、逐拍模型與多項靜態檢查。一次跑完：
+暫存器索引、板級設定表、時序圖、instance 方塊圖由腳本產生；結論另有數值驗證、逐拍模型與多項靜態檢查。一次跑完：
 
 ```sh
 python3 tools/check_all.py ../holoscan-sensor-bridge      # 上游 checkout 到 41cecaa

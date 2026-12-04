@@ -3,8 +3,8 @@
 
 Usage:  python3 tools/check_all.py <path-to-holoscan-sensor-bridge> [--models] [--regen] [-v]
   --models  also run the cycle models in tools/model/ (uart_rx_model.py takes about 2 minutes)
-  --regen   rewrite the generated files (all-registers.md, the board table, the timing SVGs
-            and rx_parser_readout.wave.json) instead of only checking that they are current
+  --regen   rewrite the generated files (all-registers.md, the board table, docs/blocks/, the
+            timing SVGs and rx_parser_readout.wave.json) instead of only checking that they are current
   -v        print the full output of every tool
 
 Prints one line per tool (its last summary line), then compares the numbers written in
@@ -54,6 +54,8 @@ FACTS = [
      "check_coverage.py", r"files: (\d+); covered: \d+; modules \+ packages: (\d+)"),
     ("VERIFICATION.md", r"文件表格的 (\d+) 個「行數」欄、(\d+) 個 reset 值與原始碼一致；(\d+) 個表格",
      "check_coverage.py", r"line-count cells checked: (\d+)[\s\S]*reset cells checked against RST_VAL: (\d+)[\s\S]*tables checked: (\d+)"),
+    ("VERIFICATION.md", r"(\d+) 個模組、(\d+) 個實例畫成 (\d+) 頁",
+     "gen_blocks.py", r"modules parsed: (\d+); instances: (\d+); pages: (\d+)"),
     ("VERIFICATION.md", r"的 (\d+) 列設定（(\d+) 格）",
      "gen_board_table.py", r"rows generated: (\d+);.*cells compared: (\d+)"),
 ]
@@ -105,6 +107,7 @@ def main():
         [T + "check_issue_refs.py"],
         [T + "check_unused.py", up],
         [T + "gen_board_table.py", up] + (["--write"] if regen else []),
+        [T + "gen_blocks.py", up] + (["--write"] if regen else []),
     ]
     if "--models" in sys.argv:
         checks += [[T + "model/" + m] for m in ("rx_parser_model.py", "dp_pkt_model.py", "uart_rx_model.py",

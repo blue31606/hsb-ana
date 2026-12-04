@@ -7,7 +7,7 @@ git clone https://github.com/nvidia-holoscan/holoscan-sensor-bridge ../holoscan-
 git -C ../holoscan-sensor-bridge checkout 41cecaa81ab906a55e7ec22e5e6989f7e602a4c8
 python3 tools/check_all.py ../holoscan-sensor-bridge             # 全部檢查，約 10 秒
 python3 tools/check_all.py ../holoscan-sensor-bridge --models    # 加上逐拍模型，約 2 分鐘
-python3 tools/check_all.py ../holoscan-sensor-bridge --regen     # 重新產生暫存器索引、板級設定表、時序圖
+python3 tools/check_all.py ../holoscan-sensor-bridge --regen     # 重新產生暫存器索引、板級設定表、時序圖、instance 方塊圖
 ```
 
 `check_all.py` 每個工具印一行摘要，接著比對 VERIFICATION 等文件中寫死的數字與工具輸出（`FACTS` 清單）；任何一項失敗、產生的檔案過期或文件數字對不上時結束碼為 1。各工具也可以單獨執行（參數都是上游路徑，`-h` 或不帶參數會印出說明）。
@@ -18,6 +18,7 @@ python3 tools/check_all.py ../holoscan-sensor-bridge --regen     # 重新產生�
 |---|---|
 | `gen_allregs.py` | [完整暫存器索引](../docs/registers/all-registers.md)：解析 `regmap_pkg.sv`（offset = index × 4，並比對原始碼註解的位址），加上模組內暫存器、RAM、周邊、參考設計；`s_apb_reg` 控制暫存器的 reset 值取自各區塊的 `RST_VAL` |
 | `gen_board_table.py` | [boards.md](../docs/boards.md#設定比較) 設定比較表中由 `HOLOLINK_def.svh` 決定的列；不加 `--write` 時只比對 |
+| `gen_blocks.py` | [instance 方塊圖](../docs/blocks/README.md)：從 `HOLOLINK_top` 走訪 instance 樹，每個有子 instance 的模組一頁 Mermaid 圖（節點是 instance 名稱與模組，連線依埠方向與 net 名稱推出，只跟隨 `assign`；axis / APB 合併成一條；generate 與 `ifdef 區塊另外標示）；不加 `--write` 時只比對 |
 | `wave.py` | 把 `docs/timing/*.wave.json`（WaveDrom 子集）轉成 SVG。GitHub 不支援 WaveDrom，所以 SVG 也一併 commit |
 
 ## 數值驗證與逐拍模型

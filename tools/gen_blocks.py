@@ -1,0 +1,706 @@
+#!/usr/bin/env python3
+"""Instance-level block diagrams (docs/blocks/) generated from the RTL.
+
+Walks the instance tree from HOLOLINK_top at the pinned commit. Every module that
+instantiates something gets one Markdown page with a Mermaid flowchart whose nodes are
+its instances (instance name + module) and whose edges are inferred from the port
+connections:
+
+  - a net driven by an output port of one instance and read by an input port of another
+    is an edge; continuous assigns in the parent (assign a = f(b, ...)) are followed up
+    to 3 steps, logic inside always blocks is not, so a path through a register of the
+    parent itself does not show up as an edge;
+  - nets that reach more than FANOUT instances (times, enables, init_done) are listed
+    under the diagram instead of drawn; clocks and resets are left out;
+  - the signals of one edge are named by kind: axis (AXI-Stream: *axis*, *_t{valid,data,
+    last,keep,user,ready}), APB (*apb*), otherwise the net names; tready, which runs the
+    other way, is folded into the axis edge it belongs to;
+  - ports of the module itself become the input / output nodes of the page.
+
+Instances inside a generate for loop, a generate if / else or an `ifdef are marked, and the
+table under each diagram gives the block, the condition and a permalink to the line.
+Assertion checkers (axis_checker, assert_*) are listed but not drawn.
+
+Pages: docs/blocks/README.md is HOLOLINK_top (the top view); each child of HOLOLINK_top
+that has instances of its own gets a directory docs/blocks/<module>/ whose README.md is
+that module, with one more page per module below it; modules under lib_axis/, lib_apb/
+and misc/ go to docs/blocks/lib/. A module used in several places has one page, in the
+directory where it is first reached, and the other places link to it.
+
+Usage:  python3 tools/gen_blocks.py <path-to-holoscan-sensor-bridge> [--write]
+  --write  rewrite docs/blocks/ (files that are no longer generated are removed);
+           without it, only check that docs/blocks/ is current (exit 1 if not)
+"""
+import re
+import sys
+from collections import defaultdict, OrderedDict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from scan_ports import balanced, split_top, strip  # noqa: E402
+
+SHA = "41cecaa81ab906a55e7ec22e5e6989f7e602a4c8"
+URL = f"https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/{SHA}/"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs" / "blocks"
+TOP = "HOLOLINK_top"
+LIB_DIRS = ("lib_axis", "lib_apb", "misc")
+FANOUT = 4          # nets reaching more instances than this are listed, not drawn
+ASSIGN_DEPTH = 3
+LOGIC = ("LOGIC", "本層邏輯")
+
+AXIS = re.compile(r"axis|_?t(valid|data|last|keep|user|ready|strb|id|dest)\b|_t(valid|data|last|keep|user|ready)_", re.I)
+APB = re.compile(r"apb_?(m2s|s2m)|_m2s|_s2m|\bp(addr|wdata|rdata|sel|enable|ready|write|slverr|serr)\b", re.I)
+CLKRST = re.compile(r"(^|_)(clk|clock|rst|rstn|reset|resetn|rst_n|aresetn|srst)(_|$)|clk$|rst$", re.I)
+KEYWORDS = set("""assign begin end if else for case endcase default logic wire reg input output inout
+    signed unsigned int integer genvar localparam parameter generate endgenerate module endmodule
+    always always_ff always_comb posedge negedge or and not typedef struct packed enum function
+    endfunction return automatic var bit byte""".split())
+
+
+# ---------------------------------------------------------------------------------------
+# parsing
+# ---------------------------------------------------------------------------------------
+
+def mask_strings(text):
+    return re.sub(r'"[^"\n]*"', lambda m: '"' + " " * (len(m.group(0)) - 2) + '"', text)
+
+
+class Module:
+    def __init__(self, name, path, text, start, end, ports, line0):
+        self.name, self.path, self.text = name, path, text
+        self.start, self.end = start, end          # body span in text
+        self.ports = ports                         # name -> dir
+        self.line0 = line0
+        self.insts = []
+
+
+class Inst:
+    def __init__(self, parent, mod, name, conns, line, ctx, pos):
+        self.parent, self.mod, self.name = parent, mod, name
+        self.conns, self.line, self.ctx, self.pos = conns, line, ctx, pos
+
+
+def parse(files):
+    mods = OrderedDict()
+    texts = {}
+    for f in files:
+        raw = f.read_text(errors="replace")
+        # comments are blanked (not removed) so that line numbers stay exact
+        text = mask_strings(blank_comments(raw))
+        texts[f] = text
+        for m in re.finditer(r"\bmodule\s+(\w+)\s*", text):
+            name = m.group(1)
+            i = m.end()
+            while True:
+                im = re.match(r"\s*import\s+[^;]*;\s*", text[i:])
+                if not im:
+                    break
+                i += im.end()
+            if text[i:i + 1] == "#":
+                i = balanced(text, text.index("(", i))
+                while text[i].isspace():
+                    i += 1
+            if text[i:i + 1] != "(":
+                continue
+            pend = balanced(text, i)
+            ports, cur = {}, None
+            for tok in split_top(text[i + 1:pend - 1]):
+                d = re.search(r"\b(input|output|inout)\b", tok)
+                if d:
+                    cur = d.group(1)
+                names = re.findall(r"([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*$", tok.strip())
+                if names and cur:
+                    ports[names[0]] = cur
+            em = re.search(r"\bendmodule\b", text[pend:])
+            end = pend + em.start() if em else len(text)
+            if name not in mods:
+                mods[name] = Module(name, f, text, pend, end, ports, text[:m.start()].count("\n") + 1)
+    return mods
+
+
+def blank_comments(text):
+    def keep_nl(m):
+        return re.sub(r"[^\n]", " ", m.group(0))
+    text = re.sub(r"/\*.*?\*/", keep_nl, text, flags=re.S)
+    return re.sub(r"//[^\n]*", keep_nl, text)
+
+
+def context_at(text, start, pos):
+    """Generate / ifdef blocks that are open at text[pos] (module body starts at start)."""
+    stack = []
+    tok = re.compile(r"`(ifdef|ifndef)\s+(\w+)|`(else|elsif)\b\s*(\w*)|`endif\b|"
+                     r"\bbegin\b(?:\s*:\s*(\w+))?|\bend\b")
+    for m in tok.finditer(text, start, pos):
+        g = m.group(0)
+        if m.group(1):
+            stack.append({"kind": "ifdef", "label": ("" if m.group(1) == "ifdef" else "!") + m.group(2)})
+        elif m.group(3):
+            for k in range(len(stack) - 1, -1, -1):
+                if stack[k]["kind"] == "ifdef":
+                    lab = stack[k]["label"]
+                    stack[k]["label"] = (lab[1:] if lab.startswith("!") else "!" + lab) if m.group(3) == "else" \
+                        else m.group(4)
+                    break
+        elif g.startswith("`endif"):
+            for k in range(len(stack) - 1, -1, -1):
+                if stack[k]["kind"] == "ifdef":
+                    del stack[k]
+                    break
+        elif g.startswith("begin"):
+            before = text[max(start, m.start() - 400):m.start()]
+            item = {"kind": "block", "label": m.group(5) or ""}
+            fm = re.search(r"\bfor\s*\(([^;]*);([^;]*);[^)]*\)\s*$", before)
+            if fm:
+                item["kind"] = "for"
+                item["cond"] = " ".join(fm.group(2).split()).replace("`", "")
+            else:
+                im = None
+                for im in re.finditer(r"\bif\s*\(", before):
+                    pass
+                if im is not None:
+                    close = balanced(before, im.end() - 1)
+                    if not before[close:].strip():
+                        item["kind"] = "if"
+                        item["cond"] = " ".join(before[im.end():close - 1].split()).replace("`", "")
+                if item["kind"] == "block" and re.search(r"\belse\s*$", before):
+                    item["kind"] = "else"
+            stack.append(item)
+        else:  # end
+            for k in range(len(stack) - 1, -1, -1):
+                if stack[k]["kind"] != "ifdef":
+                    del stack[k]
+                    break
+    return [s for s in stack if s["kind"] in ("for", "if", "else", "ifdef")]
+
+
+def find_instances(mods):
+    names = "|".join(sorted(mods, key=len, reverse=True))
+    rx = re.compile(r"(?<![\w.`])(" + names + r")\b\s*(#\s*\()?")
+    for mod in mods.values():
+        text = mod.text
+        for m in rx.finditer(text, mod.start, mod.end):
+            cname = m.group(1)
+            i = m.end()
+            if m.group(2):
+                i = balanced(text, i - 1)
+            im = re.match(r"\s*([A-Za-z_]\w*)\s*(\[[^\]]*\])?\s*\(", text[i:])
+            if not im:
+                continue
+            iname = im.group(1)
+            if iname in KEYWORDS:
+                continue
+            p0 = i + im.end() - 1
+            p1 = balanced(text, p0)
+            body = text[p0 + 1:p1 - 1]
+            if not re.search(r"\.\w+\s*\(", body) and not body.strip() == "":
+                continue
+            conns = {}
+            for t in split_top(body):
+                cm = re.match(r"\s*\.(\w+)\s*\((.*)\)\s*$", t, flags=re.S)
+                if cm:
+                    conns[cm.group(1)] = " ".join(cm.group(2).split())
+            line = text[:i + im.start(1)].count("\n") + 1
+            inst = Inst(mod, mods[cname], iname, conns, line, context_at(text, mod.start, m.start()), m.start())
+            inst.mline = text[:m.start()].count("\n") + 1
+            mod.insts.append(inst)
+
+
+# ---------------------------------------------------------------------------------------
+# connectivity
+# ---------------------------------------------------------------------------------------
+
+def params_of(mod):
+    seg = mod.text[text_module_start(mod):mod.end]
+    names = set()
+    for st in re.finditer(r"\b(?:parameter|localparam)\b([^;]*?)(?:;|\)\s*\()", seg, re.S):
+        names |= set(re.findall(r"([A-Za-z_]\w*)\s*=", st.group(1)))
+    for g in re.finditer(r"\bgenvar\s+([^;]+);", seg):
+        names |= set(re.findall(r"[A-Za-z_]\w*", g.group(1)))
+    names |= set(re.findall(r"\bfor\s*\(\s*(?:genvar\s+|int\s+|integer\s+)?([A-Za-z_]\w*)\s*=", seg))
+    return names
+
+
+def text_module_start(mod):
+    m = re.search(r"\bmodule\s+" + re.escape(mod.name) + r"\b", mod.text)
+    return m.start() if m else 0
+
+
+def nets_in(expr, params):
+    e = re.sub(r"\d*'[sS]?[bBdDhHoO][0-9a-fA-F_xXzZ]+|'[01xXzZ]", " ", expr)
+    e = re.sub(r"\$\w+\s*\(", "(", e)
+    e = re.sub(r"\b\w+::\w+", " ", e)
+    while True:                                   # drop indexes, innermost first
+        e2 = re.sub(r"\[[^\[\]]*\]", "", e)
+        if e2 == e:
+            break
+        e = e2
+    e = re.sub(r"\.\w+", "", e)                   # struct fields
+    out = []
+    for m in re.finditer(r"[A-Za-z_]\w*", e):
+        n = m.group(0)
+        after = e[m.end():m.end() + 2].lstrip()
+        if n in KEYWORDS or n in params or after.startswith("("):
+            continue
+        if CLKRST.search(n):
+            continue
+        out.append(n)
+    return out
+
+
+def assigns(mod, params):
+    """lhs net -> set of rhs nets, for continuous assigns in the module body."""
+    seg = mod.text[mod.start:mod.end]
+    der = defaultdict(set)
+    for m in re.finditer(r"\bassign\s+(.+?)\s*=(?!=)\s*(.+?);", seg, re.S):
+        lhs = nets_in(m.group(1), params)
+        rhs = nets_in(m.group(2), params)
+        for r in rhs:
+            for l in lhs:
+                if r != l:
+                    der[r].add(l)
+    return der
+
+
+def kind_of(port, net):
+    s = port + " " + net
+    if APB.search(s):
+        return "APB"
+    if AXIS.search(port) or AXIS.search(net):
+        return "axis"
+    return "sig"
+
+
+def edge_kind(p, n, q, m):
+    ks, kd = kind_of(p, n), kind_of(q, m)
+    if "APB" in (ks, kd):
+        return "APB"
+    return ks if ks == kd else "sig"
+
+
+def logic_text(mod):
+    """Module body with instance port lists removed: what its own always / assign logic uses."""
+    seg = mod.text[mod.start:mod.end]
+    for inst in sorted(mod.insts, key=lambda i: -i.pos):
+        a = inst.pos - mod.start
+        i = seg.find("(", seg.find(inst.name, a))
+        if i < 0:
+            continue
+        seg = seg[:a] + seg[balanced(seg, i):]
+    return set(re.findall(r"[A-Za-z_]\w*", seg))
+
+
+def connectivity(mod):
+    params = params_of(mod)
+    der = assigns(mod, params)
+    drawn = [i for i in mod.insts if not is_assert(i)]
+    src = defaultdict(list)       # net -> [(node, port)]
+    dst = defaultdict(list)
+    for inst in drawn:
+        for p, expr in inst.conns.items():
+            d = inst.mod.ports.get(p)
+            if d is None:
+                continue
+            for n in nets_in(expr, params):
+                if d == "output":
+                    src[n].append((inst, p))
+                elif d == "input":
+                    dst[n].append((inst, p))
+    for p, d in mod.ports.items():
+        if CLKRST.search(p):
+            continue
+        if d == "input":
+            src[p].append((("IN", group_port(p)), p))
+        elif d == "output":
+            dst[p].append((("OUT", group_port(p)), p))
+
+    edges = defaultdict(list)     # (a, b) -> [(kind, a_port, b_port, net)]
+    wide = {}
+    used = logic_text(mod)
+    driven = set()
+    for n, outs in sorted(src.items(), key=lambda x: x[0]):
+        reach, frontier = {n}, {n}
+        for _ in range(ASSIGN_DEPTH):
+            frontier = {y for x in frontier for y in der.get(x, ())} - reach
+            reach |= frontier
+        driven |= reach
+        loads = [(b, q, m) for m in sorted(reach) for b, q in dst.get(m, [])]
+        targets = {key(b) for b, q, m in loads}
+        for a, p in outs:
+            ts = targets - {key(a)}
+            if len(ts) > FANOUT and not (isinstance(a, tuple) and kind_of(p, n) != "sig"):
+                wide[n] = (a, len(ts))
+                continue
+            for b, q, m in loads:
+                if key(b) == key(a):
+                    continue
+                edges[(key(a), key(b))].append((edge_kind(p, n, q, m), p, q, m))
+            if not ts and n in used:
+                # read only by this module's own logic
+                edges[(key(a), LOGIC)].append((kind_of(p, n), p, "", n))
+    for m, ins in sorted(dst.items()):
+        if m in driven or m not in used:
+            continue
+        for b, q in ins:
+            edges[(LOGIC, key(b))].append((kind_of(q, m), "", q, m))
+    # tready (axis) and *_s2m (APB) run against the bundle: drop them where the forward
+    # edge of the same bundle is drawn, or where one end is a port of this module
+    folded = defaultdict(list)
+    def rev(p, q, m):
+        return re.search(r"tready|s2m", p + " " + q + " " + m, re.I)
+    for (a, b), lst in edges.items():
+        for k, p, q, m in lst:
+            if not rev(p, q, m):
+                folded[(a, b)].append((k, p, q, m))
+    for (a, b), lst in edges.items():
+        for k, p, q, m in lst:
+            if not rev(p, q, m):
+                continue
+            if any(not rev(*x[1:]) for x in edges.get((b, a), [])):
+                continue
+            if isinstance(a, tuple) or isinstance(b, tuple):
+                continue
+            folded[(a, b)].append(("sig", p, q, m))       # a lone tready / response
+    # an APB fan-out from one node (the interconnect) is listed, not drawn
+    apb_out = defaultdict(list)
+    for (a, b), lst in folded.items():
+        if all(k == "APB" for k, *_ in lst):
+            apb_out[a].append(b)
+    fan = {}
+    for a, bs in apb_out.items():
+        if len(bs) > FANOUT:
+            fan[a] = bs
+            for b in bs:
+                del folded[(a, b)]
+    return drawn, folded, wide, fan
+
+
+def key(node):
+    return node if isinstance(node, tuple) else id(node)
+
+
+def group_port(p):
+    g = re.sub(r"(_t(valid|data|last|keep|user|ready|strb|id|dest)|_(tvalid|tdata|tlast|tkeep|tuser|tready))$", "", p)
+    if g != p:
+        return g + "_*"
+    if APB.search(p):
+        return "APB"
+    return "其他"
+
+
+def is_assert(inst):
+    return inst.mod.name == "axis_checker" or inst.name.startswith("assert")
+
+
+# ---------------------------------------------------------------------------------------
+# pages
+# ---------------------------------------------------------------------------------------
+
+def is_lib(mod):
+    return any(part in LIB_DIRS for part in mod.path.parts)
+
+
+def rel_src(mod):
+    return "fpga/" + str(mod.path).split("/fpga/", 1)[1]
+
+
+def plan_pages(mods):
+    """module name -> page path (relative to docs/blocks), in DFS order from TOP.
+
+    Each child of TOP that has instances gets a directory. Below that, a module reached
+    from one directory only gets a page there; a module under lib_axis/, lib_apb/ or misc/,
+    or one reached from several directories, gets a page in lib/."""
+    top = mods[TOP]
+    owners = defaultdict(set)
+
+    def mark(m, owner, seen):
+        for inst in m.insts:
+            c = inst.mod
+            if c.insts and (c.name, owner) not in seen:
+                seen.add((c.name, owner))
+                owners[c.name].add(owner)
+                mark(c, owner, seen)
+
+    heads = []
+    for inst in top.insts:
+        if inst.mod.insts and inst.mod.name not in heads and not is_lib(inst.mod):
+            heads.append(inst.mod.name)
+    for h in heads:
+        mark(mods[h], h, set())
+    pages = OrderedDict()
+    pages[TOP] = Path("README.md")
+    for h in heads:
+        pages[h] = Path(h) / "README.md"
+
+    def visit(m, owner):
+        for inst in m.insts:
+            c = inst.mod
+            if not c.insts or c.name in pages:
+                continue
+            if is_lib(c) or len(owners[c.name]) > 1:
+                pages[c.name] = Path("lib") / f"{c.name}.md"
+            else:
+                pages[c.name] = Path(owner) / f"{c.name}.md"
+            visit(c, owner)
+
+    for h in heads:
+        visit(mods[h], h)
+    return pages
+
+
+def link(from_page, to_page):
+    a = Path("docs/blocks") / from_page
+    b = Path("docs/blocks") / to_page
+    up = len(a.parent.parts)
+    common = 0
+    for x, y in zip(a.parent.parts, b.parent.parts):
+        if x != y:
+            break
+        common += 1
+    return "/".join([".."] * (up - common) + list(b.parts[common:]))
+
+
+def module_doc(name, docs):
+    if name == TOP:
+        return ROOT / "docs" / "architecture" / "overview.md"
+    for p in docs:
+        if p.stem == name:
+            return p
+    for p, text in docs.items():
+        head = "\n".join(text.split("\n")[:3])
+        if re.search(r"`" + re.escape(name) + r"`", head):
+            return p
+    best, n = None, 2
+    for p, text in docs.items():
+        c = len(re.findall(r"`" + re.escape(name) + r"`", text))
+        if c > n:
+            best, n = p, c
+    return best
+
+
+def ctx_text(ctx):
+    out = []
+    for c in ctx:
+        if c["kind"] == "for":
+            out.append((f"for `{c['label']}`" if c['label'] else "for") + f"（{c['cond']}）")
+        elif c["kind"] == "if":
+            out.append((f"if `{c['label']}`" if c['label'] else "if") + f"（{c['cond']}）")
+        elif c["kind"] == "else":
+            out.append(f"else `{c['label']}`" if c['label'] else "else")
+        else:
+            out.append(f"`ifdef {c['label']}`".replace("`ifdef !", "`ifndef "))
+    return "；".join(out)
+
+
+def esc(s):
+    return s.replace('"', "#quot;").replace("|", "#124;").replace("<", "#lt;").replace(">", "#gt;")
+
+
+def label_of(lst):
+    kinds = [k for k, *_ in lst]
+    if "axis" in kinds:
+        other = len({m for k, p, q, m in lst if k != "axis"})
+        return "axis" + (f" +{other}" if other else "")
+    if "APB" in kinds:
+        other = len({m for k, p, q, m in lst if k != "APB"})
+        return "APB" + (f" +{other}" if other else "")
+    nets = sorted({m for k, p, q, m in lst})
+    if len(nets) <= 2:
+        return ", ".join(nets)
+    return f"{len(nets)} 條訊號"
+
+
+def mermaid(mod, drawn, edges, pages, page):
+    ids = {}
+    lines = ["```mermaid", "flowchart LR"]
+    io = sorted({k for e in edges for k in e if isinstance(k, tuple) and k != LOGIC})
+    for k in io:
+        if k[0] == "IN":
+            nid = f"in{len(ids)}"
+            lines.append(f'  {nid}(["{esc(k[1])}"])')
+            ids[k] = nid
+    if any(LOGIC in e for e in edges):
+        lines.append('  logic{{"本層邏輯<br/>always / assign"}}')
+        ids[LOGIC] = "logic"
+    for n, inst in enumerate(drawn):
+        nid = f"n{n}"
+        ids[id(inst)] = nid
+        loop = [c for c in inst.ctx if c["kind"] == "for"]
+        cond = [c for c in inst.ctx if c["kind"] != "for"]
+        lab = esc(inst.name) + "<br/>" + esc(inst.mod.name) + (" ×N" if loop else "")
+        shape = (f'[["{lab}"]]' if inst.mod.insts else f'["{lab}"]')
+        lines.append(f"  {nid}{shape}")
+        if cond:
+            lines.append(f"  class {nid} cond")
+    for k in io:
+        if k[0] == "OUT":
+            nid = f"out{len(ids)}"
+            lines.append(f'  {nid}(["{esc(k[1])}"])')
+            ids[k] = nid
+    for (a, b), lst in sorted(edges.items(), key=lambda e: (str(ids.get(e[0][0])), str(ids.get(e[0][1])))):
+        if a not in ids or b not in ids:
+            continue
+        lab = label_of(lst)
+        arrow = "-->" if any(k != "sig" for k, *_ in lst) else "-.->"
+        lines.append(f'  {ids[a]} {arrow}|"{esc(lab)}"| {ids[b]}')
+    lines.append("  classDef cond stroke-dasharray: 5 5")
+    lines.append("```")
+    return lines
+
+
+def render(mod, mods, pages, docs):
+    page = pages[mod.name]
+    drawn, edges, wide, fan = connectivity(mod)
+    src = rel_src(mod)
+    nlines = mod.text.count("\n") + 1
+    out = [f"# `{mod.name}`", ""]
+    parents = []
+    for m in mods.values():
+        for inst in m.insts:
+            if inst.mod is mod and m.name in pages:
+                parents.append((m.name, inst.name))
+    head = [f"原始碼：[`{src}`]({URL}{src})（{nlines} 行）。"]
+    if parents:
+        seen = OrderedDict()
+        for pm, iname in parents:
+            seen.setdefault(pm, []).append(iname)
+        head.append("上層：" + "、".join(f"[`{pm}`]({link(page, pages[pm])})（{'、'.join('`' + x + '`' for x in xs)}）"
+                                       for pm, xs in seen.items()) + "。")
+    d = module_doc(mod.name, docs)
+    if d:
+        head.append(f"行為說明見 [{Path(d).stem}]({link(page, Path('..') / d.relative_to(ROOT / 'docs'))})。")
+    out += ["".join(head), ""]
+    if drawn:
+        out += mermaid(mod, drawn, edges, pages, page)
+        out.append("")
+    if wide:
+        items = []
+        for n, (a, cnt) in sorted(wide.items()):
+            who = a[1] if isinstance(a, tuple) else a.name
+            items.append(f"`{n}`（{who} → {cnt} 個）")
+        out += ["連到多個 instance、沒有畫出的訊號：" + "、".join(items) + "。", ""]
+    name_of = {id(i): i.name for i in drawn}
+    for a, bs in fan.items():
+        who = a[1] if isinstance(a, tuple) else name_of.get(a, "?")
+        tg = [b[1] + "（埠）" if isinstance(b, tuple) else name_of.get(b, "?") for b in bs]
+        out += [f"APB 由 `{who}` 接到 {len(tg)} 個 instance（不畫）：" + "、".join(f"`{t}`" for t in tg) + "。", ""]
+    out += ["| Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |", "|---|---|---|---|---|"]
+    for inst in mod.insts:
+        sub = f"[{inst.mod.name}]({link(page, pages[inst.mod.name])})" if inst.mod.name in pages else ""
+        note = "assertion，不畫" if is_assert(inst) else ""
+        where = ctx_text(inst.ctx)
+        if note:
+            where = (where + "；" if where else "") + note
+        out.append(f"| `{inst.name}` | `{inst.mod.name}` | {where} | [L{inst.mline}]({URL}{src}#L{inst.mline}{'' if inst.mline == inst.line else f'-L{inst.line}'}) | {sub} |")
+    out.append("")
+    if edges:
+        out += ["<details><summary>連線明細</summary>", "", "| 從 | 到 | 種類 | 訊號 |", "|---|---|---|---|"]
+        name = {id(i): i.name for i in drawn}
+        for (a, b), lst in edges.items():
+            na = a[1] if a == LOGIC else a[1] + "（輸入）" if isinstance(a, tuple) else name.get(a, "?")
+            nb = b[1] if b == LOGIC else b[1] + "（輸出）" if isinstance(b, tuple) else name.get(b, "?")
+            nets = sorted({m for k, p, q, m in lst})
+            more = f" …（共 {len(nets)}）" if len(nets) > 8 else ""
+            out.append(f"| `{na}` | `{nb}` | {label_of(lst)} | " + "、".join(f"`{x}`" for x in nets[:8]) + more + " |")
+        out += ["", "</details>", ""]
+    return "\n".join(out)
+
+
+def legend():
+    return [
+        "圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；虛線框在 generate if / else 或 `ifdef 裡；"
+        "`×N` 表示在 generate for 迴圈裡；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯；"
+        "實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連"
+        "（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。",
+        "",
+    ]
+
+
+def build(up):
+    ip = Path(up) / "fpga" / "nv_hsb_ip"
+    files = sorted(f for f in list(ip.rglob("*.sv")) + list(ip.rglob("*.v")) if "simple_tb" not in str(f))
+    mods = parse(files)
+    find_instances(mods)
+    pages = plan_pages(mods)
+    docs = {p: p.read_text() for p in (ROOT / "docs" / "modules").glob("*.md")}
+    out = {}
+    for name, page in pages.items():
+        text = render(mods[name], mods, pages, docs)
+        lines = text.split("\n")
+        if name == TOP:
+            lines = top_intro(pages) + lines[1:]
+        else:
+            lines = lines[:2] + legend() + lines[2:]
+        out[page] = "\n".join(lines).rstrip() + "\n"
+    # directory index pages
+    dirs = defaultdict(list)
+    for name, page in pages.items():
+        if len(page.parts) == 2:
+            dirs[page.parts[0]].append((name, page))
+    lib = dirs.pop("lib", [])
+    if lib:
+        rows = ["# 共用元件", "",
+                "`lib_axis/`、`lib_apb/`、`misc/` 底下、本身還有子 instance 的元件，以及被兩個以上頂層模組用到的模組"
+                "（例如 `roce_icrc`）。只有葉節點的元件不另外建頁。", "",
+                "| Module | 原始碼 |", "|---|---|"]
+        for name, page in lib:
+            rows.append(f"| [`{name}`]({page.name}) | [`{rel_src(mods[name])}`]({URL}{rel_src(mods[name])}) |")
+        out[Path("lib/README.md")] = "\n".join(rows) + "\n"
+    for d, items in dirs.items():
+        readme = Path(d) / "README.md"
+        if readme in out and len(items) > 1:
+            sub = [n for n, p in items if p.name != "README.md"]
+            out[readme] = out[readme].rstrip() + "\n\n## 本目錄的其他頁面\n\n" + \
+                "\n".join(f"- [`{n}`]({n}.md)" for n in sub) + "\n"
+    n_inst = sum(len(m.insts) for m in mods.values())
+    return out, len(mods), n_inst, len(pages)
+
+
+def top_intro(pages):
+    dirs = [n for n, p in pages.items() if p.name == "README.md" and len(p.parts) == 2]
+    return [
+        f"# Block view：`{TOP}`（instance 層級）",
+        "",
+        "這個目錄依 RTL 的 instance 名稱畫出每一層的方塊圖，由 [`tools/gen_blocks.py`](../../tools/gen_blocks.py) "
+        "從固定 commit 的原始碼產生，請勿手動修改。本頁是最上層的 top view；`HOLOLINK_top` 底下每個還有子 instance "
+        "的模組各有一個目錄，往下每一層的模組各一頁，共用元件放在 [lib](lib/README.md)。",
+        "",
+        "目錄：" + "、".join(f"[{d}]({d}/README.md)" for d in dirs) + "、[lib](lib/README.md)。",
+        "",
+    ] + legend() + [
+        "Bridge 模式（`BRIDGE_IF_INST`）、測試資料產生器（`SIF_RX_DATA_GEN`）等由 `ifdef 選擇的 instance 都畫在圖上，"
+        "以虛線框表示；實際合成哪些由板級的 `HOLOLINK_def.svh` 決定（見 [boards](../boards.md)）。",
+        "",
+    ]
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("-")]
+    if not args:
+        print(__doc__)
+        return 2
+    out, n_mod, n_inst, n_pages = build(args[0])
+    write = "--write" in sys.argv
+    stale = []
+    current = {p.relative_to(OUT) for p in OUT.rglob("*.md")} if OUT.exists() else set()
+    for page, text in out.items():
+        f = OUT / page
+        if not f.exists() or f.read_text() != text:
+            stale.append(str(page))
+            if write:
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(text)
+    extra = sorted(current - set(out))
+    for p in extra:
+        stale.append(f"{p} (no longer generated)")
+        if write:
+            (OUT / p).unlink()
+    print(f"modules parsed: {n_mod}; instances: {n_inst}; pages: {len(out)} "
+          f"({n_pages} module pages); {'rewritten' if write else 'out of date'}: {len(stale)}")
+    for s in stale[:20]:
+        print("  " + s)
+    return 1 if stale and not write else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
