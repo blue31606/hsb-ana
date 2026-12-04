@@ -38,6 +38,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scan_ports import balanced, split_top, strip  # noqa: E402
+from blocks_notes import NOTES  # noqa: E402
 
 SHA = "41cecaa81ab906a55e7ec22e5e6989f7e602a4c8"
 URL = f"https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/{SHA}/"
@@ -510,28 +511,101 @@ def label_of(lst):
     return f"{len(nets)} 條訊號"
 
 
-def mermaid(mod, drawn, edges, pages, page):
+def loop_bound(cond):
+    m = re.search(r"<=?\s*(.+)$", cond)
+    return m.group(1).strip() if m else cond
+
+
+def ctx_title(c, note, names):
+    modes = note.get("modes", {})
+    for k in [c["label"]] + names:
+        if k and k in modes:
+            return modes[k]
+    if c["kind"] == "for":
+        return (f"{c['label']} " if c["label"] else "") + f"× {loop_bound(c['cond'])}"
+    if c["kind"] == "if":
+        return f"if {c['cond']}"
+    if c["kind"] == "else":
+        return f"else {c['label']}".strip()
+    return ("ifndef " + c["label"][1:]) if c["label"].startswith("!") else "ifdef " + c["label"]
+
+
+def split_logic(edges, note):
+    """Route the parent-logic end of each edge to a named logic block of the notes."""
+    blocks = note.get("logic", [])
+    default = note.get("default", "本層邏輯")
+
+    def block(net):
+        for b in blocks:
+            if b.get("nets") and re.search(b["nets"], net):
+                return ("LOGIC", b["id"])
+        return LOGIC
+    out = defaultdict(list)
+    for (a, b), lst in edges.items():
+        for item in lst:
+            a2 = block(item[3]) if a == LOGIC else a
+            b2 = block(item[3]) if b == LOGIC else b
+            if a2 != b2:
+                out[(a2, b2)].append(item)
+    labels = {("LOGIC", b["id"]): b for b in blocks}
+    labels[LOGIC] = {"id": "logic", "label": default}
+    return out, labels
+
+
+def mermaid(mod, drawn, edges, note, labels):
     ids = {}
     lines = ["```mermaid", "flowchart LR"]
-    io = sorted({k for e in edges for k in e if isinstance(k, tuple) and k != LOGIC})
+    io = sorted({k for e in edges for k in e if isinstance(k, tuple) and k[0] in ("IN", "OUT")})
     for k in io:
         if k[0] == "IN":
             nid = f"in{len(ids)}"
             lines.append(f'  {nid}(["{esc(k[1])}"])')
             ids[k] = nid
-    if any(LOGIC in e for e in edges):
-        lines.append('  logic{{"本層邏輯<br/>always / assign"}}')
-        ids[LOGIC] = "logic"
+    # every node with its subgraph path
+    items = []                       # (path, node id, definition)
+    used_logic = [k for k in labels if any(k in e for e in edges) or
+                  any(l[0] == labels[k]["id"] or l[1] == labels[k]["id"] for l in note.get("links", []))]
+    for k in used_logic:
+        b = labels[k]
+        nid = "lg_" + b["id"]
+        ids[k] = nid
+        path = (("note", b["group"]),) if b.get("group") else ()
+        items.append((path, nid, f'{nid}{{{{"{b["label"]}"}}}}'))
     for n, inst in enumerate(drawn):
         nid = f"n{n}"
         ids[id(inst)] = nid
-        loop = [c for c in inst.ctx if c["kind"] == "for"]
-        cond = [c for c in inst.ctx if c["kind"] != "for"]
-        lab = esc(inst.name) + "<br/>" + esc(inst.mod.name) + (" ×N" if loop else "")
+        lab = esc(inst.name) + "<br/>" + esc(inst.mod.name)
         shape = (f'[["{lab}"]]' if inst.mod.insts else f'["{lab}"]')
-        lines.append(f"  {nid}{shape}")
-        if cond:
-            lines.append(f"  class {nid} cond")
+        path = tuple((c["kind"], c["label"], c.get("cond", "")) for c in inst.ctx)
+        items.append((path, nid, nid + shape))
+    # titles: from the notes (by block label or by an instance inside), else from the code
+    titles = {}
+    for inst in drawn:
+        for d in range(len(inst.ctx)):
+            pk = tuple((c["kind"], c["label"], c.get("cond", "")) for c in inst.ctx[:d + 1])
+            if pk not in titles:
+                inside = [i.name for i in drawn
+                          if tuple((c["kind"], c["label"], c.get("cond", "")) for c in i.ctx[:d + 1]) == pk]
+                titles[pk] = ctx_title(inst.ctx[d], note, inside)
+    sg = [0]
+
+    def emit(prefix, depth):
+        here = [it for it in items if it[0] == prefix]
+        for _, nid, d in here:
+            lines.append("  " * depth + d)
+        subs = []
+        for path, _, _ in items:
+            if len(path) > len(prefix) and path[:len(prefix)] == prefix:
+                nxt = path[:len(prefix) + 1]
+                if nxt not in subs:
+                    subs.append(nxt)
+        for nxt in subs:
+            t = nxt[-1][1] if nxt[-1][0] == "note" else titles.get(nxt, "")
+            lines.append("  " * depth + f'subgraph sg{sg[0]}["{esc(t)}"]')
+            sg[0] += 1
+            emit(nxt, depth + 1)
+            lines.append("  " * depth + "end")
+    emit((), 1)
     for k in io:
         if k[0] == "OUT":
             nid = f"out{len(ids)}"
@@ -543,7 +617,12 @@ def mermaid(mod, drawn, edges, pages, page):
         lab = label_of(lst)
         arrow = "-->" if any(k != "sig" for k, *_ in lst) else "-.->"
         lines.append(f'  {ids[a]} {arrow}|"{esc(lab)}"| {ids[b]}')
-    lines.append("  classDef cond stroke-dasharray: 5 5")
+    by_name = {i.name: ids[id(i)] for i in drawn}
+    for x, y, lab, *arrow in note.get("links", []):
+        ex = ids.get(("LOGIC", x)) or by_name.get(x)
+        ey = ids.get(("LOGIC", y)) or by_name.get(y)
+        if ex and ey:
+            lines.append(f'  {ex} {arrow[0] if arrow else "-->"}|"{esc(lab)}"| {ey}')
     lines.append("```")
     return lines
 
@@ -551,6 +630,8 @@ def mermaid(mod, drawn, edges, pages, page):
 def render(mod, mods, pages, docs):
     page = pages[mod.name]
     drawn, edges, wide, fan = connectivity(mod)
+    note = NOTES.get(mod.name, {})
+    edges, labels = split_logic(edges, note)
     src = rel_src(mod)
     nlines = mod.text.count("\n") + 1
     out = [f"# `{mod.name}`", ""]
@@ -570,8 +651,10 @@ def render(mod, mods, pages, docs):
     if d:
         head.append(f"行為說明見 [{Path(d).stem}]({link(page, Path('..') / d.relative_to(ROOT / 'docs'))})。")
     out += ["".join(head), ""]
+    if note.get("intro"):
+        out += [note["intro"], ""]
     if drawn:
-        out += mermaid(mod, drawn, edges, pages, page)
+        out += mermaid(mod, drawn, edges, note, labels)
         out.append("")
     if wide:
         items = []
@@ -597,8 +680,11 @@ def render(mod, mods, pages, docs):
         out += ["<details><summary>連線明細</summary>", "", "| 從 | 到 | 種類 | 訊號 |", "|---|---|---|---|"]
         name = {id(i): i.name for i in drawn}
         for (a, b), lst in edges.items():
-            na = a[1] if a == LOGIC else a[1] + "（輸入）" if isinstance(a, tuple) else name.get(a, "?")
-            nb = b[1] if b == LOGIC else b[1] + "（輸出）" if isinstance(b, tuple) else name.get(b, "?")
+            def nm(x, io):
+                if isinstance(x, tuple) and x[0] == "LOGIC":
+                    return labels[x]["label"].split("<br/>")[0]
+                return x[1] + io if isinstance(x, tuple) else name.get(x, "?")
+            na, nb = nm(a, "（輸入）"), nm(b, "（輸出）")
             nets = sorted({m for k, p, q, m in lst})
             more = f" …（共 {len(nets)}）" if len(nets) > 8 else ""
             out.append(f"| `{na}` | `{nb}` | {label_of(lst)} | " + "、".join(f"`{x}`" for x in nets[:8]) + more + " |")
@@ -606,10 +692,13 @@ def render(mod, mods, pages, docs):
     return "\n".join(out)
 
 
-def legend():
+def legend(page):
+    tools = "/".join([".."] * (len(page.parent.parts) + 2)) + "/tools/blocks_notes.py"
     return [
-        "圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；虛線框在 generate if / else 或 `ifdef 裡；"
-        "`×N` 表示在 generate for 迴圈裡；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯；"
+        "圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else "
+        "或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；"
+        "六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 "
+        f"[`tools/blocks_notes.py`]({tools}) 的人工註解；"
         "實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連"
         "（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。",
         "",
@@ -630,7 +719,7 @@ def build(up):
         if name == TOP:
             lines = top_intro(pages) + lines[1:]
         else:
-            lines = lines[:2] + legend() + lines[2:]
+            lines = lines[:2] + legend(page) + lines[2:]
         out[page] = "\n".join(lines).rstrip() + "\n"
     # directory index pages
     dirs = defaultdict(list)
@@ -667,7 +756,7 @@ def top_intro(pages):
         "",
         "目錄：" + "、".join(f"[{d}]({d}/README.md)" for d in dirs) + "、[lib](lib/README.md)。",
         "",
-    ] + legend() + [
+    ] + legend(Path("README.md")) + [
         "Bridge 模式（`BRIDGE_IF_INST`）、測試資料產生器（`SIF_RX_DATA_GEN`）等由 `ifdef 選擇的 instance 都畫在圖上，"
         "以虛線框表示；實際合成哪些由板級的 `HOLOLINK_def.svh` 決定（見 [boards](../boards.md)）。",
         "",

@@ -1,6 +1,6 @@
 # `arp_ping_pkt_proc`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；虛線框在 generate if / else 或 `ifdef 裡；`×N` 表示在 generate for 迴圈裡；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv)（280 行）。上層：[`rx_ls_parser`](README.md)（`u_arp_ping_pkt_proc`）。行為說明見 [rx_ls_parser](../../modules/rx_ls_parser.md)。
 
@@ -11,7 +11,7 @@ flowchart LR
   in2(["i_lpb_axis_*"])
   in3(["i_ping_axis_*"])
   in4(["其他"])
-  logic{{"本層邏輯<br/>always / assign"}}
+  lg_logic{{"本層邏輯"}}
   n0["u_axis_in_reg<br/>axis_reg"]
   n1["axis_to_ciaddr<br/>axis_to_vec"]
   n2["hdr_to_axis<br/>vec_to_axis"]
@@ -21,18 +21,17 @@ flowchart LR
   in1 -->|"axis"| n0
   in2 -->|"axis"| n0
   in3 -->|"axis"| n0
-  in4 -.->|"i_dev_mac_addr"| logic
-  n0 -->|"axis"| logic
+  in4 -.->|"i_dev_mac_addr"| lg_logic
+  n0 -->|"axis"| lg_logic
   n0 -->|"axis +1"| n1
   n0 -.->|"hdr_out_array"| n2
   n0 -->|"axis"| n3
   n1 -.->|"hdr_out_array, hdr_valid"| n2
-  n2 -->|"axis"| logic
+  n2 -->|"axis"| lg_logic
   n2 -.->|"hdr_done"| n1
   n2 -->|"axis"| n3
   n3 -.->|"hdr_done"| n1
   n3 -->|"axis"| out10
-  classDef cond stroke-dasharray: 5 5
 ```
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |

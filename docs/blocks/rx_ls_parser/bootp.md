@@ -1,6 +1,6 @@
 # `bootp`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；虛線框在 generate if / else 或 `ifdef 裡；`×N` 表示在 generate for 迴圈裡；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/bootp/bootp.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv)（482 行）。上層：[`rx_ls_parser`](README.md)（`u_bootp`）。行為說明見 [rx_ls_parser](../../modules/rx_ls_parser.md)。
 
@@ -8,7 +8,7 @@
 flowchart LR
   in0(["i_axis_*"])
   in1(["其他"])
-  logic{{"本層邏輯<br/>always / assign"}}
+  lg_logic{{"本層邏輯"}}
   n0["u_ctrl_cdc_apb<br/>reg_cdc"]
   n1["bootp_to_axis<br/>vec_to_axis"]
   n2["u_hsb_stat_sync<br/>data_sync"]
@@ -16,25 +16,24 @@ flowchart LR
   n4["axis_to_ciaddr<br/>axis_to_vec"]
   out8(["o_axis_*"])
   out9(["其他"])
-  in0 -->|"axis"| logic
+  in0 -->|"axis"| lg_logic
   in0 -->|"axis"| n4
-  in1 -.->|"5 條訊號"| logic
+  in1 -.->|"5 條訊號"| lg_logic
   in1 -.->|"i_pps, i_ptp"| n0
   in1 -.->|"i_hsb_stat"| n2
   in1 -.->|"bootp_vend_data"| n3
-  logic -->|"axis +1"| n1
-  logic -->|"axis"| out8
-  logic -.->|"6 條訊號"| out9
-  n0 -.->|"ptp_sync_vld"| logic
+  lg_logic -->|"axis +1"| n1
+  lg_logic -->|"axis"| out8
+  lg_logic -.->|"6 條訊號"| out9
+  n0 -.->|"ptp_sync_vld"| lg_logic
   n0 -.->|"bootp_vend_data"| n3
-  n1 -->|"axis"| logic
+  n1 -->|"axis"| lg_logic
   n1 -->|"axis"| n3
   n1 -->|"axis"| out8
   n2 -.->|"bootp_vend_data"| n3
-  n3 -->|"axis"| logic
+  n3 -->|"axis"| lg_logic
   n3 -->|"axis"| out8
-  n4 -.->|"bootp_hdr, bootp_hdr_valid"| logic
-  classDef cond stroke-dasharray: 5 5
+  n4 -.->|"bootp_hdr, bootp_hdr_valid"| lg_logic
 ```
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |

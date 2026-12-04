@@ -1,35 +1,39 @@
 # `axis_arb`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；虛線框在 generate if / else 或 `ifdef 裡；`×N` 表示在 generate for 迴圈裡；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_arb.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv)（169 行）。上層：[`eth_pkt`](../eth_pkt/README.md)（`u_data_cmd_arb`）、[`rx_ls_parser`](../rx_ls_parser/README.md)（`u_inp_axis_arb`、`u_out_axis_arb`）。行為說明見 [lib](../../modules/lib.md)。
 
 ```mermaid
 flowchart LR
   in0(["i_axis_*"])
-  logic{{"本層邏輯<br/>always / assign"}}
-  n0["u_in_axis_reg<br/>axis_reg ×N"]
-  class n0 cond
-  n1["axis_arb<br/>rrarb"]
-  class n1 cond
-  n2["axis_arb<br/>priority_arb"]
-  class n2 cond
+  lg_logic{{"本層邏輯"}}
   n3["u_in_axis_reg<br/>axis_reg"]
+  subgraph sg0["× N_INPT"]
+    subgraph sg1["if REG[i]"]
+      n0["u_in_axis_reg<br/>axis_reg"]
+    end
+  end
+  subgraph sg2["if ARB_TYPE == #quot; #quot;"]
+    n1["axis_arb<br/>rrarb"]
+  end
+  subgraph sg3["else"]
+    n2["axis_arb<br/>priority_arb"]
+  end
   out6(["o_axis_*"])
   out7(["其他"])
   in0 -->|"axis"| n0
   in0 -->|"axis"| n1
   in0 -->|"axis"| n2
   in0 -->|"axis"| n3
-  logic -.->|"pkt_active"| n1
-  logic -.->|"pkt_active"| n2
+  lg_logic -.->|"pkt_active"| n1
+  lg_logic -.->|"pkt_active"| n2
   n0 -->|"axis"| n1
   n0 -->|"axis"| n2
   n0 -->|"axis"| n3
   n1 -.->|"gnt_idx"| n3
   n3 -->|"axis"| out6
   n3 -->|"axis"| out7
-  classDef cond stroke-dasharray: 5 5
 ```
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |

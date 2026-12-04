@@ -4,7 +4,7 @@
 
 目錄：[reset_gen](reset_gen/README.md)、[rx_parser](rx_parser/README.md)、[rx_ls_parser](rx_ls_parser/README.md)、[sys_init](sys_init/README.md)、[ptp_top](ptp_top/README.md)、[glb_ctrl_top](glb_ctrl_top/README.md)、[eth_pkt](eth_pkt/README.md)、[spi_ctrl_fsm](spi_ctrl_fsm/README.md)、[i2c_ctrl_fsm](i2c_ctrl_fsm/README.md)、[uart_ctrl_fsm](uart_ctrl_fsm/README.md)、[routing_table](routing_table/README.md)、[bridge_pkt_proc](bridge_pkt_proc/README.md)、[data_gen](data_gen/README.md)、[packetizer_top](packetizer_top/README.md)、[dp_pkt_top](dp_pkt_top/README.md)、[sensor_tx_pkt_proc](sensor_tx_pkt_proc/README.md)、[tx_stream_buffer](tx_stream_buffer/README.md)、[pause_gen](pause_gen/README.md)、[lib](lib/README.md)。
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；虛線框在 generate if / else 或 `ifdef 裡；`×N` 表示在 generate for 迴圈裡；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 Bridge 模式（`BRIDGE_IF_INST`）、測試資料產生器（`SIF_RX_DATA_GEN`）等由 `ifdef 選擇的 instance 都畫在圖上，以虛線框表示；實際合成哪些由板級的 `HOLOLINK_def.svh` 決定（見 [boards](../boards.md)）。
 
@@ -16,67 +16,88 @@ flowchart LR
   in0(["i_hif_axis_*"])
   in1(["i_sif_axis_*"])
   in2(["其他"])
-  logic{{"本層邏輯<br/>always / assign"}}
+  lg_logic{{"頂層 glue<br/>init_done 閘控・MAC 位址・pause 合併"}}
   n0[["u_rst_gen<br/>reset_gen"]]
-  n1[["rx_parser<br/>rx_parser ×N"]]
   n2[["u_rx_ls_parser<br/>rx_ls_parser"]]
-  n3[["u_sys_init<br/>sys_init"]]
-  class n3 cond
   n4["u_init_done_sync<br/>data_sync"]
   n5[["u_apb_intc<br/>apb_intc_top"]]
-  n6[["u_ptp_top<br/>ptp_top"]]
-  class n6 cond
   n7[["u_glb_ctrl<br/>glb_ctrl_top"]]
-  n8["u_eeprom_info<br/>eeprom_info"]
-  class n8 cond
   n9["u_eeprom_ip_addr_vld_sync<br/>data_sync"]
-  n10[["u_eth_pkt<br/>eth_pkt ×N"]]
   n11[["u_ptp_hif_cdc<br/>streaming_cdc"]]
   n12[["u_ptp_apb_cdc<br/>streaming_cdc"]]
-  n13[["spi_ctrl_inst<br/>spi_ctrl_fsm"]]
-  class n13 cond
-  n14[["i2c_ctrl_inst<br/>i2c_ctrl_fsm"]]
-  class n14 cond
-  n15[["uart_ctrl_inst<br/>uart_ctrl_fsm"]]
-  class n15 cond
-  n16[["u_axis_sif_rx_buffer<br/>axis_buffer ×N"]]
-  class n16 cond
-  n17[["u_routing_table<br/>routing_table"]]
-  class n17 cond
-  n18[["u_bridge_pkt_proc<br/>bridge_pkt_proc"]]
-  class n18 cond
-  n19[["u_sen_rx_data_gen<br/>data_gen ×N"]]
-  class n19 cond
-  n20[["packetizer_top_inst<br/>packetizer_top ×N"]]
-  class n20 cond
-  n21[["u_dp_pkt_top<br/>dp_pkt_top"]]
-  class n21 cond
-  n22[["u_sensor_tx_pkt_proc<br/>sensor_tx_pkt_proc"]]
-  class n22 cond
-  n23[["u_tx_stream_buffer<br/>tx_stream_buffer ×N"]]
-  class n23 cond
-  n24[["u_pause_gen<br/>pause_gen ×N"]]
-  class n24 cond
+  subgraph sg0["gen_rx_parser × HOST_IF_INST"]
+    n1[["rx_parser<br/>rx_parser"]]
+  end
+  subgraph sg1["ifdef N_INIT_REG"]
+    n3[["u_sys_init<br/>sys_init"]]
+  end
+  subgraph sg2["ifndef EXT_PTP"]
+    n6[["u_ptp_top<br/>ptp_top"]]
+  end
+  subgraph sg3["ifdef ENUM_EEPROM"]
+    n8["u_eeprom_info<br/>eeprom_info"]
+  end
+  subgraph sg4["gen_eth_pkt × HOST_IF_INST"]
+    n10[["u_eth_pkt<br/>eth_pkt"]]
+  end
+  subgraph sg5["ifdef SPI_INST"]
+    n13[["spi_ctrl_inst<br/>spi_ctrl_fsm"]]
+  end
+  subgraph sg6["ifdef I2C_INST"]
+    n14[["i2c_ctrl_inst<br/>i2c_ctrl_fsm"]]
+  end
+  subgraph sg7["ifdef UART_INST"]
+    n15[["uart_ctrl_inst<br/>uart_ctrl_fsm"]]
+  end
+  subgraph sg8["ifdef BRIDGE_IF_INST"]
+    n17[["u_routing_table<br/>routing_table"]]
+    n18[["u_bridge_pkt_proc<br/>bridge_pkt_proc"]]
+    subgraph sg9["gen_sif_buffer × BRIDGE_IF_INST"]
+      n16[["u_axis_sif_rx_buffer<br/>axis_buffer"]]
+    end
+  end
+  subgraph sg10["ifndef BRIDGE_IF_INST"]
+    subgraph sg11["ifdef SENSOR_RX_IF_INST"]
+      n21[["u_dp_pkt_top<br/>dp_pkt_top"]]
+      subgraph sg12["ifdef SIF_RX_DATA_GEN"]
+        subgraph sg13["gen_data_gen_inst × SENSOR_RX_IF_INST"]
+          n19[["u_sen_rx_data_gen<br/>data_gen"]]
+        end
+      end
+      subgraph sg14["gen_pack_inst × SENSOR_RX_IF_INST"]
+        n20[["packetizer_top_inst<br/>packetizer_top"]]
+      end
+    end
+    subgraph sg15["ifdef SENSOR_TX_IF_INST"]
+      n22[["u_sensor_tx_pkt_proc<br/>sensor_tx_pkt_proc"]]
+      subgraph sg16["gen_stx_buf × SENSOR_TX_IF_INST"]
+        n23[["u_tx_stream_buffer<br/>tx_stream_buffer"]]
+      end
+      subgraph sg17["gen_pause × HOST_IF_INST"]
+        n24[["u_pause_gen<br/>pause_gen"]]
+      end
+    end
+  end
   out29(["o_hif_axis_*"])
   out30(["o_sif_axis_*"])
   out31(["其他"])
   in0 -->|"axis"| n1
   in1 -->|"axis"| n16
   in1 -->|"axis"| n20
-  in2 -.->|"3 條訊號"| logic
+  in2 -.->|"3 條訊號"| lg_logic
   in2 -.->|"spi_sdio_i"| n13
   in2 -.->|"i2c_scl_i, i2c_sda_i"| n14
   in2 -.->|"i_uart_cts, i_uart_rx"| n15
   in2 -.->|"enum_data, event_vec"| n2
   in2 -.->|"3 條訊號"| n5
   in2 -.->|"i_gpio"| n7
-  logic -.->|"dev_mac_addr"| n1
-  logic -.->|"dev_mac_addr"| n2
-  logic -.->|"dev_mac_addr"| n21
-  logic -.->|"dev_mac_addr, host_pause_req"| n24
-  logic -.->|"init_done"| n4
-  logic -.->|"dev_mac_addr"| n6
-  logic -.->|"i_ptp_sec, o_init_done"| out31
+  lg_logic -.->|"dev_mac_addr"| n1
+  lg_logic -.->|"dev_mac_addr"| n2
+  lg_logic -.->|"dev_mac_addr"| n21
+  lg_logic -.->|"dev_mac_addr, host_pause_req"| n24
+  lg_logic -.->|"init_done"| n4
+  lg_logic -.->|"dev_mac_addr"| n6
+  lg_logic -.->|"i_ptp_sec, o_init_done"| out31
   n1 -->|"axis"| n10
   n1 -->|"axis +2"| n18
   n1 -->|"axis"| n2
@@ -86,10 +107,10 @@ flowchart LR
   n10 -.->|"pkt_inc"| n2
   n10 -.->|"ptp_val"| n6
   n10 -->|"axis"| out29
-  n11 -.->|"ptp_sync_hif_valid"| logic
+  n11 -.->|"ptp_sync_hif_valid"| lg_logic
   n11 -.->|"ptp_nano_sec_sync_hif, ptp_sec_sync_hif"| n2
   n11 -.->|"ptp_nano_sec_sync_hif, ptp_sec_sync_hif"| n21
-  n12 -.->|"3 條訊號"| logic
+  n12 -.->|"3 條訊號"| lg_logic
   n13 -.->|"event_vec"| n2
   n13 -.->|"4 條訊號"| out31
   n14 -.->|"event_vec"| n2
@@ -110,7 +131,7 @@ flowchart LR
   n20 -->|"axis +1"| n21
   n21 -->|"axis"| n10
   n22 -->|"axis"| n23
-  n23 -.->|"tx_pause_req"| logic
+  n23 -.->|"tx_pause_req"| lg_logic
   n23 -.->|"stx_is_ready"| n1
   n23 -.->|"tx_pause_quanta"| n24
   n23 -->|"axis"| out30
@@ -118,19 +139,18 @@ flowchart LR
   n3 -->|"APB"| n5
   n3 -.->|"sys_init_done"| n8
   n5 -.->|"5 條訊號"| out31
-  n6 -->|"axis +1"| logic
+  n6 -->|"axis +1"| lg_logic
   n6 -->|"axis"| n10
   n6 -.->|"ptp_nano_sec, ptp_sec"| n11
   n6 -.->|"ptp_nano_sec, ptp_sec"| n12
   n6 -.->|"4 條訊號"| n2
   n6 -.->|"o_ptp_nanosec, o_ptp_sec"| out31
-  n7 -.->|"hsb_ctrl"| logic
+  n7 -.->|"hsb_ctrl"| lg_logic
   n7 -.->|"o_gpio, o_gpio_dir"| out31
-  n8 -.->|"3 條訊號"| logic
+  n8 -.->|"3 條訊號"| lg_logic
   n8 -.->|"eeprom_base_ip_addr, enum_data"| n2
   n8 -->|"APB"| n5
   n8 -.->|"eeprom_ip_addr_vld"| n9
-  classDef cond stroke-dasharray: 5 5
 ```
 
 連到多個 instance、沒有畫出的訊號：`tx_axis_tready`（u_eth_pkt → 6 個）。
@@ -184,10 +204,10 @@ APB 由 `u_apb_intc` 接到 13 個 instance（不畫）：`u_rx_ls_parser`、`u_
 | `u_rx_ls_parser` | `u_dp_pkt_top` | dev_ip_addr | `dev_ip_addr` |
 | `u_dp_pkt_top` | `u_eth_pkt` | axis | `tx_axis_tdata`、`tx_axis_tkeep`、`tx_axis_tlast`、`tx_axis_tuser`、`tx_axis_tvalid` |
 | `u_eeprom_info` | `u_rx_ls_parser` | eeprom_base_ip_addr, enum_data | `eeprom_base_ip_addr`、`enum_data` |
-| `u_eeprom_info` | `本層邏輯` | 3 條訊號 | `eeprom_crc_err`、`eeprom_dval`、`eeprom_mac_addr` |
+| `u_eeprom_info` | `頂層 glue` | 3 條訊號 | `eeprom_crc_err`、`eeprom_dval`、`eeprom_mac_addr` |
 | `u_eeprom_info` | `u_eeprom_ip_addr_vld_sync` | eeprom_ip_addr_vld | `eeprom_ip_addr_vld` |
-| `其他（輸入）` | `本層邏輯` | 3 條訊號 | `endif`、`i_enum_vld`、`i_mac_addr` |
-| `u_glb_ctrl` | `本層邏輯` | hsb_ctrl | `hsb_ctrl` |
+| `其他（輸入）` | `頂層 glue` | 3 條訊號 | `endif`、`i_enum_vld`、`i_mac_addr` |
+| `u_glb_ctrl` | `頂層 glue` | hsb_ctrl | `hsb_ctrl` |
 | `i2c_ctrl_inst` | `其他（輸出）` | o_i2c_scl_en, o_i2c_sda_en | `o_i2c_scl_en`、`o_i2c_sda_en` |
 | `i2c_ctrl_inst` | `u_rx_ls_parser` | event_vec | `event_vec` |
 | `其他（輸入）` | `u_apb_intc` | 3 條訊號 | `apb_prdata`、`apb_pready`、`apb_pserr` |
@@ -212,15 +232,15 @@ APB 由 `u_apb_intc` 接到 13 個 instance（不畫）：`u_rx_ls_parser`、`u_
 | `u_eth_pkt` | `u_rx_ls_parser` | pkt_inc | `pkt_inc` |
 | `packetizer_top_inst` | `u_dp_pkt_top` | axis +1 | `pkt_rx_axis_tdata`、`pkt_rx_axis_tkeep`、`pkt_rx_axis_tlast`、`pkt_rx_axis_tuser`、`pkt_rx_axis_tvalid`、`sif_sof` |
 | `u_ptp_top` | `u_rx_ls_parser` | 4 條訊號 | `hsb_stat`、`pps`、`ptp_nano_sec`、`ptp_sec` |
-| `u_ptp_top` | `本層邏輯` | axis +1 | `ptp_frac_nano_sec`、`ptp_tx_axis_tvalid` |
+| `u_ptp_top` | `頂層 glue` | axis +1 | `ptp_frac_nano_sec`、`ptp_tx_axis_tvalid` |
 | `u_ptp_top` | `其他（輸出）` | o_ptp_nanosec, o_ptp_sec | `o_ptp_nanosec`、`o_ptp_sec` |
 | `u_ptp_top` | `u_ptp_hif_cdc` | ptp_nano_sec, ptp_sec | `ptp_nano_sec`、`ptp_sec` |
 | `u_ptp_top` | `u_ptp_apb_cdc` | ptp_nano_sec, ptp_sec | `ptp_nano_sec`、`ptp_sec` |
-| `u_ptp_apb_cdc` | `本層邏輯` | 3 條訊號 | `ptp_nano_sec_sync_apb`、`ptp_sec_sync_apb`、`ptp_sync_apb_valid` |
+| `u_ptp_apb_cdc` | `頂層 glue` | 3 條訊號 | `ptp_nano_sec_sync_apb`、`ptp_sec_sync_apb`、`ptp_sync_apb_valid` |
 | `u_ptp_hif_cdc` | `u_rx_ls_parser` | ptp_nano_sec_sync_hif, ptp_sec_sync_hif | `ptp_nano_sec_sync_hif`、`ptp_sec_sync_hif` |
 | `u_ptp_hif_cdc` | `u_dp_pkt_top` | ptp_nano_sec_sync_hif, ptp_sec_sync_hif | `ptp_nano_sec_sync_hif`、`ptp_sec_sync_hif` |
 | `rx_parser` | `u_ptp_top` | axis | `ptp_rx_axis_tdata`、`ptp_rx_axis_tkeep`、`ptp_rx_axis_tlast`、`ptp_rx_axis_tuser`、`ptp_rx_axis_tvalid` |
-| `u_ptp_hif_cdc` | `本層邏輯` | ptp_sync_hif_valid | `ptp_sync_hif_valid` |
+| `u_ptp_hif_cdc` | `頂層 glue` | ptp_sync_hif_valid | `ptp_sync_hif_valid` |
 | `u_ptp_top` | `u_eth_pkt` | axis | `tx_axis_tdata`、`tx_axis_tkeep`、`tx_axis_tlast`、`tx_axis_tuser` |
 | `u_eth_pkt` | `u_ptp_top` | ptp_val | `ptp_val` |
 | `u_bridge_pkt_proc` | `u_routing_table` | rt_mac_addr, rt_mac_req | `rt_mac_addr`、`rt_mac_req` |
@@ -234,14 +254,14 @@ APB 由 `u_apb_intc` 接到 13 個 instance（不畫）：`u_rx_ls_parser`、`u_
 | `u_sys_init` | `u_eeprom_info` | sys_init_done | `sys_init_done` |
 | `u_tx_stream_buffer` | `o_sif_axis_*（輸出）` | axis | `o_sif_axis_tdata`、`o_sif_axis_tkeep`、`o_sif_axis_tlast`、`o_sif_axis_tuser`、`o_sif_axis_tvalid` |
 | `u_tx_stream_buffer` | `u_pause_gen` | tx_pause_quanta | `tx_pause_quanta` |
-| `u_tx_stream_buffer` | `本層邏輯` | tx_pause_req | `tx_pause_req` |
+| `u_tx_stream_buffer` | `頂層 glue` | tx_pause_req | `tx_pause_req` |
 | `uart_ctrl_inst` | `u_rx_ls_parser` | event_vec | `event_vec` |
-| `本層邏輯` | `rx_parser` | dev_mac_addr | `dev_mac_addr` |
-| `本層邏輯` | `u_rx_ls_parser` | dev_mac_addr | `dev_mac_addr` |
-| `本層邏輯` | `u_ptp_top` | dev_mac_addr | `dev_mac_addr` |
-| `本層邏輯` | `u_dp_pkt_top` | dev_mac_addr | `dev_mac_addr` |
-| `本層邏輯` | `u_pause_gen` | dev_mac_addr, host_pause_req | `dev_mac_addr`、`host_pause_req` |
-| `本層邏輯` | `其他（輸出）` | i_ptp_sec, o_init_done | `i_ptp_sec`、`o_init_done` |
-| `本層邏輯` | `u_init_done_sync` | init_done | `init_done` |
+| `頂層 glue` | `rx_parser` | dev_mac_addr | `dev_mac_addr` |
+| `頂層 glue` | `u_rx_ls_parser` | dev_mac_addr | `dev_mac_addr` |
+| `頂層 glue` | `u_ptp_top` | dev_mac_addr | `dev_mac_addr` |
+| `頂層 glue` | `u_dp_pkt_top` | dev_mac_addr | `dev_mac_addr` |
+| `頂層 glue` | `u_pause_gen` | dev_mac_addr, host_pause_req | `dev_mac_addr`、`host_pause_req` |
+| `頂層 glue` | `其他（輸出）` | i_ptp_sec, o_init_done | `i_ptp_sec`、`o_init_done` |
+| `頂層 glue` | `u_init_done_sync` | init_done | `init_done` |
 
 </details>

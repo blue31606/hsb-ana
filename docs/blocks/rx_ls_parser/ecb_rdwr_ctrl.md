@@ -1,6 +1,6 @@
 # `ecb_rdwr_ctrl`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；虛線框在 generate if / else 或 `ifdef 裡；`×N` 表示在 generate for 迴圈裡；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv)（777 行）。上層：[`rx_ls_parser`](README.md)（`ecb_rdwr_ctrl_inst`）。行為說明見 [rx_ls_parser](../../modules/rx_ls_parser.md)。
 
@@ -8,7 +8,7 @@
 flowchart LR
   in0(["APB"])
   in1(["i_axis_*"])
-  logic{{"本層邏輯<br/>always / assign"}}
+  lg_logic{{"本層邏輯"}}
   n0[["u_reg_map<br/>s_apb_reg"]]
   n1[["u_axis_buffer<br/>axis_buffer"]]
   n2["ecb_to_axis_rdresp<br/>vec_to_axis"]
@@ -21,30 +21,29 @@ flowchart LR
   out12(["o_axis_*"])
   out13(["其他"])
   in0 -->|"APB"| n0
-  in1 -->|"axis"| logic
+  in1 -->|"axis"| lg_logic
   in1 -->|"axis"| n1
-  logic -.->|"stat_reg"| n0
-  logic -->|"axis"| n1
-  logic -.->|"resp_data, resp_trigger"| n2
-  logic -.->|"ecb_is_roce, resp_trigger"| n3
-  logic -.->|"apb_cmd_done, cmd_err"| n4
-  logic -.->|"apb_send_cmd"| n5
-  logic -.->|"cmd_rddata"| n6
-  logic -.->|"cmd_addr"| n7
-  logic -->|"axis"| out12
-  logic -->|"axis +5"| out13
+  lg_logic -.->|"stat_reg"| n0
+  lg_logic -->|"axis"| n1
+  lg_logic -.->|"resp_data, resp_trigger"| n2
+  lg_logic -.->|"ecb_is_roce, resp_trigger"| n3
+  lg_logic -.->|"apb_cmd_done, cmd_err"| n4
+  lg_logic -.->|"apb_send_cmd"| n5
+  lg_logic -.->|"cmd_rddata"| n6
+  lg_logic -.->|"cmd_addr"| n7
+  lg_logic -->|"axis"| out12
+  lg_logic -->|"axis +5"| out13
   n0 -.->|"roce_hdr_data"| n3
-  n1 -->|"axis"| logic
+  n1 -->|"axis"| lg_logic
   n1 -->|"axis"| out12
-  n2 -->|"axis +1"| logic
+  n2 -->|"axis +1"| lg_logic
   n2 -->|"axis"| out12
-  n3 -->|"axis +1"| logic
+  n3 -->|"axis +1"| lg_logic
   n3 -->|"axis"| out12
-  n4 -.->|"apb_cmd_done_sync, cmd_err_sync"| logic
-  n5 -.->|"apb_send_cmd_sync"| logic
+  n4 -.->|"apb_cmd_done_sync, cmd_err_sync"| lg_logic
+  n5 -.->|"apb_send_cmd_sync"| lg_logic
   n6 -.->|"apb_axis_tdata"| n1
   n7 -->|"APB"| out11
-  classDef cond stroke-dasharray: 5 5
 ```
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |

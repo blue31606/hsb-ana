@@ -16,7 +16,7 @@
 | v7.1.2 | `e1a8ac5` | 再以文字解析補強：新增埠空接掃描（找到 Bridge `ptp_del_req_buffer` 只依 host 0 讀出，併入 BR-7）、文件涵蓋率與行數檢查、板級設定表自動產生（補 9 列）、host 寫入值與 RTL 位元比對、檔案內跨時脈粗篩；找到事件序列逾時的單位只對 19.53 MHz APB 成立（PE-16）；更正 `axis_pkg` 描述 |
 | v7.2 | `0e5f8ad` | 精簡：VERIFICATION 不再重複問題清單；移除內文的版本註記（歷史只留在本檔）；README 的工具說明移到 [tools/README](tools/README.md)，新增 `tools/check_all.py` 一次跑完所有檢查；`check_host_bits.py` 併入 `check_host_regs.py --bits`；三份人工確認清單合為 `tools/reviewed.txt`；`regmap.md` 併入 [完整暫存器索引](docs/registers/all-registers.md)（名稱連到原始碼、註解位址不一致標 ⚠️），`gen_regmap.py` 併入 `gen_allregs.py` |
 | v7.3 | `3a1ba9f` | 文字解析再補強：問題編號與模組文件雙向連結並自動檢查；暫存器索引加上 reset 值（取自 `RST_VAL`，與模組文件 22 處一致）；host 讀取位元比對，找到 host 檢查固定為 0 的 I2C `status[1]`（NT-15）；host 未存取的 63 個暫存器分類；模組之間的跨時脈掃描，找到板級 I2C / SPI 輸入同步在錯誤時脈（PE-17）；`check_all.py` 比對文件中寫死的數字。更正：問題統計（v7.2 寫 52 項，實為 64 項，計數時漏掉「中（啟用時）」等等級）；6 個表格儲存格的 code 內有未跳脫的 `\|`，在 GitHub 上會切錯欄；PE-5 的觸發條件補上 host 只在相機驅動中設定 I2C 時脈 |
-| v7.4 | 目前版本 | 新增 [instance 方塊圖](docs/blocks/README.md)：`tools/gen_blocks.py` 從 `HOLOLINK_top` 走訪 instance 樹，依 RTL 的 instance 名稱為每個有子 instance 的模組畫一張 Mermaid 圖（top view 加上每個頂層模組一個目錄、共用元件放在 `lib/`），連線依埠方向與 net 名稱推出，generate / `ifdef 區塊與原始碼行號列在表內；納入 `check_all.py`（過期時失敗、`--regen` 重新產生） |
+| v7.4 | 目前版本 | 新增 [instance 方塊圖](docs/blocks/README.md)：`tools/gen_blocks.py` 從 `HOLOLINK_top` 走訪 instance 樹，依 RTL 的 instance 名稱為每個有子 instance 的模組畫一張 Mermaid 圖（top view 加上每個頂層模組一個目錄、共用元件放在 `lib/`），連線依埠方向與 net 名稱推出，generate / `ifdef 區塊畫成外框並標出模式名稱、條件或份數；本層的 FSM、RAM 陣列等由 `tools/blocks_notes.py` 的人工註解命名；納入 `check_all.py`（過期時失敗、`--regen` 重新產生）。更正：`dp_pkt_hdr` 只有一份（見下方結論更正） |
 
 ## 結論更正
 
@@ -35,6 +35,7 @@
 | ECB `ACK_REQUEST` | v3 寫「host 軟體定義」 | v5：RTL 依此決定寫入命令是否回應 |
 | 頂層方塊圖 | v2–v4 只部分標示實例化次數 | v5：每個模組都標示份數，並列出共用資源對效能的影響 |
 | `hsb_ctrl_1` | v2 未說明極性 | `o_sw_sen_rst = ~hsb_ctrl_1`，實際極性由板級決定 |
+| `dp_pkt_top` 內部結構圖的 `dp_pkt_hdr` | v3–v7.3 畫在「每個 host 埠」裡 | v7.4（instance 方塊圖產生時發現）：`hdr_formation` 全系統只有一份、所有 host 埠共用，每個 host 埠一份的是拼接 `gen_hdr_mux` 與 `roce_icrc` |
 | `dp_pkt_top` §5 單封包 + `md_disable` | v5 寫 `fsm_cnt_max = 7` | v6：18（前一輪必為 metadata，`is_new = 1`） |
 | packetizer `duplicate` | v5 寫「全 1」 | v6：`'b1` = `{select 0, commit 1}`，每個 VP 收到 VP 0 的資料 |
 | Terasic S10 `VP_SIZE` | v5 寫 256 | v6：預設 128（256 只在 `JESD_HIGH_PERF`、1024-bit） |

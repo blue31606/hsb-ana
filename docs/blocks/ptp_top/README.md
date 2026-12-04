@@ -1,6 +1,6 @@
 # `ptp_top`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；虛線框在 generate if / else 或 `ifdef 裡；`×N` 表示在 generate for 迴圈裡；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/ptp/ptp_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv)（516 行）。上層：[`HOLOLINK_top`](../README.md)（`u_ptp_top`）。行為說明見 [ptp](../../modules/ptp.md)。
 
@@ -9,7 +9,7 @@ flowchart LR
   in0(["APB"])
   in1(["i_axis_*"])
   in2(["其他"])
-  logic{{"本層邏輯<br/>always / assign"}}
+  lg_logic{{"本層邏輯"}}
   n0[["u_reg_map<br/>s_apb_reg"]]
   n1[["u_tx_vld_pulse_sync<br/>pulse_sync"]]
   n2[["u_ptp_ingress<br/>ptp_ingress"]]
@@ -27,9 +27,9 @@ flowchart LR
   in2 -.->|"i_ptp_tx_ts_vld"| n1
   in2 -.->|"i_enable"| n4
   in2 -.->|"i_dev_mac_addr"| n6
-  logic -.->|"latch_sync"| n4
-  logic -.->|"first_dly_rx_dpll_en, first_sync_rx_dpll_en"| n7
-  logic -.->|"o_ptp_en_sync_rx"| out15
+  lg_logic -.->|"latch_sync"| n4
+  lg_logic -.->|"first_dly_rx_dpll_en, first_sync_rx_dpll_en"| n7
+  lg_logic -.->|"o_ptp_en_sync_rx"| out15
   n0 -.->|"is_gPTP, ptp_domain"| n3
   n0 -.->|"4 條訊號"| n6
   n0 -.->|"4 條訊號"| n7
@@ -50,13 +50,12 @@ flowchart LR
   n6 -.->|"stat_reg"| n0
   n6 -.->|"7 條訊號"| n7
   n6 -.->|"3 條訊號"| n9
-  n7 -.->|"mean_dly_vld"| logic
+  n7 -.->|"mean_dly_vld"| lg_logic
   n7 -.->|"stat_reg"| n0
   n7 -.->|"ofm, ofm_vld"| n8
   n8 -.->|"stat_reg"| n0
   n8 -.->|"fa_adj, fa_adj_vld"| n4
   n9 -->|"axis"| out14
-  classDef cond stroke-dasharray: 5 5
 ```
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |

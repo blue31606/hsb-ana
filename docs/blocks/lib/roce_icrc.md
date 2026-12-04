@@ -1,6 +1,6 @@
 # `roce_icrc`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；虛線框在 generate if / else 或 `ifdef 裡；`×N` 表示在 generate for 迴圈裡；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/roce/roce_icrc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv)（364 行）。上層：[`dp_pkt_top`](../dp_pkt_top/README.md)（`u_roce_icrc`）、[`roce_ack`](../rx_parser/roce_ack.md)（`u_roce_icrc`）、[`rx_ls_parser`](../rx_ls_parser/README.md)（`u_roce_icrc`）。行為說明見 [roce](../../modules/roce.md)。
 
@@ -8,14 +8,18 @@
 flowchart LR
   in0(["i_axis_rx_*"])
   in1(["其他"])
-  logic{{"本層邏輯<br/>always / assign"}}
+  lg_logic{{"本層邏輯"}}
   n0["axis_drop_hdr<br/>axis_drop"]
   n1["axis_mask_data<br/>axis_mask"]
   n2["u_axis_reg_crc<br/>axis_reg"]
-  n3["eth_crc_inst<br/>lfsr_hc ×N"]
   n4["crc_buffer<br/>reg_fifo"]
-  n5["u_axis_reg_ftr<br/>axis_reg ×N"]
   n6["axis_append_ftr<br/>axis_ftr"]
+  subgraph sg0["crc_tkeep_loop × W_KEEP"]
+    n3["eth_crc_inst<br/>lfsr_hc"]
+  end
+  subgraph sg1["× 4"]
+    n5["u_axis_reg_ftr<br/>axis_reg"]
+  end
   out10(["o_axis_tx_*"])
   in0 -->|"axis"| n0
   in0 -->|"axis"| n5
@@ -23,20 +27,19 @@ flowchart LR
   in1 -.->|"drp_valid"| n0
   in1 -.->|"del_crc_en"| n5
   in1 -.->|"del_crc_en"| n6
-  logic -.->|"mask"| n1
-  logic -.->|"crc_s"| n3
-  logic -.->|"3 條訊號"| n4
+  lg_logic -.->|"mask"| n1
+  lg_logic -.->|"crc_s"| n3
+  lg_logic -.->|"3 條訊號"| n4
   n0 -->|"axis"| n1
   n1 -->|"axis"| n2
-  n2 -->|"axis"| logic
+  n2 -->|"axis"| lg_logic
   n2 -->|"axis"| n3
-  n3 -.->|"crc_next"| logic
+  n3 -.->|"crc_next"| lg_logic
   n4 -.->|"fcs_cmb_r, fcs_cmb_valid_r"| n6
   n5 -.->|"drp_valid"| n0
   n5 -->|"axis +1"| n6
   n6 -.->|"drp_valid"| n0
   n6 -->|"axis"| out10
-  classDef cond stroke-dasharray: 5 5
 ```
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |

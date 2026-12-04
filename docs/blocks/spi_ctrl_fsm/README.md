@@ -1,6 +1,6 @@
 # `spi_ctrl_fsm`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；虛線框在 generate if / else 或 `ifdef 裡；`×N` 表示在 generate for 迴圈裡；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv)（342 行）。上層：[`HOLOLINK_top`](../README.md)（`spi_ctrl_inst`）。行為說明見 [peripherals](../../modules/peripherals.md)。
 
@@ -8,23 +8,22 @@
 flowchart LR
   in0(["APB"])
   in1(["其他"])
-  logic{{"本層邏輯<br/>always / assign"}}
+  lg_logic{{"本層邏輯"}}
   n0[["u_reg_map<br/>s_apb_reg"]]
   n1["data_buffer<br/>dp_ram"]
   n2["spi<br/>spi"]
   out6(["其他"])
   in0 -->|"APB"| n0
   in1 -.->|"SDIO_in"| n2
-  logic -.->|"3 條訊號"| n1
-  logic -.->|"5 條訊號"| n2
-  logic -.->|"o_busy"| out6
+  lg_logic -.->|"3 條訊號"| n1
+  lg_logic -.->|"5 條訊號"| n2
+  lg_logic -.->|"o_busy"| out6
   n0 -.->|"4 條訊號"| n2
   n0 -.->|"o_bus_en"| out6
   n1 -.->|"spi_db_data"| n2
-  n2 -.->|"3 條訊號"| logic
+  n2 -.->|"3 條訊號"| lg_logic
   n2 -.->|"stat_reg"| n0
   n2 -.->|"4 條訊號"| out6
-  classDef cond stroke-dasharray: 5 5
 ```
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |

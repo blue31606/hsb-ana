@@ -1,6 +1,6 @@
 # `bridge_pkt_proc`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；虛線框在 generate if / else 或 `ifdef 裡；`×N` 表示在 generate for 迴圈裡；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv)（786 行）。上層：[`HOLOLINK_top`](../README.md)（`u_bridge_pkt_proc`）。行為說明見 [bridge](../../modules/bridge.md)。
 
@@ -10,42 +10,48 @@ flowchart LR
   in1(["i_hif_axis_*"])
   in2(["i_sif_axis_*"])
   in3(["其他"])
-  logic{{"本層邏輯<br/>always / assign"}}
+  lg_logic{{"本層邏輯"}}
   n0[["u_reg_map<br/>s_apb_reg"]]
-  n1[["u_axis_hif_rx_buffer<br/>axis_buffer ×N"]]
-  n2["dest_buffer<br/>sc_fifo ×N"]
   n3["u_rrarb_host<br/>rrarb"]
   n4["u_rrarb_sensor<br/>rrarb"]
-  n5[["u_axis_hif_tx_buffer<br/>axis_buffer ×N"]]
-  n6["axis_ptp_mask<br/>axis_mask ×N"]
-  n7[["u_axis_sif_tx_buffer<br/>axis_buffer ×N"]]
   n8["ptp_del_req_buffer<br/>sc_fifo"]
+  subgraph sg0["gen_hif_rx × NUM_HOST"]
+    n1[["u_axis_hif_rx_buffer<br/>axis_buffer"]]
+    n2["dest_buffer<br/>sc_fifo"]
+  end
+  subgraph sg1["gen_hif_mux × NUM_HOST"]
+    n5[["u_axis_hif_tx_buffer<br/>axis_buffer"]]
+  end
+  subgraph sg2["gen_sif_mux × NUM_SENSOR"]
+    n6["axis_ptp_mask<br/>axis_mask"]
+    n7[["u_axis_sif_tx_buffer<br/>axis_buffer"]]
+  end
   out14(["o_hif_axis_*"])
   out15(["o_sif_axis_*"])
   out16(["其他"])
   in0 -->|"APB"| n0
   in1 -->|"axis"| n1
   in2 -->|"axis"| n5
-  in3 -.->|"3 條訊號"| logic
+  in3 -.->|"3 條訊號"| lg_logic
   in3 -.->|"i_dest_port, i_dest_val"| n2
   in3 -.->|"rd_ptp_fifo, wr_ptp_fifo"| n8
-  logic -.->|"stat_reg"| n0
-  logic -.->|"dest_val_reg"| n2
-  logic -->|"axis"| n5
-  logic -.->|"r_sif_gnt"| n8
-  logic -->|"axis"| out14
-  logic -.->|"o_mac_addr, o_mac_req"| out16
+  lg_logic -.->|"stat_reg"| n0
+  lg_logic -.->|"dest_val_reg"| n2
+  lg_logic -->|"axis"| n5
+  lg_logic -.->|"r_sif_gnt"| n8
+  lg_logic -->|"axis"| out14
+  lg_logic -.->|"o_mac_addr, o_mac_req"| out16
   n0 -.->|"hif_req"| n3
   n0 -.->|"sif_req"| n4
   n1 -.->|"hif_req"| n3
   n1 -.->|"sif_req"| n4
   n1 -->|"axis"| n5
   n1 -->|"axis +1"| n6
-  n2 -.->|"dest_empty"| logic
+  n2 -.->|"dest_empty"| lg_logic
   n2 -.->|"hif_req"| n3
   n2 -.->|"sif_req"| n4
-  n3 -.->|"hif_gnt"| logic
-  n4 -.->|"sif_gnt, sif_gnt_idx"| logic
+  n3 -.->|"hif_gnt"| lg_logic
+  n4 -.->|"sif_gnt, sif_gnt_idx"| lg_logic
   n5 -.->|"hif_req"| n3
   n5 -.->|"sif_req"| n4
   n5 -->|"axis"| out14
@@ -53,8 +59,7 @@ flowchart LR
   n7 -.->|"hif_req"| n3
   n7 -.->|"sif_req"| n4
   n7 -->|"axis"| out15
-  n8 -.->|"del_req_dval, del_req_val"| logic
-  classDef cond stroke-dasharray: 5 5
+  n8 -.->|"del_req_dval, del_req_val"| lg_logic
 ```
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |

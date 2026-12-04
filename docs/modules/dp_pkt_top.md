@@ -60,10 +60,11 @@ flowchart TB
   CRC["CRC RAM<br/>每 VP 的 frame CRC 中間值"]
   ETH["Eth RAM<br/>目標 MAC/IP/UDP、IPv4 checksum、VLAN"]
   TS["dp_pkt_ts<br/>SOF 時間戳 FIFO"]
+  HDR["dp_pkt_hdr（hdr_formation，共用一份）<br/>header 向量轉 AXIS"]
   subgraph PH["每個 host 埠"]
     DP["dp_pkt<br/>取 pkt_len 拍資料・不足補 0・CRC"]
-    HDR["dp_pkt_hdr<br/>header + payload 拼接"]
-    BUF["輸出緩衝"]
+    MUX["gen_hdr_mux<br/>header + payload 拼接"]
+    BUF["roce_icrc<br/>附加 ICRC（CoE 直通）"]
   end
   OUT(["o_axis_*[h]"])
   VP --> ARB --> FSM
@@ -71,8 +72,8 @@ flowchart TB
   CFG & STS & CRC & ETH <--> FSM
   FSM -- "pkt_len_en" --> DP
   VP --> DP
-  FSM -- "header 向量" --> HDR
-  DP --> HDR --> BUF --> OUT
+  FSM -- "header 向量" --> HDR --> MUX
+  DP --> MUX --> BUF --> OUT
 ```
 
 ## 行為
@@ -308,6 +309,8 @@ RTL 中定義了 VLAN（`0x8100`、PCP 6、DEI 1、VID `0xCCC`）與 `line_type 
 `md_disable = 1`（`DP_HOST_UDP_PORT[16]`）時不送 metadata 封包：frame 的最後一個資料封包改用 WRITE with Immediate（`is_data_wr_imm`，header type `100`），`imm_is_done` 讓 FSM 直接結束 metadata 階段。
 
 ### 10. Header 輸出（`dp_pkt_hdr`）
+
+全系統只有一份（`hdr_formation`，[L1402–L1428](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1402-L1428)），所有 host 埠共用；FSM 在 `ROCE_HDR_WAIT` 等它不忙才回 `ROCE_IDLE`，所以各 host 埠的 header 是輪流產生的。每個 host 埠一份的是 §11 的拼接（`gen_hdr_mux`）。
 
 `i_header_type` 3 bit：`{is_data_wr_imm, hdr_type}`（[L1430](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1430)；`DIS_COE` 時 bit 0 強制為 0）。
 
