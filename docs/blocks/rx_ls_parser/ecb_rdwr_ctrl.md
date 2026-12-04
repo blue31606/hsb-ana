@@ -1,50 +1,12 @@
 # `ecb_rdwr_ctrl`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv)（777 行）。上層：[`rx_ls_parser`](README.md)（`ecb_rdwr_ctrl_inst`）。行為說明見 [rx_ls_parser](../../modules/rx_ls_parser.md)。
 
-```mermaid
-flowchart LR
-  in0(["APB"])
-  in1(["i_axis_*"])
-  lg_logic{{"本層邏輯"}}
-  n0[["u_reg_map<br/>s_apb_reg"]]
-  n1[["u_axis_buffer<br/>axis_buffer"]]
-  n2["ecb_to_axis_rdresp<br/>vec_to_axis"]
-  n3["ecb_to_axis_roce_hdr<br/>vec_to_axis"]
-  n4["u_apb_stat_sync<br/>data_sync"]
-  n5["u_apb_ctrl_sync<br/>data_sync"]
-  n6["u_rddata_sync<br/>data_sync"]
-  n7["u_cmd_addr_sync<br/>data_sync"]
-  out11(["APB"])
-  out12(["o_axis_*"])
-  out13(["其他"])
-  in0 -->|"APB"| n0
-  in1 -->|"axis"| lg_logic
-  in1 -->|"axis"| n1
-  lg_logic -.->|"stat_reg"| n0
-  lg_logic -->|"axis"| n1
-  lg_logic -.->|"resp_data, resp_trigger"| n2
-  lg_logic -.->|"ecb_is_roce, resp_trigger"| n3
-  lg_logic -.->|"apb_cmd_done, cmd_err"| n4
-  lg_logic -.->|"apb_send_cmd"| n5
-  lg_logic -.->|"cmd_rddata"| n6
-  lg_logic -.->|"cmd_addr"| n7
-  lg_logic -->|"axis"| out12
-  lg_logic -->|"axis +5"| out13
-  n0 -.->|"roce_hdr_data"| n3
-  n1 -->|"axis"| lg_logic
-  n1 -->|"axis"| out12
-  n2 -->|"axis +1"| lg_logic
-  n2 -->|"axis"| out12
-  n3 -->|"axis +1"| lg_logic
-  n3 -->|"axis"| out12
-  n4 -.->|"apb_cmd_done_sync, cmd_err_sync"| lg_logic
-  n5 -.->|"apb_send_cmd_sync"| lg_logic
-  n6 -.->|"apb_axis_tdata"| n1
-  n7 -->|"APB"| out11
-```
+[![ecb_rdwr_ctrl block view](ecb_rdwr_ctrl.svg)](ecb_rdwr_ctrl.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`ecb_rdwr_ctrl.dot`](ecb_rdwr_ctrl.dot)。
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
 |---|---|---|---|---|

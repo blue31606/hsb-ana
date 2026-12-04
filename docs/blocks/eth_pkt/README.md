@@ -1,39 +1,14 @@
 # `eth_pkt`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv)（385 行）。上層：[`HOLOLINK_top`](../README.md)（`u_eth_pkt`）。行為說明見 [eth_pkt](../../modules/eth_pkt.md)。
 
 每個 host 埠一份，封包進 MAC 前的最後一級：`u_data_cmd_arb` 以封包為單位做 6 埠固定優先權仲裁（0 DP、1 PTP、2 ACK、3 LS、4 PAUSE、5 Bridge），`u_vlan_add` 依 `tuser` 插入 VLAN。
 
-```mermaid
-flowchart LR
-  in0(["APB"])
-  in1(["i_axis_*"])
-  lg_logic{{"DP 間隔・MAC 逾時・統計"}}
-  n0[["u_reg_map<br/>s_apb_reg"]]
-  n1[["u_data_cmd_arb<br/>axis_arb"]]
-  n2["u_arb_axis_reg<br/>axis_reg"]
-  subgraph sg0["VLAN_DISABLE = 0（插入 VLAN）"]
-    n3["u_vlan_add<br/>axis_insert"]
-    n4["u_ins_axis_reg<br/>axis_reg"]
-  end
-  out8(["o_axis_*"])
-  out9(["其他"])
-  in0 -->|"APB"| n0
-  in1 -->|"axis"| n1
-  lg_logic -.->|"stat_reg"| n0
-  lg_logic -.->|"o_pkt_inc, o_ptp_val"| out9
-  n0 -.->|"ctrl_reg"| lg_logic
-  n1 -->|"axis"| n2
-  n2 -->|"axis +2"| n3
-  n2 -->|"axis"| n4
-  n2 -->|"axis"| out8
-  n2 -.->|"o_del_req_val"| out9
-  n3 -->|"axis"| n4
-  n4 -->|"axis"| out8
-  n4 -.->|"o_del_req_val"| out9
-```
+[![eth_pkt block view](README.svg)](README.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`README.dot`](README.dot)。
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
 |---|---|---|---|---|

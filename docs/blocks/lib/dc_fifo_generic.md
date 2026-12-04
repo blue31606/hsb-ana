@@ -1,36 +1,12 @@
 # `dc_fifo_generic`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/misc/dc_fifo_generic.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv)（399 行）。上層：[`dc_fifo_stub`](dc_fifo_stub.md)（`u_dc_fifo`）。行為說明見 [lib](../../modules/lib.md)。
 
-```mermaid
-flowchart LR
-  in0(["其他"])
-  lg_logic{{"本層邏輯"}}
-  subgraph sg0["if RST_SYNC == #quot; #quot;"]
-    n0[["u_cdc_reset_handshake<br/>cdc_reset_handshake"]]
-    n1["rd_ptr_sync_inst<br/>data_sync"]
-    n2["wr_ptr_sync_inst<br/>data_sync"]
-  end
-  subgraph sg1["else"]
-    n3["rd_ptr_sync_inst<br/>data_sync"]
-    n4["wr_ptr_sync_inst<br/>data_sync"]
-  end
-  out7(["其他"])
-  in0 -.->|"din"| lg_logic
-  in0 -.->|"over, under"| out7
-  lg_logic -.->|"rd_gray"| n1
-  lg_logic -.->|"wr_gray"| n2
-  lg_logic -.->|"rd_gray"| n3
-  lg_logic -.->|"wr_gray"| n4
-  lg_logic -.->|"8 條訊號"| out7
-  n0 -.->|"rd_init_done, wr_init_done"| lg_logic
-  n1 -.->|"rd_gray_wrsync"| lg_logic
-  n2 -.->|"wr_gray_rdsync"| lg_logic
-  n3 -.->|"rd_gray_wrsync"| lg_logic
-  n4 -.->|"wr_gray_rdsync"| lg_logic
-```
+[![dc_fifo_generic block view](dc_fifo_generic.svg)](dc_fifo_generic.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`dc_fifo_generic.dot`](dc_fifo_generic.dot)。
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
 |---|---|---|---|---|

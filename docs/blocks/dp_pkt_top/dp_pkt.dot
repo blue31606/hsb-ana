@@ -1,0 +1,22 @@
+digraph "dp_pkt" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="i_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out2 [label="o_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out3 [label="o_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out4 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="frame_crc_inst\nlfsr_hc"];
+  in0 -> lg_logic [label="axis", penwidth=1.6];
+  in0 -> out3 [label="axis", penwidth=1.6];
+  in1 -> lg_logic [label="axis +4", penwidth=1.6];
+  lg_logic -> n0 [label="axis +1", penwidth=1.6];
+  lg_logic -> out2 [label="axis", penwidth=1.6];
+  lg_logic -> out3 [label="axis", penwidth=1.6];
+  lg_logic -> out4 [label="6 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> lg_logic [label="crc_out", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  { rank=source; in0; in1; }
+  { rank=sink; out2; out3; out4; }
+}

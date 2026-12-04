@@ -1,70 +1,12 @@
 # `axis_buffer`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_buffer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv)（535 行）。上層：[`data_gen`](../data_gen/README.md)（`u_axis_buffer`）、[`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md)（`u_axis_buffer`）、[`virtual_port`](../packetizer_top/virtual_port.md)（`axis_buffer`）、[`ptp_ingress`](../ptp_top/ptp_ingress.md)（`u_axis_buffer`）、[`roce_ack`](../rx_parser/roce_ack.md)（`u_axis_out_buffer`）、[`bridge_pkt_proc`](../bridge_pkt_proc/README.md)（`u_axis_hif_rx_buffer`、`u_axis_hif_tx_buffer`、`u_axis_sif_tx_buffer`）、[`rx_ls_parser`](../rx_ls_parser/README.md)（`u_axis_buffer`）、[`rx_parser`](../rx_parser/README.md)（`u_axis_inp_buffer`、`u_axis_out_buffer`）、[`HOLOLINK_top`](../README.md)（`u_axis_sif_rx_buffer`）。行為說明見 [ref_design](../../modules/ref_design.md)。
 
-```mermaid
-flowchart LR
-  in0(["i_axis_rx_*"])
-  lg_logic{{"本層邏輯"}}
-  n0["u_axis_in_gearbox<br/>axis_gearbox"]
-  n7["u_axis_reg<br/>axis_reg"]
-  n8["u_axis_out_gearbox<br/>axis_gearbox"]
-  subgraph sg0["if DUAL_CLOCK == 1"]
-    n1[["axis_buffer_cdc<br/>dc_fifo_stub"]]
-  end
-  subgraph sg1["if DUAL_CLOCK == 0"]
-    n2["axis_buffer_sc<br/>sc_fifo"]
-  end
-  subgraph sg2["if WAIT2SEND"]
-    subgraph sg3["if DUAL_CLOCK == 1"]
-      n3["u_pkt_cnt_sync<br/>data_sync"]
-    end
-  end
-  subgraph sg4["if LATENCY_CNT #gt; 0"]
-    subgraph sg5["if DUAL_CLOCK == 1"]
-      n4[["latency_buffer<br/>dc_fifo_stub"]]
-      n5["u_latency_cdc<br/>reg_cdc"]
-    end
-    subgraph sg6["if DUAL_CLOCK == 0"]
-      n6["latency_buffer<br/>sc_fifo"]
-    end
-  end
-  out11(["o_axis_tx_*"])
-  out12(["其他"])
-  in0 -->|"axis"| n0
-  lg_logic -.->|"in_pkt_cnt_gray_r"| n3
-  lg_logic -.->|"latency_cnt"| n5
-  lg_logic -->|"axis"| n8
-  n0 -->|"axis"| lg_logic
-  n0 -.->|"fifo_din, fifo_wren"| n1
-  n0 -.->|"fifo_din, fifo_wren"| n2
-  n0 -.->|"wren_latency"| n4
-  n0 -.->|"wren_latency"| n6
-  n1 -.->|"fifo_rden"| n2
-  n1 -.->|"3 條訊號"| n4
-  n1 -.->|"3 條訊號"| n6
-  n1 -.->|"5 條訊號"| n7
-  n1 -.->|"4 條訊號"| out12
-  n2 -.->|"fifo_rden"| n1
-  n2 -.->|"3 條訊號"| n4
-  n2 -.->|"3 條訊號"| n6
-  n2 -.->|"5 條訊號"| n7
-  n2 -.->|"4 條訊號"| out12
-  n3 -.->|"in_pkt_cnt_gray_sync"| lg_logic
-  n4 -.->|"latency_offset_out, rdval_latency"| lg_logic
-  n4 -.->|"rden_latency"| n6
-  n5 -.->|"latency_offset_in"| n4
-  n5 -.->|"latency_offset_in"| n6
-  n6 -.->|"latency_offset_out, rdval_latency"| lg_logic
-  n6 -.->|"rden_latency"| n4
-  n7 -->|"axis"| lg_logic
-  n7 -.->|"rden_latency"| n4
-  n7 -.->|"rden_latency"| n6
-  n7 -->|"axis"| n8
-  n8 -->|"axis"| out11
-```
+[![axis_buffer block view](axis_buffer.svg)](axis_buffer.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`axis_buffer.dot`](axis_buffer.dot)。
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
 |---|---|---|---|---|

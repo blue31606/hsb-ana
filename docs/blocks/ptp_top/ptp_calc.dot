@@ -1,0 +1,16 @@
+digraph "ptp_calc" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out1 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="u_moving_avg\nmoving_avg", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/moving_avg.md"];
+  in0 -> lg_logic [label="15 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in0 -> n0 [label="i_cfg_avg_fact", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n0 [label="mean_dly, mean_dly_vld", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> out1 [label="o_ofm, o_ofm_vld", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> out1 [label="o_mean_dly, o_mean_dly_vld", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  { rank=source; in0; }
+  { rank=sink; out1; }
+}

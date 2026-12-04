@@ -18,7 +18,7 @@ python3 tools/check_all.py ../holoscan-sensor-bridge --regen     # 重新產生�
 |---|---|
 | `gen_allregs.py` | [完整暫存器索引](../docs/registers/all-registers.md)：解析 `regmap_pkg.sv`（offset = index × 4，並比對原始碼註解的位址），加上模組內暫存器、RAM、周邊、參考設計；`s_apb_reg` 控制暫存器的 reset 值取自各區塊的 `RST_VAL` |
 | `gen_board_table.py` | [boards.md](../docs/boards.md#設定比較) 設定比較表中由 `HOLOLINK_def.svh` 決定的列；不加 `--write` 時只比對 |
-| `gen_blocks.py` | [instance 方塊圖](../docs/blocks/README.md)：從 `HOLOLINK_top` 走訪 instance 樹，每個有子 instance 的模組一頁 Mermaid 圖（節點是 instance 名稱與模組，連線依埠方向與 net 名稱推出，只跟隨 `assign`；axis / APB 合併成一條；generate 與 `ifdef 區塊畫成外框）；本層邏輯的名稱、模式名稱與說明來自人工註解 `blocks_notes.py`；不加 `--write` 時只比對 |
+| `gen_blocks.py` | [instance 方塊圖](../docs/blocks/README.md)：從 `HOLOLINK_top` 走訪 instance 樹，每個有子 instance 的模組一頁 Graphviz 圖（`.dot` 與 SVG，`--write` 時用 `dot` 轉檔）（節點是 instance 名稱與模組，連線依埠方向與 net 名稱推出，只跟隨 `assign`；axis / APB 合併成一條；generate 與 `ifdef 區塊畫成外框）；本層邏輯的名稱、模式名稱與說明來自人工註解 `blocks_notes.py`，手繪的細節圖（packetizer programmable、`dp_pkt_top` FSM 與 header 組裝）放在 `blocks_detail/`；不加 `--write` 時只比對 |
 | `wave.py` | 把 `docs/timing/*.wave.json`（WaveDrom 子集）轉成 SVG。GitHub 不支援 WaveDrom，所以 SVG 也一併 commit |
 
 ## 數值驗證與逐拍模型

@@ -1,66 +1,32 @@
 # `dp_pkt_top`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv)（1688 行）。上層：[`HOLOLINK_top`](../README.md)（`u_dp_pkt_top`）。行為說明見 [dp_pkt_top](../../modules/dp_pkt_top.md)。
 
 Data Plane 封包器。上半是全系統共用的一份：`axis_sif_arb`（rrarb）選出 VP，header FSM 讀設定 RAM 與狀態 / CRC / Eth 三個 RAM 算出 header 向量，交給**唯一一個** `hdr_formation`（dp_pkt_hdr）轉成 AXIS；FSM 在 HDR_WAIT 等它不忙才回 IDLE，所以各 host 埠的 header 是輪流產生的。下半是每個 host 埠一份：`dp_data_inst`（dp_pkt）搬 payload 與算 frame CRC、`gen_hdr_mux` 把 header 與 payload 拼成一個封包、`u_roce_icrc` 附加 ICRC（CoE 直通）。狀態、CRC、Eth RAM 是本模組內的分散式 RAM 陣列，不是 instance。
 
-```mermaid
-flowchart LR
-  in0(["APB"])
-  in1(["i_axis_*"])
-  in2(["其他"])
-  lg_fsm{{"header FSM（roce_state）<br/>IDLE→LOAD_STS→GRANT→CALC→STORE→HDR_WAIT"}}
-  lg_sts{{"狀態 RAM（sts_ram）<br/>psn・buf_ptr・vaddr・frame_num"}}
-  lg_crcram{{"CRC RAM（crc_ram）<br/>frame CRC 中間值"}}
-  lg_ethram{{"Eth RAM（eth_ram）<br/>MAC・IP・UDP・checksum・VLAN"}}
-  n2[["u_dp_pkt_ts<br/>dp_pkt_ts"]]
-  n3[["u_config_ram<br/>s_apb_ram"]]
-  n4["axis_sif_arb<br/>rrarb"]
-  n5[["hdr_formation<br/>dp_pkt_hdr"]]
-  subgraph sg0["每個 host 埠 × N_HOST（gen_hdr_mux）"]
-    lg_stitch{{"header + payload 拼接<br/>dout_axis"}}
-  end
-  subgraph sg1["每個 host 埠 × N_HOST（gen_host_rx_axis）"]
-    n0[["u_reg_map<br/>s_apb_reg"]]
-    n1[["dp_data_inst<br/>dp_pkt"]]
-  end
-  subgraph sg2["每個 host 埠 × N_HOST（gen_roce_icrc）"]
-    n7[["u_roce_icrc<br/>roce_icrc"]]
-    subgraph sg3["N_INPT #gt; 16 時多一級暫存"]
-      n6["u_axis_reg<br/>axis_reg"]
-    end
-  end
-  out16(["o_axis_*"])
-  in0 -->|"APB"| n0
-  in0 -->|"APB"| n3
-  in1 -->|"axis"| n1
-  in2 -.->|"i_cur_ptp, i_sof"| n2
-  in2 -.->|"hdr_coe_be, hdr_roce_be"| n5
-  lg_fsm -.->|"stat_reg"| n0
-  lg_fsm -->|"axis +4"| n1
-  lg_fsm -.->|"ram_rd, sif_gnt_idx_r"| n2
-  lg_fsm -.->|"4 條訊號"| n3
-  lg_fsm -.->|"arb_idle, sif_req"| n4
-  lg_fsm -->|"axis +4"| n5
-  lg_stitch -->|"axis"| n6
-  n0 -.->|"ctrl_reg"| lg_fsm
-  n1 -->|"axis +6"| lg_fsm
-  n1 -->|"axis"| lg_stitch
-  n2 -.->|"sof_ptp"| lg_fsm
-  n3 -.->|"cfg_ram_data, cfg_ram_rd_valid"| lg_fsm
-  n4 -.->|"sif_gnt, sif_gnt_idx_arb"| lg_fsm
-  n5 -.->|"hdr_is_busy"| lg_fsm
-  n5 -->|"axis"| lg_stitch
-  n6 -.->|"hdr_axis_tready"| n5
-  n6 -->|"axis +1"| n7
-  n7 -.->|"hdr_axis_tready"| n5
-  n7 -->|"axis"| out16
-  lg_fsm <-->|"讀（LOAD_STS）／回寫（STORE）"| lg_sts
-  lg_fsm <-->|"讀／回寫"| lg_crcram
-  lg_fsm <-->|"寫（fsm_cnt 17）／讀"| lg_ethram
-```
+[![dp_pkt_top block view](README.svg)](README.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`README.dot`](README.dot)。
+
+## 細節：header FSM 怎麼轉、每個狀態做什麼
+
+一個 FSM 服務所有 VP 與 host 埠。IDLE 時 rrarb 選出 VP；LOAD_STS 到 CALC 逐拍讀這個 VP 的設定 word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。中間封包只讀 7 個 word，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊（見 [performance §3](../../performance.md#3-hsb-內部的封包間隔逐拍模型)）。紅色是 preempt：有 frame 結束待送時放棄資料封包的計算，讓 metadata 先送。
+
+[![header FSM 怎麼轉、每個狀態做什麼](dp_pkt_fsm.svg)](dp_pkt_fsm.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`dp_pkt_fsm.dot`](dp_pkt_fsm.dot)。
+
+## 細節：header 怎麼組裝
+
+FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B）、CoE（46 B）、ImmDt 與 metadata 四種向量，位元組反轉後交給唯一一個 `hdr_formation` 依 header 類型逐拍送出；每個 host 埠的 `gen_hdr_mux` 再把 header 與 `dp_pkt` 的 payload 接成一個封包，經 `roce_icrc` 送往 `eth_pkt`。
+
+[![header 怎麼組裝](dp_pkt_header.svg)](dp_pkt_header.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`dp_pkt_header.dot`](dp_pkt_header.dot)。
+
+## Instance 與連線
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
 |---|---|---|---|---|

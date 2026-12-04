@@ -1,38 +1,24 @@
 # `packetizer`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/packetizer/packetizer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv)（280 行）。上層：[`packetizer_top`](README.md)（`packetizer_inst`）。行為說明見 [packetizer](../../modules/packetizer.md)。
 
 programmable 模式（`PACKETIZER_ENABLE = 1`）的資料路徑。輸入先存進 `NUM_CYCLES` 拍的歷史，每個歷史拍各有一個 `sort_inst`（odd_even_gen）做位元置換，交換點由設定 RAM 的 SORT 組控制；cycle select 從各拍的排序結果取值，再依 VP RAM 的 select / commit 寫進 `vp_inst`。設定 RAM 依序是 CLEAR、SORT、VP 三組。
 
-```mermaid
-flowchart LR
-  in0(["din_*"])
-  in1(["其他"])
-  lg_hist{{"輸入歷史 din_pipe<br/>NUM_CYCLES 拍"}}
-  lg_ram{{"設定 RAM<br/>CLEAR・SORT・VP"}}
-  subgraph sg0["if SORT_ENABLE == 1"]
-    subgraph sg1["每個歷史拍一個 × NUM_CYCLES"]
-      n0["sort_inst<br/>odd_even_gen"]
-    end
-  end
-  subgraph sg2["每個 VP × VP_COUNT"]
-    n1[["vp_inst<br/>virtual_port"]]
-  end
-  out6(["o_axis_*"])
-  out7(["其他"])
-  in0 -->|"axis"| lg_hist
-  in1 -.->|"4 條訊號"| lg_hist
-  in1 -.->|"3 條訊號"| lg_ram
-  in1 -.->|"vp_ctrl"| n1
-  lg_hist -.->|"sort_din, tuser_pipe"| n0
-  lg_hist -->|"axis +1"| n1
-  lg_ram -.->|"sort_sel"| n0
-  n0 -.->|"sort_dout"| n1
-  n1 -->|"axis"| out6
-  n1 -.->|"vp_almost_full, vp_is_empty"| out7
-```
+[![packetizer block view](packetizer.svg)](packetizer.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`packetizer.dot`](packetizer.dot)。
+
+## 細節：programmable 模式怎麼排：pack_ctrl 與 CLEAR / SORT / VP RAM
+
+排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列，每一列決定這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。CLEAR 與 VP 的列號延遲 `PACK_PIPE_COUNT` 拍，和排序網路的輸出對齊。RAW10 排程的逐拍時序見 [packetizer_raw10](../../timing/packetizer_raw10.svg)。
+
+[![programmable 模式怎麼排：pack_ctrl 與 CLEAR / SORT / VP RAM](packetizer_prog.svg)](packetizer_prog.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`packetizer_prog.dot`](packetizer_prog.dot)。
+
+## Instance 與連線
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
 |---|---|---|---|---|

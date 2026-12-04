@@ -1,39 +1,12 @@
 # `roce_ack`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/roce/roce_ack.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv)（644 行）。上層：[`rx_parser`](README.md)（`u_roce_ack`）。行為說明見 [roce_ack](../../modules/roce_ack.md)。
 
-```mermaid
-flowchart LR
-  in0(["APB"])
-  in1(["i_vlan_*"])
-  in2(["其他"])
-  lg_logic{{"本層邏輯"}}
-  n0["err_fifo<br/>sc_fifo"]
-  n1["roce_ack_to_axis<br/>vec_to_axis"]
-  n2[["u_host_qp_ram<br/>s_apb_ram"]]
-  n3[["u_roce_icrc<br/>roce_icrc"]]
-  n4[["u_axis_out_buffer<br/>axis_buffer"]]
-  out9(["o_axis_*"])
-  out10(["其他"])
-  in0 -->|"APB"| n2
-  in1 -->|"axis"| lg_logic
-  in2 -.->|"7 條訊號"| lg_logic
-  in2 -.->|"i_rd_en"| n0
-  in2 -.->|"resp_valid"| n1
-  in2 -.->|"host_qp_addr, host_qp_rd_en"| n2
-  in2 -.->|"o_is_err"| out10
-  lg_logic -.->|"pkt_err, pkt_err_wr"| n0
-  lg_logic -->|"axis"| n1
-  n0 -.->|"o_empty, o_is_err"| out10
-  n1 -.->|"resp_busy"| lg_logic
-  n1 -->|"axis"| n3
-  n2 -.->|"host_qp_rd_valid"| lg_logic
-  n2 -.->|"resp_data_be"| n1
-  n3 -->|"axis"| n4
-  n4 -->|"axis"| out9
-```
+[![roce_ack block view](roce_ack.svg)](roce_ack.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`roce_ack.dot`](roce_ack.dot)。
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
 |---|---|---|---|---|

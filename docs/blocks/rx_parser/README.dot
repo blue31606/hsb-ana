@@ -1,0 +1,72 @@
+digraph "rx_parser" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="i_axis_rx_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in2 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out3 [label="o_ack_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out4 [label="o_btx_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out5 [label="o_ls_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out6 [label="o_ptp_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out7 [label="o_stx_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out8 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_cls [label="欄位抽取・分類・IPv4 checksum\nis_stx・is_ls・is_ptp・is_btx", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  lg_rd [label="讀出控制・分流\nhdr_ready → hdr_rden", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  lg_logic [label="暫存器・統計", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="u_reg_map\ns_apb_reg", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_reg.md"];
+  n1 [label="axis_to_hdr\naxis_to_vec"];
+  n2 [label="ipv4_buffer\nsc_fifo"];
+  n3 [label="fcs_buffer\nsc_fifo"];
+  n4 [label="hdr_buffer\nsc_fifo"];
+  n6 [label="u_axis_inp_buffer\naxis_buffer", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md"];
+  n8 [label="u_axis_out_buffer\naxis_buffer", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md"];
+  n9 [label="u_ls_axis_reg\naxis_reg"];
+  subgraph cluster_0 {
+    label="RC 時（ENABLE_ROCE_ACK）"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n5 [label="u_roce_ack\nroce_ack", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_parser/roce_ack.md"];
+  }
+  subgraph cluster_1 {
+    label="VLAN_DISABLE = 0"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n7 [label="u_vlan_remove\naxis_remove", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_remove.md"];
+  }
+  in0 -> n0 [label="APB", penwidth=1.6];
+  in0 -> n5 [label="APB", penwidth=1.6];
+  in1 -> n1 [label="axis", penwidth=1.6];
+  in1 -> n3 [label="axis +1", penwidth=1.6];
+  in1 -> n6 [label="axis", penwidth=1.6];
+  in2 -> lg_cls [label="i_dev_ip_addr, i_dev_mac_addr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n5 [label="i_stx_ready", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_cls -> n2 [label="parser_ipv4_chksum_iserr, proc_pipeline", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_cls -> n4 [label="hdr_din, proc_pipeline", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_cls -> n5 [label="axis +1", penwidth=1.6];
+  lg_cls -> out8 [label="o_ptp_sync_msg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n0 [label="stat_reg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_rd -> n2 [label="hdr_rden", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_rd -> n3 [label="hdr_rden", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_rd -> n4 [label="hdr_rden", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_rd -> n5 [label="3 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_rd -> out7 [label="axis", penwidth=1.6];
+  n0 -> n5 [label="cfg_ack_ctrl", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> n5 [label="5 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> lg_rd [label="ipv4_empty", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> n7 [label="buf_axis_tvalid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> n8 [label="buf_rmv_axis_tvalid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n3 -> lg_rd [label="fcs_empty", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n3 -> n7 [label="buf_axis_tvalid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n3 -> n8 [label="buf_rmv_axis_tvalid, ls_afull_iserr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> lg_rd [label="hdr_empty", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> lg_rd [label="ack_empty", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> n7 [label="buf_axis_tvalid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> n8 [label="buf_rmv_axis_tvalid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> out3 [label="axis", penwidth=1.6];
+  n7 -> n8 [label="axis", penwidth=1.6];
+  n7 -> out4 [label="axis", penwidth=1.6];
+  n7 -> out6 [label="axis", penwidth=1.6];
+  n7 -> out7 [label="axis", penwidth=1.6];
+  n8 -> n3 [label="buf_rls_afull", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n8 -> n9 [label="axis", penwidth=1.6];
+  n9 -> out5 [label="axis", penwidth=1.6];
+  { rank=source; in0; in1; in2; }
+  { rank=sink; out3; out4; out5; out6; out7; out8; }
+}

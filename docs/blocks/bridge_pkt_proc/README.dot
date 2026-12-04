@@ -1,0 +1,64 @@
+digraph "bridge_pkt_proc" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="i_hif_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in2 [label="i_sif_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in3 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out4 [label="o_hif_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out5 [label="o_sif_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out6 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="u_reg_map\ns_apb_reg", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_reg.md"];
+  n3 [label="u_rrarb_host\nrrarb"];
+  n4 [label="u_rrarb_sensor\nrrarb"];
+  n8 [label="ptp_del_req_buffer\nsc_fifo"];
+  subgraph cluster_0 {
+    label="gen_hif_rx × NUM_HOST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n1 [label="u_axis_hif_rx_buffer\naxis_buffer", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md"];
+    n2 [label="dest_buffer\nsc_fifo"];
+  }
+  subgraph cluster_1 {
+    label="gen_hif_mux × NUM_HOST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n5 [label="u_axis_hif_tx_buffer\naxis_buffer", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md"];
+  }
+  subgraph cluster_2 {
+    label="gen_sif_mux × NUM_SENSOR"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n6 [label="axis_ptp_mask\naxis_mask"];
+    n7 [label="u_axis_sif_tx_buffer\naxis_buffer", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md"];
+  }
+  in0 -> n0 [label="APB", penwidth=1.6];
+  in1 -> n1 [label="axis", penwidth=1.6];
+  in2 -> n5 [label="axis", penwidth=1.6];
+  in3 -> lg_logic [label="3 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in3 -> n2 [label="i_dest_port, i_dest_val", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in3 -> n8 [label="rd_ptp_fifo, wr_ptp_fifo", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n0 [label="stat_reg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n2 [label="dest_val_reg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n5 [label="axis", penwidth=1.6];
+  lg_logic -> n8 [label="r_sif_gnt", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> out4 [label="axis", penwidth=1.6];
+  lg_logic -> out6 [label="o_mac_addr, o_mac_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> n3 [label="hif_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> n4 [label="sif_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> n3 [label="hif_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> n4 [label="sif_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> n5 [label="axis", penwidth=1.6];
+  n1 -> n6 [label="axis +1", penwidth=1.6];
+  n2 -> lg_logic [label="dest_empty", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> n3 [label="hif_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> n4 [label="sif_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n3 -> lg_logic [label="hif_gnt", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> lg_logic [label="sif_gnt, sif_gnt_idx", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> n3 [label="hif_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> n4 [label="sif_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> out4 [label="axis", penwidth=1.6];
+  n6 -> n7 [label="axis", penwidth=1.6];
+  n7 -> n3 [label="hif_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n7 -> n4 [label="sif_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n7 -> out5 [label="axis", penwidth=1.6];
+  n8 -> lg_logic [label="del_req_dval, del_req_val", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  { rank=source; in0; in1; in2; in3; }
+  { rank=sink; out4; out5; out6; }
+}

@@ -1,77 +1,14 @@
 # `rx_parser`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/rx_parser/rx_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv)（866 行）。上層：[`HOLOLINK_top`](../README.md)（`rx_parser`）。行為說明見 [rx_parser](../../modules/rx_parser.md)。
 
 每個 host 埠一份。資料整包進 `u_axis_inp_buffer`（store-and-forward），同時 `axis_to_hdr` 抽出前 58 byte 做欄位抽取與分類，結果與 IPv4 checksum、FCS 分別排進 `hdr_buffer`、`ipv4_buffer`、`fcs_buffer`；三者都有資料時讀出控制放行一個封包，經 `u_vlan_remove` 剝 VLAN 後依分類送到 STX / PTP / LS / Bridge。
 
-```mermaid
-flowchart LR
-  in0(["APB"])
-  in1(["i_axis_rx_*"])
-  in2(["其他"])
-  lg_cls{{"欄位抽取・分類・IPv4 checksum<br/>is_stx・is_ls・is_ptp・is_btx"}}
-  lg_rd{{"讀出控制・分流<br/>hdr_ready → hdr_rden"}}
-  lg_logic{{"暫存器・統計"}}
-  n0[["u_reg_map<br/>s_apb_reg"]]
-  n1["axis_to_hdr<br/>axis_to_vec"]
-  n2["ipv4_buffer<br/>sc_fifo"]
-  n3["fcs_buffer<br/>sc_fifo"]
-  n4["hdr_buffer<br/>sc_fifo"]
-  n6[["u_axis_inp_buffer<br/>axis_buffer"]]
-  n8[["u_axis_out_buffer<br/>axis_buffer"]]
-  n9["u_ls_axis_reg<br/>axis_reg"]
-  subgraph sg0["RC 時（ENABLE_ROCE_ACK）"]
-    n5[["u_roce_ack<br/>roce_ack"]]
-  end
-  subgraph sg1["VLAN_DISABLE = 0"]
-    n7[["u_vlan_remove<br/>axis_remove"]]
-  end
-  out16(["o_ack_axis_*"])
-  out17(["o_btx_axis_*"])
-  out18(["o_ls_axis_*"])
-  out19(["o_ptp_axis_*"])
-  out20(["o_stx_axis_*"])
-  out21(["其他"])
-  in0 -->|"APB"| n0
-  in0 -->|"APB"| n5
-  in1 -->|"axis"| n1
-  in1 -->|"axis +1"| n3
-  in1 -->|"axis"| n6
-  in2 -.->|"i_dev_ip_addr, i_dev_mac_addr"| lg_cls
-  in2 -.->|"i_stx_ready"| n5
-  lg_cls -.->|"parser_ipv4_chksum_iserr, proc_pipeline"| n2
-  lg_cls -.->|"hdr_din, proc_pipeline"| n4
-  lg_cls -->|"axis +1"| n5
-  lg_cls -.->|"o_ptp_sync_msg"| out21
-  lg_logic -.->|"stat_reg"| n0
-  lg_rd -.->|"hdr_rden"| n2
-  lg_rd -.->|"hdr_rden"| n3
-  lg_rd -.->|"hdr_rden"| n4
-  lg_rd -.->|"3 條訊號"| n5
-  lg_rd -->|"axis"| out20
-  n0 -.->|"cfg_ack_ctrl"| n5
-  n1 -.->|"5 條訊號"| n5
-  n2 -.->|"ipv4_empty"| lg_rd
-  n2 -.->|"buf_axis_tvalid"| n7
-  n2 -.->|"buf_rmv_axis_tvalid"| n8
-  n3 -.->|"fcs_empty"| lg_rd
-  n3 -.->|"buf_axis_tvalid"| n7
-  n3 -.->|"buf_rmv_axis_tvalid, ls_afull_iserr"| n8
-  n4 -.->|"hdr_empty"| lg_rd
-  n5 -.->|"ack_empty"| lg_rd
-  n5 -.->|"buf_axis_tvalid"| n7
-  n5 -.->|"buf_rmv_axis_tvalid"| n8
-  n5 -->|"axis"| out16
-  n7 -->|"axis"| n8
-  n7 -->|"axis"| out17
-  n7 -->|"axis"| out19
-  n7 -->|"axis"| out20
-  n8 -.->|"buf_rls_afull"| n3
-  n8 -->|"axis"| n9
-  n9 -->|"axis"| out18
-```
+[![rx_parser block view](README.svg)](README.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`README.dot`](README.dot)。
 
 連到多個 instance、沒有畫出的訊號：`buf_axis_tdata`（u_axis_inp_buffer → 5 個）、`buf_axis_tkeep`（u_axis_inp_buffer → 5 個）、`buf_axis_tlast`（u_axis_inp_buffer → 5 個）、`buf_rmv_axis_tuser`（u_vlan_remove → 5 個）、`hdr_dout`（hdr_buffer → 6 個）、`w_buf_axis_tvalid`（u_axis_inp_buffer → 5 個）。
 

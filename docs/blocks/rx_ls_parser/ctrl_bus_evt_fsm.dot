@@ -1,0 +1,27 @@
+digraph "ctrl_bus_evt_fsm" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out2 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out3 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="u_config_ram\ns_apb_ram", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_ram.md"];
+  n1 [label="u_reg_fifo\nreg_fifo"];
+  n2 [label="u_priority_arb\npriority_arb"];
+  in0 -> n0 [label="APB", penwidth=1.6];
+  in1 -> lg_logic [label="i_timeout", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in1 -> n1 [label="i_evt_vec", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n0 [label="4 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n1 [label="fifo_rd", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n2 [label="4 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> out2 [label="APB", penwidth=1.6];
+  lg_logic -> out3 [label="3 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> lg_logic [label="ram_data, ram_data_valid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> lg_logic [label="fifo_dval, fifo_empty", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> n2 [label="req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> lg_logic [label="evt_arb_gnt", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  { rank=source; in0; in1; }
+  { rank=sink; out2; out3; }
+}

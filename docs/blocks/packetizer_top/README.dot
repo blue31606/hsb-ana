@@ -1,0 +1,57 @@
+digraph "packetizer_top" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="i_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out2 [label="o_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out3 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_rx [label="輸入接收・SOF 偵測・背壓\npkt_active・last_buf・pack_tready", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  lg_fsm [label="排程 FSM\nIDLE・WAIT・RUN・WAIT2・PATTERN・PAD", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="u_reg_map\ns_apb_reg", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_reg.md"];
+  n1 [label="u_wr_en_sync\ndata_sync"];
+  n2 [label="u_sof_sync\npulse_sync", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/pulse_sync.md"];
+  n3 [label="u_eof_sync\npulse_sync", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/pulse_sync.md"];
+  subgraph cluster_0 {
+    label="static：PACKETIZER_ENABLE = 2（固定 pattern 查表）"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n4 [label="packetizer_static_inst\npacketizer_static", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/packetizer_static.md"];
+  }
+  subgraph cluster_1 {
+    label="programmable：PACKETIZER_ENABLE = 1（排序網路＋設定 RAM）"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n5 [label="packetizer_inst\npacketizer", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/packetizer.md"];
+  }
+  subgraph cluster_2 {
+    label="bypass：PACKETIZER_ENABLE = 0（直接寫 VP）"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    subgraph cluster_3 {
+      label="× VP_COUNT"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+      n6 [label="bypass_vp\nvirtual_port", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/virtual_port.md"];
+    }
+  }
+  in0 -> n0 [label="APB", penwidth=1.6];
+  in1 -> lg_rx [label="axis", penwidth=1.6];
+  in1 -> n2 [label="sif_sof", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_fsm -> n0 [label="stat_reg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_fsm -> n1 [label="wr_en_r", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_fsm -> n4 [label="axis +5", penwidth=1.6];
+  lg_fsm -> n5 [label="axis +5", penwidth=1.6];
+  lg_fsm -> n6 [label="axis +2", penwidth=1.6];
+  n0 -> n4 [label="duplicate, static_pattern_select", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> n5 [label="duplicate, wr_data", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> n6 [label="dvalid_vp", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> n5 [label="wr_en_fall", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> out3 [label="o_sof", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n3 -> lg_rx [label="out_is_last_sync", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> lg_fsm [label="4 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> lg_rx [label="w_vp_almost_full, w_vp_is_empty", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> n3 [label="out_is_last", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> out2 [label="axis", penwidth=1.6];
+  n5 -> lg_rx [label="w_vp_almost_full, w_vp_is_empty", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> n3 [label="out_is_last", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> out2 [label="axis", penwidth=1.6];
+  n6 -> lg_rx [label="w_vp_almost_full, w_vp_is_empty", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> n3 [label="out_is_last", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> out2 [label="axis", penwidth=1.6];
+  lg_rx -> lg_fsm [label="收到的 beat（buf_rd_val）", color="#b07a00", fontcolor="#7a5500"];
+  { rank=source; in0; in1; }
+  { rank=sink; out2; out3; }
+}

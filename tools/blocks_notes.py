@@ -42,6 +42,19 @@ NOTES = {
             ("fsm", "crcram", "讀／回寫", "<-->"),
             ("fsm", "ethram", "寫（fsm_cnt 17）／讀", "<-->"),
         ],
+        "details": [
+            {"title": "header FSM 怎麼轉、每個狀態做什麼", "file": "dp_pkt_fsm",
+             "text": "一個 FSM 服務所有 VP 與 host 埠。IDLE 時 rrarb 選出 VP；LOAD_STS 到 CALC 逐拍讀這個 VP 的設定 "
+                     "word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）"
+                     "與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。中間封包只讀 "
+                     "7 個 word，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊"
+                     "（見 [performance §3](../../performance.md#3-hsb-內部的封包間隔逐拍模型)）。紅色是 preempt："
+                     "有 frame 結束待送時放棄資料封包的計算，讓 metadata 先送。"},
+            {"title": "header 怎麼組裝", "file": "dp_pkt_header",
+             "text": "FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B）、CoE（46 B）、ImmDt 與 metadata "
+                     "四種向量，位元組反轉後交給唯一一個 `hdr_formation` 依 header 類型逐拍送出；每個 host 埠的 "
+                     "`gen_hdr_mux` 再把 header 與 `dp_pkt` 的 payload 接成一個封包，經 `roce_icrc` 送往 `eth_pkt`。"},
+        ],
         "modes": {
             "gen_host_rx_axis": "每個 host 埠 × N_HOST（gen_host_rx_axis）",
             "gen_roce_icrc": "每個 host 埠 × N_HOST（gen_roce_icrc）",
@@ -55,7 +68,8 @@ NOTES = {
             "固定 pattern，執行時用 `pack_scratch` 選）、**1 = programmable**（`packetizer_inst`，排序網路加設定 RAM，"
             "可做任意位元重排）、**0 = bypass**（`bypass_vp`，資料不重排直接寫 VP，只有 VP 0 或 `duplicate` 複製）。"
             "三種模式共用本層的輸入接收、SOF 偵測、背壓與排程 FSM；VP（`virtual_port`）在 static / programmable "
-            "時包在子模組裡，bypass 時直接在本層。"
+            "時包在子模組裡，bypass 時直接在本層。programmable 模式怎麼用 `pack_ctrl` 與 CLEAR / SORT / VP RAM "
+            "排程，見 [packetizer](packetizer.md) 的細節圖。"
         ),
         "logic": [
             {"id": "rx", "label": "輸入接收・SOF 偵測・背壓<br/>pkt_active・last_buf・pack_tready",
@@ -82,6 +96,14 @@ NOTES = {
              "nets": r"^(din|sort_din|tuser_pipe|din_\w*_pipe)"},
             {"id": "ram", "label": "設定 RAM<br/>CLEAR・SORT・VP",
              "nets": r"^(ram_|sort_sel|clear|cycle_sel)"},
+        ],
+        "details": [
+            {"title": "programmable 模式怎麼排：pack_ctrl 與 CLEAR / SORT / VP RAM", "file": "packetizer_prog",
+             "text": "排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列，每一列決定"
+                     "這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出"
+                     "單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。CLEAR 與 VP 的列號延遲 "
+                     "`PACK_PIPE_COUNT` 拍，和排序網路的輸出對齊。RAW10 排程的逐拍時序見 "
+                     "[packetizer_raw10](../../timing/packetizer_raw10.svg)。"},
         ],
         "modes": {
             "sort_inst_gen": "每個歷史拍一個 × NUM_CYCLES",

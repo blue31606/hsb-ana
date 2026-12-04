@@ -4,154 +4,16 @@
 
 目錄：[reset_gen](reset_gen/README.md)、[rx_parser](rx_parser/README.md)、[rx_ls_parser](rx_ls_parser/README.md)、[sys_init](sys_init/README.md)、[ptp_top](ptp_top/README.md)、[glb_ctrl_top](glb_ctrl_top/README.md)、[eth_pkt](eth_pkt/README.md)、[spi_ctrl_fsm](spi_ctrl_fsm/README.md)、[i2c_ctrl_fsm](i2c_ctrl_fsm/README.md)、[uart_ctrl_fsm](uart_ctrl_fsm/README.md)、[routing_table](routing_table/README.md)、[bridge_pkt_proc](bridge_pkt_proc/README.md)、[data_gen](data_gen/README.md)、[packetizer_top](packetizer_top/README.md)、[dp_pkt_top](dp_pkt_top/README.md)、[sensor_tx_pkt_proc](sensor_tx_pkt_proc/README.md)、[tx_stream_buffer](tx_stream_buffer/README.md)、[pause_gen](pause_gen/README.md)、[lib](lib/README.md)。
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../tools/blocks_notes.py) 的人工註解；粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 Bridge 模式（`BRIDGE_IF_INST`）、測試資料產生器（`SIF_RX_DATA_GEN`）等由 `ifdef 選擇的 instance 都畫在圖上，以虛線框表示；實際合成哪些由板級的 `HOLOLINK_def.svh` 決定（見 [boards](../boards.md)）。
 
 
 原始碼：[`fpga/nv_hsb_ip/top/HOLOLINK_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv)（1934 行）。行為說明見 [overview](../architecture/overview.md)。
 
-```mermaid
-flowchart LR
-  in0(["i_hif_axis_*"])
-  in1(["i_sif_axis_*"])
-  in2(["其他"])
-  lg_logic{{"頂層 glue<br/>init_done 閘控・MAC 位址・pause 合併"}}
-  n0[["u_rst_gen<br/>reset_gen"]]
-  n2[["u_rx_ls_parser<br/>rx_ls_parser"]]
-  n4["u_init_done_sync<br/>data_sync"]
-  n5[["u_apb_intc<br/>apb_intc_top"]]
-  n7[["u_glb_ctrl<br/>glb_ctrl_top"]]
-  n9["u_eeprom_ip_addr_vld_sync<br/>data_sync"]
-  n11[["u_ptp_hif_cdc<br/>streaming_cdc"]]
-  n12[["u_ptp_apb_cdc<br/>streaming_cdc"]]
-  subgraph sg0["gen_rx_parser × HOST_IF_INST"]
-    n1[["rx_parser<br/>rx_parser"]]
-  end
-  subgraph sg1["ifdef N_INIT_REG"]
-    n3[["u_sys_init<br/>sys_init"]]
-  end
-  subgraph sg2["ifndef EXT_PTP"]
-    n6[["u_ptp_top<br/>ptp_top"]]
-  end
-  subgraph sg3["ifdef ENUM_EEPROM"]
-    n8["u_eeprom_info<br/>eeprom_info"]
-  end
-  subgraph sg4["gen_eth_pkt × HOST_IF_INST"]
-    n10[["u_eth_pkt<br/>eth_pkt"]]
-  end
-  subgraph sg5["ifdef SPI_INST"]
-    n13[["spi_ctrl_inst<br/>spi_ctrl_fsm"]]
-  end
-  subgraph sg6["ifdef I2C_INST"]
-    n14[["i2c_ctrl_inst<br/>i2c_ctrl_fsm"]]
-  end
-  subgraph sg7["ifdef UART_INST"]
-    n15[["uart_ctrl_inst<br/>uart_ctrl_fsm"]]
-  end
-  subgraph sg8["ifdef BRIDGE_IF_INST"]
-    n17[["u_routing_table<br/>routing_table"]]
-    n18[["u_bridge_pkt_proc<br/>bridge_pkt_proc"]]
-    subgraph sg9["gen_sif_buffer × BRIDGE_IF_INST"]
-      n16[["u_axis_sif_rx_buffer<br/>axis_buffer"]]
-    end
-  end
-  subgraph sg10["ifndef BRIDGE_IF_INST"]
-    subgraph sg11["ifdef SENSOR_RX_IF_INST"]
-      n21[["u_dp_pkt_top<br/>dp_pkt_top"]]
-      subgraph sg12["ifdef SIF_RX_DATA_GEN"]
-        subgraph sg13["gen_data_gen_inst × SENSOR_RX_IF_INST"]
-          n19[["u_sen_rx_data_gen<br/>data_gen"]]
-        end
-      end
-      subgraph sg14["gen_pack_inst × SENSOR_RX_IF_INST"]
-        n20[["packetizer_top_inst<br/>packetizer_top"]]
-      end
-    end
-    subgraph sg15["ifdef SENSOR_TX_IF_INST"]
-      n22[["u_sensor_tx_pkt_proc<br/>sensor_tx_pkt_proc"]]
-      subgraph sg16["gen_stx_buf × SENSOR_TX_IF_INST"]
-        n23[["u_tx_stream_buffer<br/>tx_stream_buffer"]]
-      end
-      subgraph sg17["gen_pause × HOST_IF_INST"]
-        n24[["u_pause_gen<br/>pause_gen"]]
-      end
-    end
-  end
-  out29(["o_hif_axis_*"])
-  out30(["o_sif_axis_*"])
-  out31(["其他"])
-  in0 -->|"axis"| n1
-  in1 -->|"axis"| n16
-  in1 -->|"axis"| n20
-  in2 -.->|"3 條訊號"| lg_logic
-  in2 -.->|"spi_sdio_i"| n13
-  in2 -.->|"i2c_scl_i, i2c_sda_i"| n14
-  in2 -.->|"i_uart_cts, i_uart_rx"| n15
-  in2 -.->|"enum_data, event_vec"| n2
-  in2 -.->|"3 條訊號"| n5
-  in2 -.->|"i_gpio"| n7
-  lg_logic -.->|"dev_mac_addr"| n1
-  lg_logic -.->|"dev_mac_addr"| n2
-  lg_logic -.->|"dev_mac_addr"| n21
-  lg_logic -.->|"dev_mac_addr, host_pause_req"| n24
-  lg_logic -.->|"init_done"| n4
-  lg_logic -.->|"dev_mac_addr"| n6
-  lg_logic -.->|"i_ptp_sec, o_init_done"| out31
-  n1 -->|"axis"| n10
-  n1 -->|"axis +2"| n18
-  n1 -->|"axis"| n2
-  n1 -->|"axis +1"| n22
-  n1 -->|"axis"| n6
-  n10 -.->|"del_req_val"| n18
-  n10 -.->|"pkt_inc"| n2
-  n10 -.->|"ptp_val"| n6
-  n10 -->|"axis"| out29
-  n11 -.->|"ptp_sync_hif_valid"| lg_logic
-  n11 -.->|"ptp_nano_sec_sync_hif, ptp_sec_sync_hif"| n2
-  n11 -.->|"ptp_nano_sec_sync_hif, ptp_sec_sync_hif"| n21
-  n12 -.->|"3 條訊號"| lg_logic
-  n13 -.->|"event_vec"| n2
-  n13 -.->|"4 條訊號"| out31
-  n14 -.->|"event_vec"| n2
-  n14 -.->|"o_i2c_scl_en, o_i2c_sda_en"| out31
-  n15 -.->|"event_vec"| n2
-  n15 -.->|"3 條訊號"| out31
-  n16 -->|"axis"| n17
-  n16 -->|"axis"| n18
-  n17 -.->|"4 條訊號"| n18
-  n18 -->|"axis"| n10
-  n18 -.->|"rt_mac_addr, rt_mac_req"| n17
-  n18 -->|"axis"| out30
-  n19 -->|"axis"| n20
-  n2 -.->|"dev_ip_addr"| n1
-  n2 -->|"axis"| n10
-  n2 -.->|"dev_ip_addr"| n21
-  n2 -->|"APB"| n5
-  n20 -->|"axis +1"| n21
-  n21 -->|"axis"| n10
-  n22 -->|"axis"| n23
-  n23 -.->|"tx_pause_req"| lg_logic
-  n23 -.->|"stx_is_ready"| n1
-  n23 -.->|"tx_pause_quanta"| n24
-  n23 -->|"axis"| out30
-  n24 -->|"axis"| n10
-  n3 -->|"APB"| n5
-  n3 -.->|"sys_init_done"| n8
-  n5 -.->|"5 條訊號"| out31
-  n6 -->|"axis +1"| lg_logic
-  n6 -->|"axis"| n10
-  n6 -.->|"ptp_nano_sec, ptp_sec"| n11
-  n6 -.->|"ptp_nano_sec, ptp_sec"| n12
-  n6 -.->|"4 條訊號"| n2
-  n6 -.->|"o_ptp_nanosec, o_ptp_sec"| out31
-  n7 -.->|"hsb_ctrl"| lg_logic
-  n7 -.->|"o_gpio, o_gpio_dir"| out31
-  n8 -.->|"3 條訊號"| lg_logic
-  n8 -.->|"eeprom_base_ip_addr, enum_data"| n2
-  n8 -->|"APB"| n5
-  n8 -.->|"eeprom_ip_addr_vld"| n9
-```
+[![HOLOLINK_top block view](README.svg)](README.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`README.dot`](README.dot)。
 
 連到多個 instance、沒有畫出的訊號：`tx_axis_tready`（u_eth_pkt → 6 個）。
 

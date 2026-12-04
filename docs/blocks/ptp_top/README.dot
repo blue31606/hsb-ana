@@ -1,0 +1,57 @@
+digraph "ptp_top" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="i_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in2 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out3 [label="o_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out4 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="u_reg_map\ns_apb_reg", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_reg.md"];
+  n1 [label="u_tx_vld_pulse_sync\npulse_sync", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/pulse_sync.md"];
+  n2 [label="u_ptp_ingress\nptp_ingress", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/ptp_top/ptp_ingress.md"];
+  n3 [label="u_ptp_parser\nptp_parser"];
+  n4 [label="u_ptp_timer\nptp_timer"];
+  n5 [label="u_ptp_sync\nptp_sync"];
+  n6 [label="u_ptp_dly\nptp_dly", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/ptp_top/ptp_dly.md"];
+  n7 [label="u_ptp_calc\nptp_calc", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/ptp_top/ptp_calc.md"];
+  n8 [label="u_dpll\ndpll"];
+  n9 [label="u_ptp_egress\nptp_egress", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/ptp_top/ptp_egress.md"];
+  in0 -> n0 [label="APB", penwidth=1.6];
+  in1 -> n2 [label="axis", penwidth=1.6];
+  in2 -> n1 [label="i_ptp_tx_ts_vld", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n4 [label="i_enable", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n6 [label="i_dev_mac_addr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n4 [label="latch_sync", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n7 [label="first_dly_rx_dpll_en, first_sync_rx_dpll_en", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> out4 [label="o_ptp_en_sync_rx", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> n3 [label="is_gPTP, ptp_domain", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> n6 [label="4 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> n7 [label="4 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> n8 [label="5 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> n6 [label="tx_ts_vld_sync", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> n3 [label="axis +2", penwidth=1.6];
+  n3 -> n5 [label="axis +7", penwidth=1.6];
+  n3 -> n6 [label="axis +10", penwidth=1.6];
+  n4 -> n0 [label="stat_reg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> n5 [label="nano_sec, sec", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> n6 [label="3 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> n7 [label="ip_dly_asymm", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> out4 [label="4 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> n0 [label="stat_reg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> n4 [label="sync_ld, sync_t1_ts", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> n6 [label="dly_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> n7 [label="5 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> n0 [label="stat_reg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> n7 [label="7 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> n9 [label="3 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n7 -> lg_logic [label="mean_dly_vld", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n7 -> n0 [label="stat_reg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n7 -> n8 [label="ofm, ofm_vld", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n8 -> n0 [label="stat_reg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n8 -> n4 [label="fa_adj, fa_adj_vld", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n9 -> out3 [label="axis", penwidth=1.6];
+  { rank=source; in0; in1; in2; }
+  { rank=sink; out3; out4; }
+}

@@ -1,0 +1,18 @@
+digraph "cdc_reset_handshake" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  out0 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="dst_ack_to_src_sync\ndata_sync"];
+  n1 [label="dst_ready_to_src_sync\ndata_sync"];
+  n2 [label="src_ready_to_dst_sync\ndata_sync"];
+  lg_logic -> n0 [label="dest_ack", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n1 [label="dest_ready", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n2 [label="src_ready", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> out0 [label="o_dst_init_done", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> lg_logic [label="dest_ack_sync", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> out0 [label="o_src_init_done", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> lg_logic [label="src_ready_sync", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  { rank=sink; out0; }
+}

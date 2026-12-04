@@ -1,0 +1,28 @@
+digraph "tx_stream_buffer" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="i_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out2 [label="o_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out3 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="門檻・預填・pause 遲滯\nafull_seen", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="u_sensor_tx_data_regs\ns_apb_reg", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_reg.md"];
+  n1 [label="u_afull_seen_sync\ndata_sync"];
+  n2 [label="u_axis_tx_buffer\naxis_buffer_tx", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/tx_stream_buffer/axis_buffer_tx.md"];
+  n3 [label="u_dbg_en_sync\ndata_sync"];
+  in0 -> n0 [label="APB", penwidth=1.6];
+  in1 -> n2 [label="axis", penwidth=1.6];
+  lg_logic -> n0 [label="stat_reg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n1 [label="afull_seen", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> out3 [label="o_stx_is_ready", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> n3 [label="dbg_ena_output", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> out3 [label="o_eth_pause, o_pause_quanta", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> n2 [label="axis_buffer_tx_tready", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> out2 [label="o_axis_tvalid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> lg_logic [label="buffer_count", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> out2 [label="axis", penwidth=1.6];
+  n3 -> n2 [label="axis_buffer_tx_tready", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  { rank=source; in0; in1; }
+  { rank=sink; out2; out3; }
+}

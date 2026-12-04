@@ -1,62 +1,12 @@
 # `ptp_top`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/ptp/ptp_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv)（516 行）。上層：[`HOLOLINK_top`](../README.md)（`u_ptp_top`）。行為說明見 [ptp](../../modules/ptp.md)。
 
-```mermaid
-flowchart LR
-  in0(["APB"])
-  in1(["i_axis_*"])
-  in2(["其他"])
-  lg_logic{{"本層邏輯"}}
-  n0[["u_reg_map<br/>s_apb_reg"]]
-  n1[["u_tx_vld_pulse_sync<br/>pulse_sync"]]
-  n2[["u_ptp_ingress<br/>ptp_ingress"]]
-  n3["u_ptp_parser<br/>ptp_parser"]
-  n4["u_ptp_timer<br/>ptp_timer"]
-  n5["u_ptp_sync<br/>ptp_sync"]
-  n6[["u_ptp_dly<br/>ptp_dly"]]
-  n7[["u_ptp_calc<br/>ptp_calc"]]
-  n8["u_dpll<br/>dpll"]
-  n9[["u_ptp_egress<br/>ptp_egress"]]
-  out14(["o_axis_*"])
-  out15(["其他"])
-  in0 -->|"APB"| n0
-  in1 -->|"axis"| n2
-  in2 -.->|"i_ptp_tx_ts_vld"| n1
-  in2 -.->|"i_enable"| n4
-  in2 -.->|"i_dev_mac_addr"| n6
-  lg_logic -.->|"latch_sync"| n4
-  lg_logic -.->|"first_dly_rx_dpll_en, first_sync_rx_dpll_en"| n7
-  lg_logic -.->|"o_ptp_en_sync_rx"| out15
-  n0 -.->|"is_gPTP, ptp_domain"| n3
-  n0 -.->|"4 條訊號"| n6
-  n0 -.->|"4 條訊號"| n7
-  n0 -.->|"5 條訊號"| n8
-  n1 -.->|"tx_ts_vld_sync"| n6
-  n2 -->|"axis +2"| n3
-  n3 -->|"axis +7"| n5
-  n3 -->|"axis +10"| n6
-  n4 -.->|"stat_reg"| n0
-  n4 -.->|"nano_sec, sec"| n5
-  n4 -.->|"3 條訊號"| n6
-  n4 -.->|"ip_dly_asymm"| n7
-  n4 -.->|"4 條訊號"| out15
-  n5 -.->|"stat_reg"| n0
-  n5 -.->|"sync_ld, sync_t1_ts"| n4
-  n5 -.->|"dly_req"| n6
-  n5 -.->|"5 條訊號"| n7
-  n6 -.->|"stat_reg"| n0
-  n6 -.->|"7 條訊號"| n7
-  n6 -.->|"3 條訊號"| n9
-  n7 -.->|"mean_dly_vld"| lg_logic
-  n7 -.->|"stat_reg"| n0
-  n7 -.->|"ofm, ofm_vld"| n8
-  n8 -.->|"stat_reg"| n0
-  n8 -.->|"fa_adj, fa_adj_vld"| n4
-  n9 -->|"axis"| out14
-```
+[![ptp_top block view](README.svg)](README.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`README.dot`](README.dot)。
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
 |---|---|---|---|---|

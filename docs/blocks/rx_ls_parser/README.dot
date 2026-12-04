@@ -1,0 +1,52 @@
+digraph "rx_ls_parser" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="i_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in2 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out3 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out4 [label="o_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out5 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="u_inp_axis_arb\naxis_arb", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_arb.md"];
+  n1 [label="u_arp_ping_pkt_proc\narp_ping_pkt_proc", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/arp_ping_pkt_proc.md"];
+  n2 [label="ecb_rdwr_ctrl_inst\necb_rdwr_ctrl", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/ecb_rdwr_ctrl.md"];
+  n3 [label="u_bootp\nbootp", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/bootp.md"];
+  n4 [label="u_evt_int\nctrl_bus_evt_int", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/ctrl_bus_evt_int.md"];
+  n5 [label="u_out_axis_arb\naxis_arb", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_arb.md"];
+  n6 [label="u_axis_hdr\naxis_hdr", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_hdr.md"];
+  n7 [label="u_roce_icrc\nroce_icrc", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/roce_icrc.md"];
+  n8 [label="u_axis_buffer\naxis_buffer", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md"];
+  in0 -> n2 [label="APB", penwidth=1.6];
+  in0 -> n4 [label="APB", penwidth=1.6];
+  in1 -> n0 [label="axis", penwidth=1.6];
+  in2 -> n1 [label="i_dev_mac_addr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n3 [label="10 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n4 [label="i_evt_vec, i_ptp_hif", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n6 [label="header_be", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> out4 [label="axis", penwidth=1.6];
+  n0 -> n1 [label="axis", penwidth=1.6];
+  n0 -> n2 [label="axis", penwidth=1.6];
+  n0 -> n3 [label="axis", penwidth=1.6];
+  n1 -> n5 [label="axis", penwidth=1.6];
+  n2 -> lg_logic [label="host_ip_addr, pld_len", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> n5 [label="axis", penwidth=1.6];
+  n2 -> n6 [label="axis +1", penwidth=1.6];
+  n2 -> out3 [label="APB", penwidth=1.6];
+  n3 -> lg_logic [label="host_ip_addr, pld_len", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n3 -> n5 [label="axis", penwidth=1.6];
+  n3 -> n6 [label="header_be", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n3 -> out5 [label="o_dev_ip_addr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> lg_logic [label="host_ip_addr, pld_len", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> n5 [label="axis", penwidth=1.6];
+  n4 -> n6 [label="header_be", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> out3 [label="APB", penwidth=1.6];
+  n5 -> n6 [label="axis +1", penwidth=1.6];
+  n6 -> n7 [label="axis +1", penwidth=1.6];
+  n7 -> n8 [label="axis", penwidth=1.6];
+  n8 -> lg_logic [label="axis", penwidth=1.6];
+  n8 -> out4 [label="axis", penwidth=1.6];
+  { rank=source; in0; in1; in2; }
+  { rank=sink; out3; out4; out5; }
+}

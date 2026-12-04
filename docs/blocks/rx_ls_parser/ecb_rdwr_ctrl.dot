@@ -1,0 +1,45 @@
+digraph "ecb_rdwr_ctrl" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="i_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out2 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out3 [label="o_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out4 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="u_reg_map\ns_apb_reg", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_reg.md"];
+  n1 [label="u_axis_buffer\naxis_buffer", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md"];
+  n2 [label="ecb_to_axis_rdresp\nvec_to_axis"];
+  n3 [label="ecb_to_axis_roce_hdr\nvec_to_axis"];
+  n4 [label="u_apb_stat_sync\ndata_sync"];
+  n5 [label="u_apb_ctrl_sync\ndata_sync"];
+  n6 [label="u_rddata_sync\ndata_sync"];
+  n7 [label="u_cmd_addr_sync\ndata_sync"];
+  in0 -> n0 [label="APB", penwidth=1.6];
+  in1 -> lg_logic [label="axis", penwidth=1.6];
+  in1 -> n1 [label="axis", penwidth=1.6];
+  lg_logic -> n0 [label="stat_reg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n1 [label="axis", penwidth=1.6];
+  lg_logic -> n2 [label="resp_data, resp_trigger", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n3 [label="ecb_is_roce, resp_trigger", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n4 [label="apb_cmd_done, cmd_err", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n5 [label="apb_send_cmd", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n6 [label="cmd_rddata", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n7 [label="cmd_addr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> out3 [label="axis", penwidth=1.6];
+  lg_logic -> out4 [label="axis +5", penwidth=1.6];
+  n0 -> n3 [label="roce_hdr_data", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> lg_logic [label="axis", penwidth=1.6];
+  n1 -> out3 [label="axis", penwidth=1.6];
+  n2 -> lg_logic [label="axis +1", penwidth=1.6];
+  n2 -> out3 [label="axis", penwidth=1.6];
+  n3 -> lg_logic [label="axis +1", penwidth=1.6];
+  n3 -> out3 [label="axis", penwidth=1.6];
+  n4 -> lg_logic [label="apb_cmd_done_sync, cmd_err_sync", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> lg_logic [label="apb_send_cmd_sync", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> n1 [label="apb_axis_tdata", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n7 -> out2 [label="APB", penwidth=1.6];
+  { rank=source; in0; in1; }
+  { rank=sink; out2; out3; out4; }
+}

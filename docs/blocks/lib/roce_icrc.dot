@@ -1,0 +1,43 @@
+digraph "roce_icrc" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="i_axis_rx_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out2 [label="o_axis_tx_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="axis_drop_hdr\naxis_drop"];
+  n1 [label="axis_mask_data\naxis_mask"];
+  n2 [label="u_axis_reg_crc\naxis_reg"];
+  n4 [label="crc_buffer\nreg_fifo"];
+  n6 [label="axis_append_ftr\naxis_ftr"];
+  subgraph cluster_0 {
+    label="crc_tkeep_loop × W_KEEP"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n3 [label="eth_crc_inst\nlfsr_hc"];
+  }
+  subgraph cluster_1 {
+    label="× 4"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n5 [label="u_axis_reg_ftr\naxis_reg"];
+  }
+  in0 -> n0 [label="axis", penwidth=1.6];
+  in0 -> n5 [label="axis", penwidth=1.6];
+  in0 -> n6 [label="axis", penwidth=1.6];
+  in1 -> n0 [label="drp_valid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in1 -> n5 [label="del_crc_en", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in1 -> n6 [label="del_crc_en", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n1 [label="mask", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n3 [label="crc_s", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n4 [label="3 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> n1 [label="axis", penwidth=1.6];
+  n1 -> n2 [label="axis", penwidth=1.6];
+  n2 -> lg_logic [label="axis", penwidth=1.6];
+  n2 -> n3 [label="axis", penwidth=1.6];
+  n3 -> lg_logic [label="crc_next", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> n6 [label="fcs_cmb_r, fcs_cmb_valid_r", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> n0 [label="drp_valid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> n6 [label="axis +1", penwidth=1.6];
+  n6 -> n0 [label="drp_valid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> out2 [label="axis", penwidth=1.6];
+  { rank=source; in0; in1; }
+  { rank=sink; out2; }
+}

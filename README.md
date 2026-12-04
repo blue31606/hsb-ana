@@ -49,7 +49,7 @@
    - [完整暫存器索引](docs/registers/all-registers.md)：所有區塊的絕對位址，含原始碼註解比對（由 `tools/gen_allregs.py` 產生）
    - [位址空間與 RAM](docs/registers/memory-map.md)
    - [時序圖](docs/timing/)
-   - [Instance 方塊圖](docs/blocks/README.md)：依 RTL 的 instance 名稱，從 `HOLOLINK_top`（top view）一路往下每個模組一張，頂層模組各一個目錄（由 `tools/gen_blocks.py` 產生）
+   - [Instance 方塊圖](docs/blocks/README.md)：依 RTL 的 instance 名稱，從 `HOLOLINK_top`（top view）一路往下每個模組一張 SVG，頂層模組各一個目錄；packetizer programmable 模式、`dp_pkt_top` FSM 與 header 組裝另有細節圖（由 `tools/gen_blocks.py` 產生）
 5. **問題與驗證**：
    - [問題清單](docs/issues.md)：全部 RTL 問題的分級、觸發條件、確認方法與修正草稿。
    - [數值驗證](docs/verification-calcs.md)：`tools/verify/verify_calcs.py` 對 checksum、CRC、排程、版面等可計算結論的獨立比對。

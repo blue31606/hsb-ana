@@ -1,0 +1,16 @@
+digraph "ptp_egress" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out1 [label="o_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out2 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="req_to_axis\nvec_to_axis_dyn_len"];
+  in0 -> n0 [label="3 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> out1 [label="axis", penwidth=1.6];
+  n0 -> out1 [label="axis", penwidth=1.6];
+  n0 -> out2 [label="o_ptp_egress_busy", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  { rank=source; in0; }
+  { rank=sink; out1; out2; }
+}

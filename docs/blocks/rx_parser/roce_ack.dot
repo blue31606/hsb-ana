@@ -1,0 +1,34 @@
+digraph "roce_ack" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="i_vlan_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in2 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out3 [label="o_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out4 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="err_fifo\nsc_fifo"];
+  n1 [label="roce_ack_to_axis\nvec_to_axis"];
+  n2 [label="u_host_qp_ram\ns_apb_ram", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_ram.md"];
+  n3 [label="u_roce_icrc\nroce_icrc", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/roce_icrc.md"];
+  n4 [label="u_axis_out_buffer\naxis_buffer", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md"];
+  in0 -> n2 [label="APB", penwidth=1.6];
+  in1 -> lg_logic [label="axis", penwidth=1.6];
+  in2 -> lg_logic [label="7 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n0 [label="i_rd_en", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n1 [label="resp_valid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n2 [label="host_qp_addr, host_qp_rd_en", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> out4 [label="o_is_err", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n0 [label="pkt_err, pkt_err_wr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n1 [label="axis", penwidth=1.6];
+  n0 -> out4 [label="o_empty, o_is_err", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> lg_logic [label="resp_busy", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> n3 [label="axis", penwidth=1.6];
+  n2 -> lg_logic [label="host_qp_rd_valid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> n1 [label="resp_data_be", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n3 -> n4 [label="axis", penwidth=1.6];
+  n4 -> out3 [label="axis", penwidth=1.6];
+  { rank=source; in0; in1; in2; }
+  { rank=sink; out3; out4; }
+}

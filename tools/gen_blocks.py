@@ -2,7 +2,7 @@
 """Instance-level block diagrams (docs/blocks/) generated from the RTL.
 
 Walks the instance tree from HOLOLINK_top at the pinned commit. Every module that
-instantiates something gets one Markdown page with a Mermaid flowchart whose nodes are
+instantiates something gets one Markdown page with a Graphviz diagram whose nodes are
 its instances (instance name + module) and whose edges are inferred from the port
 connections:
 
@@ -27,9 +27,14 @@ that module, with one more page per module below it; modules under lib_axis/, li
 and misc/ go to docs/blocks/lib/. A module used in several places has one page, in the
 directory where it is first reached, and the other places link to it.
 
+Each diagram is written as Graphviz DOT next to its page and rendered to SVG with `dot`
+(Graphviz) under --write. Hand-drawn detail diagrams (tools/blocks_detail/*.dot, listed under
+"details" in tools/blocks_notes.py) are copied and rendered the same way. The check compares the
+Markdown and DOT text and that every SVG exists, so it does not depend on the Graphviz version.
+
 Usage:  python3 tools/gen_blocks.py <path-to-holoscan-sensor-bridge> [--write]
-  --write  rewrite docs/blocks/ (files that are no longer generated are removed);
-           without it, only check that docs/blocks/ is current (exit 1 if not)
+  --write  rewrite docs/blocks/ and render the SVGs (files that are no longer generated are
+           removed); without it, only check that docs/blocks/ is current (exit 1 if not)
 """
 import re
 import sys
@@ -552,33 +557,53 @@ def split_logic(edges, note):
     return out, labels
 
 
-def mermaid(mod, drawn, edges, note, labels):
+FONT = "Noto Sans CJK TC"
+REPO = "https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/"
+DETAIL_SRC = ROOT / "tools" / "blocks_detail"
+
+
+def q(s):
+    """A DOT string literal; '<br/>' in labels becomes a line break."""
+    s = s.replace("\\", "\\\\").replace('"', '\\"').replace("<br/>", "\\n")
+    return f'"{s}"'
+
+
+def dot_head(name):
+    return [f"digraph {q(name)} {{",
+            f'  graph [rankdir=LR, fontname={q(FONT)}, fontsize=12, nodesep=0.25, ranksep=0.7, '
+            f'pad=0.3, bgcolor="white", newrank=true];',
+            f'  node [fontname={q(FONT)}, fontsize=11, shape=box, style="rounded,filled", '
+            f'fillcolor="#ffffff", color="#555555"];',
+            f'  edge [fontname={q(FONT)}, fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];']
+
+
+def dot_graph(mod, drawn, edges, note, labels, pages):
     ids = {}
-    lines = ["```mermaid", "flowchart LR"]
+    lines = dot_head(mod.name)
     io = sorted({k for e in edges for k in e if isinstance(k, tuple) and k[0] in ("IN", "OUT")})
     for k in io:
-        if k[0] == "IN":
-            nid = f"in{len(ids)}"
-            lines.append(f'  {nid}(["{esc(k[1])}"])')
-            ids[k] = nid
-    # every node with its subgraph path
-    items = []                       # (path, node id, definition)
-    used_logic = [k for k in labels if any(k in e for e in edges) or
-                  any(l[0] == labels[k]["id"] or l[1] == labels[k]["id"] for l in note.get("links", []))]
-    for k in used_logic:
+        nid = f"{k[0].lower()}{len(ids)}"
+        ids[k] = nid
+        lines.append(f'  {nid} [label={q(k[1])}, shape=ellipse, fillcolor="#eeeeee", color="#888888"];')
+    items = []                       # (frame path, node line)
+    used = [k for k in labels if any(k in e for e in edges) or
+            any(l[0] == labels[k]["id"] or l[1] == labels[k]["id"] for l in note.get("links", []))]
+    for k in used:
         b = labels[k]
         nid = "lg_" + b["id"]
         ids[k] = nid
         path = (("note", b["group"]),) if b.get("group") else ()
-        items.append((path, nid, f'{nid}{{{{"{b["label"]}"}}}}'))
+        items.append((path, f'{nid} [label={q(b["label"])}, shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];'))
     for n, inst in enumerate(drawn):
         nid = f"n{n}"
         ids[id(inst)] = nid
-        lab = esc(inst.name) + "<br/>" + esc(inst.mod.name)
-        shape = (f'[["{lab}"]]' if inst.mod.insts else f'["{lab}"]')
+        attrs = [f"label={q(inst.name + '<br/>' + inst.mod.name)}"]
+        if inst.mod.insts:
+            attrs += ["peripheries=2", 'fillcolor="#e8f0fb"']
+            if inst.mod.name in pages:
+                attrs.append(f"URL={q(REPO + str(pages[inst.mod.name]))}")
         path = tuple((c["kind"], c["label"], c.get("cond", "")) for c in inst.ctx)
-        items.append((path, nid, nid + shape))
-    # titles: from the notes (by block label or by an instance inside), else from the code
+        items.append((path, f"{nid} [{', '.join(attrs)}];"))
     titles = {}
     for inst in drawn:
         for d in range(len(inst.ctx)):
@@ -590,41 +615,51 @@ def mermaid(mod, drawn, edges, note, labels):
     sg = [0]
 
     def emit(prefix, depth):
-        here = [it for it in items if it[0] == prefix]
-        for _, nid, d in here:
-            lines.append("  " * depth + d)
+        ind = "  " * depth
+        for path, d in items:
+            if path == prefix:
+                lines.append(ind + d)
         subs = []
-        for path, _, _ in items:
+        for path, _ in items:
             if len(path) > len(prefix) and path[:len(prefix)] == prefix:
                 nxt = path[:len(prefix) + 1]
                 if nxt not in subs:
                     subs.append(nxt)
         for nxt in subs:
             t = nxt[-1][1] if nxt[-1][0] == "note" else titles.get(nxt, "")
-            lines.append("  " * depth + f'subgraph sg{sg[0]}["{esc(t)}"]')
+            lines.append(ind + f"subgraph cluster_{sg[0]} {{")
+            lines.append(ind + f'  label={q(t)}; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;')
             sg[0] += 1
             emit(nxt, depth + 1)
-            lines.append("  " * depth + "end")
+            lines.append(ind + "}")
     emit((), 1)
-    for k in io:
-        if k[0] == "OUT":
-            nid = f"out{len(ids)}"
-            lines.append(f'  {nid}(["{esc(k[1])}"])')
-            ids[k] = nid
     for (a, b), lst in sorted(edges.items(), key=lambda e: (str(ids.get(e[0][0])), str(ids.get(e[0][1])))):
         if a not in ids or b not in ids:
             continue
         lab = label_of(lst)
-        arrow = "-->" if any(k != "sig" for k, *_ in lst) else "-.->"
-        lines.append(f'  {ids[a]} {arrow}|"{esc(lab)}"| {ids[b]}')
+        solid = any(k != "sig" for k, *_ in lst)
+        style = "penwidth=1.6" if solid else 'style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false'
+        lines.append(f"  {ids[a]} -> {ids[b]} [label={q(lab)}, {style}];")
     by_name = {i.name: ids[id(i)] for i in drawn}
     for x, y, lab, *arrow in note.get("links", []):
         ex = ids.get(("LOGIC", x)) or by_name.get(x)
         ey = ids.get(("LOGIC", y)) or by_name.get(y)
         if ex and ey:
-            lines.append(f'  {ex} {arrow[0] if arrow else "-->"}|"{esc(lab)}"| {ey}')
-    lines.append("```")
-    return lines
+            both = ", dir=both" if arrow and arrow[0] == "<-->" else ""
+            lines.append(f'  {ex} -> {ey} [label={q(lab)}, color="#b07a00", fontcolor="#7a5500"{both}];')
+    ins = [ids[k] for k in io if k[0] == "IN"]
+    outs = [ids[k] for k in io if k[0] == "OUT"]
+    if ins:
+        lines.append("  { rank=source; " + "; ".join(ins) + "; }")
+    if outs:
+        lines.append("  { rank=sink; " + "; ".join(outs) + "; }")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+def figure(stem, alt):
+    return [f"[![{alt}]({stem}.svg)]({stem}.svg)", "",
+            f"點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`{stem}.dot`]({stem}.dot)。", ""]
 
 
 def render(mod, mods, pages, docs):
@@ -653,9 +688,14 @@ def render(mod, mods, pages, docs):
     out += ["".join(head), ""]
     if note.get("intro"):
         out += [note["intro"], ""]
+    dot = None
     if drawn:
-        out += mermaid(mod, drawn, edges, note, labels)
-        out.append("")
+        dot = dot_graph(mod, drawn, edges, note, labels, pages)
+        out += figure(page.stem, f"{mod.name} block view")
+    for d in note.get("details", []):
+        out += [f"## 細節：{d['title']}", "", d["text"], ""] + figure(d["file"], d["title"])
+    if note.get("details"):
+        out += ["## Instance 與連線", ""]
     if wide:
         items = []
         for n, (a, cnt) in sorted(wide.items()):
@@ -670,10 +710,10 @@ def render(mod, mods, pages, docs):
     out += ["| Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |", "|---|---|---|---|---|"]
     for inst in mod.insts:
         sub = f"[{inst.mod.name}]({link(page, pages[inst.mod.name])})" if inst.mod.name in pages else ""
-        note = "assertion，不畫" if is_assert(inst) else ""
+        tag = "assertion，不畫" if is_assert(inst) else ""
         where = ctx_text(inst.ctx)
-        if note:
-            where = (where + "；" if where else "") + note
+        if tag:
+            where = (where + "；" if where else "") + tag
         out.append(f"| `{inst.name}` | `{inst.mod.name}` | {where} | [L{inst.mline}]({URL}{src}#L{inst.mline}{'' if inst.mline == inst.line else f'-L{inst.line}'}) | {sub} |")
     out.append("")
     if edges:
@@ -689,17 +729,17 @@ def render(mod, mods, pages, docs):
             more = f" …（共 {len(nets)}）" if len(nets) > 8 else ""
             out.append(f"| `{na}` | `{nb}` | {label_of(lst)} | " + "、".join(f"`{x}`" for x in nets[:8]) + more + " |")
         out += ["", "</details>", ""]
-    return "\n".join(out)
+    return "\n".join(out), dot
 
 
 def legend(page):
     tools = "/".join([".."] * (len(page.parent.parts) + 2)) + "/tools/blocks_notes.py"
     return [
-        "圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else "
-        "或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；"
-        "六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 "
+        "圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else "
+        "或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；"
+        "黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 "
         f"[`tools/blocks_notes.py`]({tools}) 的人工註解；"
-        "實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連"
+        "粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連"
         "（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。",
         "",
     ]
@@ -714,7 +754,11 @@ def build(up):
     docs = {p: p.read_text() for p in (ROOT / "docs" / "modules").glob("*.md")}
     out = {}
     for name, page in pages.items():
-        text = render(mods[name], mods, pages, docs)
+        text, dot = render(mods[name], mods, pages, docs)
+        if dot:
+            out[page.with_suffix(".dot")] = dot
+        for d in NOTES.get(name, {}).get("details", []):
+            out[page.parent / f"{d['file']}.dot"] = (DETAIL_SRC / f"{d['file']}.dot").read_text()
         lines = text.split("\n")
         if name == TOP:
             lines = top_intro(pages) + lines[1:]
@@ -763,7 +807,16 @@ def top_intro(pages):
     ]
 
 
+def render_svg(dot_file):
+    import subprocess
+    r = subprocess.run(["dot", "-Tsvg", str(dot_file), "-o", str(dot_file.with_suffix(".svg"))],
+                       capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(f"dot failed on {dot_file}: {r.stderr}")
+
+
 def main():
+    import shutil
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
     if not args:
         print(__doc__)
@@ -771,7 +824,8 @@ def main():
     out, n_mod, n_inst, n_pages = build(args[0])
     write = "--write" in sys.argv
     stale = []
-    current = {p.relative_to(OUT) for p in OUT.rglob("*.md")} if OUT.exists() else set()
+    want = set(out) | {p.with_suffix(".svg") for p in out if p.suffix == ".dot"}
+    current = {p.relative_to(OUT) for p in OUT.rglob("*") if p.is_file()} if OUT.exists() else set()
     for page, text in out.items():
         f = OUT / page
         if not f.exists() or f.read_text() != text:
@@ -779,13 +833,23 @@ def main():
             if write:
                 f.parent.mkdir(parents=True, exist_ok=True)
                 f.write_text(text)
-    extra = sorted(current - set(out))
-    for p in extra:
+    for p in sorted(want - set(out)):
+        if not (OUT / p).exists():
+            stale.append(f"{p} (missing)")
+    for p in sorted(current - want):
         stale.append(f"{p} (no longer generated)")
         if write:
             (OUT / p).unlink()
-    print(f"modules parsed: {n_mod}; instances: {n_inst}; pages: {len(out)} "
-          f"({n_pages} module pages); {'rewritten' if write else 'out of date'}: {len(stale)}")
+    if write:
+        if shutil.which("dot"):
+            for p in sorted(out):
+                if p.suffix == ".dot":
+                    render_svg(OUT / p)
+        else:
+            print("warning: Graphviz dot not found; SVGs not rendered")
+    n_svg = sum(1 for p in out if p.suffix == ".dot")
+    print(f"modules parsed: {n_mod}; instances: {n_inst}; pages: {sum(1 for p in out if p.suffix == '.md')} "
+          f"({n_pages} module pages); diagrams: {n_svg}; {'rewritten' if write else 'out of date'}: {len(stale)}")
     for s in stale[:20]:
         print("  " + s)
     return 1 if stale and not write else 0

@@ -1,0 +1,33 @@
+digraph "arp_ping_pkt_proc" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="i_arp_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="i_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in2 [label="i_lpb_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in3 [label="i_ping_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in4 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out5 [label="o_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="u_axis_in_reg\naxis_reg"];
+  n1 [label="axis_to_ciaddr\naxis_to_vec"];
+  n2 [label="hdr_to_axis\nvec_to_axis"];
+  n3 [label="u_axis_reg\naxis_reg"];
+  in0 -> n0 [label="axis", penwidth=1.6];
+  in1 -> n0 [label="axis", penwidth=1.6];
+  in2 -> n0 [label="axis", penwidth=1.6];
+  in3 -> n0 [label="axis", penwidth=1.6];
+  in4 -> lg_logic [label="i_dev_mac_addr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> lg_logic [label="axis", penwidth=1.6];
+  n0 -> n1 [label="axis +1", penwidth=1.6];
+  n0 -> n2 [label="hdr_out_array", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> n3 [label="axis", penwidth=1.6];
+  n1 -> n2 [label="hdr_out_array, hdr_valid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> lg_logic [label="axis", penwidth=1.6];
+  n2 -> n1 [label="hdr_done", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> n3 [label="axis", penwidth=1.6];
+  n3 -> n1 [label="hdr_done", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n3 -> out5 [label="axis", penwidth=1.6];
+  { rank=source; in0; in1; in2; in3; in4; }
+  { rank=sink; out5; }
+}

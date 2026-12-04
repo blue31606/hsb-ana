@@ -1,0 +1,163 @@
+digraph "HOLOLINK_top" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="i_hif_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="i_sif_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in2 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out3 [label="o_hif_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out4 [label="o_sif_axis_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out5 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="頂層 glue\ninit_done 閘控・MAC 位址・pause 合併", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="u_rst_gen\nreset_gen", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/reset_gen/README.md"];
+  n2 [label="u_rx_ls_parser\nrx_ls_parser", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/README.md"];
+  n4 [label="u_init_done_sync\ndata_sync"];
+  n5 [label="u_apb_intc\napb_intc_top", peripheries=2, fillcolor="#e8f0fb"];
+  n7 [label="u_glb_ctrl\nglb_ctrl_top", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/glb_ctrl_top/README.md"];
+  n9 [label="u_eeprom_ip_addr_vld_sync\ndata_sync"];
+  n11 [label="u_ptp_hif_cdc\nstreaming_cdc", peripheries=2, fillcolor="#e8f0fb"];
+  n12 [label="u_ptp_apb_cdc\nstreaming_cdc", peripheries=2, fillcolor="#e8f0fb"];
+  subgraph cluster_0 {
+    label="gen_rx_parser × HOST_IF_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n1 [label="rx_parser\nrx_parser", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_parser/README.md"];
+  }
+  subgraph cluster_1 {
+    label="ifdef N_INIT_REG"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n3 [label="u_sys_init\nsys_init", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/sys_init/README.md"];
+  }
+  subgraph cluster_2 {
+    label="ifndef EXT_PTP"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n6 [label="u_ptp_top\nptp_top", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/ptp_top/README.md"];
+  }
+  subgraph cluster_3 {
+    label="ifdef ENUM_EEPROM"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n8 [label="u_eeprom_info\neeprom_info"];
+  }
+  subgraph cluster_4 {
+    label="gen_eth_pkt × HOST_IF_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n10 [label="u_eth_pkt\neth_pkt", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/eth_pkt/README.md"];
+  }
+  subgraph cluster_5 {
+    label="ifdef SPI_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n13 [label="spi_ctrl_inst\nspi_ctrl_fsm", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/spi_ctrl_fsm/README.md"];
+  }
+  subgraph cluster_6 {
+    label="ifdef I2C_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n14 [label="i2c_ctrl_inst\ni2c_ctrl_fsm", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/i2c_ctrl_fsm/README.md"];
+  }
+  subgraph cluster_7 {
+    label="ifdef UART_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n15 [label="uart_ctrl_inst\nuart_ctrl_fsm", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/uart_ctrl_fsm/README.md"];
+  }
+  subgraph cluster_8 {
+    label="ifdef BRIDGE_IF_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n17 [label="u_routing_table\nrouting_table", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/routing_table/README.md"];
+    n18 [label="u_bridge_pkt_proc\nbridge_pkt_proc", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/bridge_pkt_proc/README.md"];
+    subgraph cluster_9 {
+      label="gen_sif_buffer × BRIDGE_IF_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+      n16 [label="u_axis_sif_rx_buffer\naxis_buffer", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md"];
+    }
+  }
+  subgraph cluster_10 {
+    label="ifndef BRIDGE_IF_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    subgraph cluster_11 {
+      label="ifdef SENSOR_RX_IF_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+      n21 [label="u_dp_pkt_top\ndp_pkt_top", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/dp_pkt_top/README.md"];
+      subgraph cluster_12 {
+        label="ifdef SIF_RX_DATA_GEN"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+        subgraph cluster_13 {
+          label="gen_data_gen_inst × SENSOR_RX_IF_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+          n19 [label="u_sen_rx_data_gen\ndata_gen", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/data_gen/README.md"];
+        }
+      }
+      subgraph cluster_14 {
+        label="gen_pack_inst × SENSOR_RX_IF_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+        n20 [label="packetizer_top_inst\npacketizer_top", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/README.md"];
+      }
+    }
+    subgraph cluster_15 {
+      label="ifdef SENSOR_TX_IF_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+      n22 [label="u_sensor_tx_pkt_proc\nsensor_tx_pkt_proc", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/sensor_tx_pkt_proc/README.md"];
+      subgraph cluster_16 {
+        label="gen_stx_buf × SENSOR_TX_IF_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+        n23 [label="u_tx_stream_buffer\ntx_stream_buffer", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/tx_stream_buffer/README.md"];
+      }
+      subgraph cluster_17 {
+        label="gen_pause × HOST_IF_INST"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+        n24 [label="u_pause_gen\npause_gen", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/pause_gen/README.md"];
+      }
+    }
+  }
+  in0 -> n1 [label="axis", penwidth=1.6];
+  in1 -> n16 [label="axis", penwidth=1.6];
+  in1 -> n20 [label="axis", penwidth=1.6];
+  in2 -> lg_logic [label="3 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n13 [label="spi_sdio_i", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n14 [label="i2c_scl_i, i2c_sda_i", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n15 [label="i_uart_cts, i_uart_rx", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n2 [label="enum_data, event_vec", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n5 [label="3 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in2 -> n7 [label="i_gpio", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n1 [label="dev_mac_addr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n2 [label="dev_mac_addr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n21 [label="dev_mac_addr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n24 [label="dev_mac_addr, host_pause_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n4 [label="init_done", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n6 [label="dev_mac_addr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> out5 [label="i_ptp_sec, o_init_done", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> n10 [label="axis", penwidth=1.6];
+  n1 -> n18 [label="axis +2", penwidth=1.6];
+  n1 -> n2 [label="axis", penwidth=1.6];
+  n1 -> n22 [label="axis +1", penwidth=1.6];
+  n1 -> n6 [label="axis", penwidth=1.6];
+  n10 -> n18 [label="del_req_val", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n10 -> n2 [label="pkt_inc", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n10 -> n6 [label="ptp_val", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n10 -> out3 [label="axis", penwidth=1.6];
+  n11 -> lg_logic [label="ptp_sync_hif_valid", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n11 -> n2 [label="ptp_nano_sec_sync_hif, ptp_sec_sync_hif", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n11 -> n21 [label="ptp_nano_sec_sync_hif, ptp_sec_sync_hif", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n12 -> lg_logic [label="3 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n13 -> n2 [label="event_vec", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n13 -> out5 [label="4 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n14 -> n2 [label="event_vec", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n14 -> out5 [label="o_i2c_scl_en, o_i2c_sda_en", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n15 -> n2 [label="event_vec", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n15 -> out5 [label="3 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n16 -> n17 [label="axis", penwidth=1.6];
+  n16 -> n18 [label="axis", penwidth=1.6];
+  n17 -> n18 [label="4 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n18 -> n10 [label="axis", penwidth=1.6];
+  n18 -> n17 [label="rt_mac_addr, rt_mac_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n18 -> out4 [label="axis", penwidth=1.6];
+  n19 -> n20 [label="axis", penwidth=1.6];
+  n2 -> n1 [label="dev_ip_addr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> n10 [label="axis", penwidth=1.6];
+  n2 -> n21 [label="dev_ip_addr", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> n5 [label="APB", penwidth=1.6];
+  n20 -> n21 [label="axis +1", penwidth=1.6];
+  n21 -> n10 [label="axis", penwidth=1.6];
+  n22 -> n23 [label="axis", penwidth=1.6];
+  n23 -> lg_logic [label="tx_pause_req", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n23 -> n1 [label="stx_is_ready", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n23 -> n24 [label="tx_pause_quanta", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n23 -> out4 [label="axis", penwidth=1.6];
+  n24 -> n10 [label="axis", penwidth=1.6];
+  n3 -> n5 [label="APB", penwidth=1.6];
+  n3 -> n8 [label="sys_init_done", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> out5 [label="5 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> lg_logic [label="axis +1", penwidth=1.6];
+  n6 -> n10 [label="axis", penwidth=1.6];
+  n6 -> n11 [label="ptp_nano_sec, ptp_sec", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> n12 [label="ptp_nano_sec, ptp_sec", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> n2 [label="4 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> out5 [label="o_ptp_nanosec, o_ptp_sec", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n7 -> lg_logic [label="hsb_ctrl", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n7 -> out5 [label="o_gpio, o_gpio_dir", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n8 -> lg_logic [label="3 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n8 -> n2 [label="eeprom_base_ip_addr, enum_data", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n8 -> n5 [label="APB", penwidth=1.6];
+  n8 -> n9 [label="eeprom_ip_addr_vld", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  { rank=source; in0; in1; in2; }
+  { rank=sink; out3; out4; out5; }
+}

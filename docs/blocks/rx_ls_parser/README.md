@@ -1,57 +1,12 @@
 # `rx_ls_parser`
 
-圖例：雙框是本身還有子 instance 的模組（有自己的頁面），單框是葉節點；外框（subgraph）是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；膠囊形是本模組的埠；六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；實線是 axis / APB，虛線是其他訊號。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+圖例：藍色雙框是本身還有子 instance 的模組（點了會到它的頁面），白框是葉節點；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；灰色橢圓是本模組的埠；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解；粗實線是 axis / APB，灰色虛線是其他訊號，棕色線是人工註解補上的關係。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 原始碼：[`fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv)（644 行）。上層：[`HOLOLINK_top`](../README.md)（`u_rx_ls_parser`）。行為說明見 [rx_ls_parser](../../modules/rx_ls_parser.md)。
 
-```mermaid
-flowchart LR
-  in0(["APB"])
-  in1(["i_axis_*"])
-  in2(["其他"])
-  lg_logic{{"本層邏輯"}}
-  n0[["u_inp_axis_arb<br/>axis_arb"]]
-  n1[["u_arp_ping_pkt_proc<br/>arp_ping_pkt_proc"]]
-  n2[["ecb_rdwr_ctrl_inst<br/>ecb_rdwr_ctrl"]]
-  n3[["u_bootp<br/>bootp"]]
-  n4[["u_evt_int<br/>ctrl_bus_evt_int"]]
-  n5[["u_out_axis_arb<br/>axis_arb"]]
-  n6[["u_axis_hdr<br/>axis_hdr"]]
-  n7[["u_roce_icrc<br/>roce_icrc"]]
-  n8[["u_axis_buffer<br/>axis_buffer"]]
-  out13(["APB"])
-  out14(["o_axis_*"])
-  out15(["其他"])
-  in0 -->|"APB"| n2
-  in0 -->|"APB"| n4
-  in1 -->|"axis"| n0
-  in2 -.->|"i_dev_mac_addr"| n1
-  in2 -.->|"10 條訊號"| n3
-  in2 -.->|"i_evt_vec, i_ptp_hif"| n4
-  in2 -.->|"header_be"| n6
-  lg_logic -->|"axis"| out14
-  n0 -->|"axis"| n1
-  n0 -->|"axis"| n2
-  n0 -->|"axis"| n3
-  n1 -->|"axis"| n5
-  n2 -.->|"host_ip_addr, pld_len"| lg_logic
-  n2 -->|"axis"| n5
-  n2 -->|"axis +1"| n6
-  n2 -->|"APB"| out13
-  n3 -.->|"host_ip_addr, pld_len"| lg_logic
-  n3 -->|"axis"| n5
-  n3 -.->|"header_be"| n6
-  n3 -.->|"o_dev_ip_addr"| out15
-  n4 -.->|"host_ip_addr, pld_len"| lg_logic
-  n4 -->|"axis"| n5
-  n4 -.->|"header_be"| n6
-  n4 -->|"APB"| out13
-  n5 -->|"axis +1"| n6
-  n6 -->|"axis +1"| n7
-  n7 -->|"axis"| n8
-  n8 -->|"axis"| lg_logic
-  n8 -->|"axis"| out14
-```
+[![rx_ls_parser block view](README.svg)](README.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動；雙框節點可點，連到該模組的頁面。原始檔：[`README.dot`](README.dot)。
 
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
 |---|---|---|---|---|

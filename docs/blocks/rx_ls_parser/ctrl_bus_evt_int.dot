@@ -1,0 +1,49 @@
+digraph "ctrl_bus_evt_int" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  in1 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out2 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out3 [label="o_int_axis_tx_*", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out4 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="data_glitch_filter\ndata_sync"];
+  n1 [label="u_reg_map\ns_apb_reg", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_reg.md"];
+  n2 [label="fsm_timeout_sync_inst\ndata_sync"];
+  n4 [label="timeout_sync_inst\ndata_sync"];
+  n5 [label="evt_vec_timeout_sync_inst\ndata_sync"];
+  n6 [label="u_ctrl_bus_evt_fsm\nctrl_bus_evt_fsm", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/ctrl_bus_evt_fsm.md"];
+  n7 [label="u_ctrl_evt_fifo\nsc_fifo"];
+  n8 [label="int_to_axis\nvec_to_axis"];
+  subgraph cluster_0 {
+    label="gen_int_det_sync × W_EVENT"; style="dashed,rounded"; color="#888888"; fontsize=11; labeljust=l;
+    n3 [label="int_det_sync_inst\npulse_sync", peripheries=2, fillcolor="#e8f0fb", URL="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/pulse_sync.md"];
+  }
+  in0 -> n1 [label="APB", penwidth=1.6];
+  in0 -> n6 [label="APB", penwidth=1.6];
+  in1 -> n0 [label="w_evt_vec", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in1 -> n7 [label="evt_fifo_wrdata", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n3 [label="int_det_apb", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n7 [label="evt_fifo_rden", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n8 [label="trigger", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> out4 [label="o_pld_len", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> lg_logic [label="evt_vec_sync", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> n0 [label="w_evt_vec", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> n4 [label="timeout", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> out3 [label="o_int_axis_tx_tuser", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n1 -> out4 [label="4 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n2 -> n1 [label="stat_reg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n3 -> n6 [label="int_det_sync", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n4 -> n6 [label="timeout_sync", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n5 -> n1 [label="stat_reg", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> n2 [label="fsm_error, fsm_timeout", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> n5 [label="evt_vec_timeout", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n6 -> out2 [label="APB", penwidth=1.6];
+  n7 -> lg_logic [label="7 條訊號", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n7 -> n8 [label="axis_data_be", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n8 -> lg_logic [label="axis", penwidth=1.6];
+  n8 -> out3 [label="axis", penwidth=1.6];
+  { rank=source; in0; in1; }
+  { rank=sink; out2; out3; out4; }
+}

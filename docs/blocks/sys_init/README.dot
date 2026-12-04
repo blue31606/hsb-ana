@@ -1,0 +1,18 @@
+digraph "sys_init" {
+  graph [rankdir=LR, fontname="Noto Sans CJK TC", fontsize=12, nodesep=0.25, ranksep=0.7, pad=0.3, bgcolor="white", newrank=true];
+  node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Noto Sans CJK TC", fontsize=9, color="#555555", fontcolor="#333333", arrowsize=0.7];
+  in0 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out1 [label="APB", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  out2 [label="其他", shape=ellipse, fillcolor="#eeeeee", color="#888888"];
+  lg_logic [label="本層邏輯", shape=hexagon, fillcolor="#fff3d6", color="#b07a00"];
+  n0 [label="u_reg_init\nm_apb_reg"];
+  in0 -> lg_logic [label="i_init", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  in0 -> n0 [label="init_addr, init_data", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> n0 [label="init_en", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  lg_logic -> out2 [label="o_done", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> lg_logic [label="init_done, init_err", style=dashed, color="#aaaaaa", fontcolor="#888888", constraint=false];
+  n0 -> out1 [label="APB", penwidth=1.6];
+  { rank=source; in0; }
+  { rank=sink; out1; out2; }
+}
