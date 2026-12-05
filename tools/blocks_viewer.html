@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HSB block view</title>
+<style>
+/* VOICE: a quiet engineering tool; the diagram is everything.
+   IDEA: a schematic viewer — pick a sheet, drag and pinch it like paper on a light table.
+   PICTURE: the block diagram itself, filling the screen.
+   COLOUR and TYPE: neutral ground, ink text, one blue for the current sheet; system sans.
+   LAYOUT: one slim bar on top (sheet picker, back, zoom), the drawing below to the edges. */
+:root{color-scheme:light dark;--bg:light-dark(#e9ecef,#1d2126);--bar:light-dark(#ffffff,#272c33);--ink:light-dark(#1b2430,#e6e9ee);--mute:light-dark(#5b6675,#a3adbb);--line:light-dark(#d3d8de,#3a414b);--acc:light-dark(#2b6cb0,#7fb1ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;background:var(--bar);border-bottom:1px solid var(--line)}
+.bar select{flex:1 1 220px;max-width:460px;height:40px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 8px}
+.bar button{height:40px;min-width:44px;padding:0 10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.bar button:focus-visible,.bar select:focus-visible,.chips a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar button:disabled{opacity:.4;cursor:default}
+.grp{display:flex;gap:4px}
+.pct{font-variant-numeric:tabular-nums;color:var(--mute);min-width:3.5em;text-align:right;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px;background:var(--bar);border-bottom:1px solid var(--line);font-size:13px}
+.chips:empty{display:none}
+.chips span{color:var(--mute);align-self:center}
+.chips a{color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.chips a[aria-current]{background:var(--acc);color:var(--bar);border-color:var(--acc)}
+.stage{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage.drag{cursor:grabbing}
+.sheet{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 2px 14px rgba(0,0,0,.18);background:#fff;will-change:transform}
+.sheet svg{display:block}
+.sheet a{cursor:pointer}
+.hint{position:absolute;right:10px;bottom:10px;font-size:12px;color:var(--mute);background:var(--bar);border:1px solid var(--line);border-radius:6px;padding:4px 8px;pointer-events:none}
+@media(max-width:600px){.hint{display:none}.pct{display:none}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips a,.chips span{flex:none;white-space:nowrap}}
+</style>
+<div class="bar">
+  <button id="back" type="button" title="上一張" aria-label="上一張" disabled>←</button>
+  <select id="pick" aria-label="選擇方塊圖"></select>
+  <div class="grp">
+    <button id="zout" type="button" aria-label="縮小">−</button>
+    <button id="zin" type="button" aria-label="放大">＋</button>
+    <button id="fit" type="button">全圖</button>
+    <button id="one" type="button">1:1</button>
+  </div>
+  <span class="pct" id="pct"></span>
+</div>
+<nav class="chips" id="chips" aria-label="同一模組的圖"></nav>
+<main class="stage" id="stage"><div class="sheet" id="sheet"></div><div class="hint">拖曳移動・滾輪或雙指縮放・雙擊放大・點藍色雙框進入子模組</div></main>
+<script>
+const FIGS = /*FIGS*/[];
+const REPO = /*REPO*/"";
+</script>
+<script>
+{
+  const byKey = new Map(FIGS.map(f => [f.key, f]));
+  const pick = document.getElementById('pick'), stage = document.getElementById('stage');
+  const sheet = document.getElementById('sheet'), chips = document.getElementById('chips');
+  const pct = document.getElementById('pct'), back = document.getElementById('back');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const groups = [...new Set(FIGS.map(f => f.group))];
+  pick.innerHTML = groups.map(g => `<optgroup label="${esc(g)}">` +
+    FIGS.filter(f => f.group === g).map(f => `<option value="${esc(f.key)}">${esc(f.label)}</option>`).join('') + '</optgroup>').join('');
+
+  let cur = null, s = 1, x = 0, y = 0, w = 0, h = 0;
+  const hist = [];
+  const apply = () => { sheet.style.transform = `translate(${x}px,${y}px) scale(${s})`; pct.textContent = Math.round(s * 100) + '%'; };
+  const clampS = v => Math.min(4, Math.max(0.05, v));
+  function zoomAt(f, px, py) {
+    const ns = clampS(s * f); x = px - (px - x) * ns / s; y = py - (py - y) * ns / s; s = ns; apply();
+  }
+  function fitAll() {
+    const r = stage.getBoundingClientRect();
+    s = clampS(Math.min((r.width - 24) / w, (r.height - 24) / h));
+    x = (r.width - w * s) / 2; y = Math.max(12, (r.height - h * s) / 2); apply();
+  }
+  function start() {
+    // Wide drawings on a narrow screen open at a readable size, at the left (where the inputs are).
+    const r = stage.getBoundingClientRect();
+    const whole = Math.min((r.width - 24) / w, (r.height - 24) / h);
+    if (whole >= 0.55) return fitAll();
+    s = clampS(Math.min(0.75, Math.max(whole, (r.height - 24) / h))); x = 12; y = 12; apply();
+  }
+  function show(key, push) {
+    const f = byKey.get(key) || FIGS[0];
+    if (push && cur && cur !== f.key) hist.push(cur);
+    cur = f.key; back.disabled = !hist.length; pick.value = f.key;
+    sheet.innerHTML = f.svg;
+    const svg = sheet.querySelector('svg');
+    w = +svg.getAttribute('width'); h = +svg.getAttribute('height');
+    const sib = FIGS.filter(g => g.dir === f.dir);
+    chips.innerHTML = sib.length > 1 ? '<span>' + esc(f.dir || 'top') + '：</span>' + sib.map(g =>
+      `<a href="#${esc(g.key)}"${g.key === f.key ? ' aria-current="page"' : ''}>${esc(g.short)}</a>`).join('') : '';
+    try { if (location.hash.slice(1) !== f.key) history.replaceState(null, '', '#' + f.key); } catch (e) {}
+    try { localStorage.setItem('hsb-block-view', f.key); } catch (e) {}
+    start();
+  }
+  pick.addEventListener('change', () => show(pick.value, true));
+  back.addEventListener('click', () => { if (hist.length) show(hist.pop(), false); });
+  chips.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); show(a.getAttribute('href').slice(1), true); } });
+  const mid = () => { const r = stage.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+  document.getElementById('zin').addEventListener('click', () => zoomAt(1.25, ...mid()));
+  document.getElementById('zout').addEventListener('click', () => zoomAt(0.8, ...mid()));
+  document.getElementById('fit').addEventListener('click', fitAll);
+  document.getElementById('one').addEventListener('click', () => { const [cx, cy] = mid(); zoomAt(1 / s, cx, cy); });
+
+  // Links inside a drawing point at the module pages in the repository; follow them here instead.
+  function target(a) {
+    const href = a.getAttribute('href') || '';
+    if (!href.startsWith(REPO)) return null;
+    const k = href.slice(REPO.length).replace(/\.md$/, '').replace(/[^A-Za-z0-9]+/g, '-');
+    return byKey.has(k) ? k : null;
+  }
+
+  const pts = new Map();
+  let moved = 0, pinch = null, lastTap = 0;
+  const rel = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  stage.addEventListener('pointerdown', e => {
+    pts.set(e.pointerId, rel(e)); stage.setPointerCapture(e.pointerId); moved = 0; stage.classList.add('drag');
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) }; }
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const p = rel(e), q = pts.get(e.pointerId);
+    if (pts.size === 1) { x += p[0] - q[0]; y += p[1] - q[1]; moved += Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]); apply(); }
+    pts.set(e.pointerId, p);
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch.d > 0) zoomAt(d / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      pinch.d = d; moved = 99;
+    }
+  });
+  const up = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) stage.classList.remove('drag');
+    if (moved > 6 || pts.size) return;
+    const a = document.elementFromPoint(e.clientX, e.clientY)?.closest('a');
+    const k = a && target(a);
+    if (k) { show(k, true); return; }
+    const now = Date.now();
+    if (now - lastTap < 320) { zoomAt(1.6, ...rel(e)); lastTap = 0; } else lastTap = now;
+  };
+  stage.addEventListener('pointerup', up);
+  stage.addEventListener('pointercancel', e => { pts.delete(e.pointerId); pinch = null; stage.classList.remove('drag'); });
+  sheet.addEventListener('click', e => e.preventDefault());
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (e.ctrlKey) zoomAt(Math.exp(-e.deltaY * 0.01), ...rel(e));          // trackpad pinch
+    else if (e.deltaX || e.shiftKey) { x -= e.deltaX || e.deltaY; if (!e.shiftKey) y -= e.deltaY; apply(); } // trackpad scroll
+    else zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, ...rel(e));                  // mouse wheel
+  }, { passive: false });
+  document.addEventListener('keydown', e => {
+    if (e.target === pick) return;
+    const step = 60, k = e.key;
+    if (k === '+' || k === '=') zoomAt(1.25, ...mid()); else if (k === '-') zoomAt(0.8, ...mid());
+    else if (k === '0') fitAll(); else if (k === 'ArrowLeft') { x += step; apply(); } else if (k === 'ArrowRight') { x -= step; apply(); }
+    else if (k === 'ArrowUp') { y += step; apply(); } else if (k === 'ArrowDown') { y -= step; apply(); } else return;
+    e.preventDefault();
+  });
+  window.addEventListener('hashchange', () => { const k = location.hash.slice(1); if (k && k !== cur && byKey.has(k)) show(k, true); });
+  let first = location.hash.slice(1);
+  if (!byKey.has(first)) { try { first = localStorage.getItem('hsb-block-view'); } catch (e) { first = null; } }
+  show(byKey.has(first) ? first : FIGS[0].key, false);
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(start, 150); });
+}
+</script>
+</body>
+</html>

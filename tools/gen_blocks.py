@@ -37,6 +37,7 @@ Usage:  python3 tools/gen_blocks.py <path-to-holoscan-sensor-bridge> [--write]
   --write  rewrite docs/blocks/ and render the SVGs (files that are no longer generated are
            removed); without it, only check that docs/blocks/ is current (exit 1 if not)
 """
+import json
 import re
 import sys
 from collections import defaultdict, OrderedDict
@@ -733,7 +734,10 @@ def render(mod, mods, pages, docs):
 
 def legend(page):
     tools = "/".join([".."] * (len(page.parent.parts) + 2)) + "/tools/blocks_notes.py"
+    view = "/".join([".."] * len(page.parent.parts) + ["viewer.html"])
     return [
+        f"要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`]({view})（單一檔案，含全部的圖），用瀏覽器開啟。",
+        "",
         "圖例：資料由左往右流，左邊是本模組的輸入埠、右邊是輸出埠（灰色圓角框），線只有水平與垂直兩種走向。"
         "藍色雙框是本身還有子 instance 的模組，白框是葉節點，方框內第一行是 instance 名稱、第二行是 module；"
         "虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；"
@@ -753,13 +757,15 @@ def build(up):
     find_instances(mods)
     pages = plan_pages(mods)
     docs = {p: p.read_text() for p in (ROOT / "docs" / "modules").glob("*.md")}
-    out, figs = {}, {}
+    out, figs, meta = {}, {}, {}
     for name, page in pages.items():
         text, dot = render(mods[name], mods, pages, docs)
         if dot:
             figs[page.with_suffix(".svg")] = dot
+            meta[page.with_suffix(".svg")] = (name, None)
         for d in NOTES.get(name, {}).get("details", []):
             figs[page.parent / f"{d['file']}.svg"] = DETAILS[d["file"]]()
+            meta[page.parent / f"{d['file']}.svg"] = (name, d["title"])
         lines = text.split("\n")
         if name == TOP:
             lines = top_intro(pages) + lines[1:]
@@ -787,7 +793,7 @@ def build(up):
             out[readme] = out[readme].rstrip() + "\n\n## 本目錄的其他頁面\n\n" + \
                 "\n".join(f"- [`{n}`]({n}.md)" for n in sub) + "\n"
     n_inst = sum(len(m.insts) for m in mods.values())
-    return out, figs, len(mods), n_inst, len(pages)
+    return out, figs, meta, len(mods), n_inst, len(pages)
 
 
 def top_intro(pages):
@@ -808,22 +814,44 @@ def top_intro(pages):
     ]
 
 
+def viewer(svgs, meta):
+    """One self-contained page with every diagram: pick a sheet, drag, pinch or wheel to zoom,
+    and follow the double-framed boxes into the module below (tools/blocks_viewer.html)."""
+    figs = []
+    for p in sorted(svgs, key=lambda p: (p.parent != Path("."), str(p.parent), meta[p][1] is not None, str(p))):
+        name, detail = meta[p]
+        top = str(p.parent) if str(p.parent) != "." else ""
+        figs.append({
+            "key": re.sub(r"[^A-Za-z0-9]+", "-", str(p.with_suffix(""))),
+            "group": "總覽" if not top else top,
+            "dir": top,
+            "label": f"{name}：{detail}" if detail else name,
+            "short": f"細節：{detail}" if detail else name,
+            "svg": svgs[p],
+        })
+    data = json.dumps(figs, ensure_ascii=False).replace("</", "<\\/")
+    tpl = (ROOT / "tools" / "blocks_viewer.html").read_text()
+    return tpl.replace("/*FIGS*/[]", data).replace('/*REPO*/""', json.dumps(REPO))
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
     if not args:
         print(__doc__)
         return 2
-    out, figs, n_mod, n_inst, n_pages = build(args[0])
+    out, figs, meta, n_mod, n_inst, n_pages = build(args[0])
     write = "--write" in sys.argv
     stale = []
     drawn = available()
     if drawn:
-        out.update(render_all(figs))
+        svgs = render_all(figs)
+        out.update(svgs)
+        out[Path("viewer.html")] = viewer(svgs, meta)
     elif write:
         raise SystemExit("node with elkjs is needed to draw the diagrams (npm install elkjs)")
     else:
         print("note: node / elkjs not found; SVG content not compared, only that every SVG exists")
-    want = set(out) | set(figs)
+    want = set(out) | set(figs) | {Path("viewer.html")}
     current = {p.relative_to(OUT) for p in OUT.rglob("*") if p.is_file()} if OUT.exists() else set()
     for page, text in out.items():
         f = OUT / page

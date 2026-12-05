@@ -4,6 +4,8 @@
 
 目錄：[reset_gen](reset_gen/README.md)、[rx_parser](rx_parser/README.md)、[rx_ls_parser](rx_ls_parser/README.md)、[sys_init](sys_init/README.md)、[ptp_top](ptp_top/README.md)、[glb_ctrl_top](glb_ctrl_top/README.md)、[eth_pkt](eth_pkt/README.md)、[spi_ctrl_fsm](spi_ctrl_fsm/README.md)、[i2c_ctrl_fsm](i2c_ctrl_fsm/README.md)、[uart_ctrl_fsm](uart_ctrl_fsm/README.md)、[routing_table](routing_table/README.md)、[bridge_pkt_proc](bridge_pkt_proc/README.md)、[data_gen](data_gen/README.md)、[packetizer_top](packetizer_top/README.md)、[dp_pkt_top](dp_pkt_top/README.md)、[sensor_tx_pkt_proc](sensor_tx_pkt_proc/README.md)、[tx_stream_buffer](tx_stream_buffer/README.md)、[pause_gen](pause_gen/README.md)、[lib](lib/README.md)。
 
+要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
+
 圖例：資料由左往右流，左邊是本模組的輸入埠、右邊是輸出埠（灰色圓角框），線只有水平與垂直兩種走向。藍色雙框是本身還有子 instance 的模組，白框是葉節點，方框內第一行是 instance 名稱、第二行是 module；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../tools/blocks_notes.py) 的人工註解。黑色粗線是 axis（標籤的 +N 是同一對 instance 之間另外的 N 條訊號），藍線是 APB，棕線是人工註解補上的控制關係；其他訊號都列在下方「連線明細」，圖上只在它是兩個區塊之間唯一的關係時畫成灰色細虛線（同一組只畫一條）。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
 
 Bridge 模式（`BRIDGE_IF_INST`）、測試資料產生器（`SIF_RX_DATA_GEN`）等由 `ifdef 選擇的 instance 都畫在圖上，以虛線框表示；實際合成哪些由板級的 `HOLOLINK_def.svh` 決定（見 [boards](../boards.md)）。

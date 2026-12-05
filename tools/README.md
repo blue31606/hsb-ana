@@ -19,6 +19,7 @@ python3 tools/check_all.py ../holoscan-sensor-bridge --regen     # 重新產生�
 | `gen_allregs.py` | [完整暫存器索引](../docs/registers/all-registers.md)：解析 `regmap_pkg.sv`（offset = index × 4，並比對原始碼註解的位址），加上模組內暫存器、RAM、周邊、參考設計；`s_apb_reg` 控制暫存器的 reset 值取自各區塊的 `RST_VAL` |
 | `gen_board_table.py` | [boards.md](../docs/boards.md#設定比較) 設定比較表中由 `HOLOLINK_def.svh` 決定的列；不加 `--write` 時只比對 |
 | `gen_blocks.py` | [instance 方塊圖](../docs/blocks/README.md)：從 `HOLOLINK_top` 走訪 instance 樹，每個有子 instance 的模組一頁 SVG（由 `blockdraw.py` 排版：資料由左到右、只有水平垂直的連線）（節點是 instance 名稱與模組，連線依埠方向與 net 名稱推出，只跟隨 `assign`；只畫 axis / APB，其他訊號列在表格，只在它是兩部分之間唯一的連接時畫細線；generate 與 `ifdef 區塊畫成外框）；本層邏輯的名稱、模式名稱與說明來自人工註解 `blocks_notes.py`，手繪的細節圖（packetizer 機制、`dp_pkt_top` FSM 與 header 組裝、`eth_pkt` VLAN 插入）寫在 `blocks_detail.py`；不加 `--write` 時只比對 |
+| `blocks_viewer.html` | `docs/blocks/viewer.html` 的樣板：`gen_blocks.py` 把全部的 SVG 嵌進去，成為可拖曳縮放、點方塊換頁的單一檔案 |
 | `blockdraw.py`、`elk_layout.js` | 方塊圖的排版與繪圖：Eclipse Layout Kernel（elkjs）分層排版，資料方向由左到右、連線直角繞線；Python 估算方框大小並輸出 SVG。給 `gen_blocks.py` 與 `blocks_detail.py` 使用 |
 | `wave.py` | 把 `docs/timing/*.wave.json`（WaveDrom 子集）轉成 SVG。GitHub 不支援 WaveDrom，所以 SVG 也一併 commit |
 
