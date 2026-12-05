@@ -15,7 +15,7 @@ description, cautions, instances (with the inferred connections), ports, and who
     "## 注意事項" starts the cautions). System pages: tools/blocks_text/system/*.md, written to
     docs/blocks/system/; tools/blocks_text/timing/*.svg to docs/blocks/timing/. In these texts a
     link written as (@/path) is relative to docs/blocks/.
-  - docs/blocks/viewer.html: every diagram in one page (drag, zoom, click into modules).
+  - docs/blocks/viewer.html: every diagram and every page in one file (drag, zoom, click into modules, read any page).
 
 Pages: docs/blocks/README.md is HOLOLINK_top; each child of HOLOLINK_top gets a directory
 docs/blocks/<module>/ whose README.md is its page; modules below get <module>.md in the directory
@@ -28,6 +28,7 @@ Usage:
            removed); without it, only check that docs/blocks/ is current (exit 1 if not)
 """
 import json
+import os
 import re
 import sys
 from collections import defaultdict, OrderedDict
@@ -1741,9 +1742,39 @@ def build(up):
     return out, figs, meta, len(mods), n_inst, len(pages)
 
 
-def viewer(svgs, meta):
-    """One self-contained page with every diagram: pick a sheet, drag, pinch or wheel to zoom,
-    and follow the double-framed boxes into the module below (tools/blocks_viewer.html)."""
+def doc_html(md, path):
+    """A Markdown page as HTML for the viewer: GitHub-style heading ids, figure links as buttons,
+    relative links tagged so the viewer can follow them without leaving the page."""
+    import markdown as _md
+    text = re.sub(r"\[!\[([^\]]*)\]\(([^)]+\.svg)\)\]\(([^)]+\.svg)\)", r"[▦ 開圖：\1](\2)", md)
+    html = _md.markdown(text, extensions=["tables", "fenced_code"])
+    seen = {}
+
+    def hid(m):
+        plain = re.sub(r"<[^>]+>", "", m.group(2))
+        import html as _h
+        a = re.sub(r"[^\w\- ]", "", _h.unescape(plain).strip().lower()).replace(" ", "-")
+        n = seen.get(a, 0)
+        seen[a] = n + 1
+        return f'<h{m.group(1)} id="{a if not n else f"{a}-{n}"}">{m.group(2)}</h{m.group(1)}>'
+    html = re.sub(r"<h([1-6])>(.*?)</h\1>", hid, html)
+
+    def link(m):
+        href = m.group(1)
+        if re.match(r"https?:", href):
+            return f'<a href="{href}" target="_blank" rel="noopener"'
+        if href.startswith("#"):
+            return f'<a href="{href}" data-anchor="{href[1:]}"'
+        tgt, _, frag = href.partition("#")
+        p = os.path.normpath(str(path.parent / tgt)).replace(os.sep, "/")
+        return f'<a href="#" data-path="{p}" data-anchor="{frag}"'
+    return re.sub(r'<a href="([^"]*)"', link, html)
+
+
+def viewer(svgs, meta, out=None):
+    """One self-contained page with every diagram and every page: pick a sheet, drag, pinch or wheel
+    to zoom, follow the double-framed boxes into the module below, and read any page's text
+    (register tables, explanations) without leaving it (tools/blocks_viewer.html)."""
     figs = []
     for p in sorted(svgs, key=lambda p: (p.parent != Path("."), str(p.parent), meta[p][1] is not None, str(p))):
         name, detail, _page = meta[p]
@@ -1751,15 +1782,26 @@ def viewer(svgs, meta):
         figs.append({
             "key": re.sub(r"[^A-Za-z0-9]+", "-", str(p.with_suffix(""))),
             "page": re.sub(r"[^A-Za-z0-9]+", "-", str(meta[p][2].with_suffix(""))),
+            "path": str(p),
+            "doc": str(meta[p][2]),
             "group": "總覽" if not top else top,
             "dir": top,
             "label": f"{name}：{detail}" if detail else name,
             "short": f"細節：{detail}" if detail else name,
             "svg": svgs[p],
         })
+    docs = []
+    for p in sorted(x for x in (out or {}) if x.suffix == ".md"):
+        md = out[p]
+        m = re.match(r"#\s+(.+)", md)
+        title = re.sub(r"[`*]", "", m.group(1)) if m else str(p)
+        top = str(p.parent) if str(p.parent) != "." else ""
+        docs.append({"path": str(p), "title": title, "group": "系統文件" if top == "system" else ("總覽" if not top else top),
+                     "html": doc_html(md, p)})
     data = json.dumps(figs, ensure_ascii=False).replace("</", "<\\/")
+    ddata = json.dumps(docs, ensure_ascii=False).replace("</", "<\\/")
     tpl = (ROOT / "tools" / "blocks_viewer.html").read_text()
-    return tpl.replace("/*FIGS*/[]", data).replace('/*REPO*/""', json.dumps(REPO))
+    return tpl.replace("/*FIGS*/[]", data).replace("/*DOCS*/[]", ddata).replace('/*REPO*/""', json.dumps(REPO))
 
 
 def main():
@@ -1774,7 +1816,7 @@ def main():
     if drawn:
         svgs = render_all(figs)
         out.update(svgs)
-        out[Path("viewer.html")] = viewer(svgs, meta)
+        out[Path("viewer.html")] = viewer(svgs, meta, out)
     elif write:
         raise SystemExit("node with elkjs is needed to draw the diagrams (npm install elkjs)")
     else:

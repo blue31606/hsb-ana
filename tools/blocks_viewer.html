@@ -37,24 +37,40 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Noto Sans TC","PingFan
 .sheet{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 2px 14px rgba(0,0,0,.18);background:#fff;will-change:transform}
 .sheet svg{display:block}
 .sheet a{cursor:pointer}
+.doc{flex:1;overflow:auto;background:var(--bar);display:none}
+.doc.on{display:block}.stage.off{display:none}
+.doc article{max-width:1100px;margin:0 auto;padding:16px 20px 60px;line-height:1.6}
+.doc h1{font-size:22px;margin:.2em 0 .6em}.doc h2{font-size:18px;margin:1.4em 0 .5em;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.doc h3{font-size:16px;margin:1.2em 0 .4em}.doc h4{font-size:15px}
+.doc a{color:var(--acc)}
+.doc code{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 4px;border-radius:4px}
+.doc pre{background:var(--bg);padding:10px;border-radius:6px;overflow:auto}.doc pre code{padding:0;background:none}
+.doc .tw{overflow-x:auto;margin:.6em 0}
+.doc table{border-collapse:collapse;font-size:13px}
+.doc th,.doc td{border:1px solid var(--line);padding:4px 8px;vertical-align:top;text-align:left}
+.doc th{background:var(--bg);position:sticky;top:0}
+.doc a.figbtn{display:inline-block;border:1px solid var(--acc);border-radius:8px;padding:4px 12px;text-decoration:none}
 .hint{position:absolute;right:10px;bottom:10px;font-size:12px;color:var(--mute);background:var(--bar);border:1px solid var(--line);border-radius:6px;padding:4px 8px;pointer-events:none}
 @media(max-width:600px){.hint{display:none}.pct{display:none}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips a,.chips span{flex:none;white-space:nowrap}}
 </style>
 <div class="bar">
   <button id="back" type="button" title="上一張" aria-label="上一張" disabled>←</button>
-  <select id="pick" aria-label="選擇方塊圖"></select>
+  <select id="pick" aria-label="選擇方塊圖或頁面"></select>
   <div class="grp">
     <button id="zout" type="button" aria-label="縮小">−</button>
     <button id="zin" type="button" aria-label="放大">＋</button>
     <button id="fit" type="button">全圖</button>
     <button id="one" type="button">1:1</button>
   </div>
+  <button id="mode" type="button" title="切換：圖 / 頁面文字">文字</button>
   <span class="pct" id="pct"></span>
 </div>
 <nav class="chips" id="chips" aria-label="同一模組的圖"></nav>
-<main class="stage" id="stage"><div class="sheet" id="sheet"></div><div class="hint">拖曳移動・滾輪或雙指縮放・雙擊放大・點藍色雙框進入子模組</div></main>
+<section class="doc" id="doc" aria-label="頁面文字"><article id="art"></article></section>
+<main class="stage" id="stage"><div class="sheet" id="sheet"></div><div class="hint">拖曳移動・滾輪或雙指縮放・雙擊放大・點藍色雙框進入子模組・「文字」看這頁的說明與表格</div></main>
 <script>
 const FIGS = /*FIGS*/[];
+const DOCS = /*DOCS*/[];
 const REPO = /*REPO*/"";
 </script>
 <script>
@@ -65,8 +81,15 @@ const REPO = /*REPO*/"";
   const pct = document.getElementById('pct'), back = document.getElementById('back');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const groups = [...new Set(FIGS.map(f => f.group))];
-  pick.innerHTML = groups.map(g => `<optgroup label="${esc(g)}">` +
-    FIGS.filter(f => f.group === g).map(f => `<option value="${esc(f.key)}">${esc(f.label)}</option>`).join('') + '</optgroup>').join('');
+  const byPath = new Map(DOCS.map(d => [d.path, d]));
+  const figOfDoc = new Map();
+  FIGS.forEach(f => { if (!figOfDoc.has(f.doc) || f.key === f.page) figOfDoc.set(f.doc, f.key); });
+  const dgroups = [...new Set(DOCS.map(d => d.group))];
+  pick.innerHTML = groups.map(g => `<optgroup label="圖：${esc(g)}">` +
+    FIGS.filter(f => f.group === g).map(f => `<option value="${esc(f.key)}">${esc(f.label)}</option>`).join('') + '</optgroup>').join('') +
+    dgroups.map(g => `<optgroup label="頁面：${esc(g)}">` +
+    DOCS.filter(d => d.group === g).map(d => `<option value="doc:${esc(d.path)}">${esc(d.title)}</option>`).join('') + '</optgroup>').join('');
+  const docEl = document.getElementById('doc'), art = document.getElementById('art'), modeBtn = document.getElementById('mode');
 
   let cur = null, s = 1, x = 0, y = 0, w = 0, h = 0;
   const hist = [];
@@ -87,8 +110,30 @@ const REPO = /*REPO*/"";
     if (whole >= 0.55) return fitAll();
     s = clampS(Math.min(0.75, Math.max(whole, (r.height - 24) / h))); x = 12; y = 12; apply();
   }
+  function showDoc(path, anchor, push) {
+    const d = byPath.get(path);
+    if (!d) return false;
+    const key = 'doc:' + path;
+    if (push && cur && cur !== key) hist.push(cur);
+    cur = key; back.disabled = !hist.length; pick.value = key;
+    art.innerHTML = d.html;
+    art.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'tw'; t.replaceWith(w); w.appendChild(t); });
+    art.querySelectorAll('a[data-path$=".svg"]').forEach(a => a.classList.add('figbtn'));
+    docEl.classList.add('on'); stage.classList.add('off'); document.querySelector('.grp').hidden = true; pct.hidden = true;
+    const fk = figOfDoc.get(path);
+    modeBtn.textContent = '圖'; modeBtn.disabled = !fk;
+    chips.innerHTML = '';
+    try { history.replaceState(null, '', '#' + key); } catch (e) {}
+    try { localStorage.setItem('hsb-block-view', key); } catch (e) {}
+    const el = anchor && document.getElementById(anchor);
+    if (el) el.scrollIntoView(); else docEl.scrollTop = 0;
+    return true;
+  }
+  function open(k, push) { if (k && k.startsWith('doc:')) return showDoc(k.slice(4), '', push); show(k, push); }
   function show(key, push) {
+    docEl.classList.remove('on'); stage.classList.remove('off'); document.querySelector('.grp').hidden = false; pct.hidden = false;
     const f = byKey.get(key) || FIGS[0];
+    modeBtn.textContent = '文字'; modeBtn.disabled = !byPath.has(f.doc);
     if (push && cur && cur !== f.key) hist.push(cur);
     cur = f.key; back.disabled = !hist.length; pick.value = f.key;
     sheet.innerHTML = f.svg;
@@ -101,8 +146,24 @@ const REPO = /*REPO*/"";
     try { localStorage.setItem('hsb-block-view', f.key); } catch (e) {}
     start();
   }
-  pick.addEventListener('change', () => show(pick.value, true));
-  back.addEventListener('click', () => { if (hist.length) show(hist.pop(), false); });
+  pick.addEventListener('change', () => open(pick.value, true));
+  back.addEventListener('click', () => { if (hist.length) open(hist.pop(), false); });
+  modeBtn.addEventListener('click', () => {
+    if (cur && cur.startsWith('doc:')) { const fk = figOfDoc.get(cur.slice(4)); if (fk) show(fk, true); }
+    else { const f = byKey.get(cur); if (f) showDoc(f.doc, '', true); }
+  });
+  art.addEventListener('click', e => {
+    const a = e.target.closest('a'); if (!a) return;
+    if (a.dataset.path !== undefined) {
+      e.preventDefault();
+      const p = a.dataset.path;
+      if (p.endsWith('.svg')) { const f = FIGS.find(f => f.path === p); if (f) show(f.key, true); return; }
+      if (p === (cur || '').slice(4) && a.dataset.anchor) { document.getElementById(a.dataset.anchor)?.scrollIntoView(); return; }
+      if (!showDoc(p, a.dataset.anchor, true)) window.open(REPO + p, '_blank', 'noopener');
+    } else if (a.dataset.anchor !== undefined) {
+      e.preventDefault(); document.getElementById(a.dataset.anchor)?.scrollIntoView();
+    }
+  });
   chips.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); show(a.getAttribute('href').slice(1), true); } });
   const mid = () => { const r = stage.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
   document.getElementById('zin').addEventListener('click', () => zoomAt(1.25, ...mid()));
@@ -118,6 +179,13 @@ const REPO = /*REPO*/"";
     if (byKey.has(k)) return k;
     const f = FIGS.find(f => f.page === k);
     return f ? f.key : null;
+  }
+
+  function docPath(a) {
+    const href = a.getAttribute('href') || '';
+    if (!href.startsWith(REPO)) return null;
+    const p = href.slice(REPO.length).split('#')[0];
+    return byPath.has(p) ? p : null;
   }
 
   const pts = new Map();
@@ -145,6 +213,8 @@ const REPO = /*REPO*/"";
     const a = document.elementFromPoint(e.clientX, e.clientY)?.closest('a');
     const k = a && target(a);
     if (k) { show(k, true); return; }
+    const dp = a && docPath(a);
+    if (dp) { showDoc(dp, '', true); return; }
     const now = Date.now();
     if (now - lastTap < 320) { zoomAt(1.6, ...rel(e)); lastTap = 0; } else lastTap = now;
   };
@@ -153,7 +223,7 @@ const REPO = /*REPO*/"";
   // a box whose page has no diagram here (logic or register pages) opens the page on GitHub
   sheet.addEventListener('click', e => {
     const a = e.target.closest('a');
-    if (!a || moved > 6 || target(a)) { e.preventDefault(); return; }
+    if (!a || moved > 6 || target(a) || docPath(a)) { e.preventDefault(); return; }
     a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener');
   });
   stage.addEventListener('wheel', e => {
@@ -163,18 +233,19 @@ const REPO = /*REPO*/"";
     else zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, ...rel(e));                  // mouse wheel
   }, { passive: false });
   document.addEventListener('keydown', e => {
-    if (e.target === pick) return;
+    if (e.target === pick || docEl.classList.contains('on')) return;
     const step = 60, k = e.key;
     if (k === '+' || k === '=') zoomAt(1.25, ...mid()); else if (k === '-') zoomAt(0.8, ...mid());
     else if (k === '0') fitAll(); else if (k === 'ArrowLeft') { x += step; apply(); } else if (k === 'ArrowRight') { x -= step; apply(); }
     else if (k === 'ArrowUp') { y += step; apply(); } else if (k === 'ArrowDown') { y -= step; apply(); } else return;
     e.preventDefault();
   });
-  window.addEventListener('hashchange', () => { const k = location.hash.slice(1); if (k && k !== cur && byKey.has(k)) show(k, true); });
-  let first = location.hash.slice(1);
-  if (!byKey.has(first)) { try { first = localStorage.getItem('hsb-block-view'); } catch (e) { first = null; } }
-  show(byKey.has(first) ? first : FIGS[0].key, false);
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(start, 150); });
+  const known = k => k && (byKey.has(k) || (k.startsWith('doc:') && byPath.has(k.slice(4))));
+  window.addEventListener('hashchange', () => { const k = decodeURIComponent(location.hash.slice(1)); if (known(k) && k !== cur) open(k, true); });
+  let first = decodeURIComponent(location.hash.slice(1));
+  if (!known(first)) { try { first = localStorage.getItem('hsb-block-view'); } catch (e) { first = null; } }
+  open(known(first) ? first : FIGS[0].key, false);
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!docEl.classList.contains('on')) start(); }, 150); });
 }
 </script>
 </body>
