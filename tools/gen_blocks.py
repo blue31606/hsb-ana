@@ -747,7 +747,7 @@ def figure(stem, alt):
 CLOCKISH = re.compile(r"(^|_)(clk|rst|rst_n|reset|resetn|aclk|arst|pclk|prst|presetn|aresetn)$")
 
 
-def symbol_panel(mod):
+def symbol_panel(mod, pages=None):
     """A module without instances: its ports, inputs on the left and outputs on the right,
     one box per bus (axis / APB) or signal. Clocks and resets are left to the port table."""
     p = Panel()
@@ -778,8 +778,12 @@ def symbol_panel(mod):
         seen[k] = ["bus" if kind == "axis" else kind, names]
         sides[side].append(k)
     rows = max(len(sides["input"]), len(sides["output"]), 1)
-    p.node("m", mod.name, ["~" + CAT_NAME.get(cat, cat)], kind="inst", color=CAT_COLOR[cat], width=200,
-           height=min(rows, 15) * 48 - 8)
+    dets = NOTES.get(mod.name, {}).get("details", [])
+    lp = logic_path(mod.name, "logic", pages) if pages and logic_desc(mod.name, "logic") else None
+    goto = detail_path(mod.name, dets[0], pages) if dets and pages else lp    # the box opens its explanation
+    hint = [f"點方塊：細節「{dets[0]['title']}」" if dets else "點方塊：運作說明"] if goto else []
+    p.node("m", mod.name, ["~" + CAT_NAME.get(cat, cat)] + hint, kind="inst", color=CAT_COLOR[cat], width=200,
+           height=min(rows, 15) * 48 - 8, url=REPO + str(goto) if goto else None, mark=bool(dets))
     for side in ("input", "output"):
         keys = sides[side]
         if len(keys) > 14:
@@ -1447,7 +1451,7 @@ def render(mod, mods, pages, crumbs):
     out += [f"原始碼：[`{src}`]({URL}{src})（{nlines} 行）。分類：{category(mod.name)}。"
             f"圖的顏色與畫法見[圖的讀法]({link(page, Path('system/reading.md'))})；"
             f"要自由縮放與點擊換頁，下載 [`viewer.html`]({link(page, Path('viewer.html'))}) 用瀏覽器開啟。", ""]
-    panel = block_panel(mod, drawn, edges, note, labels, pages) if drawn else symbol_panel(mod)
+    panel = block_panel(mod, drawn, edges, note, labels, pages) if drawn else symbol_panel(mod, pages)
     out += ["## 方塊圖", ""] + figure(page.stem, f"{mod.name} block view")
     if not drawn:
         out += ["沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。", ""]

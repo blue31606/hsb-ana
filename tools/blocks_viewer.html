@@ -140,9 +140,12 @@ const REPO = /*REPO*/"";
     sheet.innerHTML = f.svg;
     const svg = sheet.querySelector('svg');
     w = +svg.getAttribute('width'); h = +svg.getAttribute('height');
-    const sib = FIGS.filter(g => g.page === f.page || (g.dir === f.dir && g.key === g.page));
-    const stem = f.doc.replace(/\.md$/, '').replace(/\/README$/, '/' + (f.dir || '').split('/').pop());
-    const extra = DOCS.filter(d => !figOfDoc.has(d.path) && d.path.startsWith(stem + '-'));
+    // this module's own sheets: its diagram, its detail diagrams, and its text-only pages
+    const own = d => d.replace(/\.md$/, '').replace(/\/README$/, '/' + d.split('/').slice(-2, -1)[0]);
+    const stem = own(f.doc);
+    const fam = d => own(d) === stem || own(d).startsWith(stem + '-');
+    const sib = FIGS.filter(g => fam(g.doc));
+    const extra = DOCS.filter(d => !figOfDoc.has(d.path) && d.path.replace(/\.md$/, '').startsWith(stem + '-'));
     const label = d => d.path.endsWith('-regs.md') ? '暫存器' : d.title.replace(/^[^：]*：/, '');
     chips.innerHTML = (sib.length + extra.length) > 1 ? '<span>' + esc(f.dir || 'top') + '：</span>' + sib.map(g =>
       `<a href="#${esc(g.key)}"${g.key === f.key ? ' aria-current="page"' : ''}>${esc(g.short)}</a>`).join('') +
