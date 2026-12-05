@@ -6,10 +6,6 @@
 
 兩件事。(1) APB 逾時看門狗：`penable` 拉起後 `err_wd_cnt` 每拍加一，數到 256（`err_wd_cnt[8]`）時 `apb_timeout` 成立並停止計數；這個旗標送到每一個 `apb_switch`，讓卡住的存取以錯誤結束，不會把整條 APB 鎖死。請求結束後計數清零。(2) 外部 APB 埠的打包：把 `N_EXT_APB` 個外接從端的 `psel` 拉成輸出向量 `o_apb_psel`，並把外部送回的 `pready`、`prdata`、`pserr` 組回內部的 `apb_s2m_ext` 結構；沒有外接埠的設定下 `o_apb_psel` 固定為 0。
 
-[![本層邏輯](apb_intc_top-logic.svg)](apb_intc_top-logic.svg)
-
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
-
 ## 訊號
 
 → 表示由這段邏輯送出，← 表示送進來。

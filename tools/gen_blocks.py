@@ -1242,7 +1242,7 @@ def sub_pages(mod, mods, pages, crumbs):
                    ["| " + " | ".join(f"`{c}`" if (j == 0 and c.startswith("[")) else c for j, c in enumerate(r)) + " |" for r in rows[1:]] + [""]
         md = [f"# `{name}`：{title}", "", "位置：" + " › ".join(trail + [f"**{title}**"]), "",
               "本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）" + (f"：{what}" if what else "。"), ""] + \
-             ([relink(desc, lp), ""] if desc else []) + figure(lp.stem, title) + tmd + sig + relations(b["id"])
+             ([relink(desc, lp), ""] if desc else []) + tmd + sig + relations(b["id"])
         figs_l = []
         if desc:                                    # the explanation itself, so the viewer shows what it does
             plain = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", desc).replace("`", "").replace("**", "")
@@ -1278,7 +1278,7 @@ def sub_pages(mod, mods, pages, crumbs):
             p.node("t", "", table=[["*方向", "對象", "訊號"]] + tup[1], kind="table")
             figs_l.append(p)
         p = figs_l
-        out[lp] = ("\n".join(md).rstrip() + "\n", ("fig", p, title))
+        out[lp] = ("\n".join(md).rstrip() + "\n", None)        # text only: the viewer shows the page itself
     rp = regs_path(name, pages)
     if rp:
         blocks, regs = REGS.get(name, ([], []))
@@ -1575,7 +1575,7 @@ def reading_page():
         "**暫存器頁**（點 `u_reg_map`、`u_config_ram` 等 APB 暫存器方塊）：從 RTL 直接整理——"
         "`s_apb_reg` 列出每個用到的控制字與狀態字、偏移（控制字從 0x00、狀態字從 `R_CTRL × 4` 起）與使用它的那一行；"
         "`s_apb_ram` 列出深度、寬度與使用端的接線；總表裡有的區塊再附上總表的欄位。"
-        "邏輯頁與暫存器頁也有表格圖，所以在 viewer 裡點下去會直接切到那張圖。",
+        "暫存器頁有一張位址對照圖；本層邏輯頁只有文字。在 viewer 裡點方塊會切到該頁的圖，沒有圖的頁面直接顯示文字，上方「文字」按鈕可看任何一張圖所屬頁面的內容。",
         "",
     ]) + "\n"
 
@@ -1758,6 +1758,11 @@ def doc_html(md, path):
         seen[a] = n + 1
         return f'<h{m.group(1)} id="{a if not n else f"{a}-{n}"}">{m.group(2)}</h{m.group(1)}>'
     html = re.sub(r"<h([1-6])>(.*?)</h\1>", hid, html)
+
+    def fold(m):
+        n = m.group(0).count("\n")
+        return m.group(0) if n <= 12 else f"<details><summary>原始碼（{n} 行，點開）</summary>{m.group(0)}</details>"
+    html = re.sub(r"<pre>.*?</pre>", fold, html, flags=re.S)
 
     def link(m):
         href = m.group(1)

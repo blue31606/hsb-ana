@@ -6,10 +6,6 @@
 
 在封包的固定位置（`BIT_OFFSET`）插入 `i_insert_data`。上一拍資料存在 `r_axis_tdata`，輸出每拍依 `data_state` 選一種拼法：`S_DATA` 原樣通過；`S_DATA_INSERT` 是插入點所在的那拍（插入值的前段接在原資料前 `BIT_OFFSET` bit 之後）；插入值很長時 `S_INSERT_FULL` 送整拍插入值、`S_INSERT_LAST` 送插入值的尾段接新資料；之後原資料整體往後錯位，用 `S_REG_DATA`（本拍低位接上拍高位）拼接；插入值完全落在一拍內時用 `S_DATA_INSERT_DATA`（原資料-插入值-原資料）。未致能（`effective_enable` 為 0）時整包原樣通過。
 
-[![本層邏輯](axis_insert-logic.svg)](axis_insert-logic.svg)
-
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
-
 ## 訊號
 
 → 表示由這段邏輯送出，← 表示送進來。

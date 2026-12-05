@@ -6,10 +6,6 @@
 
 Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。
 
-[![DP 間隔・MAC 逾時・統計](eth_pkt-logic.svg)](eth_pkt-logic.svg)
-
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
-
 ## 訊號
 
 → 表示由這段邏輯送出，← 表示送進來。

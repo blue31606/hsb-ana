@@ -6,10 +6,6 @@
 
 依 BTH 的目的 QP 分流：`QP[8:1] == i + 1` 的封包送往第 i 個感測器 TX。
 
-[![demux](sensor_tx_pkt_proc-logic.svg)](sensor_tx_pkt_proc-logic.svg)
-
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
-
 ## 訊號
 
 → 表示由這段邏輯送出，← 表示送進來。

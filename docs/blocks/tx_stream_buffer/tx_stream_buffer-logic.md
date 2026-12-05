@@ -6,10 +6,6 @@
 
 緩衝門檻、預填與 pause 遲滯：FIFO 高於門檻時發出 pause 請求，低於下限才解除（`afull_seen`）。
 
-[![門檻・預填・pause 遲滯](tx_stream_buffer-logic.svg)](tx_stream_buffer-logic.svg)
-
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
-
 ## 訊號
 
 → 表示由這段邏輯送出，← 表示送進來。

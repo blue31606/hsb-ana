@@ -49,6 +49,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Noto Sans TC","PingFan
 .doc table{border-collapse:collapse;font-size:13px}
 .doc th,.doc td{border:1px solid var(--line);padding:4px 8px;vertical-align:top;text-align:left}
 .doc th{background:var(--bg);position:sticky;top:0}
+.doc details{margin:.6em 0}.doc summary{cursor:pointer;color:var(--acc)}
 .doc a.figbtn{display:inline-block;border:1px solid var(--acc);border-radius:8px;padding:4px 12px;text-decoration:none}
 .hint{position:absolute;right:10px;bottom:10px;font-size:12px;color:var(--mute);background:var(--bar);border:1px solid var(--line);border-radius:6px;padding:4px 8px;pointer-events:none}
 @media(max-width:600px){.hint{display:none}.pct{display:none}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips a,.chips span{flex:none;white-space:nowrap}}
@@ -85,9 +86,9 @@ const REPO = /*REPO*/"";
   const figOfDoc = new Map();
   FIGS.forEach(f => { if (!figOfDoc.has(f.doc) || f.key === f.page) figOfDoc.set(f.doc, f.key); });
   const dgroups = [...new Set(DOCS.map(d => d.group))];
-  pick.innerHTML = groups.map(g => `<optgroup label="圖：${esc(g)}">` +
+  pick.innerHTML = groups.map(g => `<optgroup label="${esc(g)}">` +
     FIGS.filter(f => f.group === g).map(f => `<option value="${esc(f.key)}">${esc(f.label)}</option>`).join('') + '</optgroup>').join('') +
-    dgroups.map(g => `<optgroup label="頁面：${esc(g)}">` +
+    dgroups.filter(g => g === '系統文件').map(g => `<optgroup label="${esc(g)}">` +
     DOCS.filter(d => d.group === g).map(d => `<option value="doc:${esc(d.path)}">${esc(d.title)}</option>`).join('') + '</optgroup>').join('');
   const docEl = document.getElementById('doc'), art = document.getElementById('art'), modeBtn = document.getElementById('mode');
 
@@ -140,8 +141,12 @@ const REPO = /*REPO*/"";
     const svg = sheet.querySelector('svg');
     w = +svg.getAttribute('width'); h = +svg.getAttribute('height');
     const sib = FIGS.filter(g => g.page === f.page || (g.dir === f.dir && g.key === g.page));
-    chips.innerHTML = sib.length > 1 ? '<span>' + esc(f.dir || 'top') + '：</span>' + sib.map(g =>
-      `<a href="#${esc(g.key)}"${g.key === f.key ? ' aria-current="page"' : ''}>${esc(g.short)}</a>`).join('') : '';
+    const stem = f.doc.replace(/\.md$/, '').replace(/\/README$/, '/' + (f.dir || '').split('/').pop());
+    const extra = DOCS.filter(d => !figOfDoc.has(d.path) && d.path.startsWith(stem + '-'));
+    const label = d => d.path.endsWith('-regs.md') ? '暫存器' : d.title.replace(/^[^：]*：/, '');
+    chips.innerHTML = (sib.length + extra.length) > 1 ? '<span>' + esc(f.dir || 'top') + '：</span>' + sib.map(g =>
+      `<a href="#${esc(g.key)}"${g.key === f.key ? ' aria-current="page"' : ''}>${esc(g.short)}</a>`).join('') +
+      extra.map(d => `<a href="#doc:${esc(d.path)}" class="txt">${esc(label(d))}（文字）</a>`).join('') : '';
     try { if (location.hash.slice(1) !== f.key) history.replaceState(null, '', '#' + f.key); } catch (e) {}
     try { localStorage.setItem('hsb-block-view', f.key); } catch (e) {}
     start();
@@ -164,7 +169,7 @@ const REPO = /*REPO*/"";
       e.preventDefault(); document.getElementById(a.dataset.anchor)?.scrollIntoView();
     }
   });
-  chips.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); show(a.getAttribute('href').slice(1), true); } });
+  chips.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); open(a.getAttribute('href').slice(1), true); } });
   const mid = () => { const r = stage.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
   document.getElementById('zin').addEventListener('click', () => zoomAt(1.25, ...mid()));
   document.getElementById('zout').addEventListener('click', () => zoomAt(0.8, ...mid()));

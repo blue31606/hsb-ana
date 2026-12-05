@@ -6,10 +6,6 @@
 
 接收 SIF 的 beat：偵測 frame 的第一拍（SOF）、追蹤 `pkt_active` 與 `last_buf`（已進入 VP 的 frame 結尾數），VP FIFO 快滿時拉低 `pack_tready` 停止讀入。
 
-[![輸入接收・SOF 偵測・背壓](packetizer_top-rx.svg)](packetizer_top-rx.svg)
-
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
-
 ## 訊號
 
 → 表示由這段邏輯送出，← 表示送進來。
