@@ -16,7 +16,7 @@
 | `axis_buffer_cdc` | `dc_fifo_stub` | if（DUAL_CLOCK == 1） | [L158](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L158-L164) | [dc_fifo_stub](../lib/dc_fifo_stub.md) |
 | `axis_buffer_sc` | `sc_fifo` | if（DUAL_CLOCK == 0） | [L187](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L187-L193) |  |
 | `u_pkt_cnt_sync` | `pulse_sync` |  | [L280](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L280) | [pulse_sync](../lib/pulse_sync.md) |
-| `u_axis_reg` | `axis_reg` |  | [L310](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L310-L313) |  |
+| `u_axis_reg` | `axis_reg` |  | [L310](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L310-L313) | [axis_reg](../lib/axis_reg.md) |
 | `u_axis_out_gearbox` | `axis_gearbox` |  | [L333](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L333-L337) |  |
 
 <details><summary>連線明細</summary>

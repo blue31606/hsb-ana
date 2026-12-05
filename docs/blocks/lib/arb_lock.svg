@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1151" height="619" viewBox="0 0 1151 619" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<defs>
+<marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
+<marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
+<marker id="arr_loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#888888"/></marker>
+<marker id="arr_loop_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#888888"/></marker>
+</defs>
+<rect width="1151" height="619" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">1. 每拍怎麼決定 grant（rrarb 與 priority_arb 相同，只差「挑新的」那一步）</text>
+<line x1="14" y1="35.0" x2="1137.1" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="79.0" width="120.0" height="48.0" rx="24.0" fill="#eeeeee" stroke="#888888"/>
+<text x="80.0" y="97.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">req[WIDTH]</text>
+<text x="80.0" y="112.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">誰在請求</text>
+<polygon points="196.0,71.0 380.0,71.0 388.0,103.0 380.0,135.0 196.0,135.0 188.0,103.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="288.0" y="89.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">lock？</text>
+<text x="288.0" y="104.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">上一拍的 grant 那一路 req 還在</text>
+<text x="288.0" y="119.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">（或 STICKY_EN 且不是 idle）</text>
+<rect x="500.9" y="70.0" width="98.3" height="43.5" rx="4" fill="#e6f4ea" stroke="#3b7a3b" stroke-width="1"/>
+<text x="550.0" y="88.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">gnt = gnt_d1</text>
+<text x="550.0" y="103.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">繼續給同一路</text>
+<polygon points="508.9,138.0 692.9,138.0 700.9,162.0 692.9,186.0 508.9,186.0 500.9,162.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="600.9" y="156.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">idle？</text>
+<text x="600.9" y="171.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">由使用端決定何時可以換人</text>
+<rect x="913.6" y="52.0" width="116.7" height="43.5" rx="4" fill="#f7f7f7" stroke="#aaaaaa" stroke-width="1"/>
+<text x="972.0" y="70.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">gnt = 0</text>
+<text x="972.0" y="85.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">不是 idle：不給新的</text>
+<rect x="913.6" y="120.0" width="217.5" height="84.9" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
+<path d="M913.6,148.8 V124.0 q0,-4 4,-4 H1127.1 q4,0 4,4 V148.8 Z" fill="#ffe8b0" stroke="#9a6a00"/>
+<text x="1022.4" y="138.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">rrarb：從 ptr 起找第一個 req</text>
+<text x="922.6" y="163.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">8 個一組：ptr 所在組 ≥ ptr → 之後的組</text>
+<text x="922.6" y="178.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ 之前的組 → ptr 所在組 &lt; ptr</text>
+<text x="922.6" y="192.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">idle 時 ptr ← 這次 grant + 1</text>
+<rect x="913.6" y="229.0" width="213.5" height="55.5" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
+<path d="M913.6,257.8 V233.0 q0,-4 4,-4 H1123.1 q4,0 4,4 V257.8 Z" fill="#ffe8b0" stroke="#9a6a00"/>
+<text x="1020.4" y="247.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">priority_arb：index 最小的 req</text>
+<text x="922.6" y="272.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0 最優先</text>
+<path d="M140.0,103.0 L188.0,103.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M388.0,92.0 L500.9,92.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M388.0,114.0 L404.0,114.0 L404.0,162.0 L500.9,162.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M700.9,150.0 L716.9,150.0 L716.9,74.0 L913.6,74.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M700.9,162.0 L913.6,162.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M700.9,174.0 L716.9,174.0 L716.9,257.0 L913.6,257.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<rect x="436.0" y="72.0" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="439.0" y="83.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是</text>
+<rect x="436.0" y="142.0" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="439.0" y="153.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
+<rect x="798.8" y="54.0" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="801.8" y="65.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
+<rect x="748.9" y="142.0" width="116.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="751.9" y="153.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是（ROUND_ROBIN）</text>
+<rect x="759.0" y="237.0" width="96.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="762.0" y="248.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是（PRIORITY）</text>
+<text x="14.0" y="326.5" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 使用端怎麼給 idle 與 req</text>
+<line x1="14" y1="333.5" x2="1137.1" y2="333.5" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="350.5" width="715.9" height="63.1" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="350.5" width="715.9" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="350.5" x2="735.9" y2="350.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="364.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">使用端</text>
+<text x="97.0" y="364.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">req</text>
+<line x1="91.0" y1="350.5" x2="91.0" y2="371.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="307.7" y="364.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">idle</text>
+<line x1="301.7" y1="350.5" x2="301.7" y2="371.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="467.1" y="364.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">結果</text>
+<line x1="461.1" y1="350.5" x2="461.1" y2="371.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="371.2" x2="735.9" y2="371.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="385.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">axis_arb</text>
+<text x="97.0" y="385.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">每一路輸入的 tvalid</text>
+<line x1="91.0" y1="371.2" x2="91.0" y2="391.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="307.7" y="385.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">!pkt_active（不在封包中間）</text>
+<line x1="301.7" y1="371.2" x2="301.7" y2="391.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="467.1" y="385.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">封包級仲裁：封包中間不換人</text>
+<line x1="461.1" y1="371.2" x2="461.1" y2="391.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="391.9" x2="735.9" y2="391.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="406.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">dp_pkt_top</text>
+<text x="97.0" y="406.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">sif_req：VP 有資料且這一輪還沒服務過</text>
+<line x1="91.0" y1="391.9" x2="91.0" y2="412.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="307.7" y="406.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">header FSM 在 IDLE</text>
+<line x1="301.7" y1="391.9" x2="301.7" y2="412.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="467.1" y="406.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">每個 host 每輪每個 VP 一次，frame 結束的 VP 優先</text>
+<line x1="461.1" y1="391.9" x2="461.1" y2="412.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="350.5" width="715.9" height="63.1" rx="4" fill="none" stroke="#666666"/>
+<rect x="20.0" y="429.6" width="557.7" height="99.6" rx="4" fill="#fdecec" stroke="#cc4444" stroke-width="1"/>
+<path d="M20.0,458.4 V433.6 q0,-4 4,-4 H573.7 q4,0 4,4 V458.4 Z" fill="#f6c6c6" stroke="#cc4444"/>
+<text x="298.8" y="448.3" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">注意：持有者的 req 不掉就不換人</text>
+<text x="29.0" y="473.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">lock 只看上一拍的 grant 與 req，所以即使 idle，持有者的 req 一直在就一直拿到 grant；</text>
+<text x="29.0" y="487.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">輪替只發生在持有者 req 掉下來的那一拍。RTL 的 assertion asrt_req_fall_liveness 也假設 req 終究會掉。</text>
+<text x="29.0" y="502.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">dp_pkt_top 用「這一輪已服務」遮罩讓 req 掉下來；axis_arb 的 req 是 tvalid，</text>
+<text x="29.0" y="517.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b03030">某一路封包之間 tvalid 不斷時會一直持有，其他輸入要等它空一拍（讀 RTL 推得，未模擬）</text>
+<line x1="14" y1="557.2" x2="1137.1" y2="557.2" stroke="#dddddd"/>
+<text x="14.0" y="577.2" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="568.2" width="34" height="16" rx="3" fill="#ffe8b0" stroke="#9a6a00"/>
+<text x="98.0" y="580.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">狀態或模式（橘色標題列）</text>
+<rect x="247.04" y="568.2" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="287.0" y="580.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<polygon points="528.4399999999999,568.2 552.4399999999999,568.2 557.4399999999999,576.2 552.4399999999999,584.2 528.4399999999999,584.2 523.4399999999999,576.2" fill="#fff3d6" stroke="#b07a00"/>
+<text x="563.4" y="580.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
+<rect x="625.1199999999999" y="568.2" width="34" height="16" rx="3" fill="#e6f4ea" stroke="#3b7a3b"/>
+<text x="665.1" y="580.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">動作的結果</text>
+<rect x="737.7199999999999" y="568.2" width="34" height="16" rx="3" fill="#f6c6c6" stroke="#cc4444"/>
+<text x="777.7" y="580.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">注意事項、例外</text>
+<rect x="872.1599999999999" y="568.2" width="34" height="16" rx="3" fill="#f7f7f7" stroke="#aaaaaa"/>
+<text x="912.2" y="580.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">說明、資料來源</text>
+<rect x="1006.5999999999999" y="568.2" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="1046.6" y="580.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">輸入／輸出</text>
+<path d="M58,598.2 L90,598.2" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="98.0" y="602.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">資料</text>
+<path d="M137.84,598.2 L169.84,598.2" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<text x="177.8" y="602.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">狀態轉移、流程順序</text>
+</svg>

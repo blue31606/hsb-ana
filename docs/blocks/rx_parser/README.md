@@ -25,7 +25,7 @@
 | `u_axis_inp_buffer` | `axis_buffer` |  | [L672](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L672-L679) | [axis_buffer](../lib/axis_buffer.md) |
 | `u_vlan_remove` | `axis_remove` | else | [L746](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L746-L751) | [axis_remove](../lib/axis_remove.md) |
 | `u_axis_out_buffer` | `axis_buffer` |  | [L785](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L785-L794) | [axis_buffer](../lib/axis_buffer.md) |
-| `u_ls_axis_reg` | `axis_reg` |  | [L817](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L817-L819) |  |
+| `u_ls_axis_reg` | `axis_reg` |  | [L817](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L817-L819) | [axis_reg](../lib/axis_reg.md) |
 
 <details><summary>連線明細</summary>
 

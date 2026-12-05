@@ -10,9 +10,19 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+## 細節：VLAN 移除
+
+`rx_parser` 用它去掉 byte 12–15 的 VLAN tag：每個封包在第一拍決定要不要移除，之後的資料整體提前 4 byte，原最後一拍放不下時多送一拍。插入的對應機制見 `eth_pkt` 的 VLAN 細節圖。
+
+[![VLAN 移除](axis_remove_vlan.svg)](axis_remove_vlan.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
+## Instance 與連線
+
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
 |---|---|---|---|---|
-| `u_axis_reg` | `axis_reg` | if（REG） | [L389](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L389-L392) |  |
+| `u_axis_reg` | `axis_reg` | if（REG） | [L389](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L389-L392) | [axis_reg](axis_reg.md) |
 
 <details><summary>連線明細</summary>
 

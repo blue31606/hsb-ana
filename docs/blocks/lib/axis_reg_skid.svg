@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1503" height="844" viewBox="0 0 1503 844" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<defs>
+<marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
+<marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
+<marker id="arr_ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b07a00"/></marker>
+<marker id="arr_ctrl_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b07a00"/></marker>
+<marker id="arr_loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#888888"/></marker>
+<marker id="arr_loop_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#888888"/></marker>
+</defs>
+<rect width="1503" height="844" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">1. SKID = 1：兩格暫存，tready 也是暫存器輸出（切斷下游 ready 到上游的組合路徑）</text>
+<line x1="14" y1="35.0" x2="1488.7" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="68.0" width="200.0" height="48.0" rx="24.0" fill="#eeeeee" stroke="#888888"/>
+<text x="120.0" y="86.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">上游</text>
+<text x="120.0" y="101.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_tvalid / tdata</text>
+<rect x="416.8" y="52.0" width="160.0" height="64.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="496.8" y="70.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">skid 暫存 sr</text>
+<text x="496.8" y="85.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">輸出卡住時，接住</text>
+<text x="496.8" y="100.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">這拍上游已送出的 beat</text>
+<polygon points="666.7,63.0 770.7,63.0 778.7,95.0 770.7,127.0 666.7,127.0 658.7,95.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="718.7" y="81.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">r 的來源</text>
+<text x="718.7" y="96.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">skid = 1 → sr</text>
+<text x="718.7" y="111.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">skid = 0 → 上游</text>
+<rect x="1114.7" y="71.0" width="160.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="1194.7" y="89.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">輸出暫存 r</text>
+<text x="1194.7" y="104.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_tx_tvalid / tdata</text>
+<rect x="1322.7" y="71.0" width="160.0" height="48.0" rx="24.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1402.7" y="89.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">下游</text>
+<text x="1402.7" y="104.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_tx_tready</text>
+<polygon points="834.7,155.0 1058.7,155.0 1066.7,179.0 1058.7,203.0 834.7,203.0 826.7,179.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="946.7" y="173.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">load = !r_valid || 下游 ready</text>
+<text x="946.7" y="188.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">r 是空的，或 r 這拍正在送出</text>
+<rect x="382.9" y="157.0" width="227.8" height="43.5" rx="4" fill="#f7f7f7" stroke="#aaaaaa" stroke-width="1"/>
+<text x="496.8" y="175.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">o_axis_rx_tready = r_axis_ready</text>
+<text x="496.8" y="190.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">= !skid（暫存器）</text>
+<path d="M220.0,84.0 L416.8,84.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M220.0,100.0 L236.0,100.0 L236.0,130.0 L626.7,130.0 L626.7,106.0 L658.7,106.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M576.8,84.0 L658.7,84.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M778.7,95.0 L1114.7,95.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1274.7,95.0 L1322.7,95.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M946.7,155.0 L946.7,141.0 L718.7,141.0 L718.7,127.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M826.7,179.0 L610.7,179.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<rect x="268.0" y="64.0" width="66.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="271.0" y="75.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">!load 時寫入</text>
+<rect x="915.0" y="75.0" width="63.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="918.0" y="86.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">load 時寫入</text>
+<rect x="692.5" y="159.0" width="52.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="695.5" y="170.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">skid 狀態</text>
+<text x="14.0" y="245.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 兩個狀態</text>
+<line x1="14" y1="252.0" x2="1488.7" y2="252.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="303.0" width="169.6" height="70.2" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
+<path d="M20.0,331.8 V307.0 q0,-4 4,-4 H185.6 q4,0 4,4 V331.8 Z" fill="#ffe8b0" stroke="#9a6a00"/>
+<text x="104.8" y="321.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">skid = 0（tready = 1）</text>
+<text x="29.0" y="346.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">load：r ← 上游</text>
+<text x="29.0" y="361.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">!load 且上游 valid：sr ← 上游</text>
+<rect x="410.2" y="303.0" width="159.3" height="70.2" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
+<path d="M410.2,331.8 V307.0 q0,-4 4,-4 H565.5 q4,0 4,4 V331.8 Z" fill="#ffe8b0" stroke="#9a6a00"/>
+<text x="489.8" y="321.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">skid = 1（tready = 0）</text>
+<text x="419.2" y="346.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">load：r ← sr</text>
+<text x="419.2" y="361.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">!load：保持</text>
+<path d="M189.6,338.0 L410.2,338.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M489.9,303.0 L489.9,289.0 L104.8,289.0 L104.8,303.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<rect x="237.6" y="304.0" width="124.6" height="31.4" fill="#ffffff" fill-opacity="0.85"/>
+<text x="240.6" y="315.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">!load 且上游 valid</text>
+<text x="240.6" y="330.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">（r 卡住時又收到一個）</text>
+<rect x="259.8" y="269.0" width="80.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="262.8" y="280.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">load（r 送出）</text>
+<text x="14.0" y="415.2" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. 逐拍：下游停一拍半（SKID = 1）</text>
+<line x1="14" y1="422.2" x2="1488.7" y2="422.2" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="439.2" width="483.1" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="439.2" width="483.1" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="439.2" x2="503.1" y2="439.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="453.3" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">拍</text>
+<text x="48.9" y="453.3" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">下游 ready</text>
+<line x1="42.9" y1="439.2" x2="42.9" y2="459.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="115.7" y="453.3" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">上游送出</text>
+<line x1="109.7" y1="439.2" x2="109.7" y2="459.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="453.3" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">tready</text>
+<line x1="176.1" y1="439.2" x2="176.1" y2="459.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="229.5" y="453.3" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">r（輸出）</text>
+<line x1="223.5" y1="439.2" x2="223.5" y2="459.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="291.1" y="453.3" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">sr</text>
+<line x1="285.1" y1="439.2" x2="285.1" y2="459.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="314.9" y="453.3" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">說明</text>
+<line x1="308.9" y1="439.2" x2="308.9" y2="459.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="459.9" x2="503.1" y2="459.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="474.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0</text>
+<text x="48.9" y="474.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<line x1="42.9" y1="459.9" x2="42.9" y2="480.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="115.7" y="474.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">A</text>
+<line x1="109.7" y1="459.9" x2="109.7" y2="480.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="474.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<line x1="176.1" y1="459.9" x2="176.1" y2="480.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="229.5" y="474.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">—</text>
+<line x1="223.5" y1="459.9" x2="223.5" y2="480.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="291.1" y="474.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">—</text>
+<line x1="285.1" y1="459.9" x2="285.1" y2="480.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="314.9" y="474.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">load：r ← A</text>
+<line x1="308.9" y1="459.9" x2="308.9" y2="480.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="480.6" x2="503.1" y2="480.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="494.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<text x="48.9" y="494.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0</text>
+<line x1="42.9" y1="480.6" x2="42.9" y2="501.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="115.7" y="494.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">B</text>
+<line x1="109.7" y1="480.6" x2="109.7" y2="501.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="494.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<line x1="176.1" y1="480.6" x2="176.1" y2="501.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="229.5" y="494.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">A</text>
+<line x1="223.5" y1="480.6" x2="223.5" y2="501.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="291.1" y="494.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">—</text>
+<line x1="285.1" y1="480.6" x2="285.1" y2="501.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="314.9" y="494.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">r 卡住：B 進 sr，tready 下一拍變 0</text>
+<line x1="308.9" y1="480.6" x2="308.9" y2="501.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="501.3" x2="503.1" y2="501.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="515.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2</text>
+<text x="48.9" y="515.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0</text>
+<line x1="42.9" y1="501.3" x2="42.9" y2="522.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="115.7" y="515.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">（C 等待）</text>
+<line x1="109.7" y1="501.3" x2="109.7" y2="522.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="515.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0</text>
+<line x1="176.1" y1="501.3" x2="176.1" y2="522.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="229.5" y="515.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">A</text>
+<line x1="223.5" y1="501.3" x2="223.5" y2="522.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="291.1" y="515.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">B</text>
+<line x1="285.1" y1="501.3" x2="285.1" y2="522.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="314.9" y="515.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">保持</text>
+<line x1="308.9" y1="501.3" x2="308.9" y2="522.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="522.0" x2="503.1" y2="522.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="536.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">3</text>
+<text x="48.9" y="536.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<line x1="42.9" y1="522.0" x2="42.9" y2="542.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="115.7" y="536.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">（C 等待）</text>
+<line x1="109.7" y1="522.0" x2="109.7" y2="542.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="536.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0</text>
+<line x1="176.1" y1="522.0" x2="176.1" y2="542.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="229.5" y="536.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">A 送出</text>
+<line x1="223.5" y1="522.0" x2="223.5" y2="542.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="291.1" y="536.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">B</text>
+<line x1="285.1" y1="522.0" x2="285.1" y2="542.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="314.9" y="536.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">load：r ← sr，tready 下一拍回 1</text>
+<line x1="308.9" y1="522.0" x2="308.9" y2="542.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="542.7" x2="503.1" y2="542.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="556.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">4</text>
+<text x="48.9" y="556.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<line x1="42.9" y1="542.7" x2="42.9" y2="563.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="115.7" y="556.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">C</text>
+<line x1="109.7" y1="542.7" x2="109.7" y2="563.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="556.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<line x1="176.1" y1="542.7" x2="176.1" y2="563.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="229.5" y="556.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">B 送出</text>
+<line x1="223.5" y1="542.7" x2="223.5" y2="563.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="291.1" y="556.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">—</text>
+<line x1="285.1" y1="542.7" x2="285.1" y2="563.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="314.9" y="556.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">load：r ← C</text>
+<line x1="308.9" y1="542.7" x2="308.9" y2="563.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="563.4" x2="503.1" y2="563.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="577.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">5</text>
+<text x="48.9" y="577.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<line x1="42.9" y1="563.4" x2="42.9" y2="584.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="115.7" y="577.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">—</text>
+<line x1="109.7" y1="563.4" x2="109.7" y2="584.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="577.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<line x1="176.1" y1="563.4" x2="176.1" y2="584.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="229.5" y="577.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">C 送出</text>
+<line x1="223.5" y1="563.4" x2="223.5" y2="584.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="291.1" y="577.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">—</text>
+<line x1="285.1" y1="563.4" x2="285.1" y2="584.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="314.9" y="577.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">輸出沒有空拍</text>
+<line x1="308.9" y1="563.4" x2="308.9" y2="584.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="439.2" width="483.1" height="145.9" rx="4" fill="none" stroke="#666666"/>
+<text x="14.0" y="627.1" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">4. 兩種設定</text>
+<line x1="14" y1="634.1" x2="1488.7" y2="634.1" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="651.1" width="470.6" height="125.2" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="651.1" width="470.6" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="651.1" x2="490.6" y2="651.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="665.2" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222"></text>
+<text x="73.4" y="665.2" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">SKID = 0</text>
+<line x1="67.4" y1="651.1" x2="67.4" y2="671.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.4" y="665.2" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">SKID = 1（預設）</text>
+<line x1="288.4" y1="651.1" x2="288.4" y2="671.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="671.8" x2="490.6" y2="671.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="685.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">容量</text>
+<text x="73.4" y="685.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1 格</text>
+<line x1="67.4" y1="671.8" x2="67.4" y2="692.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.4" y="685.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2 格（r + sr）</text>
+<line x1="288.4" y1="671.8" x2="288.4" y2="692.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="692.5" x2="490.6" y2="692.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="706.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">tready</text>
+<text x="73.4" y="706.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">= load（組合：下游 ready 直接傳到上游）</text>
+<line x1="67.4" y1="692.5" x2="67.4" y2="713.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.4" y="706.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">暫存器：= !skid</text>
+<line x1="288.4" y1="692.5" x2="288.4" y2="713.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="713.2" x2="490.6" y2="713.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="727.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">吞吐量</text>
+<text x="73.4" y="727.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">滿速</text>
+<line x1="67.4" y1="713.2" x2="67.4" y2="733.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.4" y="727.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">滿速（停頓後也沒有空拍）</text>
+<line x1="288.4" y1="713.2" x2="288.4" y2="733.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="733.9" x2="490.6" y2="733.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="748.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">用途</text>
+<text x="73.4" y="748.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">只切斷資料路徑</text>
+<line x1="67.4" y1="733.9" x2="67.4" y2="754.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.4" y="748.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">同時切斷 ready 路徑（時序）</text>
+<line x1="288.4" y1="733.9" x2="288.4" y2="754.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="754.6" x2="490.6" y2="754.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="768.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">只有 tvalid / tdata / tready：呼叫端把 {tdata, tlast, tkeep, tuser} 串成 DWIDTH 一起送</text>
+<rect x="20.0" y="651.1" width="470.6" height="125.2" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="804.3" x2="1488.7" y2="804.3" stroke="#dddddd"/>
+<text x="14.0" y="824.3" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="815.3" width="34" height="16" rx="3" fill="#ffe8b0" stroke="#9a6a00"/>
+<text x="98.0" y="827.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">狀態或模式（橘色標題列）</text>
+<rect x="247.04" y="815.3" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="287.0" y="827.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect x="523.4399999999999" y="815.3" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/>
+<text x="563.4" y="827.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">功能方塊</text>
+<polygon points="630.1199999999999,815.3 654.1199999999999,815.3 659.1199999999999,823.3 654.1199999999999,831.3 630.1199999999999,831.3 625.1199999999999,823.3" fill="#fff3d6" stroke="#b07a00"/>
+<text x="665.1" y="827.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
+<rect x="726.8" y="815.3" width="34" height="16" rx="3" fill="#f7f7f7" stroke="#aaaaaa"/>
+<text x="766.8" y="827.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">說明、資料來源</text>
+<rect x="861.24" y="815.3" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="901.2" y="827.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">輸入／輸出</text>
+<path d="M973.84,823.3 L1005.84,823.3" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="1013.8" y="827.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">資料</text>
+<path d="M1053.68,823.3 L1085.68,823.3" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<text x="1093.7" y="827.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制、設定、查表</text>
+<path d="M1199.04,823.3 L1231.04,823.3" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<text x="1239.0" y="827.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">狀態轉移、流程順序</text>
+</svg>

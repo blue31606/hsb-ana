@@ -84,7 +84,7 @@ class Node:
             self.h = n * FS_SMALL * LINE + n * 2 * 3 + 1
             return
         ws = [text_w(self.title, FS, True)] if self.title else []
-        ws += [text_w(l.lstrip("!~"), FS_SMALL if self.kind != "port" else FS) for l in self.lines]
+        ws += [text_w(line_color(l)[0], FS_SMALL if self.kind != "port" else FS) for l in self.lines]
         self.w = max([self.min_w] + [x + 2 * PAD_X for x in ws]) + (16 if self.kind == "logic" else 0)
         n_title = 1 if self.title else 0
         head = FS * LINE + 2 * PAD_Y if (n_title and STYLE[self.kind][2]) else FS * LINE * n_title
@@ -115,7 +115,7 @@ def table_cols(rows):
 
 
 def cell_text(c):
-    return c.lstrip("!~*")
+    return line_color(c.lstrip("*"))[0]
 
 
 class Panel:
@@ -239,8 +239,9 @@ def t(x, y, s, fs=FS, weight="normal", anchor="start", color="#222222", italic=F
 
 
 def line_color(s):
-    if s.startswith("!"):
-        return s[1:], "#b03030"
+    """A line or cell starting with "!!" is drawn red (a caution), with "~" grey (secondary)."""
+    if s.startswith("!!"):
+        return s[2:], "#b03030"
     if s.startswith("~"):
         return s[1:], "#777777"
     return s, "#222222"
@@ -263,6 +264,8 @@ def draw_node(n, x, y, out):
         out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="4" fill="{fill}" stroke="{stroke}" stroke-width="{1.4 if n.kind == "hier" else 1}"/>')
         if n.kind == "hier":
             out.append(f'<rect x="{x+3:.1f}" y="{y+3:.1f}" width="{w-6:.1f}" height="{h-6:.1f}" rx="3" fill="none" stroke="{stroke}" stroke-width="0.8"/>')
+    if n.url and n.kind == "inst":      # leaf module with a page of its own (detail diagrams)
+        out.append(f'<path d="M{x+w-14:.1f},{y+1:.1f} H{x+w-4:.1f} q3,0 3,3 V{y+11:.1f} Z" fill="{stroke}"/>')
     if n.table is not None:
         draw_table(n, x, y, out)
     else:
@@ -471,6 +474,9 @@ def draw_legend(items, x0, y0, maxw, out, defs):
         elif kind == "logic":
             f, st, _ = STYLE["logic"]
             out.append(f'<polygon points="{sx+5},{sy} {sx+29},{sy} {sx+34},{sy+8} {sx+29},{sy+16} {sx+5},{sy+16} {sx},{sy+8}" fill="{f}" stroke="{st}"/>')
+        elif kind == "mark":
+            out.append(f'<rect x="{sx}" y="{sy}" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/>'
+                       f'<path d="M{sx+22},{sy+1} H{sx+30} q3,0 3,3 V{sy+9} Z" fill="#555555"/>')
         elif kind == "port":
             out.append(f'<rect x="{sx}" y="{sy}" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>')
         elif kind == "line":

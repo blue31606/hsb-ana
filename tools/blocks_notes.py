@@ -185,3 +185,31 @@ CATEGORIES = [
      r"^(data_gen|lfsr_hc|prbs_lfsr_hc|axis_checker)$"),
     ("封包資料路徑", "#dfeafa", "#3d5f8f", r".*"),
 ]
+
+
+# Detail diagrams for library modules (drawn in blocks_detail.py). Modules without instances of
+# their own get a page in lib/ because of these.
+LIB_DETAILS = {
+    "axis_reg": ("skid 機制", "axis_reg_skid",
+                 "一級 AXIS 暫存。`SKID = 1`（預設）時有兩格：輸出暫存 `r` 卡住時，上游在同一拍已經送出的 beat 由 `sr` 接住，"
+                 "`tready` 下一拍才降下來，所以 `tready` 也是暫存器輸出，下游的 ready 不會一路組合傳到上游；`r` 送出時從 `sr` 補回，"
+                 "輸出沒有空拍。`SKID = 0` 時只有一格，`tready` 直接由下游 ready 組合而成。"),
+    "rrarb": ("grant 規則", "arb_lock",
+              "上一拍的持有者 req 還在就繼續給它；不在且 `idle` 時才挑新的：round-robin 從 `ptr` 起找第一個 req（8 個一組分層搜尋），"
+              "`ptr` 移到這次 grant 的下一個。何時算 `idle` 由使用端決定。"),
+    "priority_arb": ("grant 規則", "arb_lock",
+                     "與 `rrarb` 同樣的 lock 規則，挑新的時取 index 最小的 req。"),
+    "axis_arb": ("封包級仲裁", "axis_arb_pkt",
+                 "每一路可選一級輸入暫存，`pkt_active` 讓仲裁器只在封包之間換人，選中的那一路經輸出 skid 暫存送出，並帶出來源 index。"),
+    "axis_buffer": ("路徑與 WAIT2SEND", "axis_buffer_path",
+                    "寬度只在兩端轉換（輸入端放寬、輸出端縮窄），中間 FIFO 可單時脈或跨時脈；`WAIT2SEND` 用寫入與讀出兩端的封包計數判斷"
+                    "FIFO 裡有沒有完整封包。"),
+    "virtual_port": ("選段、跨時脈與輸出閘控", "virtual_port_flow",
+                     "從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO；輸出 `tvalid` 要等 FIFO 夠一包、下游正在取，"
+                     "或已有 frame 結尾時才放行，所以 `dp_pkt_top` 取一包時不會斷流。"),
+    "axis_remove": ("VLAN 移除", "axis_remove_vlan",
+                    "`rx_parser` 用它去掉 byte 12–15 的 VLAN tag：每個封包在第一拍決定要不要移除，之後的資料整體提前 4 byte，"
+                    "原最後一拍放不下時多送一拍。插入的對應機制見 `eth_pkt` 的 VLAN 細節圖。"),
+}
+for _m, (_title, _file, _text) in LIB_DETAILS.items():
+    NOTES.setdefault(_m, {}).setdefault("details", []).append({"title": _title, "file": _file, "text": _text})

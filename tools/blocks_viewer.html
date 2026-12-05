@@ -94,7 +94,7 @@ const REPO = /*REPO*/"";
     sheet.innerHTML = f.svg;
     const svg = sheet.querySelector('svg');
     w = +svg.getAttribute('width'); h = +svg.getAttribute('height');
-    const sib = FIGS.filter(g => g.dir === f.dir);
+    const sib = FIGS.filter(g => g.page === f.page || (g.dir === f.dir && g.key === g.page));
     chips.innerHTML = sib.length > 1 ? '<span>' + esc(f.dir || 'top') + '：</span>' + sib.map(g =>
       `<a href="#${esc(g.key)}"${g.key === f.key ? ' aria-current="page"' : ''}>${esc(g.short)}</a>`).join('') : '';
     try { if (location.hash.slice(1) !== f.key) history.replaceState(null, '', '#' + f.key); } catch (e) {}
@@ -115,7 +115,9 @@ const REPO = /*REPO*/"";
     const href = a.getAttribute('href') || '';
     if (!href.startsWith(REPO)) return null;
     const k = href.slice(REPO.length).replace(/\.md$/, '').replace(/[^A-Za-z0-9]+/g, '-');
-    return byKey.has(k) ? k : null;
+    if (byKey.has(k)) return k;
+    const f = FIGS.find(f => f.page === k);
+    return f ? f.key : null;
   }
 
   const pts = new Map();

@@ -63,7 +63,7 @@ def packetizer_prog():
         ["[15:4]", "RAM 編號：依序排成 [CLEAR][SORT][VP]，每個 32 bit × 16 列"],
         ["[3:0]", "列號（寫入時列計數也被設成這個值）"],
         ["*pack_ram_data（0x08）", "寫一次 = 一個 RAM 的一列 32 bit"],
-        ["!串流進行中寫 RAM 會打亂排程（DP-7）", ""],
+        ["!!串流進行中寫 RAM 會打亂排程（DP-7）", ""],
         ["先寫 pack_ctrl，再寫 RAM（每次寫 RAM 都會重新載入 ld_shift）", ""],
     ], kind="table")
     ram.node("cfg", "", table=[
@@ -116,8 +116,8 @@ def dp_pkt_fsm():
             ["這個 host 有 VP 的 frame 結束待送，但目前選的 VP 沒有；",
              "或 host 被保留（hif_preempt）且目前 VP 已無資料",
              "→ 放棄這次計算回 IDLE：metadata 優先於資料封包",
-             "!條件只看狀態，CALC 已 commit 後也成立：單封包 frame＋md_disable",
-             "!（target 2、max 18）時可能跳過 STORE 的回寫（讀 RTL 推得，未模擬）"],
+             "!!條件只看狀態，CALC 已 commit 後也成立：單封包 frame＋md_disable",
+             "!!（target 2、max 18）時可能跳過 STORE 的回寫（讀 RTL 推得，未模擬）"],
             kind="warn", col=2, align="left")
     st.edge("IDLE", "LOAD", "|sif_req", "loop")
     st.edge("LOAD", "GRANT", "cfg_ram_rd_valid", "loop")
@@ -275,9 +275,226 @@ def eth_pkt_vlan():
     return [vlan, w64, w512]
 
 
+# --- axis_reg -------------------------------------------------------------------------------------
+# axis_reg.sv L48-L76 (control), L81-L95 (data), L98-L102 (load, outputs); docs/modules/lib.md.
+def axis_reg_skid():
+    path = Panel("1. SKID = 1：兩格暫存，tready 也是暫存器輸出（切斷下游 ready 到上游的組合路徑）", strict=True)
+    path.node("in", "上游", ["i_axis_rx_tvalid / tdata"], kind="port", col=0)
+    path.node("sr", "skid 暫存 sr", ["輸出卡住時，接住", "這拍上游已送出的 beat"], kind="inst", col=1)
+    path.node("mux", "r 的來源", ["skid = 1 → sr", "skid = 0 → 上游"], kind="logic", col=2)
+    path.node("r", "輸出暫存 r", ["o_axis_tx_tvalid / tdata"], kind="inst", col=3)
+    path.node("out", "下游", ["i_axis_tx_tready"], kind="port", col=4)
+    path.node("load", "load = !r_valid || 下游 ready", ["r 是空的，或 r 這拍正在送出"], kind="logic", col=3)
+    path.node("rdy", "o_axis_rx_tready = r_axis_ready", ["= !skid（暫存器）"], kind="note", col=1)
+    path.edge("in", "sr", "!load 時寫入")
+    path.edge("in", "mux", "")
+    path.edge("sr", "mux", "")
+    path.edge("mux", "r", "load 時寫入")
+    path.edge("r", "out", "")
+    path.edge("load", "mux", "", "ctrl", out="NORTH", into="SOUTH")
+    path.edge("load", "rdy", "skid 狀態", "ctrl", out="WEST", into="EAST")
+
+    fsm = Panel("2. 兩個狀態", strict=True)
+    fsm.node("N", "skid = 0（tready = 1）", ["load：r ← 上游", "!load 且上游 valid：sr ← 上游"], kind="state", align="left", col=0)
+    fsm.node("S", "skid = 1（tready = 0）", ["load：r ← sr", "!load：保持"], kind="state", align="left", col=1)
+    fsm.edge("N", "S", "!load 且上游 valid\n（r 卡住時又收到一個）", "loop")
+    fsm.edge("S", "N", "load（r 送出）", "loop", out="NORTH", into="NORTH")
+
+    ex = Panel("3. 逐拍：下游停一拍半（SKID = 1）", strict=True)
+    ex.node("t", "", table=[
+        ["*拍", "下游 ready", "上游送出", "tready", "r（輸出）", "sr", "說明"],
+        ["0", "1", "A", "1", "—", "—", "load：r ← A"],
+        ["1", "0", "B", "1", "A", "—", "r 卡住：B 進 sr，tready 下一拍變 0"],
+        ["2", "0", "（C 等待）", "0", "A", "B", "保持"],
+        ["3", "1", "（C 等待）", "0", "A 送出", "B", "load：r ← sr，tready 下一拍回 1"],
+        ["4", "1", "C", "1", "B 送出", "—", "load：r ← C"],
+        ["5", "1", "—", "1", "C 送出", "—", "輸出沒有空拍"],
+    ], kind="table")
+    cmp = Panel("4. 兩種設定", spacing=PACK)
+    cmp.node("c", "", table=[
+        ["*", "SKID = 0", "SKID = 1（預設）"],
+        ["容量", "1 格", "2 格（r + sr）"],
+        ["tready", "= load（組合：下游 ready 直接傳到上游）", "暫存器：= !skid"],
+        ["吞吐量", "滿速", "滿速（停頓後也沒有空拍）"],
+        ["用途", "只切斷資料路徑", "同時切斷 ready 路徑（時序）"],
+        ["只有 tvalid / tdata / tready：呼叫端把 {tdata, tlast, tkeep, tuser} 串成 DWIDTH 一起送", "", ""],
+    ], kind="table")
+    return [path, fsm, ex, cmp]
+
+
+# --- rrarb / priority_arb ---------------------------------------------------------------------------
+# rrarb.sv L130-L140 (ptr update), L136-L146 (lock / gnt), L148-L211 (grouped search), L213-L221;
+# priority_arb.sv L50-L66; dp_pkt_top.sv L684-L739 (served mask, idle); axis_arb.sv L96-L153.
+def arb_lock():
+    dec = Panel("1. 每拍怎麼決定 grant（rrarb 與 priority_arb 相同，只差「挑新的」那一步）", strict=True)
+    dec.node("req", "req[WIDTH]", ["誰在請求"], kind="port")
+    dec.node("lock", "lock？", ["上一拍的 grant 那一路 req 還在", "（或 STICKY_EN 且不是 idle）"], kind="logic")
+    dec.node("keep", "gnt = gnt_d1", ["繼續給同一路"], kind="good")
+    dec.node("idle", "idle？", ["由使用端決定何時可以換人"], kind="logic")
+    dec.node("zero", "gnt = 0", ["不是 idle：不給新的"], kind="note")
+    dec.node("rr", "rrarb：從 ptr 起找第一個 req", ["8 個一組：ptr 所在組 ≥ ptr → 之後的組", "→ 之前的組 → ptr 所在組 < ptr", "idle 時 ptr ← 這次 grant + 1"], kind="state", align="left")
+    dec.node("pr", "priority_arb：index 最小的 req", ["0 最優先"], kind="state", align="left")
+    dec.edge("req", "lock", "")
+    dec.edge("lock", "keep", "是", "loop")
+    dec.edge("lock", "idle", "否", "loop")
+    dec.edge("idle", "zero", "否", "loop")
+    dec.edge("idle", "rr", "是（ROUND_ROBIN）", "loop")
+    dec.edge("idle", "pr", "是（PRIORITY）", "loop")
+
+    use = Panel("2. 使用端怎麼給 idle 與 req", spacing=PACK)
+    use.node("u", "", table=[
+        ["*使用端", "req", "idle", "結果"],
+        ["axis_arb", "每一路輸入的 tvalid", "!pkt_active（不在封包中間）", "封包級仲裁：封包中間不換人"],
+        ["dp_pkt_top", "sif_req：VP 有資料且這一輪還沒服務過", "header FSM 在 IDLE", "每個 host 每輪每個 VP 一次，frame 結束的 VP 優先"],
+    ], kind="table")
+    use.node("w", "注意：持有者的 req 不掉就不換人", [
+        "lock 只看上一拍的 grant 與 req，所以即使 idle，持有者的 req 一直在就一直拿到 grant；",
+        "輪替只發生在持有者 req 掉下來的那一拍。RTL 的 assertion asrt_req_fall_liveness 也假設 req 終究會掉。",
+        "dp_pkt_top 用「這一輪已服務」遮罩讓 req 掉下來；axis_arb 的 req 是 tvalid，",
+        "!!某一路封包之間 tvalid 不斷時會一直持有，其他輸入要等它空一拍（讀 RTL 推得，未模擬）"], kind="warn", align="left")
+    return [dec, use]
+
+
+# --- axis_arb -------------------------------------------------------------------------------------
+# axis_arb.sv L62-L93 (input regs), L97-L112 (pkt_active), L114-L151 (arbiter), L153 (tready),
+# L155-L166 (output reg); eth_pkt.sv L111-L117.
+def axis_arb_pkt():
+    p = Panel("1. 封包級仲裁：grant 只在封包之間改變", strict=True)
+    p.node("in", "i_axis_*[N_INPT]", kind="port")
+    p.node("ir", "u_in_axis_reg × N_INPT", ["REG[i] = 1 時才有；SKID[i] 可選", "{tdata, tlast, tkeep, tuser} 一起暫存"], kind="inst")
+    p.node("mux", "依 gnt_idx 選一路", ["tready 只給被選中的那一路，", "且輸出暫存有空間時"], kind="logic")
+    p.node("or", "u_in_axis_reg（輸出，SKID）", ["多帶 gnt_idx → o_axis_idx"], kind="inst")
+    p.node("out", "o_axis_*", ["o_axis_idx：這包來自哪一路"], kind="port")
+    p.node("act", "pkt_active", ["被選中那一路 valid 且非 tlast → 1", "valid 且 tlast → 0"], kind="logic")
+    p.node("arb", "rrarb 或 priority_arb", ["ARB_TYPE 決定", "idle = !pkt_active"], kind="hier")
+    p.edge("in", "ir", "axis × N")
+    p.edge("ir", "mux", "r_axis_* × N")
+    p.edge("mux", "or", "axis")
+    p.edge("or", "out", "axis")
+    p.edge("ir", "arb", "req = r_axis_tvalid", "ctrl")
+    p.edge("act", "arb", "idle", "ctrl")
+    p.edge("arb", "mux", "gnt、gnt_idx", "ctrl")
+    t = Panel("2. HSB 裡的設定", spacing=PACK)
+    t.node("t", "", table=[
+        ["*實例", "ARB_TYPE", "說明"],
+        ["eth_pkt：u_data_cmd_arb", "PRIORITY", "SKID = 5'b01011：資料、PTP、pause、bridge 等高速路徑有 skid"],
+        ["rx_ls_parser：輸入與輸出仲裁", "ROUND_ROBIN", "所有 host 埠共用一份 ECB / ARP / BOOTP 引擎"],
+        ["grant 規則（何時換人、持有者 req 不掉時）見 rrarb 的細節圖", "", ""],
+    ], kind="table")
+    return [p, t]
+
+
+# --- axis_buffer ----------------------------------------------------------------------------------
+# axis_buffer.sv L64-L76 (widths), L90-L110 (input gearbox), L140-L197 (FIFO), L198-L218 (write side),
+# L254-L321 (WAIT2SEND counters), L323-L328 (read enable), L470-L520 (skid, output gearbox).
+def axis_buffer_path():
+    w = Panel("1. 寫入端（in_clk）：寬度只會放寬到 CENTER_WIDTH（兩端中較寬者）", strict=True)
+    w.node("in", "i_axis_rx_*", ["IN_DWIDTH"], kind="port")
+    w.node("ig", "u_axis_in_gearbox", ["IN → CENTER"], kind="inst")
+    w.node("wr", "寫入", ["{tlast, tkeep → 最高有效 byte index,", " tdata, tuser} 寫進 FIFO", "tready = 暫存的 !afull || NO_BACKPRESSURE"], kind="logic")
+    w.node("fifo", "FIFO", ["DUAL_CLOCK = 0：sc_fifo", "DUAL_CLOCK = 1：dc_fifo_stub（Gray 指標）"], kind="hier")
+    w.node("cnt", "in_pkt_cnt（WAIT2SEND）", ["寫入一個 tlast → + 1", "雙時脈：Gray code 送到讀出端"], kind="logic")
+    w.edge("in", "ig", "axis")
+    w.edge("ig", "wr", "gbx_axis")
+    w.edge("wr", "fifo", "fifo_din")
+    w.edge("wr", "cnt", "tlast 寫入", "ctrl")
+    r = Panel("2. 讀出端（out_clk）：WAIT2SEND 時有完整封包才讀，最後縮窄到 OUT_DWIDTH", strict=True)
+    r.node("fifo", "FIFO", ["fifo_dout"], kind="hier")
+    r.node("sync", "packet_available", ["in_pkt_cnt 經 2 級同步", "≠ out_pkt_cnt → 有完整封包"], kind="logic")
+    r.node("rd", "讀出控制", ["fifo_rden = 非空 && clear_to_send", "&& 不在 latency 等待 && 可預讀", "送出 tlast 那拍不讀 → 封包間至少空一拍"], kind="logic")
+    r.node("reg", "u_axis_reg（OUTPUT_SKID）", ["skid 暫存"], kind="inst")
+    r.node("og", "u_axis_out_gearbox", ["CENTER → OUT"], kind="inst")
+    r.node("out", "o_axis_tx_*", ["OUT_DWIDTH", "!tvalid 時輸出清 0"], kind="port")
+    r.edge("fifo", "rd", "fifo_dout")
+    r.edge("sync", "rd", "clear_to_send", "ctrl")
+    r.edge("rd", "reg", "cdc_axis")
+    r.edge("reg", "og", "reg_axis")
+    r.edge("og", "out", "axis")
+    t = Panel("3. 參數與注意事項", spacing=PACK)
+    t.node("t", "", table=[
+        ["*參數", "作用"],
+        ["IN_DWIDTH / OUT_DWIDTH", "兩端寬度；比例必須是整數（axis_gearbox）"],
+        ["BUF_DEPTH", "FIFO entry 數（以 CENTER_WIDTH 計）"],
+        ["WAIT2SEND", "1 = 整包寫完才開始讀（下游看到的封包不會中途斷流）"],
+        ["DUAL_CLOCK", "1 = 跨時脈（dc_fifo_stub，預留給廠商換成原生 FIFO）"],
+        ["NO_BACKPRESSURE", "1 = 輸入永遠 tready，滿了就丟 beat"],
+        ["ALMOST_FULL_DEPTH / ALMOST_EMPTY_DEPTH", "o_fifo_afull / o_fifo_aempty 門檻"],
+        ["OUTPUT_SKID", "輸出暫存是否為 skid（見 axis_reg）"],
+        ["!!NO_BACKPRESSURE = 1 且 WAIT2SEND = 1：滿時丟掉的 tlast 仍被計數，之後整包放行失效（見 rx_parser 注意事項 5）", ""],
+    ], kind="table")
+    return [w, r, t]
+
+
+# --- virtual_port -------------------------------------------------------------------------------
+# virtual_port.sv L24-L30 (sizes), L153-L170 (static VP), L176-L193 (tlast count), L195-L226 (FIFO),
+# L228-L256 (output gating); docs/modules/packetizer.md §6.
+def virtual_port_flow():
+    p = Panel("1. 從 packetizer 輸出挑出自己的那一段，跨到 HIF 時脈，夠一包才讓 dp_pkt_top 看見", strict=True)
+    p.node("din", "din（DIN_WIDTH）", ["＋ ctrl = {select, commit}", "（VP RAM 或 bypass 給的）"], kind="port", col=0)
+    p.node("sel", "選段", ["commit && din_valid → wr_en", "vp_wr_data = din[select × VP_SIZE +: VP_SIZE]"], kind="logic", col=1)
+    p.node("buf", "axis_buffer", ["VP_SIZE → DOUT_WIDTH", "雙時脈：SIF → HIF", "NO_BACKPRESSURE = 1", "深度 ≈ 2 包、afull 7/8"], kind="hier", col=2)
+    p.node("gate", "輸出閘控", ["tvalid 只在下列任一成立時放行：", "FIFO 至少約一包（!almost_empty）", "下游正在取（i_axis_tready）", "FIFO 裡已有 frame 結尾"], kind="logic", col=3, align="left")
+    p.node("out", "o_axis_* → dp_pkt_top", ["tkeep 固定全 1、tuser 固定 0"], kind="port", col=4)
+    p.node("tl", "tlast_buffered", ["寫入 tlast → pulse_sync 到 HIF → + 1", "送出 tlast → − 1（2 bit）"], kind="logic", col=2)
+    p.node("af", "almost_full → packetizer", ["pack_tready = 0：停止讀 SIF"], kind="note", col=2)
+    p.edge("din", "sel", "")
+    p.edge("sel", "buf", "wr_en・vp_wr_data")
+    p.edge("buf", "gate", "w_axis_tvalid・tdata")
+    p.edge("gate", "out", "axis")
+    p.edge("sel", "tl", "tlast 寫入", "ctrl")
+    p.edge("tl", "gate", "有 frame 結尾", "ctrl")
+    p.edge("buf", "af", "o_fifo_afull", "ctrl", out="SOUTH", into="NORTH")
+    t = Panel("2. FIFO 大小（MTU 扣 79 byte header 預留）", spacing=PACK)
+    t.node("t", "", table=[
+        ["*", "MTU 4096・64 bit", "MTU 1500・64 bit", "MTU 4096・512 bit"],
+        ["AE_FLAG ≈ 一包", "503", "178", "63"],
+        ["深度 2 × AE_FLAG（實體補到 2 的次方）", "1006（1024）", "356（512）", "126（128）"],
+        ["AF_FLAG（7/8）", "875", "308", "105"],
+        ["效果：dp_pkt_top 一旦開始取一包就不會斷流，除非 frame 已經結束", "", "", ""],
+    ], kind="table")
+    return [p, t]
+
+
+# --- axis_remove (VLAN removal in rx_parser) ---------------------------------------------------
+# axis_remove.sv L44-L73 (parameters), L104-L120 (per-packet enable), L168-L230 (data mux),
+# L300-L349 (states), L354-L355 (extra cycle); rx_parser.sv L745-L756.
+def axis_remove_vlan():
+    p = Panel("1. rx_parser 去掉 VLAN：REMOVE_OFFSET 96 bit、REMOVE_WIDTH 32 bit（byte 12–15）", strict=True)
+    p.node("in", "buf_axis_*", ["u_axis_inp_buffer 讀出"], kind="port")
+    p.node("en", "i_enable = buf_is_vlan && !buf_is_btx", ["封包第一拍鎖進 pkt_enable"], kind="logic")
+    p.node("rm", "u_vlan_remove（axis_remove）", ["存 R_CYCLES 拍，拼接時跳過 byte 12–15", "未啟用：資料直接通過"], kind="hier")
+    p.node("out", "buf_rmv_axis_* → 分流", kind="port")
+    p.edge("in", "rm", "axis")
+    p.edge("en", "rm", "i_enable", "ctrl")
+    p.edge("rm", "out", "axis")
+    w64 = Panel("2. 64 bit 逐拍（S_REG_FILL → S_REG → S_REG_FIRST → S_REG_STEADY → S_REG_LAST）", strict=True)
+    w64.node("t", "", table=[
+        ["*輸出拍", "狀態", "byte 0–7 的內容（括號是原封包的 byte）"],
+        ["—", "S_REG_FILL", "先存第一拍，不輸出"],
+        ["0", "S_REG", "(0–7)"],
+        ["1", "S_REG_FIRST", "(8–11) ＋ (16–19)：跳過 VLAN 的 (12–15)"],
+        ["2 …", "S_REG_STEADY", "{本拍輸入低 4 B, 上一拍輸入高 4 B}：(20–27)(28–35)… 整體提前 4 B"],
+        ["最後", "S_REG_LAST", "原最後一拍超過 4 B 有效 → 多送一拍 {0, 上一拍高 4 B}"],
+    ], kind="table")
+    w512 = Panel("3. 512 bit 逐拍（移除點在第一拍內）", strict=True)
+    w512.node("t", "", table=[
+        ["*輸出拍", "狀態", "byte 0–63 的內容"],
+        ["0", "S_REG", "(0–11) ＋ (16–63) ＋ 下一拍的 (64–67)"],
+        ["1 …", "S_REG_STEADY", "{本拍輸入低 4 B, 上一拍輸入高 60 B}"],
+        ["最後", "S_REG_LAST", "原最後一拍超過 4 B 有效時多送一拍"],
+    ], kind="table")
+    return [p, w64, w512]
+
+
 DETAILS = {
     "packetizer_prog": packetizer_prog,
     "dp_pkt_fsm": dp_pkt_fsm,
     "dp_pkt_header": dp_pkt_header,
     "eth_pkt_vlan": eth_pkt_vlan,
+    "axis_reg_skid": axis_reg_skid,
+    "arb_lock": arb_lock,
+    "axis_arb_pkt": axis_arb_pkt,
+    "axis_buffer_path": axis_buffer_path,
+    "virtual_port_flow": virtual_port_flow,
+    "axis_remove_vlan": axis_remove_vlan,
 }

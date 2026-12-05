@@ -12,6 +12,16 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+## 細節：選段、跨時脈與輸出閘控
+
+從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO；輸出 `tvalid` 要等 FIFO 夠一包、下游正在取，或已有 frame 結尾時才放行，所以 `dp_pkt_top` 取一包時不會斷流。
+
+[![選段、跨時脈與輸出閘控](virtual_port_flow.svg)](virtual_port_flow.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
+## Instance 與連線
+
 | Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
 |---|---|---|---|---|
 | `u_in_is_last_sync` | `pulse_sync` |  | [L198](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L198) | [pulse_sync](../lib/pulse_sync.md) |

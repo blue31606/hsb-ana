@@ -455,6 +455,11 @@ def plan_pages(mods):
 
     for h in heads:
         visit(mods[h], h)
+    # a module without instances still gets a page when it has detail diagrams
+    used = {i.mod.name for n in pages for i in mods[n].insts}
+    for name, note in NOTES.items():
+        if note.get("details") and name in mods and name not in pages and name in used:
+            pages[name] = Path("lib") / f"{name}.md"
     return pages
 
 
@@ -663,7 +668,7 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         p = main if k in wired else rest
         path = tuple((c["kind"], c["label"], c.get("cond", "")) for c in inst.ctx)
         hier = bool(inst.mod.insts)
-        url = REPO + str(pages[inst.mod.name]) if hier and inst.mod.name in pages else None
+        url = REPO + str(pages[inst.mod.name]) if inst.mod.name in pages else None
         cat = category(inst.mod.name)
         cats_used.add(cat)
         p.node(k, inst.name, ["~" + inst.mod.name], kind="hier" if hier else "inst", url=url, group=group_for(p, path),
@@ -675,9 +680,11 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         main.edge(a, b, lab, kind, both=both, priority=10 if kind == "bus" else None)
     panels = [p for p in (main, rest) if p.nodes]
     kinds_used = {w[3] for w in wires}
+    marks = any(n.url and n.kind == "inst" for p in panels for n in p.nodes.values())
     panels[-1].legend = (
         [("box", CAT_COLOR[c], c) for c, *_ in CATEGORIES if c in cats_used] +
         [("hier", None, "雙框：還有子 instance（可點）")] +
+        ([("mark", None, "右上角三角：有細節頁（可點）")] if marks else []) +
         ([("logic", None, "本層 always / assign 邏輯")] if used else []) +
         [("port", None, "本模組的埠")] +
         [("line", k, LINE_TEXT[k]) for k in ("bus", "apb", "ctrl", "sig") if k in kinds_used])
@@ -832,10 +839,10 @@ def build(up):
         text, dot = render(mods[name], mods, pages, docs)
         if dot:
             figs[page.with_suffix(".svg")] = dot
-            meta[page.with_suffix(".svg")] = (name, None)
+            meta[page.with_suffix(".svg")] = (name, None, page)
         for d in NOTES.get(name, {}).get("details", []):
             figs[page.parent / f"{d['file']}.svg"] = DETAILS[d["file"]]()
-            meta[page.parent / f"{d['file']}.svg"] = (name, d["title"])
+            meta[page.parent / f"{d['file']}.svg"] = (name, d["title"], page)
         lines = text.split("\n")
         if name == TOP:
             lines = top_intro(pages) + lines[1:]
@@ -889,10 +896,11 @@ def viewer(svgs, meta):
     and follow the double-framed boxes into the module below (tools/blocks_viewer.html)."""
     figs = []
     for p in sorted(svgs, key=lambda p: (p.parent != Path("."), str(p.parent), meta[p][1] is not None, str(p))):
-        name, detail = meta[p]
+        name, detail, _page = meta[p]
         top = str(p.parent) if str(p.parent) != "." else ""
         figs.append({
             "key": re.sub(r"[^A-Za-z0-9]+", "-", str(p.with_suffix(""))),
+            "page": re.sub(r"[^A-Za-z0-9]+", "-", str(meta[p][2].with_suffix(""))),
             "group": "總覽" if not top else top,
             "dir": top,
             "label": f"{name}：{detail}" if detail else name,

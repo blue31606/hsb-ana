@@ -17,9 +17,12 @@
 <text x="594.8" y="79.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_buffer</text>
 <text x="594.8" y="94.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_buffer</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_reg.md" target="_top">
 <rect x="813.4" y="61.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<path d="M919.4,62.0 H929.4 q3,0 3,3 V72.0 Z" fill="#2f7d73"/>
 <text x="873.4" y="79.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">ptp_axis_reg</text>
 <text x="873.4" y="94.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_reg</text>
+</a>
 <rect x="1115.6" y="69.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
 <text x="1175.6" y="87.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_to_ptp</text>
 <text x="1175.6" y="102.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_to_vec</text>
@@ -55,10 +58,12 @@
 <text x="221.5" y="168.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
 <rect x="305.03999999999996" y="156" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="308.03999999999996" y="159" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
 <text x="345.0" y="168.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance（可點）</text>
-<polygon points="525.5064,156 549.5064,156 554.5064,164 549.5064,172 525.5064,172 520.5064,164" fill="#fff3d6" stroke="#b07a00"/>
-<text x="560.5" y="168.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
-<rect x="711.512" y="156" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="751.5" y="168.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
-<path d="M824.112,164 L856.112,164" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="864.1" y="168.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
+<rect x="520.5064" y="156" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/><path d="M542.5064,157 H550.5064 q3,0 3,3 V165 Z" fill="#555555"/>
+<text x="560.5" y="168.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">右上角三角：有細節頁（可點）</text>
+<polygon points="736.3864,156 760.3864,156 765.3864,164 760.3864,172 736.3864,172 731.3864,164" fill="#fff3d6" stroke="#b07a00"/>
+<text x="771.4" y="168.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="922.392" y="156" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="962.4" y="168.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M1034.992,164 L1066.992,164" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="1075.0" y="168.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
 </svg>
