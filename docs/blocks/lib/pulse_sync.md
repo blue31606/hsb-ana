@@ -10,6 +10,12 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+## 細節
+
+| 頁面 | 內容 |
+|---|---|
+| [本層邏輯](pulse_sync-logic.md) | 本模組自己的 assign / always（逐行列出） |
+
 ## 說明
 
 [pulse_sync.sv#L20–L100](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/pulse_sync.sv#L20-L100)：

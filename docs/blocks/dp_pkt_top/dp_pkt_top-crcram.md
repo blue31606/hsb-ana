@@ -6,6 +6,10 @@
 
 每個 VP 一筆的 frame CRC 中間值。`dp_pkt` 每送一包就更新 CRC；header FSM 在 LOAD_STS 把上一包算好的 CRC 寫回，frame 結束時由 metadata 帶給 host。
 
+[![CRC RAM（crc_ram）](dp_pkt_top-crcram.svg)](dp_pkt_top-crcram.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
 ## 與其他邏輯的關係
 
 | 對象 | 關係 |

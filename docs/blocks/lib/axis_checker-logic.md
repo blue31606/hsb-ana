@@ -1,0 +1,44 @@
+# `axis_checker`：本層邏輯
+
+位置：[`HOLOLINK_top`](../README.md) › [`axis_checker`](axis_checker.md) › **本層邏輯**
+
+本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+
+[![本層邏輯](axis_checker-logic.svg)](axis_checker-logic.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
+## 訊號
+
+→ 表示由這段邏輯送出，← 表示送進來。
+
+| 方向 | 對象 | 訊號 |
+|---|---|---|
+| ← | `axis_*（輸入埠）` | `axis_tdata`、`axis_tlast`、`axis_tuser`、`axis_tvalid` |
+| → | `其他（輸出埠）` | `byte_count` |
+
+## 原始碼
+
+用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv)）：
+
+```systemverilog
+L35   assign byte_count_nxt = (byte_count + $countones(axis_tkeep));
+
+L37   always@ (posedge clk) begin
+L38      if(rst) begin
+L39         byte_count <= 'd0;
+L40      end
+L41      else begin
+L42         if(axis_tvalid && axis_tready) begin
+L43            if(axis_tlast) begin
+L44               byte_count <= 'd0;
+L45            end
+L46            else begin
+L47               byte_count <= byte_count_nxt;
+L48            end
+L49         end
+L50      end
+L51   end
+```
+
+行號連結：[L35](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv#L35-L35)、[L37](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv#L37-L51)

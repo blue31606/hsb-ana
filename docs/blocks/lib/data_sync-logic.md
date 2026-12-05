@@ -1,0 +1,48 @@
+# `data_sync`：本層邏輯
+
+位置：[`HOLOLINK_top`](../README.md) › [`data_sync`](data_sync.md) › **本層邏輯**
+
+本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+
+[![本層邏輯](data_sync-logic.svg)](data_sync-logic.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
+## 訊號
+
+→ 表示由這段邏輯送出，← 表示送進來。
+
+| 方向 | 對象 | 訊號 |
+|---|---|---|
+| ← | `其他（輸入埠）` | `sync_in` |
+| → | `其他（輸出埠）` | `sync_out` |
+
+## 原始碼
+
+用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/data_sync.sv)）：
+
+```systemverilog
+L36         always @(posedge clk) begin
+L37           if (rst) begin
+L38             filter_pipe[s_idx] <= {SYNC_DEPTH{RESET_VALUE}};
+L39           end
+L40           else begin
+L41             filter_pipe[s_idx] <= {filter_pipe[s_idx][SYNC_DEPTH-2:0], sync_in[s_idx]};
+L42           end
+L43         end
+
+L44         assign sync_out[s_idx] = filter_pipe[s_idx][SYNC_DEPTH-1];
+
+L49         always @(posedge clk or posedge rst) begin
+L50           if (rst) begin
+L51             filter_pipe[s_idx] <= {SYNC_DEPTH{RESET_VALUE}};
+L52           end
+L53           else begin
+L54             filter_pipe[s_idx] <= {filter_pipe[s_idx][SYNC_DEPTH-2:0], sync_in[s_idx]};
+L55           end
+L56         end
+
+L57         assign sync_out[s_idx] = filter_pipe[s_idx][SYNC_DEPTH-1];
+```
+
+行號連結：[L36](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/data_sync.sv#L36-L43)、[L44](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/data_sync.sv#L44-L44)、[L49](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/data_sync.sv#L49-L56)、[L57](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/data_sync.sv#L57-L57)

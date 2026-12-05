@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="438" height="245" viewBox="0 0 438 245" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<defs>
+</defs>
+<rect width="438" height="245" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">輸入接收・SOF 偵測・背壓：進出訊號</text>
+<line x1="14" y1="35.0" x2="423.7" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="52.0" width="397.7" height="125.2" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="52.0" width="397.7" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="52.0" x2="417.7" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">方向</text>
+<text x="59.8" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">對象</text>
+<line x1="53.8" y1="52.0" x2="53.8" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="194.4" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">訊號</text>
+<line x1="188.4" y1="52.0" x2="188.4" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="72.7" x2="417.7" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">←</text>
+<text x="59.8" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">i_axis_*（輸入埠）</text>
+<line x1="53.8" y1="72.7" x2="53.8" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="194.4" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">i_axis_tdata、i_axis_tlast、i_axis_tuser</text>
+<line x1="188.4" y1="72.7" x2="188.4" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="93.4" x2="417.7" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">←</text>
+<text x="59.8" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">u_eof_sync</text>
+<line x1="53.8" y1="93.4" x2="53.8" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="194.4" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">out_is_last_sync</text>
+<line x1="188.4" y1="93.4" x2="188.4" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="114.1" x2="417.7" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">←</text>
+<text x="59.8" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">packetizer_static_inst</text>
+<line x1="53.8" y1="114.1" x2="53.8" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="194.4" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">w_vp_almost_full、w_vp_is_empty</text>
+<line x1="188.4" y1="114.1" x2="188.4" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="134.8" x2="417.7" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">←</text>
+<text x="59.8" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">packetizer_inst</text>
+<line x1="53.8" y1="134.8" x2="53.8" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="194.4" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">w_vp_almost_full、w_vp_is_empty</text>
+<line x1="188.4" y1="134.8" x2="188.4" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="155.5" x2="417.7" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">←</text>
+<text x="59.8" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">bypass_vp</text>
+<line x1="53.8" y1="155.5" x2="53.8" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="194.4" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">w_vp_almost_full、w_vp_is_empty</text>
+<line x1="188.4" y1="155.5" x2="188.4" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="52.0" width="397.7" height="125.2" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="205.2" x2="423.7" y2="205.2" stroke="#dddddd"/>
+<text x="14.0" y="225.2" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="216.2" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="228.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+</svg>

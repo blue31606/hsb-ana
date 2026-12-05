@@ -31,19 +31,19 @@
 </a>
 <rect x="1568.5" y="120.0" width="200.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="1668.5" y="138.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">u_ins_axis_reg → MAC</text>
-<path d="M260.0,120.0 L308.0,120.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M588.0,72.0 L1184.1,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M260.0,100.0 L308.0,100.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M588.0,96.0 L1184.1,96.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M588.0,107.0 L770.2,107.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M1010.2,107.0 L1184.1,107.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M1424.1,136.0 L1568.5,136.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="596.0" y="54.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="599.0" y="66.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis</text>
-<rect x="596.0" y="89.3" width="86.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="599.0" y="101.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">reg_axis_tuser</text>
-<rect x="1018.2" y="89.3" width="77.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1021.2" y="101.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">i_insert_data</text>
-<rect x="1432.1" y="118.3" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1435.1" y="130.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">ins_axis</text>
+<path d="M1010.2,121.5 L1184.1,121.5" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M1424.1,128.0 L1568.5,128.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="596.0" y="78.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="599.0" y="90.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis</text>
+<rect x="596.0" y="109.0" width="86.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="599.0" y="120.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">reg_axis_tuser</text>
+<rect x="1018.2" y="103.8" width="77.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1021.2" y="115.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">i_insert_data</text>
+<rect x="1432.1" y="110.3" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1435.1" y="122.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">ins_axis</text>
 <text x="14.0" y="202.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. VLAN 插入逐拍：64 bit（S_DATA → S_DATA_INSERT → S_REG_DATA → S_REG_PAD）</text>
 <line x1="14" y1="209.0" x2="1774.5" y2="209.0" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="226.0" width="498.9" height="104.5" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>

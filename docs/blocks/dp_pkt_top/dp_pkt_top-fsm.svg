@@ -61,27 +61,27 @@
 <text x="1053.4" y="336.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ 放棄這次計算回 IDLE：metadata 優先於資料封包</text>
 <text x="1053.4" y="351.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b03030">條件只看狀態，CALC 已 commit 後也成立：單封包 frame＋md_disable</text>
 <text x="1053.4" y="366.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b03030">（target 2、max 18）時可能跳過 STORE 的回寫（讀 RTL 推得，未模擬）</text>
-<path d="M183.5,121.0 L327.9,121.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M578.5,126.0 L773.5,126.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M996.4,126.0 L1520.0,126.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M1767.8,121.0 L1954.5,121.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M2152.5,121.0 L2318.4,121.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M183.5,170.8 L327.9,170.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M578.5,175.8 L773.5,175.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M996.4,171.0 L1520.0,171.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M1767.8,168.5 L1954.5,168.5" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M2152.5,145.9 L2318.4,145.9" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M2402.3,86.0 L2402.3,72.0 L101.8,72.0 L101.8,121.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M453.2,235.0 L453.2,250.0 L1151.3,250.0 L1151.3,264.0" fill="none" stroke="#cc4444" stroke-width="1.4" stroke-dasharray="6,3" marker-end="url(#arr_warn)"/>
 <path d="M885.0,226.0 L885.0,240.0 L1258.2,240.0 L1258.2,264.0" fill="none" stroke="#cc4444" stroke-width="1.4" stroke-dasharray="6,3" marker-end="url(#arr_warn)"/>
 <path d="M1643.9,216.0 L1643.9,230.0 L1365.1,230.0 L1365.1,264.0" fill="none" stroke="#cc4444" stroke-width="1.4" stroke-dasharray="6,3" marker-end="url(#arr_warn)"/>
 <path d="M1044.4,275.0 L101.8,275.0 L101.8,221.0" fill="none" stroke="#cc4444" stroke-width="1.4" stroke-dasharray="6,3" marker-end="url(#arr_warn)"/>
-<rect x="191.5" y="103.3" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="194.5" y="115.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">|sif_req</text>
-<rect x="586.5" y="108.3" width="99.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="589.5" y="120.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">cfg_ram_rd_valid</text>
-<rect x="1004.4" y="108.3" width="99.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1007.4" y="120.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">cfg_ram_rd_valid</text>
-<rect x="1775.8" y="88.6" width="90.7" height="31.4" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1778.8" y="100.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">fsm_cnt == max</text>
-<text x="1778.8" y="115.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">且已 commit</text>
-<rect x="2160.5" y="103.3" width="69.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="2163.5" y="115.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">fsm_cnt ≥ 9</text>
+<rect x="191.5" y="153.1" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="194.5" y="164.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">|sif_req</text>
+<rect x="586.5" y="158.1" width="99.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="589.5" y="169.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">cfg_ram_rd_valid</text>
+<rect x="1004.4" y="153.3" width="99.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1007.4" y="165.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">cfg_ram_rd_valid</text>
+<rect x="1775.8" y="136.1" width="90.7" height="31.4" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1778.8" y="147.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">fsm_cnt == max</text>
+<text x="1778.8" y="162.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">且已 commit</text>
+<rect x="2160.5" y="128.2" width="69.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="2163.5" y="139.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">fsm_cnt ≥ 9</text>
 <rect x="109.8" y="54.3" width="87.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="112.8" y="66.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">hdr_is_busy = 0</text>
 <rect x="109.8" y="257.3" width="49.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
@@ -113,16 +113,16 @@
 <text x="1302.8" y="621.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hif_busy[h] = 1</text>
 <text x="1239.4" y="637.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">直到這個 host 送出 tlast</text>
 <path d="M220.0,499.3 L360.0,499.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M220.0,547.3 L694.4,547.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M220.0,525.3 L694.4,525.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M529.1,503.3 L694.4,503.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M934.4,503.3 L982.4,503.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M934.4,535.3 L982.4,535.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M1182.4,503.3 L1230.4,503.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M1182.4,557.3 L1230.4,557.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M1182.4,567.3 L1214.4,567.3 L1214.4,625.3 L1230.4,625.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M1182.4,559.3 L1214.4,559.3 L1214.4,625.3 L1230.4,625.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <rect x="228.0" y="481.6" width="44.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="231.0" y="493.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">host 忙</text>
-<rect x="228.0" y="529.6" width="54.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="231.0" y="541.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">host 不忙</text>
+<rect x="228.0" y="507.6" width="54.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="231.0" y="519.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">host 不忙</text>
 <rect x="537.1" y="485.6" width="69.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="540.1" y="497.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">上一包 tlast</text>
 <text x="14.0" y="688.8" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. fsm_cnt → 讀哪個設定 word（RAM 讀取延遲 1 拍）與 target / max</text>

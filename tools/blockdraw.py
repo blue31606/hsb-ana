@@ -23,6 +23,8 @@ LINE = 1.4
 PAD_X, PAD_Y = 9, 6
 GRID_W = 40       # block widths are multiples of this
 TURN_GAP, TURN_STEP = 16, 10   # a vertical run sits TURN_GAP + k × TURN_STEP left of its channel's right side
+INSET = 8                       # grid boxes are laid out this much shorter at top and bottom than drawn,
+                                # so a wire end placed at a laid-out corner is still inside the drawn box
 HOP = 4                         # radius of the hop where a horizontal wire crosses a vertical one
 NODE_PATHS = ["/opt/npm-tools/node_modules", "/usr/lib/node_modules", "/usr/local/lib/node_modules"]
 
@@ -167,7 +169,7 @@ class Panel:
             "elk.randomSeed": "1",
         }
         if self.grid:
-            opts["elk.spacing.nodeNode"] = "40"
+            opts["elk.spacing.nodeNode"] = str(40 + 2 * INSET)
             opts["elk.padding"] = "[top=36,left=10,bottom=10,right=10]"
         if any(n.col is not None for n in self.nodes.values()):
             opts["elk.partitioning.activate"] = "true"
@@ -205,6 +207,7 @@ class Panel:
                     lo["elk.layered.layering.layerConstraint"] = "LAST"
             if self.grid:
                 lo["elk.alignment"] = "LEFT"
+                lo["elk.spacing.portsSurrounding"] = "[top=10,left=0,bottom=10,right=0]"   # no wire on a box's edge
             w = self.widths.get(nid, n.w) + (8 if n.stack else 0)
             h = n.h
             if self.grid and n.kind != "port":          # many wires on a side make the box taller
@@ -213,6 +216,8 @@ class Panel:
                     side = pt["layoutOptions"]["elk.port.side"]
                     per_side[side] = per_side.get(side, 0) + 1
                 h = max(h, (max([0] + [c for k, c in per_side.items() if k in ("EAST", "WEST")]) + 1) * 20)
+            if self.grid and n.kind != "port":
+                h = max(h - 2 * INSET, 8)
             holder[n.group]["children"].append(
                 {"id": nid, "width": round(w, 1), "height": round(h + (8 if n.stack else 0), 1), "ports": ports[nid],
                  "layoutOptions": lo})
@@ -362,7 +367,11 @@ def draw_panel(p, g, ox, oy, out, defs):
                 out.append(t(x + 10, y + 19, lab["text"], FS, "bold", color="#444444"))
                 walk(ch, x, y, depth + 1)
             else:
-                nodes[ch["id"]] = (x, y, ch["width"], ch["height"])
+                h = ch["height"]
+                if p.grid and ch["id"] in p.nodes and p.nodes[ch["id"]].kind != "port":
+                    up = INSET + (8 if p.nodes[ch["id"]].stack else 0)    # stacked: copies sit above
+                    y, h = y - up, h + up + INSET            # drawn box: back to full height
+                nodes[ch["id"]] = (x, y, ch["width"], h)
     walk(g, ox, oy, 0)
     draw_frames(p, nodes, out)
     for nid, (x, y, w, h) in nodes.items():
@@ -518,10 +527,57 @@ def tidy(p, paths, rects, groups):
                 rec[0] = [[pts[0][0], y], [pts[-1][0], y]]
                 rec[2] = True
                 break
-    # 1b. any path: a first (last) bend pair whose run stays level with the source (target) side
-    #     is removed by moving the end along the side, when nothing is in the way
     def free(node, side, y, keep):
         return all(abs(v - y) > 10 for v in ends[(node, side)] if abs(v - keep) > .5)
+    # 1a. both ends: when the two boxes share a height range, move both ends to one height in it
+    def level_free(y, eid, x0, x1):
+        for oid, (op, _, _) in paths.items():
+            if oid == eid:
+                continue
+            for a, b in zip(op, op[1:]):
+                if abs(a[1] - b[1]) < .5 and abs(a[1] - y) < 6 and min(a[0], b[0]) < x1 and max(a[0], b[0]) > x0:
+                    return False
+        return True
+    M = 8
+
+    def off_side(y, r):
+        return not (r[1] + M <= y <= r[3] - M)
+    # 0. an end on a box's corner: slide it inside along its vertical run, if it has one
+    for eid, rec in paths.items():
+        pts, e = rec[0], emap[eid]
+        if e["a"] == e["b"] or len(pts) < 3:
+            continue
+        for i, j, node, side in ((0, 1, e["a"], "s"), (-1, -2, e["b"], "t")):
+            r = rects[node]
+            if abs(pts[i][1] - pts[j][1]) < .5 and off_side(pts[i][1], r):
+                k = 2 if i == 0 else -3
+                if abs(pts[j][0] - pts[k][0]) < .5:          # next run is vertical: it absorbs the move
+                    y = min(max(pts[i][1], r[1] + M), r[3] - M)
+                    ends[(node, side)] = [v for v in ends[(node, side)] if abs(v - pts[i][1]) > .5] + [y]
+                    pts[i][1] = pts[j][1] = y
+    for eid, rec in paths.items():
+        pts, e = rec[0], emap[eid]
+        if e["out"] != "EAST" or e["into"] != "WEST" or e["a"] == e["b"]:
+            continue
+        if len(pts) < 3 and not (off_side(pts[0][1], rects[e["a"]]) or off_side(pts[-1][1], rects[e["b"]])):
+            continue
+        ra, rb = rects[e["a"]], rects[e["b"]]
+        lo, hi = max(ra[1], rb[1]) + M, min(ra[3], rb[3]) - M
+        x0, x1 = pts[0][0], pts[-1][0]
+        if lo > hi or x1 <= x0:
+            continue
+        cands = [pts[0][1], pts[-1][1], (lo + hi) / 2] + [lo + k * 4 for k in range(int((hi - lo) / 4) + 1)]
+        for y in cands:
+            if not (lo <= y <= hi):
+                continue
+            if free(e["a"], "s", y, pts[0][1]) and free(e["b"], "t", y, pts[-1][1]) \
+                    and not crosses(x0, x1, y, rects, {e["a"], e["b"]}) and level_free(y, eid, x0, x1):
+                ends[(e["a"], "s")] = [v for v in ends[(e["a"], "s")] if abs(v - pts[0][1]) > .5] + [y]
+                ends[(e["b"], "t")] = [v for v in ends[(e["b"], "t")] if abs(v - pts[-1][1]) > .5] + [y]
+                rec[0] = [[x0, y], [x1, y]]
+                break
+    # 1b. any path: a first (last) bend pair whose run stays level with the source (target) side
+    #     is removed by moving the end along the side, when nothing is in the way
     changed = True
     while changed:
         changed = False
@@ -530,7 +586,7 @@ def tidy(p, paths, rects, groups):
             if len(pts) >= 4 and e["out"] == "EAST" and abs(pts[0][1] - pts[1][1]) < .5 \
                     and abs(pts[1][0] - pts[2][0]) < .5:
                 y, r = pts[2][1], rects[e["a"]]
-                if r[1] + 4 <= y <= r[3] - 4 and free(e["a"], "s", y, pts[0][1]) \
+                if r[1] + M <= y <= r[3] - M and free(e["a"], "s", y, pts[0][1]) \
                         and not crosses(pts[0][0], pts[3][0], y, rects, {e["a"], e["b"]}):
                     ends[(e["a"], "s")] = [v for v in ends[(e["a"], "s")] if abs(v - pts[0][1]) > .5] + [y]
                     rec[0] = [[pts[0][0], y]] + pts[3:]
@@ -539,7 +595,7 @@ def tidy(p, paths, rects, groups):
             if len(pts) >= 4 and e["into"] == "WEST" and abs(pts[-1][1] - pts[-2][1]) < .5 \
                     and abs(pts[-2][0] - pts[-3][0]) < .5:
                 y, r = pts[-3][1], rects[e["b"]]
-                if r[1] + 4 <= y <= r[3] - 4 and free(e["b"], "t", y, pts[-1][1]) \
+                if r[1] + M <= y <= r[3] - M and free(e["b"], "t", y, pts[-1][1]) \
                         and not crosses(pts[-4][0], pts[-1][0], y, rects, {e["a"], e["b"]}):
                     ends[(e["b"], "t")] = [v for v in ends[(e["b"], "t")] if abs(v - pts[-1][1]) > .5] + [y]
                     rec[0] = pts[:-3] + [[pts[-1][0], y]]

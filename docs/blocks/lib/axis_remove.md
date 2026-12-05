@@ -15,6 +15,7 @@
 | 頁面 | 內容 |
 |---|---|
 | [VLAN 移除](axis_remove-vlan.md) | `rx_parser` 用它去掉 byte 12–15 的 VLAN tag… |
+| [本層邏輯](axis_remove-logic.md) | 本模組自己的 assign / always（逐行列出） |
 
 ## Instance
 

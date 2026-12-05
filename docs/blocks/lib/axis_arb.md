@@ -15,6 +15,7 @@
 | 頁面 | 內容 |
 |---|---|
 | [封包仲裁](axis_arb-arb.md) | 每一路可選一級輸入暫存，`pkt_active` 讓仲裁器只在封包之間換人，選中的那一路經輸出 skid 暫存送出，並帶出來源 index。 |
+| [本層邏輯](axis_arb-logic.md) | 本模組自己的 assign / always（逐行列出） |
 
 ## Instance
 

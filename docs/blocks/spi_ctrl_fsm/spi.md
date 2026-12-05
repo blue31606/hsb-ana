@@ -12,6 +12,12 @@
 
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
+## 細節
+
+| 頁面 | 內容 |
+|---|---|
+| [本層邏輯](spi-logic.md) | 本模組自己的 assign / always（逐行列出） |
+
 ## 說明
 
 [spi.sv#L135–L310](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L135-L310)。引擎一次處理 1 byte，`spi_ctrl_fsm` 在每個 `cmd_ack` 上升時給下一個 byte 的命令。

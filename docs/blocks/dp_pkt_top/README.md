@@ -21,7 +21,7 @@ Data Plane 封包器。上半是全系統共用的一份：`axis_sif_arb`（rrar
 | [狀態 RAM（sts_ram）](dp_pkt_top-sts.md) | 每個 VP 一筆的狀態：PSN、下一個寫入位址（`vaddr`）、`buf_ptr`、frame 編號與旗標。 |
 | [CRC RAM（crc_ram）](dp_pkt_top-crcram.md) | 每個 VP 一筆的 frame CRC 中間值。 |
 | [Eth RAM（eth_ram）](dp_pkt_top-ethram.md) | 每個 VP 的 Ethernet / IPv4 / UDP 標頭快取… |
-| [暫存器](dp_pkt_top-regs.md) | 13 個暫存器（2 個區塊） |
+| [暫存器](dp_pkt_top-regs.md) | `u_reg_map`、`u_config_ram` 的位址與用途；總表 20 個暫存器 |
 
 ## 說明
 

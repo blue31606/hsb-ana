@@ -17,6 +17,7 @@
 | 頁面 | 內容 |
 |---|---|
 | [grant 規則](priority_arb-grant.md) | 與 `rrarb` 同樣的 lock 規則，挑新的時取 index 最小的 req。 |
+| [本層邏輯](priority_arb-logic.md) | 本模組自己的 assign / always（逐行列出） |
 
 ## 埠
 

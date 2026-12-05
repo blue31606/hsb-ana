@@ -14,7 +14,8 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [暫存器](roce_ack-regs.md) | 1 個暫存器（1 個區塊） |
+| [本層邏輯](roce_ack-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [暫存器](roce_ack-regs.md) | `u_host_qp_ram` 的位址與用途；總表 1 個暫存器 |
 
 ## 說明
 

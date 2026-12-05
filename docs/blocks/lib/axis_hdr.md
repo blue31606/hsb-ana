@@ -10,6 +10,12 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+## 細節
+
+| 頁面 | 內容 |
+|---|---|
+| [本層邏輯](axis_hdr-logic.md) | 本模組自己的 assign / always（逐行列出） |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

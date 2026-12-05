@@ -17,7 +17,7 @@
 | 頁面 | 內容 |
 |---|---|
 | [門檻・預填・pause 遲滯](tx_stream_buffer-logic.md) | 緩衝門檻、預填與 pause 遲滯：FIFO 高於門檻時發出 pause 請求，低於下限才解除（`afull_seen`）。 |
-| [暫存器](tx_stream_buffer-regs.md) | 8 個暫存器（1 個區塊） |
+| [暫存器](tx_stream_buffer-regs.md) | `u_sensor_tx_data_regs` 的位址與用途；總表 8 個暫存器 |
 
 ## 說明
 

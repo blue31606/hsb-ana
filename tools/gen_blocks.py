@@ -36,7 +36,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from blocks_notes import NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
 from blockdraw import Panel, render_all, available  # noqa: E402
-from blocks_detail import DETAILS  # noqa: E402
+from blocks_detail import DETAILS, PACK  # noqa: E402
 
 SHA = "41cecaa81ab906a55e7ec22e5e6989f7e602a4c8"
 URL = f"https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/{SHA}/"
@@ -850,7 +850,7 @@ def logic_path(name, lid, pages):
                 if d.get("slug") == slug and (mname == name or mname in SUB_OF.get(name, ())):
                     return detail_path(mname, d, pages)
         return None
-    return pages[name].parent / f"{name}-{lid}.md" if desc else None
+    return pages[name].parent / f"{name}-{lid}.md"      # described or not: its RTL is listed
 
 
 SUB_OF = {"packetizer_top": ("packetizer",)}     # a logic block explained on a child module's page
@@ -871,7 +871,7 @@ def register_tables():
             owner[m.group(1)] = m.group(2)
             out[m.group(2)][0].append(line)
     for line in text.split("\n"):
-        m = re.match(r"\| `0x[0-9A-F_]+` \| `[^`]+` \| [^|]* \| [^|]* \| \[([^\]]+)\]", line)
+        m = re.match(r"\| `0x[0-9A-F_]+` \| (?:`[^`]+`|\[`[^`]+`\]\([^)]*\)) \| [^|]* \| [^|]* \| \[([^\]]+)\]", line)
         if m and m.group(1) in owner:
             out[owner[m.group(1)]][1].append(line)
     return dict(out)
@@ -880,8 +880,106 @@ def register_tables():
 REGS = {}
 
 
+RTL_REGS = {}       # module -> [register instance info], filled in build()
+
+
 def regs_path(name, pages):
-    return pages[name].parent / f"{name}-regs.md" if name in REGS and name in pages else None
+    return pages[name].parent / f"{name}-regs.md" if (name in REGS or name in RTL_REGS) and name in pages else None
+
+
+PKG = {}            # package localparams (regmap_pkg register indexes and the like)
+
+
+def eval_int(expr, env):
+    try:
+        e = re.sub(r"\d*'[hH]([0-9a-fA-F_]+)", lambda m: str(int(m.group(1).replace("_", ""), 16)), expr.strip())
+        e = re.sub(r"\d*'[dD]?([0-9_]+)", lambda m: m.group(1).replace("_", ""), e)
+        e = re.sub(r"\b([A-Za-z_]\w*)\b", lambda m: str(env[m.group(1)]) if m.group(1) in env else m.group(1), e)
+        e = e.replace("$clog2", "clog2")
+        return int(eval(e, {"__builtins__": {}, "clog2": lambda v: max(int(v) - 1, 0).bit_length()}))
+    except Exception:
+        return None
+
+
+def local_params(mod, seg=None, env=None):
+    seg = mod.text[text_module_start(mod):mod.end] if seg is None else seg
+    env = dict(PKG) if env is None else env
+    for m in re.finditer(r"\b(?:parameter|localparam)\b(?:\s+(?:int|integer|logic|bit)\b)?(?:\s*\[[^\]]*\])?\s*([A-Za-z_]\w*)\s*=\s*([^,;)]+)", seg):
+        v = eval_int(m.group(2), env)
+        if v is not None:
+            env[m.group(1)] = v
+    return env
+
+
+def stmt_at(text, pos):
+    a = max(text.rfind(";", 0, pos), text.rfind("\n", 0, text.rfind("\n", 0, pos))) + 1
+    e = text.find(";", pos)
+    line = re.sub(r"\s+", " ", text[a:e + 1 if e >= 0 else pos + 80]).strip()
+    line = re.sub(r"^(end|begin|else)\b\s*", "", line)
+    return line[:90] + ("…" if len(line) > 90 else "")
+
+
+def rtl_regs(mod):
+    """Register instances of a module, with the RTL lines that use each control / status word."""
+    out = []
+    env = local_params(mod)
+    lines = mod.text.split("\n")
+    stmts = statements(mod)
+    for inst in mod.insts:
+        if inst.mod.name not in REG_TYPES:
+            continue
+        pm = re.match(re.escape(inst.mod.name) + r"\s*#\s*\(", mod.text[inst.pos:])
+        params = {}
+        if pm:
+            st = inst.pos + pm.end() - 1
+            for tok in split_top(mod.text[st + 1:balanced(mod.text, st) - 1]):
+                m = re.match(r"\s*\.(\w+)\s*\((.*)\)\s*$", tok, re.S)
+                if m:
+                    params[m.group(1)] = re.sub(r"\s+", " ", m.group(2)).strip()
+        dflt = local_params(inst.mod)
+        penv = dict(dflt)
+        for k, v in params.items():
+            x = eval_int(v, env)
+            if x is not None:
+                penv[k] = x
+        if "W_OFST" in penv:
+            penv.setdefault("R_TOTL", 2 ** penv["W_OFST"] // 4)
+        if "R_CTRL" not in params and "R_TOTL" in penv and inst.mod.name == "s_apb_reg":
+            penv["R_CTRL"] = penv["R_TOTL"] // 2
+        conn = {k: re.sub(r"\s+", "", v) for k, v in inst.conns.items()} if isinstance(inst.conns, dict) else {}
+        rows = []
+        body = mod.text[text_module_start(mod):mod.end]
+        base = text_module_start(mod)
+        for port, kind in (("o_ctrl", "控制（RW）"), ("i_stat", "狀態（RO）")):
+            net = conn.get(port, "")
+            if not re.fullmatch(r"\w+", net):
+                continue
+            n = penv.get("N_CTRL" if port == "o_ctrl" else "N_STAT")
+            uses = defaultdict(list)
+            for m in re.finditer(r"\b" + re.escape(net) + r"\s*\[\s*([^\]]+?)\s*\]", body):
+                ln = mod.text[:base + m.start()].count("\n") + 1
+                stmt = re.sub(r"\s+", " ", lines[ln - 1]).strip()
+                if re.match(r"(logic|wire|reg|bit)\b", stmt):
+                    continue
+                whole = next(((a, z) for a, z, kw in stmts if a <= ln <= z and kw == "assign"), None)
+                if whole:                           # a multi-line assign: show it from its head
+                    ln = whole[0]
+                    stmt = re.sub(r"\s+", " ", " ".join(lines[whole[0] - 1:whole[1]])).strip()
+                stmt = stmt[:90] + ("…" if len(stmt) > 90 else "")
+                if stmt not in [u[1] for u in uses[m.group(1)]]:
+                    uses[m.group(1)].append((ln, stmt))
+            for idx in sorted(uses, key=lambda k: (eval_int(k, env) is None, eval_int(k, env) or 0, k)):
+                i = eval_int(idx, env)
+                if port == "o_ctrl":
+                    off = i * 4 if i is not None else None
+                else:
+                    off = penv.get("R_CTRL", 0) * 4 + i * 4 if i is not None and "R_CTRL" in penv else None
+                rows.append((off, kind, f"{net}[{idx}]", uses[idx][:3]))
+            out_n = (net, kind, n)
+            rows.append((None, kind, None, out_n))
+        out.append({"inst": inst, "params": params, "penv": penv, "rows": rows,
+                    "line": inst.line})
+    return out
 
 
 def driver_lines(mod, nets):
@@ -892,6 +990,58 @@ def driver_lines(mod, nets):
         for m in re.finditer(r"(^|[;\s])(assign\s+)?" + re.escape(net) + r"\b(\s*\[[^\]]*\])*\s*(<=|=)(?!=)", body, re.M):
             found.append((body[:m.start()].count("\n") + 1 + (1 if m.group(1) == "\n" else 0), net))
     return sorted(set(found))[:16]
+
+
+def statements(mod):
+    """Top-level assign / always / declaration statements of a module body: [(first line, last line, text)]."""
+    seg0 = mod.start
+    body = mod.text[seg0:mod.end]
+    out = []
+    starts = [m.start() for m in re.finditer(r"^[ \t]*(assign|always_ff|always_comb|always_latch|always|logic|wire|reg)\b", body, re.M)]
+    stops = sorted(set(starts + [m.start() for m in re.finditer(r"^[ \t]*(\w+\s*(#\s*\()?[^;]*?\w+\s*\(|end\w*\b|generate\b|`\w+|localparam\b|parameter\b|genvar\b|initial\b|function\b|task\b)", body, re.M)] + [len(body)]))
+    for st in starts:
+        kw = re.match(r"[ \t]*(\w+)", body[st:]).group(1)
+        if kw.startswith("always"):
+            m = re.search(r"\bbegin\b", body[st:st + 400])
+            semi = body.find(";", st)
+            if m and (semi < 0 or st + m.start() < semi):
+                depth, i = 0, st + m.start()
+                for t in re.finditer(r"\b(begin|end)\b", body[i:]):
+                    depth += 1 if t.group(1) == "begin" else -1
+                    if depth == 0:
+                        end = i + t.end()
+                        break
+                else:
+                    end = len(body)
+            else:
+                end = semi + 1
+        else:
+            end = body.find(";", st) + 1
+        a = mod.text[:seg0 + st].count("\n") + 1
+        z = mod.text[:seg0 + end].count("\n") + 1
+        out.append((a, z, kw))
+    return out
+
+
+def logic_code(mod, nets, limit=120):
+    """Source lines of the statements that drive or read these nets."""
+    lines = RAW.get(mod.path, mod.text).split("\n")
+    rx = re.compile(r"\b(" + "|".join(re.escape(n) for n in sorted(nets, key=len, reverse=True)) + r")\b") if nets else None
+    keep, used = [], 0
+    for a, z, kw in statements(mod):
+        text = "\n".join(mod.text.split("\n")[a - 1:z])
+        if not rx or not rx.search(text):
+            continue
+        if kw in ("logic", "wire", "reg"):
+            z = a
+        keep.append((a, z, kw))
+        used += z - a + 1
+        if used > limit:
+            break
+    return keep, lines, used > limit
+
+
+RAW = {}
 
 
 def logic_used(k, b, edges, note):
@@ -923,7 +1073,7 @@ def sub_pages(mod, mods, pages, crumbs):
 
     def signals(lid):
         key = ("LOGIC", lid) if lid != "logic" else LOGIC
-        rows, driven = [], set()
+        rows, driven, rows_t = [], set(), []
         for (a, b), lst in edges.items():
             if key not in (a, b):
                 continue
@@ -937,15 +1087,31 @@ def sub_pages(mod, mods, pages, crumbs):
             nets = sorted({m for *_, m in lst})
             if a == key:
                 driven |= set(nets)
+            rows_t.append(["→" if a == key else "←", who, "、".join(nets[:6]) + (f" …（共 {len(nets)}）" if len(nets) > 6 else "")])
             rows.append(f"| {'→' if a == key else '←'} | `{who}` | " + "、".join(f"`{x}`" for x in nets[:10]) +
                         (f" …（共 {len(nets)}）" if len(nets) > 10 else "") + " |")
         out_lines = []
         if rows:
             out_lines += ["## 訊號", "", "→ 表示由這段邏輯送出，← 表示送進來。", "", "| 方向 | 對象 | 訊號 |", "|---|---|---|"] + rows + [""]
-        lines = driver_lines(mod, driven)
-        if lines:
-            out_lines += ["## 原始碼", "", "送出的訊號在這些行被指定：" + "、".join(
-                f"[`{n}` L{ln}]({URL}{src}#L{ln})" for ln, n in lines) + "。", ""]
+        allnets = set()
+        for (a, b), lst in edges.items():
+            if key in (a, b):
+                allnets |= {m for *_, m in lst}
+        allnets = {n for n in allnets if re.fullmatch(r"\w+", n)}
+        keep, lines, cut = logic_code(mod, allnets)
+        decl = [x for x in keep if x[2] in ("logic", "wire", "reg")]
+        body = [x for x in keep if x[2] not in ("logic", "wire", "reg")]
+        if decl:
+            out_lines += ["## 宣告", "", "```systemverilog"] + [f"L{a:<5}" + lines[a - 1].rstrip() for a, z, _ in decl] + ["```", ""]
+        if body:
+            out_lines += ["## 原始碼", "", f"用到上面訊號的 assign / always，逐行列出（[原始檔]({URL}{src})）：", "", "```systemverilog"]
+            for a, z, _ in body:
+                out_lines += [f"L{n:<5}" + lines[n - 1].rstrip() for n in range(a, z + 1)] + [""]
+            out_lines[-1:] = ["```", ""]
+            if cut:
+                out_lines += ["（只列前 120 行，其餘見原始檔。）", ""]
+            out_lines += ["行號連結：" + "、".join(f"[L{a}]({URL}{src}#L{a}-L{z})" for a, z, _ in body[:40]), ""]
+        out_lines.append(("TABLE", rows_t))
         return out_lines
 
     def relations(lid):
@@ -965,7 +1131,7 @@ def sub_pages(mod, mods, pages, crumbs):
               relink(d["text"], path), ""] + figure(path.stem, d["title"])
         for k, b in labels.items():
             if logic_desc(name, b["id"]) == f"detail:{d['slug']}" and any(k in e for e in edges):
-                sig = signals(b["id"])
+                sig = [l for l in signals(b["id"]) if not isinstance(l, tuple)]
                 if sig:
                     md += [f"## {b['label'].split('<br/>')[0]}", ""] + [l.replace("## ", "### ", 1) if l.startswith("## ") else l for l in sig]
         for parent, kids in SUB_OF.items():          # logic of a parent module explained here
@@ -984,19 +1150,66 @@ def sub_pages(mod, mods, pages, crumbs):
         if not lp or desc.startswith("detail:") or not logic_used(k, b, edges, note):
             continue
         title = b["label"].split("<br/>")[0]
+        sig = signals(b["id"])
+        rows_t = next((l[1] for l in sig if isinstance(l, tuple)), [])
+        sig = [l for l in sig if not isinstance(l, tuple)]
+        what = "・".join(b["label"].split("<br/>")[1:])
         md = [f"# `{name}`：{title}", "", "位置：" + " › ".join(trail + [f"**{title}**"]), "",
-              "本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）：" + "・".join(b["label"].split("<br/>")[1:]), "",
-              relink(desc, lp), ""] + signals(b["id"]) + relations(b["id"])
-        out[lp] = ("\n".join(md).rstrip() + "\n", None)
+              "本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）" + (f"：{what}" if what else "。"), ""] + \
+             ([relink(desc, lp), ""] if desc else []) + figure(lp.stem, title) + sig + relations(b["id"])
+        p = Panel(f"{title}：進出訊號", spacing=PACK)
+        p.node("t", "", table=[["*方向", "對象", "訊號"]] + rows_t, kind="table")
+        out[lp] = ("\n".join(md).rstrip() + "\n", ("fig", [p], title))
     rp = regs_path(name, pages)
     if rp:
-        blocks, regs = REGS[name]
-        md = [f"# `{name}`：暫存器", "", "位置：" + " › ".join(trail + ["**暫存器**"]), "",
-              f"APB 位址與欄位，取自[暫存器總表]({link(rp, Path('system/registers.md'))})。多實例的區塊列實例 0 的位址。", "",
-              "## 區塊", "", "| 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |", "|---|---|---|---|---:|"] + \
-             [relink(l, rp) for l in blocks] + ["", "## 暫存器", "", "| 位址 | 名稱 | 類型 | Reset | 區塊 | 說明 |",
-                                                "|---|---|---|---|---|---|"] + [relink(l, rp) for l in regs]
-        out[rp] = ("\n".join(md).rstrip() + "\n", None)
+        blocks, regs = REGS.get(name, ([], []))
+        md = [f"# `{name}`：暫存器", "", "位置：" + " › ".join(trail + ["**暫存器**"]), ""]
+        panels = []
+        for r in RTL_REGS.get(name, []):
+            inst, pe = r["inst"], r["penv"]
+            iname, tname = inst.name, inst.mod.name
+            md += [f"## `{iname}`（{tname}）", "",
+                   f"[原始碼 L{r['line']}]({URL}{src}#L{r['line']})。參數：" +
+                   ("、".join(f"`{k} = {v}`" + (f"（= {pe[k]}）" if k in pe and str(pe[k]) != v else "") for k, v in r["params"].items()) or "預設值") + "。", ""]
+            if tname == "s_apb_reg":
+                md += [f"偏移是相對於這個區塊的 APB 基底。控制字從 0x00 起，每字 4 byte；狀態字從 `R_CTRL × 4`"
+                       f"{'（= 0x%X）' % (pe['R_CTRL'] * 4) if 'R_CTRL' in pe else ''} 起。下表列出 RTL 裡實際用到的每一個字，以及用到它的那一行。", "",
+                       "| 偏移 | 類型 | 字 | 用途（RTL） |", "|---|---|---|---|"]
+                trows = [["*偏移", "類型", "字", "用途"]]
+                for off, kind, word, uses in r["rows"]:
+                    if word is None:
+                        continue
+                    o = f"0x{off:02X}" if off is not None else "?"
+                    use = "<br/>".join(f"[L{ln}]({URL}{src}#L{ln}) `{esc(t)}`" for ln, t in uses)
+                    md.append(f"| `{o}` | {kind} | `{word}` | {use} |")
+                    t0 = uses[0][1] if uses else ""
+                    m = re.match(r"assign\s+(.+?)\s*=\s*(.+?);?$", t0)
+                    short = (m.group(1) if word.split("[")[0] in m.group(2) else "← " + m.group(2)) if m else t0
+                    trows.append([o, kind[:2], word, short[:48] + ("…" if len(short) > 48 else "")])
+                n_c = sum(1 for x in r["rows"] if x[2] and x[1].startswith("控制"))
+                n_s = sum(1 for x in r["rows"] if x[2] and x[1].startswith("狀態"))
+                md += ["", f"`N_CTRL` = {pe.get('N_CTRL', '?')}（RTL 用到 {n_c} 個）、`N_STAT` = {pe.get('N_STAT', '?')}（RTL 用到 {n_s} 個）。"
+                       "沒有列出的字仍可讀寫，但沒有接到任何邏輯。", ""]
+            else:
+                conns = [(k, v) for k, v in inst.conns.items() if not re.search(r"apb|clk|rst", k)]
+                if tname == "s_apb_ram":
+                    depth, width = pe.get("R_CTRL"), pe.get("R_WIDTH")
+                    md += [f"APB 可讀寫的 RAM：{depth if depth else '?'} 字 × {width if width else '?'} bit，"
+                           "APB 寫入、使用端用 `i_addr` 讀出（APB 存取時優先）。", ""]
+                md += ["| 埠 | 接到 |", "|---|---|"] + [f"| `{k}` | `{esc(v)}` |" for k, v in conns] + [""]
+                trows = [["*埠", "接到"]] + [[k, v[:48]] for k, v in conns]
+            p = Panel(f"{iname}（{tname}）", spacing=PACK)
+            p.node("t", "", table=trows, kind="table")
+            panels.append(p)
+        if blocks:
+            md += ["## 暫存器總表裡的這個區塊", "",
+                   f"取自[暫存器總表]({link(rp, Path('system/registers.md'))})。多實例的區塊列實例 0 的位址。", "",
+                   "| 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |", "|---|---|---|---|---:|"] + [relink(l, rp) for l in blocks] + [""]
+            if regs:
+                md += ["| 位址 | 名稱 | 類型 | Reset | 區塊 | 說明 |", "|---|---|---|---|---|---|"] + [relink(l, rp) for l in regs] + [""]
+        if panels:
+            md[4:4] = figure(rp.stem, "暫存器")
+        out[rp] = ("\n".join(md).rstrip() + "\n", ("fig", panels, "暫存器") if panels else None)
     return out
 
 
@@ -1030,10 +1243,12 @@ def render(mod, mods, pages, crumbs):
         if lp and lp.name not in seen and not logic_desc(mod.name, b["id"]).startswith("detail:") \
                 and logic_used(k, b, edges, note):
             seen.add(lp.name)
-            rows.append(f"| [{b['label'].split('<br/>')[0]}]({lp.name}) | {first_sentence(logic_desc(mod.name, b['id']))} |")
+            rows.append(f"| [{b['label'].split('<br/>')[0]}]({lp.name}) | {first_sentence(logic_desc(mod.name, b['id'])) or '本模組自己的 assign / always（逐行列出）'} |")
     rp = regs_path(mod.name, pages)
     if rp:
-        rows.append(f"| [暫存器]({rp.name}) | {len(REGS[mod.name][1])} 個暫存器（{len(REGS[mod.name][0])} 個區塊） |")
+        insts = "、".join(f"`{r['inst'].name}`" for r in RTL_REGS.get(mod.name, []))
+        rows.append(f"| [暫存器]({rp.name}) | " + (f"{insts} 的位址與用途" if insts else "") +
+                    (f"；總表 {len(REGS[mod.name][1])} 個暫存器" if mod.name in REGS and REGS[mod.name][1] else "") + " |")
     if rows:
         out += ["## 細節", "", "| 頁面 | 內容 |", "|---|---|"] + rows + [""]
     desc, caution = fragment(mod.name)
@@ -1146,6 +1361,14 @@ def reading_page():
         "細節頁的檔名一律是 `<模組>-<短名>.md`（例如 `dp_pkt_top-fsm`、`eth_pkt-vlan`、`axis_reg-skid`），"
         "暫存器頁是 `<模組>-regs.md`，標題是「`模組`：短名」。",
         "",
+        "**本層邏輯頁**（`<模組>-<id>.md`，點黃色六角形）：每個六角形都有，列出進出訊號、相關宣告，"
+        "以及用到這些訊號的 assign / always 原始碼全文（附行號連結）；有人工說明的放在最前面。",
+        "",
+        "**暫存器頁**（點 `u_reg_map`、`u_config_ram` 等 APB 暫存器方塊）：從 RTL 直接整理——"
+        "`s_apb_reg` 列出每個用到的控制字與狀態字、偏移（控制字從 0x00、狀態字從 `R_CTRL × 4` 起）與使用它的那一行；"
+        "`s_apb_ram` 列出深度、寬度與使用端的接線；總表裡有的區塊再附上總表的欄位。"
+        "邏輯頁與暫存器頁也有表格圖，所以在 viewer 裡點下去會直接切到那張圖。",
+        "",
     ]) + "\n"
 
 
@@ -1191,6 +1414,18 @@ def build(up):
     crumbs = breadcrumbs(mods, pages)
     REGS.clear()
     REGS.update(register_tables())
+    PKG.clear()
+    RAW.clear()
+    RAW.update({f: f.read_text(errors="replace") for f in files})
+    for f in files:
+        t = blank_comments(f.read_text(errors="replace"))
+        for pk in re.finditer(r"\bpackage\s+\w+\s*;(.*?)\bendpackage\b", t, re.S):
+            local_params(None, pk.group(1), PKG)
+    RTL_REGS.clear()
+    for name in pages:
+        r = rtl_regs(mods[name])
+        if r:
+            RTL_REGS[name] = r
     out, figs, meta = {}, {}, {}
     for name, page in pages.items():
         text, panel = render(mods[name], mods, pages, crumbs)
@@ -1199,7 +1434,10 @@ def build(up):
         out[page] = text.rstrip() + "\n"
         for path, (md, d) in sub_pages(mods[name], mods, pages, crumbs).items():
             out[path] = md
-            if d:
+            if isinstance(d, tuple):
+                figs[path.with_suffix(".svg")] = d[1]
+                meta[path.with_suffix(".svg")] = (name, d[2], path)
+            elif d:
                 figs[path.with_suffix(".svg")] = link_detail(DETAILS[d["file"]](), mods[name], mods, pages)
                 meta[path.with_suffix(".svg")] = (name, d["title"], path)
     # lib index

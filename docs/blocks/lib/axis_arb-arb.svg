@@ -42,27 +42,27 @@
 <text x="850.3" y="169.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">ARB_TYPE 決定</text>
 <text x="850.3" y="184.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">idle = !pkt_active</text>
 </a>
-<path d="M180.0,72.0 L328.3,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M568.3,101.0 L1099.8,101.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M180.0,80.0 L328.3,80.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M568.3,118.5 L1099.8,118.5" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1299.8,165.0 L1423.0,165.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1663.0,165.0 L1786.2,165.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1663.0,177.0 L1786.2,177.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M568.3,136.0 L770.3,136.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M568.3,192.0 L770.3,192.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M930.3,136.0 L1099.8,136.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<rect x="188.0" y="54.3" width="52.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="191.0" y="66.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis × N</text>
-<rect x="576.3" y="83.3" width="75.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="579.3" y="95.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_* × N</text>
+<path d="M930.3,150.5 L1099.8,150.5" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<rect x="188.0" y="62.3" width="52.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="191.0" y="74.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis × N</text>
+<rect x="576.3" y="100.8" width="75.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="579.3" y="112.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_* × N</text>
 <rect x="1307.8" y="147.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="1310.8" y="159.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="1671.0" y="147.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1674.0" y="159.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="576.3" y="118.3" width="106.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="579.3" y="130.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">req = r_axis_tvalid</text>
+<rect x="1671.0" y="159.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1674.0" y="171.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="576.3" y="138.0" width="106.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="579.3" y="149.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">req = r_axis_tvalid</text>
 <rect x="576.3" y="174.3" width="24.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="579.3" y="186.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">idle</text>
-<rect x="938.3" y="118.3" width="73.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="941.3" y="130.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">gnt、gnt_idx</text>
+<rect x="938.3" y="132.8" width="73.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="941.3" y="144.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">gnt、gnt_idx</text>
 <text x="14.0" y="266.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. HSB 裡的設定</text>
 <line x1="14" y1="273.0" x2="1992.2" y2="273.0" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="290.0" width="601.4" height="83.8" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>

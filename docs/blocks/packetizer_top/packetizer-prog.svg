@@ -52,30 +52,30 @@
 </a>
 <rect x="1577.6" y="190.0" width="200.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="1677.6" y="208.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*[VP] → dp_pkt_top</text>
-<path d="M180.0,137.0 L303.2,137.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M180.0,157.0 L303.2,157.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M543.2,137.0 L762.9,137.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1007.0,137.0 L1206.1,137.0 L1206.1,206.0 L1222.1,206.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M543.2,168.0 L766.6,168.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1003.3,239.0 L1222.1,239.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M543.2,217.0 L746.9,217.0 L746.9,270.0 L768.2,270.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1007.0,128.9 L1206.1,128.9 L1206.1,214.0 L1222.1,214.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M543.2,189.0 L766.6,189.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1003.3,225.9 L1222.1,225.9" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M543.2,209.0 L746.9,209.0 L746.9,278.0 L768.2,278.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1001.8,270.0 L1222.1,270.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1422.1,206.0 L1577.6,206.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="188.0" y="119.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="191.0" y="131.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<path d="M1422.1,214.0 L1577.6,214.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="188.0" y="139.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="191.0" y="151.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
 <rect x="551.2" y="119.3" width="123.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="554.2" y="131.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">pack_din / pack_dvalid</text>
-<rect x="1015.0" y="119.3" width="119.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1018.0" y="131.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・{select, commit}</text>
-<rect x="551.2" y="150.3" width="123.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="554.2" y="162.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">pack_din / pack_dvalid</text>
-<rect x="1011.3" y="221.3" width="119.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1014.3" y="233.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・{select, commit}</text>
-<rect x="551.2" y="199.3" width="123.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="554.2" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">pack_din / pack_dvalid</text>
+<rect x="1015.0" y="111.2" width="119.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1018.0" y="122.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・{select, commit}</text>
+<rect x="551.2" y="171.3" width="123.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="554.2" y="183.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">pack_din / pack_dvalid</text>
+<rect x="1011.3" y="208.2" width="119.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1014.3" y="219.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・{select, commit}</text>
+<rect x="551.2" y="191.3" width="123.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="554.2" y="203.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">pack_din / pack_dvalid</text>
 <rect x="1009.8" y="252.3" width="119.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="1012.8" y="264.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・{select, commit}</text>
-<rect x="1430.1" y="188.3" width="59.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1433.1" y="200.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis × VP</text>
+<rect x="1430.1" y="196.3" width="59.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1433.1" y="208.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis × VP</text>
 <text x="14.0" y="396.9" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. programmable 資料路徑：同一個列號同時查 SORT / CLEAR / VP 三組 RAM</text>
 <line x1="14" y1="403.9" x2="3072.0" y2="403.9" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="420.9" width="189.7" height="72.9" rx="4" fill="#f7f7f7" stroke="#aaaaaa" stroke-width="1"/>
@@ -141,14 +141,14 @@
 <path d="M831.2,674.9 L1026.9,674.9" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M656.1,625.9 L1026.9,625.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M1226.9,689.9 L1488.4,689.9" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1688.4,758.9 L1995.5,758.9" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M2235.5,758.9 L2516.6,758.9" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M2756.6,678.9 L2906.0,678.9" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1688.4,718.9 L1995.5,718.9" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M2235.5,718.9 L2516.6,718.9" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M2756.6,690.9 L2906.0,690.9" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1356.2,649.9 L1356.2,664.9 L1588.4,664.9 L1588.4,678.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M1843.4,649.9 L1843.4,664.9 L2115.5,664.9 L2115.5,678.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M2376.1,643.9 L2376.1,629.9 L2636.6,629.9 L2636.6,678.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M656.1,579.9 L1281.7,579.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M1430.7,579.9 L1739.3,579.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M656.1,602.9 L1281.7,602.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M1430.7,615.0 L1739.3,615.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M1947.5,650.9 L2283.5,650.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <rect x="215.7" y="490.2" width="150.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="218.7" y="501.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">ld_arr・max_addr・latency</text>
@@ -158,16 +158,16 @@
 <text x="667.1" y="619.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">讀／不讀（ld_shift[0]）</text>
 <rect x="1234.9" y="672.2" width="162.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="1237.9" y="683.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">NUM_CYCLES × DIN_WIDTH</text>
-<rect x="1696.4" y="741.2" width="71.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1699.4" y="752.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">排序後的歷史</text>
-<rect x="2243.5" y="741.2" width="71.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="2246.5" y="752.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">DIN_WIDTH</text>
-<rect x="2764.6" y="661.2" width="53.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="2767.6" y="672.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・ctrl</text>
-<rect x="664.1" y="562.2" width="99.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="667.1" y="573.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">列號 ram_rd_addr</text>
-<rect x="1438.7" y="562.2" width="205.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1441.7" y="573.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">同一列號，延遲 PACK_PIPE_COUNT 拍</text>
+<rect x="1696.4" y="701.2" width="71.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1699.4" y="712.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">排序後的歷史</text>
+<rect x="2243.5" y="720.9" width="71.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="2246.5" y="732.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">DIN_WIDTH</text>
+<rect x="2764.6" y="673.2" width="53.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="2767.6" y="684.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・ctrl</text>
+<rect x="664.1" y="585.2" width="99.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="667.1" y="596.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">列號 ram_rd_addr</text>
+<rect x="1438.7" y="597.3" width="205.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1441.7" y="609.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">同一列號，延遲 PACK_PIPE_COUNT 拍</text>
 <rect x="1955.5" y="633.2" width="49.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="1958.5" y="644.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">同一列號</text>
 <text x="14.0" y="801.6" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. 設定 RAM 的位址與寫入</text>
@@ -256,29 +256,29 @@
 <text x="1411.9" y="1094.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">pad_enable = 1</text>
 <text x="1411.9" y="1108.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">輸出 0 補到 64 byte 倍數</text>
 <text x="1411.9" y="1123.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#777777">不補齊時各狀態直接回 IDLE</text>
-<path d="M163.6,1122.8 L342.5,1122.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M163.6,1166.8 L627.2,1166.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M461.0,1122.8 L627.2,1122.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M784.2,1095.8 L968.9,1095.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M784.2,1166.8 L1151.4,1166.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M1103.4,1095.8 L1151.4,1095.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M1268.1,1095.8 L1402.9,1095.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M1562.4,1050.8 L999999984.0,1050.8 L999999984.0,1036.8 L20.0,1036.8 L20.0,1095.8 L36.0,1095.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<rect x="171.6" y="1090.4" width="82.9" height="31.4" fill="#ffffff" fill-opacity="0.85"/>
-<text x="174.6" y="1102.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">非 bypass beat</text>
-<text x="174.6" y="1116.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">latency ≠ 0</text>
-<rect x="171.6" y="1149.1" width="64.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="174.6" y="1160.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">latency = 0</text>
-<rect x="469.0" y="1105.1" width="70.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="472.0" y="1116.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">latency 拍到</text>
-<rect x="792.2" y="1078.1" width="88.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="795.2" y="1089.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">tlast / tuser[1]</text>
-<rect x="792.2" y="1149.1" width="49.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="795.2" y="1160.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">列沒跑完</text>
-<rect x="1276.1" y="1078.1" width="38.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1279.1" y="1089.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">列跑完</text>
-<rect x="1570.4" y="1033.1" width="27.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1573.4" y="1044.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">補齊</text>
+<path d="M163.6,1108.9 L342.5,1108.9" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M163.6,1135.8 L627.2,1135.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M461.0,1108.9 L627.2,1108.9" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M784.2,1123.9 L968.9,1123.9" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M784.2,1155.8 L1151.4,1155.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M1103.4,1123.9 L1151.4,1123.9" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M1268.1,1115.8 L1402.9,1115.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M1562.4,1058.8 L999999984.0,1058.8 L999999984.0,1036.8 L20.0,1036.8 L20.0,1103.8 L36.0,1103.8" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<rect x="171.6" y="1076.5" width="82.9" height="31.4" fill="#ffffff" fill-opacity="0.85"/>
+<text x="174.6" y="1088.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">非 bypass beat</text>
+<text x="174.6" y="1102.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">latency ≠ 0</text>
+<rect x="171.6" y="1118.1" width="64.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="174.6" y="1129.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">latency = 0</text>
+<rect x="469.0" y="1091.2" width="70.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="472.0" y="1102.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">latency 拍到</text>
+<rect x="792.2" y="1106.2" width="88.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="795.2" y="1117.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">tlast / tuser[1]</text>
+<rect x="792.2" y="1138.1" width="49.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="795.2" y="1149.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">列沒跑完</text>
+<rect x="1276.1" y="1098.0" width="38.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1279.1" y="1109.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">列跑完</text>
+<rect x="1570.4" y="1041.1" width="27.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1573.4" y="1052.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">補齊</text>
 <text x="14.0" y="1209.8" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">5. 例：host 軟體 Csi10ToPacked10（RAW10），pack_ctrl = 0x11F1FFF7</text>
 <line x1="14" y1="1216.8" x2="3072.0" y2="1216.8" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="1233.8" width="538.0" height="125.2" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>

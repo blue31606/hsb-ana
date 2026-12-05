@@ -12,6 +12,12 @@
 
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
+## 細節
+
+| 頁面 | 內容 |
+|---|---|
+| [本層邏輯](uart-logic.md) | 本模組自己的 assign / always（逐行列出） |
+
 ## 說明
 
 **傳送**（[uart.sv#L149–L249](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart.sv#L149-L249)）：`baud_tick` 是自由運轉的分頻器（每 `baud_div + 1` 個時脈一次），TX 不重新對齊，所以 start bit 的起點會落在下一個 tick，最多晚 1/8 bit。每個 bit 持續 8 個 tick，LSB first；parity 在資料之後；stop bit 長度 8 / 12 / 16 tick（1 / 1.5 / 2 bit）。連續送出時 stop bit 剛好 8 tick，下一個 start bit 緊接著開始，沒有額外的 idle。`tx_en` 在一個 frame 中途清掉時狀態機凍結，TX 線停在當時的位準，可能一直是 0（break）。

@@ -19,7 +19,7 @@
 | [欄位抽取・分類・IPv4 checksum](rx_parser-cls.md) | 從封包開頭（`axis_to_vec` 取前 58 byte）抽出 Ethernet、VLAN、IPv4、UDP、BTH 欄位… |
 | [讀出控制・分流](rx_parser-rd.md) | 讀出控制：metadata FIFO 有資料（`hdr_ready`）時讀一筆（`hdr_rden`）… |
 | [暫存器・統計](rx_parser-logic.md) | 本模組的暫存器讀寫與統計計數器（各類封包數、錯誤數等）。 |
-| [暫存器](rx_parser-regs.md) | 0 個暫存器（1 個區塊） |
+| [暫存器](rx_parser-regs.md) | `u_reg_map` 的位址與用途；總表 12 個暫存器 |
 
 ## 說明
 

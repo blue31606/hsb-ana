@@ -33,15 +33,15 @@
 <rect x="382.9" y="197.0" width="227.8" height="43.5" rx="4" fill="#f7f7f7" stroke="#aaaaaa" stroke-width="1"/>
 <text x="496.8" y="215.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">o_axis_rx_tready = r_axis_ready</text>
 <text x="496.8" y="230.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">= !skid（暫存器）</text>
-<path d="M220.0,82.0 L416.8,82.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M220.0,99.0 L416.8,99.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M220.0,130.0 L658.7,130.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M576.8,116.0 L658.7,116.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M778.7,180.0 L1114.7,180.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1274.7,180.0 L1322.7,180.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1274.7,192.0 L1322.7,192.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M946.7,208.0 L946.7,194.0 L718.7,194.0 L718.7,180.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M826.7,219.0 L610.7,219.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<rect x="228.0" y="64.3" width="66.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="231.0" y="76.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">!load 時寫入</text>
+<rect x="228.0" y="81.3" width="66.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="231.0" y="93.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">!load 時寫入</text>
 <rect x="786.7" y="162.3" width="63.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="789.7" y="174.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">load 時寫入</text>
 <rect x="618.7" y="201.3" width="52.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>

@@ -30,18 +30,18 @@
 <text x="1124.4" y="158.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">in_pkt_cnt（WAIT2SEND）</text>
 <text x="1124.4" y="173.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">寫入一個 tlast → + 1</text>
 <text x="1124.4" y="188.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">雙時脈：Gray code 送到讀出端</text>
-<path d="M140.0,84.0 L263.2,84.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M423.2,84.0 L570.0,84.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M850.0,84.0 L1004.4,84.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M850.0,164.0 L1004.4,164.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<rect x="148.0" y="66.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="151.0" y="78.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="431.2" y="66.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="434.2" y="78.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">gbx_axis</text>
-<rect x="858.0" y="66.3" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="861.0" y="78.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">fifo_din</text>
-<rect x="858.0" y="146.3" width="58.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="861.0" y="158.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">tlast 寫入</text>
+<path d="M140.0,96.0 L263.2,96.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M423.2,108.0 L570.0,108.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M850.0,100.0 L1004.4,100.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M850.0,152.0 L1004.4,152.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<rect x="148.0" y="78.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="151.0" y="90.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="431.2" y="90.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="434.2" y="102.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">gbx_axis</text>
+<rect x="858.0" y="82.3" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="861.0" y="94.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">fifo_din</text>
+<rect x="858.0" y="134.3" width="58.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="861.0" y="146.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">tlast 寫入</text>
 <text x="14.0" y="246.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 讀出端（out_clk）：WAIT2SEND 時有完整封包才讀，最後縮窄到 OUT_DWIDTH</text>
 <line x1="14" y1="253.0" x2="1619.1" y2="253.0" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="140.0" y="278.0" width="80.0" height="48.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
@@ -72,21 +72,21 @@
 <text x="1533.1" y="288.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_tx_*</text>
 <text x="1533.1" y="303.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">OUT_DWIDTH</text>
 <text x="1533.1" y="318.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">!tvalid 時輸出清 0</text>
-<path d="M220.0,302.0 L396.3,302.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M220.0,382.0 L396.3,382.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M636.3,302.0 L783.1,302.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1023.1,302.0 L1169.9,302.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1329.9,302.0 L1453.1,302.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="228.0" y="284.3" width="56.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="231.0" y="296.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">fifo_dout</text>
-<rect x="228.0" y="364.3" width="80.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="231.0" y="376.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">clear_to_send</text>
-<rect x="644.3" y="284.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="647.3" y="296.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">cdc_axis</text>
-<rect x="1031.1" y="284.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1034.1" y="296.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis</text>
-<rect x="1337.9" y="284.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1340.9" y="296.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<path d="M220.0,314.0 L396.3,314.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M220.0,366.0 L396.3,366.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M636.3,326.0 L783.1,326.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1023.1,326.0 L1169.9,326.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1329.9,318.0 L1453.1,318.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="228.0" y="296.3" width="56.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="231.0" y="308.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">fifo_dout</text>
+<rect x="228.0" y="348.3" width="80.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="231.0" y="360.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">clear_to_send</text>
+<rect x="644.3" y="308.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="647.3" y="320.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">cdc_axis</text>
+<rect x="1031.1" y="308.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1034.1" y="320.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis</text>
+<rect x="1337.9" y="300.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1340.9" y="312.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
 <text x="14.0" y="456.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. 參數與注意事項</text>
 <line x1="14" y1="463.0" x2="1619.1" y2="463.0" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="480.0" width="628.8" height="187.3" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>

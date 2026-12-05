@@ -12,6 +12,12 @@
 
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
+## 細節
+
+| 頁面 | 內容 |
+|---|---|
+| [本層邏輯](reg_cdc-logic.md) | 本模組自己的 assign / always（逐行列出） |
+
 ## 說明
 
 [reg_cdc.sv#L16–L88](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/reg_cdc.sv#L16-L88)：四相握手。

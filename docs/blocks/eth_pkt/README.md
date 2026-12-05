@@ -18,7 +18,7 @@
 |---|---|
 | [VLAN 插入](eth_pkt-vlan.md) | 每個來源用自己的 `tuser`（17 bit：`{插入, TCI}`）決定要不要帶 VLAN |
 | [DP 間隔・MAC 逾時・統計](eth_pkt-logic.md) | Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。 |
-| [暫存器](eth_pkt-regs.md) | 0 個暫存器（1 個區塊） |
+| [暫存器](eth_pkt-regs.md) | `u_reg_map` 的位址與用途；總表 4 個暫存器 |
 
 ## 說明
 

@@ -13,9 +13,9 @@
 <rect x="20.0" y="54.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="72.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/tx_stream_buffer/tx_stream_buffer-logic.md" target="_top">
-<polygon points="28.0,159.0 212.0,159.0 220.0,183.0 212.0,207.0 28.0,207.0 20.0,183.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="120.0" y="177.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">門檻・預填・pause 遲滯</text>
-<text x="120.0" y="192.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">afull_seen</text>
+<polygon points="28.0,151.0 212.0,151.0 220.0,175.0 212.0,199.0 28.0,199.0 20.0,175.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="120.0" y="169.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">門檻・預填・pause 遲滯</text>
+<text x="120.0" y="184.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">afull_seen</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/tx_stream_buffer/tx_stream_buffer-regs.md" target="_top">
 <rect x="376.2" y="207.0" width="200.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
@@ -24,44 +24,44 @@
 <text x="476.2" y="240.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">s_apb_reg</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
-<rect x="376.2" y="111.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="476.2" y="129.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_afull_seen_sync</text>
-<text x="476.2" y="144.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+<rect x="376.2" y="119.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="476.2" y="137.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_afull_seen_sync</text>
+<text x="476.2" y="152.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/tx_stream_buffer/axis_buffer_tx.md" target="_top">
-<rect x="799.6" y="70.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1.4"/>
-<rect x="802.6" y="73.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#2f7d73" stroke-width="0.8"/>
-<text x="879.6" y="88.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_tx_buffer</text>
-<text x="879.6" y="103.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_buffer_tx</text>
+<rect x="799.6" y="87.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1.4"/>
+<rect x="802.6" y="90.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#2f7d73" stroke-width="0.8"/>
+<text x="879.6" y="105.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_tx_buffer</text>
+<text x="879.6" y="120.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_buffer_tx</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
-<rect x="799.6" y="183.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="879.6" y="201.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_dbg_en_sync</text>
-<text x="879.6" y="216.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+<rect x="799.6" y="191.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="879.6" y="209.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_dbg_en_sync</text>
+<text x="879.6" y="224.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
-<rect x="1106.4" y="54.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="1146.4" y="72.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
-<path d="M959.6,70.0 L1106.4,70.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M100.0,255.0 L376.2,255.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M100.0,70.0 L799.6,70.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M220.0,207.0 L376.2,207.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="1106.4" y="79.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1146.4" y="97.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
+<path d="M959.6,95.0 L1106.4,95.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,263.0 L350.2,263.0 L350.2,247.0 L376.2,247.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M100.0,70.0 L783.6,70.0 L783.6,95.0 L799.6,95.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M220.0,191.0 L360.2,191.0 L360.2,215.0 L376.2,215.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M220.0,159.0 L376.2,159.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M576.2,207.0 L799.6,207.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M576.2,111.0 L799.6,111.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="967.6" y="52.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="970.6" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="108.0" y="237.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="111.0" y="249.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<path d="M576.2,215.0 L799.6,215.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M576.2,127.0 L799.6,127.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="967.6" y="77.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="970.6" y="89.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="108.0" y="245.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="111.0" y="257.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
 <rect x="108.0" y="52.3" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="111.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_*</text>
-<rect x="228.0" y="189.3" width="53.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="231.0" y="201.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">stat_reg</text>
+<rect x="228.0" y="173.3" width="53.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="231.0" y="185.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">stat_reg</text>
 <rect x="228.0" y="141.3" width="60.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="231.0" y="153.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">afull_seen</text>
-<rect x="584.2" y="189.3" width="88.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="587.2" y="201.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">dbg_ena_output</text>
-<rect x="584.2" y="93.3" width="127.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="587.2" y="105.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">axis_buffer_tx_tready</text>
+<rect x="584.2" y="197.3" width="88.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="587.2" y="209.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">dbg_ena_output</text>
+<rect x="584.2" y="109.3" width="127.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="587.2" y="121.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">axis_buffer_tx_tready</text>
 <line x1="14" y1="307.0" x2="1192.4" y2="307.0" stroke="#dddddd"/>
 <text x="14.0" y="327.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="318" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>

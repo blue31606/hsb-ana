@@ -1,0 +1,75 @@
+# `streaming_cdc`：本層邏輯
+
+位置：[`HOLOLINK_top`](../README.md) › [`streaming_cdc`](streaming_cdc.md) › **本層邏輯**
+
+本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+
+[![本層邏輯](streaming_cdc-logic.svg)](streaming_cdc-logic.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
+## 訊號
+
+→ 表示由這段邏輯送出，← 表示送進來。
+
+| 方向 | 對象 | 訊號 |
+|---|---|---|
+| ← | `u_dst_ready_sync` | `dst_ready_sync` |
+| ← | `u_dc_fifo_stub` | `fifo_aempty`、`fifo_afull`、`fifo_empty` |
+| → | `u_dst_ready_sync` | `dst_ready` |
+| → | `u_dc_fifo_stub` | `src_valid` |
+
+## 宣告
+
+```systemverilog
+L48   logic src_valid;
+L49   logic dst_ready;
+L50   logic dst_ready_sync;
+L52   logic fifo_afull;
+L115  logic fifo_empty;
+L116  logic fifo_aempty;
+```
+
+## 原始碼
+
+用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv)）：
+
+```systemverilog
+L56       always_ff @(posedge i_src_clk) begin
+L57         if (i_src_rst) begin
+L58           src_valid <= '0;
+L59         end
+L60         else begin
+L61           src_valid <= dst_ready_sync && !fifo_afull;
+L62         end
+L63       end
+
+L67       always_ff @(posedge i_src_clk) begin
+L68         if (i_src_rst) begin
+L69           phase_accumulator <= '0;
+L70           src_valid         <= '0;
+L71         end
+L72         else begin
+L73           if (dst_ready_sync && !fifo_afull) begin
+L74             {src_valid, phase_accumulator} <= phase_accumulator + PHASE_INCREMENT;
+L75           end
+L76           else begin
+L77             phase_accumulator <= '0;
+L78             src_valid         <= '0;
+L79           end
+L80         end
+L81       end
+
+L89   always_ff @(posedge i_dst_clk) begin
+L90     if (i_dst_rst) begin
+L91       dst_ready <= '0;
+L92     end
+L93     else begin
+L94       dst_ready <= '1;
+L95     end
+L96   end
+
+L142  assign fifo_rd_en = !fifo_empty;
+```
+
+行號連結：[L56](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv#L56-L63)、[L67](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv#L67-L81)、[L89](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv#L89-L96)、[L142](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv#L142-L142)

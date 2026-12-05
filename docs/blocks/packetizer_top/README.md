@@ -17,7 +17,7 @@
 | 頁面 | 內容 |
 |---|---|
 | [輸入接收・SOF 偵測・背壓](packetizer_top-rx.md) | 接收 SIF 的 beat：偵測 frame 的第一拍（SOF）、追蹤 `pkt_active` 與 `last_buf`（已進入 VP 的 frame 結尾數）… |
-| [暫存器](packetizer_top-regs.md) | 0 個暫存器（1 個區塊） |
+| [暫存器](packetizer_top-regs.md) | `u_reg_map` 的位址與用途；總表 6 個暫存器 |
 
 ## 說明
 

@@ -10,6 +10,12 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+## 細節
+
+| 頁面 | 內容 |
+|---|---|
+| [本層邏輯](apb_intc_top-logic.md) | 本模組自己的 assign / always（逐行列出） |
+
 ## Instance
 
 APB 由 `u_apb_switch_int` 接到 5 個 instance（不畫）：`APB（埠）`、`u_apb_switch_peri`、`u_apb_switch_roce`、`u_apb_switch_sensor_txrx`、`u_apb_switch_host_ch`。

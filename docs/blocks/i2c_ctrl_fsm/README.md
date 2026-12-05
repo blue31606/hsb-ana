@@ -14,7 +14,8 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [暫存器](i2c_ctrl_fsm-regs.md) | 8 個暫存器（1 個區塊） |
+| [本層邏輯](i2c_ctrl_fsm-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [暫存器](i2c_ctrl_fsm-regs.md) | `u_reg_map` 的位址與用途；總表 8 個暫存器 |
 
 ## 說明
 

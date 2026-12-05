@@ -21,9 +21,64 @@
 | → | `axis_buffer` | `din_tlast_r`、`vp_wr_data`、`wr_en` |
 | → | `u_in_is_last_sync` | `in_is_last` |
 
+### 宣告
+
+```systemverilog
+L55   logic [VP_SIZE-1   :0] vp_wr_data;
+L56   logic                  wr_en;
+L57   logic                  din_tlast_r;
+L179  logic       in_is_last;
+```
+
 ### 原始碼
 
-送出的訊號在這些行被指定：[`vp_wr_data` L113](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L113)、[`wr_en` L114](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L114)、[`din_tlast_r` L116](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L116)、[`vp_wr_data` L121](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L121)、[`wr_en` L122](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L122)、[`din_tlast_r` L124](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L124)、[`vp_wr_data` L159](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L159)、[`wr_en` L160](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L160)、[`din_tlast_r` L161](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L161)、[`vp_wr_data` L164](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L164)、[`wr_en` L165](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L165)、[`din_tlast_r` L166](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L166)、[`in_is_last` L196](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L196)。
+用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv)）：
+
+```systemverilog
+L67       assign {len,start} = ctrl;
+
+L86         assign dsp_result = din*mult_const;                   // DSP
+
+L93         assign select_data = din[select*VP_SIZE+:VP_SIZE*2];
+
+L110      always_ff @(posedge i_sclk) begin
+L111        if (i_srst) begin
+L112          vp_buffer_r     <= '0;
+L113          vp_wr_data      <= '0;
+L114          wr_en           <= '0;
+L115          din_valid_prev  <= '0;
+L116          din_tlast_r     <= '0;
+L117          cnt_r           <= '0;
+L118        end
+L119        else begin
+L120          vp_buffer_r     <= vp_buffer;
+L121          vp_wr_data      <= vp_output[VP_SIZE+:VP_SIZE];
+L122          wr_en           <= (cnt >= VP_SIZE) & din_valid;
+L123          din_valid_prev  <= din_valid;
+L124          din_tlast_r     <= din_tlast;
+L125          cnt_r           <= (din_valid) ? {1'b0,cnt[$clog2(VP_SIZE)-1:0]} : cnt_r;
+L126        end
+L127      end
+
+L157    always_ff @(posedge i_sclk) begin
+L158      if (i_srst) begin
+L159        vp_wr_data      <= '0;
+L160        wr_en           <= '0;
+L161        din_tlast_r     <= '0;
+L162      end
+L163      else begin
+L164        vp_wr_data      <= din[select*VP_SIZE+:VP_SIZE];
+L165        wr_en           <= commit && din_valid;
+L166        din_tlast_r     <= din_tlast;
+L167      end
+L168    end
+
+L170    assign {select,commit} = ctrl;
+
+L196  assign in_is_last = (din_tlast_r && wr_en);
+```
+
+行號連結：[L67](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L67-L67)、[L86](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L86-L86)、[L93](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L93-L93)、[L110](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L110-L127)、[L157](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L157-L168)、[L170](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L170-L170)、[L196](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L196-L196)
 
 ## 輸出閘控
 
@@ -37,6 +92,44 @@
 | ← | `u_in_is_last_sync` | `in_is_last_sync` |
 | → | `o_axis_*（輸出埠）` | `o_axis_tkeep`、`o_axis_tuser` |
 
+### 宣告
+
+```systemverilog
+L180  logic       in_is_last_sync;
+L207  logic fifo_aempty;
+L208  logic fifo_full;
+```
+
 ### 原始碼
 
-送出的訊號在這些行被指定：[`o_axis_tkeep` L254](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L254)、[`o_axis_tuser` L255](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L255)。
+用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv)）：
+
+```systemverilog
+L185  always_ff @(posedge i_pclk) begin
+L186    if (i_prst) begin
+L187      out_is_last    <= '0;
+L188      tlast_buffered <= '0;
+L189    end
+L190    else begin
+L191      out_is_last    <= (w_axis_tvalid && o_axis_tlast && i_axis_tready);
+L192      tlast_buffered <= tlast_buffered + in_is_last_sync - out_is_last;
+L193    end
+L194  end
+
+L243  always_ff @(posedge i_pclk) begin
+L244    if (i_prst) begin
+L245      r_fifo_aempty <= '1;
+L246    end
+L247    else begin
+L248      if (!fifo_aempty || i_axis_tready) begin
+L249        r_fifo_aempty <= fifo_aempty;
+L250      end
+L251    end
+L252  end
+
+L254  assign  o_axis_tkeep  = '1;
+
+L255  assign  o_axis_tuser  = '0;
+```
+
+行號連結：[L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L185-L194)、[L243](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L243-L252)、[L254](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L254-L254)、[L255](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L255-L255)
