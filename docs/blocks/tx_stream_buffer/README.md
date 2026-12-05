@@ -198,6 +198,24 @@ host 軟體的用法可以佐證：`jesd.cpp` 寫 `0x0120_0000 = 0x3`（啟用�
 | `tuser` | 目前 1 bit；要帶更多旁帶資訊需加寬 `W_USER` |
 | 監控 | `saw_underflow`、`low_watermark` 反映 Ethernet 供應是否足夠 |
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `HOST_DWIDTH` | `512` |  |
+| `NUM_HOSTS` | `1` |  |
+| `SENSOR_DWIDTH` | `128` |  |
+| `FIFO_DEPTH` | `8192` |  |
+| `MTU` | `1500` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`u_tx_stream_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1695) | `HOST_DWIDTH = `HOST_WIDTH`、`NUM_HOSTS = `HOST_IF_INST`、`SENSOR_DWIDTH = SIF_TX_WIDTH[i]`、`FIFO_DEPTH = SIF_TX_BUF_SIZE [i]`、`MTU = `HOST_MTU` |
+
 ## 注意事項
 
 1. **多個 SIF TX 只有 sensor 0 的 quanta 有效。** `HOLOLINK_top` 把每個 `pause_gen.i_pause_time` 都接到 `tx_pause_quanta[0]`（[L1747](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1747)）。（[TX-8](../system/issues.md)）

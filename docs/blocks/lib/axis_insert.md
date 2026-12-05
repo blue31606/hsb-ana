@@ -35,6 +35,22 @@
 - **最後一拍**：`tkeep_final = TKEEP_ADD | (tkeep << 4 byte)`；原本最後一拍若有超過 `W_KEEP − 4` byte 有效，錯位後放不下，需要多送一拍（`extra_cycle`，`S_REG_PAD`），這一拍對輸入拉低 `tready`（[L299–L322](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_insert.sv#L299-L322)）。
 - 所以 VLAN 插入每個封包最多只多 1 拍，不會在封包中間產生空檔。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `INSERT_OFFSET` | `16` |  |
+| `INSERT_WIDTH` | `32` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`eth_pkt`](../eth_pkt/README.md) | [`u_vlan_add`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L262) | `AXI_DWIDTH = W_DATA`、`INSERT_OFFSET = 96`、`INSERT_WIDTH = 32` |
+
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

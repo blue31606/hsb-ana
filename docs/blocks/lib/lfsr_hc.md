@@ -22,6 +22,25 @@
 
 `dp_pkt` 的 frame CRC 也用 `lfsr_hc`（`DATA_WIDTH = W_DATA`，整拍計算）。
 
+## 運作
+
+32 bit CRC 的平行計算（純組合邏輯）：輸入目前的 32 bit 狀態 `state_in` 與一拍資料 `data_in`（寬度 `DATA_WIDTH`），輸出處理完這一拍之後的狀態 `state_out`，整拍展開成 XOR 樹，一拍算完。`dp_pkt` 的 `frame_crc_inst` 以整個資料寬度（`W_DATA`）用它，每個資料 beat 前進一次，累積整個 frame 的 CRC（起始值與跨封包接力見 dp_pkt_top 的 CRC RAM）。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DATA_WIDTH` | `8` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`dp_pkt`](../dp_pkt_top/dp_pkt.md) | [`frame_crc_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv#L220) | `DATA_WIDTH = W_DATA` |
+| [`roce_icrc`](roce_icrc.md) | [`eth_crc_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L191) | `DATA_WIDTH = W_DATA/W_KEEP*(i+1)` |
+
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

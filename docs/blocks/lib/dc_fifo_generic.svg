@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="915" height="440" viewBox="0 0 915 440" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="846" height="440" viewBox="0 0 846 440" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
-<rect width="915" height="440" fill="#ffffff"/>
+<rect width="846" height="440" fill="#ffffff"/>
 <rect x="12.0" y="113.0" width="216.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
 <text x="20.0" y="126.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if RST_SYNC == &quot; &quot;</text>
-<rect x="727.1" y="22.0" width="176.0" height="167.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="735.1" y="35.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if RST_SYNC == &quot; &quot;</text>
-<rect x="727.1" y="198.0" width="176.0" height="167.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="735.1" y="211.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">else</text>
+<rect x="657.7" y="22.0" width="176.0" height="167.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="665.7" y="35.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if RST_SYNC == &quot; &quot;</text>
+<rect x="657.7" y="198.0" width="176.0" height="167.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="665.7" y="211.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">else</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/dc_fifo_generic-logic.md" target="_top">
-<polygon points="476.3,145.0 580.3,145.0 588.3,161.0 580.3,177.0 476.3,177.0 468.3,161.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="528.3" y="163.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<polygon points="406.9,145.0 510.9,145.0 518.9,161.0 510.9,177.0 406.9,177.0 398.9,161.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="458.9" y="163.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/cdc_reset_handshake.md" target="_top">
 <rect x="20.0" y="137.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
@@ -21,41 +21,41 @@
 <text x="120.0" y="170.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">cdc_reset_handshake</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
-<rect x="735.1" y="46.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="815.1" y="64.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">rd_ptr_sync_inst</text>
-<text x="815.1" y="79.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+<rect x="665.7" y="46.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="745.7" y="64.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">rd_ptr_sync_inst</text>
+<text x="745.7" y="79.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
-<rect x="735.1" y="134.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="815.1" y="152.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">wr_ptr_sync_inst</text>
-<text x="815.1" y="167.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+<rect x="665.7" y="134.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="745.7" y="152.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">wr_ptr_sync_inst</text>
+<text x="745.7" y="167.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
-<rect x="735.1" y="222.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="815.1" y="240.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">rd_ptr_sync_inst</text>
-<text x="815.1" y="255.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+<rect x="665.7" y="222.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="745.7" y="240.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">rd_ptr_sync_inst</text>
+<text x="745.7" y="255.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
-<rect x="735.1" y="310.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="815.1" y="328.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">wr_ptr_sync_inst</text>
-<text x="815.1" y="343.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+<rect x="665.7" y="310.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="745.7" y="328.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">wr_ptr_sync_inst</text>
+<text x="745.7" y="343.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
-<path d="M220.0,161.0 L468.3,161.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M588.3,153.0 L709.1,153.0 L709.1,70.0 L735.1,70.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M588.3,158.0 L735.1,158.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M588.3,164.0 L719.1,164.0 L719.1,246.0 L735.1,246.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M588.3,169.0 L709.1,169.0 L709.1,334.0 L735.1,334.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="228.0" y="143.3" width="152.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="231.0" y="155.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_init_done、wr_init_done</text>
-<rect x="596.3" y="135.3" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="599.3" y="147.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_gray</text>
-<rect x="649.6" y="140.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="652.6" y="152.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">wr_gray</text>
-<rect x="596.3" y="166.0" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="599.3" y="177.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_gray</text>
-<rect x="649.6" y="171.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="652.6" y="182.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">wr_gray</text>
-<line x1="14" y1="378.0" x2="901.1" y2="378.0" stroke="#dddddd"/>
+<path d="M220.0,161.0 L398.9,161.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M518.9,153.0 L639.7,153.0 L639.7,70.0 L665.7,70.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M518.9,158.0 L665.7,158.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M518.9,164.0 L649.7,164.0 L649.7,246.0 L665.7,246.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M518.9,169.0 L639.7,169.0 L639.7,334.0 L665.7,334.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="228.0" y="143.3" width="82.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="231.0" y="155.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_init_done…</text>
+<rect x="526.9" y="135.3" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="529.9" y="147.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_gray</text>
+<rect x="580.2" y="140.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="583.2" y="152.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">wr_gray</text>
+<rect x="526.9" y="166.0" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="529.9" y="177.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_gray</text>
+<rect x="580.2" y="171.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="583.2" y="182.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">wr_gray</text>
+<line x1="14" y1="378.0" x2="831.7" y2="378.0" stroke="#dddddd"/>
 <text x="14.0" y="398.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="389" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>
 <text x="98.0" y="401.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">時間・同步・reset</text>
@@ -68,5 +68,5 @@
 <rect x="58" y="411" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
 <text x="98.0" y="423.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
 <path d="M170.6,419 L202.6,419" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<text x="210.6" y="423.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
+<text x="210.6" y="423.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
 </svg>

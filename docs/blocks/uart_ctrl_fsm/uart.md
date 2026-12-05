@@ -34,6 +34,21 @@
 | 輸出 | `rx_valid` 在 frame 結束時設定，直到 `rx_ready`；5–7 bit 時資料在 shift register 高位，輸出前右移對齊 | [uart.sv#L656–L688](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart.sv#L656-L688) |
 | loopback | `loopback_en` 時 RX 輸入直接接 `tx_reg` | [uart.sv#L459–L460](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart.sv#L459-L460) |
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `OVERSAMPLE` | `8` | Changed from 16 to 8 for better baud rate accuracy |
+| `DATA_WIDTH` | `8` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`uart_ctrl_fsm`](README.md) | [`uart_core`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart_ctrl_fsm.sv#L367) | `OVERSAMPLE = 8`、`DATA_WIDTH = 8` |
+
 ## 注意事項
 
 ### PE-3

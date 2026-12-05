@@ -261,6 +261,27 @@ fa = (ofm >>> g1) + Σ (ofm >>> g2)       // g1 = dpll_cfg1[2:0]、g2 = dpll_cfg
 
 host 軟體佐證：`FPGA_PTP_CTRL = 0x104`、`FPGA_PTP_PROFILE = 0x108`、`FPGA_PTP_OFM = 0x18C`。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `HIF_CLK_FREQ` | `156250000` | clock period in Hz |
+| `PTP_CLK_FREQ` | `100000000` | clock period in Hz |
+| `AXI_DWIDTH` | `64` |  |
+| `W_USER` | `4` |  |
+| `NUM_HOST` | `2` |  |
+| `W_NUM_HOST` | `NUM_HOST#gt;1 ? $clog2(NUM_HOST) : 1` |  |
+| `KEEP_WIDTH` | `AXI_DWIDTH/8` |  |
+| `SYNC_CLK` | `0` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`u_ptp_top`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L697) | `HIF_CLK_FREQ = `HIF_CLK_FREQ`、`PTP_CLK_FREQ = `PTP_CLK_FREQ`、`AXI_DWIDTH = `HOST_WIDTH`、`NUM_HOST = `HOST_IF_INST`、`SYNC_CLK = SYNC_CLK_HIF_PTP`、`W_USER = VLAN_TUSER` |
+
 ## 注意事項
 
 1. `dpll.sv` 註解寫 G1 = 1/2、G2 = 1/4096，但增益其實由暫存器決定，預設都是右移 2（1/4）。（[NT-7](../system/issues.md)）

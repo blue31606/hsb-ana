@@ -37,6 +37,29 @@ FIFO 大小（[L24–L30](https://github.com/nvidia-holoscan/holoscan-sensor-bri
 
 `o_axis_tkeep` 固定全 1、`o_axis_tuser` 固定 0（[L254–L255](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L254-L255)）：frame 最後一個輸出 word 若未填滿，多出的 byte 仍標成有效，長度由 `dp_pkt_top` 依設定計算。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `VP_SIZE` | `64` |  |
+| `DIN_WIDTH` | `64` |  |
+| `DOUT_WIDTH` | `64` |  |
+| `DSP_SHIFT` | `1` |  |
+| `RESOLUTION` | `2` |  |
+| `DYNAMIC_VP` | `0` |  |
+| `CTRL_WIDTH` | `1` |  |
+| `MTU` | `1500` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`packetizer`](packetizer.md) | [`vp_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L257) | `DIN_WIDTH = DIN_WIDTH`、`VP_SIZE = VP_SIZE_VEC[i[1:0]]`、`DOUT_WIDTH = DOUT_WIDTH`、`RESOLUTION = SORT_RESOLUTION`、`CTRL_WIDTH = CTRL_WIDTH_VP`、`DYNAMIC_VP = DYNAMIC_VP`、`MTU = MTU` |
+| [`packetizer_static`](packetizer_static.md) | [`u_vp`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L232) | `DIN_WIDTH = DIN_WIDTH`、`VP_SIZE = DIN_WIDTH`、`DOUT_WIDTH = DOUT_WIDTH`、`CTRL_WIDTH = CTRL_WIDTH_VP`、`DYNAMIC_VP = 0`、`MTU = MTU` |
+| [`packetizer_top`](README.md) | [`bypass_vp`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L566) | `DIN_WIDTH = DIN_WIDTH`、`VP_SIZE = DIN_WIDTH`、`DOUT_WIDTH = DOUT_WIDTH`、`CTRL_WIDTH = 1`、`DYNAMIC_VP = 0`、`MTU = MTU` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

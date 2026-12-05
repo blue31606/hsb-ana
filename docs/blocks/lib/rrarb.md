@@ -19,6 +19,32 @@
 | [grant 規則](rrarb-grant.md) | 上一拍的持有者 req 還在就繼續給它 |
 | [本層邏輯](rrarb-logic.md) | 分組式輪詢（round-robin）仲裁器。 |
 
+## 運作
+
+分組式輪詢（round-robin）仲裁器。`ptr` 指向上次得到授權者的下一個；請求分成 `N_GROUP` 組、每組 `GROUP_SIZE` 個，以降低大量請求時的邏輯深度。勝出順序：指標所在組裡、指標之後的請求（`ptr_hi`）→ 指標之後的組（`after_group`）→ 指標之前的組（`before_group`）→ 指標所在組裡、指標之前的請求（`ptr_lo`）——效果等同把所有請求攤平後從指標開始找第一個。鎖定規則與 priority_arb 相同：上一拍的授權仍在請求、或 `STICKY_EN` 且不 idle 時沿用 `gnt_d1` / `gnt_idx_d1`；不 idle 又沒鎖時輸出 0。只在 `idle` 時更新指標到這次授權者的下一個，所以每個請求者輪流得到一個完整封包。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `WIDTH` | `1` |  |
+| `PORT_EN` | `{WIDTH{1'b1}}` |  |
+| `STICKY_EN` | `0` | Enable sticky grant, will only send new grant on idle cycle |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`dp_pkt_top`](../dp_pkt_top/README.md) | [`axis_sif_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L713) | `WIDTH = N_INPT` |
+| [`apb_switch`](apb_switch.md) | [`rrarb_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_switch.sv#L95) | `WIDTH = N_MPORT`、`STICKY_EN = 0` |
+| [`axis_arb`](axis_arb.md) | [`axis_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L119) | `WIDTH = N_INPT`、`STICKY_EN = STICKY_EN` |
+| [`bridge_pkt_proc`](../bridge_pkt_proc/README.md) | [`u_rrarb_host`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L399) | `WIDTH = NUM_HOST` |
+| [`bridge_pkt_proc`](../bridge_pkt_proc/README.md) | [`u_rrarb_sensor`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L419) | `WIDTH = NUM_SENSOR` |
+| [`routing_table`](../routing_table/README.md) | [`u_rrarb_host`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L138) | `WIDTH = N_HOST` |
+| [`routing_table`](../routing_table/README.md) | [`u_rrarb_sensor`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L149) | `WIDTH = N_INPT` |
+
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

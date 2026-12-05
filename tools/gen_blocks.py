@@ -35,7 +35,7 @@ from collections import defaultdict, OrderedDict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blocks_notes import RAM_MAPS, LOGIC_TABLES, DETAIL_MORE, NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
+from blocks_notes import RAM_MAPS, LOGIC_TABLES, DETAIL_MORE, MODULE_MORE, NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
 from blockdraw import Panel, render_all, available  # noqa: E402
 from blocks_detail import DETAILS, PACK  # noqa: E402
 
@@ -549,6 +549,16 @@ def extras(nets):
     return "＋" + ("、".join(nets) if len(nets) <= 2 else f"{nets[0]} 等 {len(nets)} 條")
 
 
+def short_label(lst):
+    """Wire label on the drawing: the bus name only (other nets are in the connection table)."""
+    for kind, field in (("axis", AXIS_FIELD), ("APB", APB_FIELD)):
+        bus = {m for k, p, q, m in lst if k == kind}
+        if bus:
+            return bus_names(bus, field) if kind == "axis" else "APB"
+    nets = sorted({m for k, p, q, m in lst})
+    return nets[0] + ("…" if len(nets) > 1 else "")
+
+
 def label_of(lst, sep="<br/>"):
     """Edge label: the bus by name (the common part of its nets), then other signals by name."""
     for kind, field in (("axis", AXIS_FIELD), ("APB", APB_FIELD)):
@@ -635,10 +645,10 @@ def block_panel(mod, drawn, edges, note, labels, pages):
             continue
         if kinds == {"sig"}:
             if not any(isinstance(x, tuple) and x[0] in ("IN", "OUT") and x[1] == "其他" for x in (a, b)):
-                sigs.append((-len({m for *_, m in lst}), nid[a], nid[b], label_of(lst, " ")))
+                sigs.append((-len({m for *_, m in lst}), nid[a], nid[b], short_label(lst)))
             continue
         kind = "bus" if "axis" in kinds else "apb"
-        wires.append((nid[a], nid[b], label_of(lst, " "), kind, False))
+        wires.append((nid[a], nid[b], short_label(lst), kind, False))
     # Other signals are listed in the table. One is drawn only where it is what joins two parts of
     # the drawing that the axis / APB edges leave apart (a spanning forest, widest nets first).
     root = {}
@@ -672,7 +682,7 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         ts = [path[d][1] if path[d][0] == "note" else titles.get(path[:d + 1], "") for d in range(len(path))]
         loops = [t for t, c in zip(ts, path) if t and ("×" in t or c[0] == "for")]
         conds = [t for t, c in zip(ts, path) if t and t not in loops]
-        return (["~" + " › ".join(loops[-2:])] if loops else []), bool(loops), " › ".join(conds[-2:])
+        return [], bool(loops), conds[-1] if conds else ""
     for k in io:
         if k[0] == "IN" and nid[k] in wired:
             main.node(nid[k], k[1], kind="port")
@@ -683,7 +693,7 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         lines = b["label"].split("<br/>")
         tag, many, frame = tag_for(path)
         lp = logic_path(mod.name, b["id"], pages)
-        p.node(nid[k], lines[0], lines[1:] + tag, kind="logic", stack=many, frame=frame,
+        p.node(nid[k], lines[0], tag, kind="logic", stack=many, frame=frame,
                url=REPO + str(lp) if lp else None)
     for inst in drawn:
         k = nid[id(inst)]
@@ -719,8 +729,8 @@ def block_panel(mod, drawn, edges, note, labels, pages):
 
 
 CAT_COLOR = {c: (fill, stroke) for c, fill, stroke, _ in CATEGORIES}
-LINE_TEXT = {"bus": "axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）", "apb": "APB",
-             "ctrl": "人工註解的控制關係", "sig": "其他訊號（只在它是兩部分間唯一的連接時畫）"}
+LINE_TEXT = {"bus": "axis（標籤是 bus 名稱）", "apb": "APB",
+             "ctrl": "控制關係", "sig": "其他訊號"}
 
 
 def category(module):
@@ -1461,6 +1471,23 @@ def render(mod, mods, pages, crumbs):
     desc, caution = fragment(mod.name)
     if desc:
         out += ["## 說明", "", relink(desc, page), ""]
+    how = logic_desc(mod.name, "logic")
+    if how and not how.startswith("detail:") and len(re.sub(r"\s", "", desc or "")) < 900:
+        out += ["## 運作", "", relink(how, page), ""]          # thin hand notes: the logic explanation belongs here too
+    if mod.name in MODULE_MORE:
+        out += ([] if (how and not how.startswith("detail:") and len(re.sub(r"\s", "", desc or "")) < 900) else ["## 運作", ""]) + \
+               [relink(MODULE_MORE[mod.name], page), ""]
+    params = module_params(mod)
+    if params:
+        out += ["## 參數", "", "| 參數 | 預設值 | 原始碼註解 |", "|---|---|---|"] + \
+               [f"| `{n}` | `{esc(v)}` | {esc(c)} |" for n, v, c in params] + [""]
+    uses = [(m, i) for m in mods.values() for i in m.insts if i.mod is mod and m.name in pages]
+    over = [(m, i, inst_params(i)) for m, i in uses]
+    if any(o for *_, o in over):
+        out += ["## 各 instance 的設定", "", "上層實例化時覆寫的參數（沒列的用預設值）：", "",
+                "| 上層 | instance | 覆寫的參數 |", "|---|---|---|"] + \
+               [f"| [`{m.name}`]({link(page, pages[m.name])}) | [`{i.name}`]({URL}{rel_src(m)}#L{i.line}) | " +
+                ("、".join(f"`{k} = {esc(v)}`" for k, v in o.items()) or "（全部預設）") + " |" for m, i, o in over] + [""]
     if caution:
         out += ["## 注意事項", "", relink(caution, page), ""]
     if mod.insts:
@@ -1518,6 +1545,48 @@ def render(mod, mods, pages, crumbs):
     return "\n".join(out), panel
 
 
+def module_params(mod):
+    """[(name, default, comment)] of the module's #( ... ) header; comment from the source line."""
+    t, raw = mod.text, RAW.get(mod.path, mod.text)
+    m = re.search(r"\bmodule\s+" + re.escape(mod.name) + r"\b\s*(?:import[^;]*;\s*)*#\s*\(", t)
+    if not m:
+        return []
+    a = m.end() - 1
+    z = balanced(t, a)
+    out = []
+    for pm in re.finditer(r"\bparameter\b(?:\s+(?:int|integer|logic|bit|string|real))?(?:\s*\[[^\]]*\])?\s*([A-Za-z_]\w*)\s*=\s*", t[a:z]):
+        st = a + pm.end()
+        depth, i = 0, st
+        while i < z - 1:
+            c = t[i]
+            if c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+            elif c == "," and depth == 0:
+                break
+            i += 1
+        val = re.sub(r"\s+", " ", t[st:i]).strip()
+        line = raw[raw.rfind("\n", 0, st) + 1: raw.find("\n", st)]
+        cm = re.search(r"//\s*(.*)$", line)
+        out.append((pm.group(1), val, cm.group(1).strip() if cm else ""))
+    return out
+
+
+def inst_params(inst):
+    """Parameter overrides written at an instance: {name: value}."""
+    t = inst.parent.text
+    pm = re.match(re.escape(inst.mod.name) + r"\s*#\s*\(", t[inst.pos:])
+    out = {}
+    if pm:
+        st = inst.pos + pm.end() - 1
+        for tok in split_top(t[st + 1:balanced(t, st) - 1]):
+            m = re.match(r"\s*\.(\w+)\s*\((.*)\)\s*$", tok, re.S)
+            if m:
+                out[m.group(1)] = re.sub(r"\s+", " ", m.group(2)).strip()
+    return out
+
+
 def reading_page():
     tools = "../../../tools/blocks_notes.py"
     return "\n".join([
@@ -1527,9 +1596,9 @@ def reading_page():
         "**擺放**：資料由左往右流。本模組的輸入埠固定在最左欄、輸出埠在最右欄（灰色圓角框）；其餘方塊依資料流分欄，"
         "讓每條線跨過的欄數最少，同一欄由上往下排，盡量和上游方塊對齊。同一欄的方塊靠左對齊、寬度相同（以 40 px 為單位），"
         "排成整齊的格子；一側接了很多線的方塊會加高，讓每條線有自己的位置。沒有 axis / APB 連線的 instance 集中在圖下方另一區。"
-        "`ifdef 與 generate if 的條件畫成虛線框（框的標題是條件，最多兩層，例如 `ifndef BRIDGE_IF_INST › ifdef SENSOR_TX_IF_INST`），"
+        "`ifdef 與 generate if 的條件畫成虛線框（框的標題是最內層的條件，例如 `ifdef SENSOR_TX_IF_INST`；完整條件列在下方 Instance 表），"
         "同一欄上下相鄰、條件相同的方塊共用一個框；框是排版完成後才畫上的，不會打亂對齊。generate for 的方塊畫成疊框，"
-        "迴圈寫在方塊的灰字（`× N_HOST` 表示每個 host 埠一份）。",
+        "迴圈（例如每個 host 埠一份）列在 Instance 表。圖上只放名稱，其餘細節都在圖下方的表格。",
         "",
         "**連線**：只有水平與垂直兩種走向。線一律接在方塊側邊的中間：只有一條線時接在正中央，"
         "同一側有多條線時以中央為準、上下對稱排開（間距 16 px）。兩端都在中央附近而能對齊時畫成直線；"
@@ -1540,10 +1609,10 @@ def reading_page():
         "| 線 | 意思 |",
         "|---|---|",
         "| 黑色粗線 | axis。標籤是 bus 名稱（net 名稱去掉 `tdata`、`tvalid` 等欄位，例如 `tx_axis_*`）；"
-        "下一行「＋」後面是同一對方塊之間的其他訊號，兩條以內寫名字，更多寫「某訊號 等 N 條」 |",
+        "同一對方塊之間的其他訊號列在「連線明細」 |",
         "| 藍線 | APB |",
         f"| 棕線 | 人工註解補上的控制關係（[`tools/blocks_notes.py`]({tools})），例如 FSM 讀寫哪個 RAM |",
-        "| 灰色細虛線 | 其他訊號。全部列在每頁的「連線明細」，圖上只在它是兩部分之間唯一的連接時畫一條 |",
+        "| 灰色細虛線 | 其他訊號。只在它是兩部分之間唯一的連接時畫一條，標籤是其中一個訊號名（「…」表示還有別的）；全部列在「連線明細」 |",
         "",
         "**顏色**：方塊的顏色代表模組的功能，和層級無關；本身還有子 instance 的模組用雙框表示（點了會到它的頁面）。"
         "方框內第一行是 instance 名稱，第二行是 module。",

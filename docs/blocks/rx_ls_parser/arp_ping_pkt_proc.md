@@ -36,6 +36,23 @@
 | Ping | MAC、IP 對調；ICMP type 改 0；checksum 增量更新 `+0x0800`（one's complement，含進位折回，[arp_ping_pkt_proc.sv#L193–L196](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv#L193-L196)）；IPv4 checksum 不變（只對調位址） |
 | Loopback | MAC、IP、UDP 埠對調，其餘不變 |
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `8` |  |
+| `KEEP_WIDTH` | `(AXI_DWIDTH / 8)` |  |
+| `W_USER` | `17` |  |
+| `NUM_HOST` | `1` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`rx_ls_parser`](README.md) | [`u_arp_ping_pkt_proc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L183) | `AXI_DWIDTH = AXI_LS_DWIDTH`、`W_USER = W_NUM_HOST+AXI_UWIDTH`、`NUM_HOST = NUM_HOST` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

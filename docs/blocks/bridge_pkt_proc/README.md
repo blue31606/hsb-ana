@@ -95,6 +95,27 @@ two-step 透明時鐘：把 Sync 與 Delay_Req 在 bridge 內停留的時間（r
 | 2h + 1 | host `h` 的封包可以轉給哪些 host 埠 |
 | 2h + 2 | host `h` 訂閱哪些 SIF 埠 |
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `AXI_UWIDTH` | `17` |  |
+| `NUM_HOST` | `2` |  |
+| `NUM_SENSOR` | `8` |  |
+| `SIF_DWIDTH` | `64` |  |
+| `FREQ` | `156250000` | clock period in Hz |
+| `HOST_MTU` | `4000` |  |
+| `SYNC_CLK` | `0` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`u_bridge_pkt_proc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1270) | `AXI_DWIDTH = `HOST_WIDTH`、`NUM_HOST = `HOST_IF_INST`、`NUM_SENSOR = `BRIDGE_IF_INST`、`FREQ = `HIF_CLK_FREQ`、`SIF_DWIDTH = `DATAPATH_WIDTH`、`W_SIF_TX = SIF_TX_WIDTH`、`HOST_MTU = `HOST_MTU`、`SYNC_CLK = SYNC_CLK_HIF_APB` |
+
 ## 注意事項
 
 1. 未知 unicast 一律丟棄；CAM 沒有老化與刪除，裝置更換 MAC 後要 reset 才能重新學習。（[BR-5](../system/issues.md)）

@@ -649,3 +649,44 @@ Ethernet 封包的 byte 0–5 是目的 MAC、6–11 是來源 MAC；VLAN tag �
 - 不是 VLAN 封包時整包原樣通過，`o_removed_data` 為 0。
 """,
 }
+
+
+# How a module works, for modules whose own page had little or nothing (shown under 運作).
+MODULE_MORE = {
+    "axis_drop": "去掉每個封包**開頭**的 `DROP_WIDTH` bit，後面的資料往前補齊（與 `axis_drop_tail` 去尾端相對）。\n\n"
+                 "- 狀態機：封包第一拍起進 `STATE_DROP`，被丟的拍不輸出；丟完後進 `STATE_SEND`，每拍輸出「本拍低 `VAL_BITS` + 上一拍剩下的高位」；"
+                 "`DROP_WIDTH` 剛好是整拍時走 `STATE_SEND_EVEN` 直接搬。\n"
+                 "- 最後一拍：原資料往前移之後若還有剩（`tkeep_final` 上半不為 0），多送一拍 `STATE_SEND_PAD`；`tkeep` 依移動的 byte 數重算。\n"
+                 "- 只有封包長於 `DROP_WIDTH` 時才有輸出；只有一拍的封包整包丟掉。\n\n"
+                 "| 使用處 | `DROP_WIDTH` | 用途 |\n|---|---|---|\n"
+                 "| `ptp_ingress` | 14 × 8 | 去掉 Ethernet header（14 byte），留下 PTP 訊息本體給 `axis_to_ptp` 解析 |\n"
+                 "| `roce_icrc` | 6 × 8 | 去掉目的 MAC（6 byte），剩下的來源 MAC + EtherType 正好 8 byte，接著被 `axis_mask` 蓋成全 1——ICRC 規定的 8 byte 填充欄位 |",
+    "axis_gearbox": "AXI-Stream 寬度轉換。\n\n"
+                    "| 情況 | 做法 |\n|---|---|\n"
+                    "| 輸入 = 輸出寬度 | 直接接線 |\n"
+                    "| 放寬且為整數倍（例如 64 → 512） | 依序把 `DOUT/DIN` 拍輸入填進一拍輸出（`cnt_r` 指位置），填滿或遇到 `tlast` 就送出；未填的 byte `tkeep` 為 0 |\n"
+                    "| 縮窄且為整數倍（例如 512 → 64） | 一拍輸入拆成多拍輸出，依 `tkeep` 送到最後一個有效 byte 為止 |\n"
+                    "| 非整數倍 | 用 `DIN + DOUT` 寬的暫存區累積 byte，夠一拍輸出就送；`tlast` 時把剩餘的一次清出（flush） |\n\n"
+                    "`tuser`：整數倍時直接帶過；`USER_LAST_BEAT_MASK` 標出只在封包最後一拍有效的 `tuser` 位元。"
+                    "用在 `axis_buffer` 與 `axis_buffer_tx` 的兩端（進 FIFO 前放寬、出 FIFO 後縮回）。",
+    "dc_fifo_stub": "`dc_fifo_generic` 的包裝：把埠名改成 `wren` / `wrdin` / `rden` / `rddout` 等，並把非同步 reset `rst` 固定為 0（只用兩端各自的同步 reset）。"
+                    "模擬時加上溢位 / 讀空的 assertion。被 `axis_buffer`、`axis_buffer_tx`、`streaming_cdc` 用作跨時脈 FIFO；"
+                    "指標與旗標的運作見 [`dc_fifo_generic`](@/lib/dc_fifo_generic.md)。",
+    "edge_to_pulse": "把輸入電位的邊緣轉成脈衝。每個 bit 打一拍後與本拍比較：`EDGE_TYPE` = `RISING` 偵測上升、`FALLING` 偵測下降、其他值兩者都偵測。"
+                     "偵測到的那一拍立即輸出（組合路徑），`PULSE_WIDTH` > 1 時再由計數器延長到共 `PULSE_WIDTH` 拍。"
+                     "用在 `uart_ctrl_fsm`，把 APB 寫入的控制位元變成單拍觸發。",
+    "reg_fifo": "用暫存器串成的小 FIFO（預設深度 2），不用 RAM。資料從 `reg_fifo[0]`（= `din`）往 `reg_fifo[DEPTH]` 推進，"
+                "每一級在「它後面還有空位」時才前進（`reg_en[i] = !(&reg_valid[DEPTH+1:i])`），讀取時最後一級空出來，整串往前移。"
+                "輸出 `dout` 永遠是最後一級，`dval` 表示它有效——不必先發讀取，資料就已在輸出（first-word fall-through）。"
+                "`full` / `empty` 是組合輸出；`over` / `under` 標出滿時寫、空時讀。用在 `dp_pkt_ts`（時間戳）與 `ctrl_bus_evt_fsm`（事件向量）。",
+    "ptp_parser": "解析一個 PTP 訊息（`axis_to_ptp` 收成的 byte 陣列，已去掉 Ethernet header）。固定位置取出共用 header 欄位："
+                  "byte 0 訊息型別（[3:0]）與 majorSdoId（[7:4]）、byte 1 版本、byte 4 domain、byte 6–7 flags、byte 8–13 correctionField 的奈秒部分、"
+                  "byte 20–27 來源 clock ID、byte 28–29 來源 port、byte 30–31 序號，以及之後的時間戳與 requestingPortIdentity。\n\n"
+                  "只有同時符合下列條件的訊息才算數：PTP 版本 2、profile 對（gPTP 時 majorSdoId = 1，否則 0）、domain 等於設定值、**封包沒有 VLAN**（`tuser[16]` = 0）。"
+                  "接著依訊息型別拉對應的 `o_*_msg_vld`：Sync（0）、Follow_Up（8）、Delay_Resp（9）、Pdelay_Req（2）、Pdelay_Resp（3）、Pdelay_Resp_Follow_Up（A）。",
+    "prbs_lfsr_hc": "PRBS31 產生器的一步（純組合邏輯）：多項式 x³¹ + x²⁸ + 1，輸入目前的 31 bit 狀態 `state_in`，一次前進 `DATA_WIDTH`（8 或 16）bit，"
+                    "輸出下一個狀態 `state_out`；`data_in` 會一起 XOR 進去（測試資料產生時為 0）。`data_gen` 每送一拍用它前進，輸出取狀態的反相當測試資料。",
+    "lfsr_hc": "32 bit CRC 的平行計算（純組合邏輯）：輸入目前的 32 bit 狀態 `state_in` 與一拍資料 `data_in`（寬度 `DATA_WIDTH`），"
+               "輸出處理完這一拍之後的狀態 `state_out`，整拍展開成 XOR 樹，一拍算完。"
+               "`dp_pkt` 的 `frame_crc_inst` 以整個資料寬度（`W_DATA`）用它，每個資料 beat 前進一次，累積整個 frame 的 CRC（起始值與跨封包接力見 dp_pkt_top 的 CRC RAM）。",
+}

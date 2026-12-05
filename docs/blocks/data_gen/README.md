@@ -60,6 +60,21 @@
 | 0x14 | `sen_rx_data_gen_pps_sync` | ⚠️ 程式碼中被註解掉（`pps_sync_mode = 0`） |
 | 0x24 | `sen_rx_prbs_seed` | PRBS 初值 |
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `W_DATA` | `512` |  |
+| `W_KEEP` | `W_DATA/8` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`u_sen_rx_data_gen`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1382) | `W_DATA = SIF_RX_WIDTH[i]` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

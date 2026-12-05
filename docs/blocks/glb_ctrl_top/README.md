@@ -45,6 +45,23 @@ reset 時 `gpio_o` = `GPIO_RESET_VALUE`（`HOLOLINK_def.svh`），`gpio_t` = 0�
 
 `glb_ctrl_top` 的其他暫存器見 [boot_and_reset.md](../glb_ctrl_top/README.md#glb_ctrl_top)。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `N_GPIO` | `16` |  |
+| `GPIO_RST_VAL` | `'0` |  |
+| `SYNC_CLK` | `0` |  |
+| `UUID_VAL` | `'0` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`u_glb_ctrl`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L780) | `N_GPIO = `GPIO_INST`、`GPIO_RST_VAL = GPIO_RESET_VALUE`、`SYNC_CLK = SYNC_CLK_HIF_APB` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

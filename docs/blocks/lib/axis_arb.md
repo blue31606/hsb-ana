@@ -17,6 +17,32 @@
 | [封包仲裁](axis_arb-arb.md) | 每一路可選一級輸入暫存，`pkt_active` 讓仲裁器只在封包之間換人，選中的那一路經輸出 skid 暫存送出，並帶出來源 index。 |
 | [本層邏輯](axis_arb-logic.md) | `pkt_active` 記住「目前得到授權的輸入正在送一個封包」… |
 
+## 運作
+
+`pkt_active` 記住「目前得到授權的輸入正在送一個封包」：授權輸入（`gnt_idx`）有 `tvalid` 就設 1，看到同一輸入的 `tlast` 就清 0。這個旗標送回仲裁器（rrarb / priority_arb）當 idle 的反相，讓授權在封包中途不會被換掉——仲裁以封包為單位，而不是以 beat 為單位。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `N_INPT` | `2` | Number of AXI stream inputs |
+| `W_DATA` | `64` | Width of AXI stream interfaces in bits, byte align |
+| `W_USER` | `1` |  |
+| `ARB_TYPE` | `#quot; #quot;` | ROUND_ROBIN or PRIORITY |
+| `SKID` | `'1` |  |
+| `REG` | `'1` |  |
+| `STICKY_EN` | `0` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`eth_pkt`](../eth_pkt/README.md) | [`u_data_cmd_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L117) | `N_INPT = N_INPT`、`W_DATA = W_DATA`、`W_USER = W_USER`、`ARB_TYPE = #quot; #quot;`、`SKID = 5'b01011` |
+| [`rx_ls_parser`](../rx_ls_parser/README.md) | [`u_inp_axis_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L151) | `N_INPT = NUM_HOST`、`W_DATA = AXI_LS_DWIDTH`、`W_USER = AXI_UWIDTH+NUM_LS_RX_INST`、`ARB_TYPE = #quot; #quot;`、`SKID = '1` |
+| [`rx_ls_parser`](../rx_ls_parser/README.md) | [`u_out_axis_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L363) | `N_INPT = NUM_LS_TX_INST`、`W_DATA = AXI_LS_DWIDTH`、`W_USER = W_NUM_HOST+AXI_UWIDTH`、`ARB_TYPE = #quot; #quot;`、`SKID = '1` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

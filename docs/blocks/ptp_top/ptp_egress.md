@@ -16,6 +16,29 @@
 |---|---|
 | [本層邏輯](ptp_egress-logic.md) | PTP 送出路徑的輸出接線：把內部 `ptp_tx_axis_*` 直接接到 `o_axis_*`（`tuser` 固定 0）… |
 
+## 運作
+
+PTP 送出路徑的輸出接線：把內部 `ptp_tx_axis_*` 直接接到 `o_axis_*`（`tuser` 固定 0），下游的 `tready` 回接給內部，`o_ptp_egress_busy` 取自封包產生器的 busy。實際組封包的邏輯在 `vec_to_axis` 子模組裡。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `NUM_HOST` | `2` |  |
+| `W_NUM_HOST` | `NUM_HOST#gt;1 ? $clog2(NUM_HOST) : 1` |  |
+| `KEEP_WIDTH` | `AXI_DWIDTH/8` |  |
+| `PTP_EGRESS_WIDTH` | `64*8` |  |
+| `W_USER` | `17` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`ptp_top`](README.md) | [`u_ptp_egress`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv#L495) | `AXI_DWIDTH = AXI_DWIDTH`、`NUM_HOST = NUM_HOST`、`W_USER = W_USER`、`KEEP_WIDTH = KEEP_WIDTH`、`PTP_EGRESS_WIDTH = PTP_EGRESS_WIDTH` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

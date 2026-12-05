@@ -18,6 +18,28 @@
 |---|---|
 | [本層邏輯](odd_even_gen-logic.md) | 只有兩行接線：把輸入的 `sel`（目前是奇數還是偶數行）與 `bypass` 放進延遲管線的第 0 級（`selq[0]`、`bq[0]`）… |
 
+## 運作
+
+只有兩行接線：把輸入的 `sel`（目前是奇數還是偶數行）與 `bypass` 放進延遲管線的第 0 級（`selq[0]`、`bq[0]`），後面的級數在 generate 迴圈裡逐拍往後推，讓這兩個控制訊號與資料的管線延遲對齊。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `D_WIDTH` | `64` |  |
+| `PIPE_DEPTH` | `3` |  |
+| `SORT_DEPTH` | `21` |  |
+| `RESOLUTION` | `1` |  |
+| `SEL_WIDTH` | `543` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`packetizer`](packetizer.md) | [`sort_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L203) | `D_WIDTH = DIN_WIDTH`、`PIPE_DEPTH = SORT_PIPE_DEPTH`、`SORT_DEPTH = SORT_DEPTH`、`SEL_WIDTH = CTRL_WIDTH_SORT`、`RESOLUTION = SORT_RESOLUTION` |
+
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

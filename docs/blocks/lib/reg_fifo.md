@@ -12,6 +12,27 @@
 
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
+## 運作
+
+用暫存器串成的小 FIFO（預設深度 2），不用 RAM。資料從 `reg_fifo[0]`（= `din`）往 `reg_fifo[DEPTH]` 推進，每一級在「它後面還有空位」時才前進（`reg_en[i] = !(&reg_valid[DEPTH+1:i])`），讀取時最後一級空出來，整串往前移。輸出 `dout` 永遠是最後一級，`dval` 表示它有效——不必先發讀取，資料就已在輸出（first-word fall-through）。`full` / `empty` 是組合輸出；`over` / `under` 標出滿時寫、空時讀。用在 `dp_pkt_ts`（時間戳）與 `ctrl_bus_evt_fsm`（事件向量）。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DATA_WIDTH` | `8` |  |
+| `DEPTH` | `2` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`ctrl_bus_evt_fsm`](../rx_ls_parser/ctrl_bus_evt_fsm.md) | [`u_reg_fifo`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv#L109) | `DATA_WIDTH = W_EVENT`、`DEPTH = 8` |
+| [`dp_pkt_ts`](../dp_pkt_top/dp_pkt_ts.md) | [`u_reg_fifo`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_ts.sv#L53) | `DATA_WIDTH = W_FIFO`、`DEPTH = FIFO_DEPTH` |
+| [`roce_icrc`](roce_icrc.md) | [`crc_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L251) | `DATA_WIDTH = 32`、`DEPTH = 2` |
+
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

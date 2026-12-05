@@ -1,27 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1102" height="154" viewBox="0 0 1102 154" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="176" viewBox="0 0 880 176" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 </defs>
-<rect width="1102" height="154" fill="#ffffff"/>
+<rect width="880" height="176" fill="#ffffff"/>
 <rect x="20.0" y="54.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="72.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">其他</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/ptp_top/ptp_dly-logic.md" target="_top">
-<polygon points="467.5,50.0 571.5,50.0 579.5,70.0 571.5,90.0 467.5,90.0 459.5,70.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="519.5" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<polygon points="369.4,50.0 473.4,50.0 481.4,70.0 473.4,90.0 369.4,90.0 361.4,70.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="421.4" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/reg_cdc.md" target="_top">
-<rect x="882.2" y="46.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="982.2" y="64.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ptp_egress_data_cdc</text>
-<text x="982.2" y="79.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">reg_cdc</text>
+<rect x="660.1" y="46.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="760.1" y="64.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ptp_egress_data_cdc</text>
+<text x="760.1" y="79.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">reg_cdc</text>
 </a>
-<path d="M579.5,70.0 L882.2,70.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M100.0,70.0 L459.5,70.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="587.5" y="52.3" width="206.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="590.5" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">req_src_por_* ＋controlField 等 10 條</text>
-<rect x="108.0" y="52.3" width="263.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="111.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_req_src_por_*、i_src_por_* ＋i_cf_ns 等 17 條</text>
-<line x1="14" y1="114.0" x2="1088.2" y2="114.0" stroke="#dddddd"/>
+<path d="M481.4,70.0 L660.1,70.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,70.0 L361.4,70.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="489.4" y="52.3" width="82.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="492.4" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">req_src_por_*</text>
+<rect x="108.0" y="52.3" width="165.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="111.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_req_src_por_*、i_src_por_*</text>
+<line x1="14" y1="114.0" x2="866.1" y2="114.0" stroke="#dddddd"/>
 <text x="14.0" y="134.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="125" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>
 <text x="98.0" y="137.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">時間・同步・reset</text>
@@ -31,6 +31,6 @@
 <text x="422.8" y="137.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
 <rect x="573.796" y="125" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
 <text x="613.8" y="137.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
-<path d="M686.3960000000001,133 L718.3960000000001,133" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="726.4" y="137.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
+<path d="M58,155 L90,155" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="98.0" y="159.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱）</text>
 </svg>

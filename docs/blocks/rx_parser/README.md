@@ -262,6 +262,28 @@ Reset 值來自 [`RST_VAL`（L164）](https://github.com/nvidia-holoscan/holosca
 
 `HDR_BYTES = 58`（14 + 4 + 20 + 8 + 12）可容納 Ethernet + VLAN + IPv4 + UDP + BTH（不含 RETH），以及 1722B CoE header（46 byte，含 VLAN 50 byte）。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `AXI_LS_DWIDTH` | `8` |  |
+| `USER_WIDTH` | `17` |  |
+| `NUM_LS_INST` | `6` |  |
+| `MTU` | `1500` | Maximum packet size in bytes |
+| `N_QP` | `1` |  |
+| `ENABLE_ROCE_ACK` | `0` |  |
+| `VLAN_DISABLE` | `0` |  |
+| `SYNC_CLK` | `0` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`rx_parser`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L397) | `AXI_DWIDTH = `HOST_WIDTH`、`AXI_LS_DWIDTH = 8`、`MTU = `HOST_MTU`、`USER_WIDTH = VLAN_TUSER`、`VLAN_DISABLE = VLAN_DISABLE`、`NUM_LS_INST = NUM_LS_RX_INST` |
+
 ## 注意事項
 
 1. **計數清除位元借用了別區的常數。** `inst_dec_stat_rst = ctrl_reg[eth_pkt_ctrl][8]`（[L193](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L193)）。`eth_pkt_ctrl` 是 `eth_pkt` 區的 index（= 1），所以實際是 `inst_dec_ctrl` bit 8。功能正確，但寫法容易誤讀。（[NT-3](../system/issues.md)）

@@ -38,6 +38,43 @@
 
 `sensor_tx/axis_buffer_tx.sv` 是它的修改版：拿掉 `WAIT2SEND`、輸入端 `tready` 綁 1、讀出端等下游 `tready` 才預讀，讓輸出 `tvalid` 連續。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `IN_DWIDTH` | `64` |  |
+| `OUT_DWIDTH` | `8` |  |
+| `BUF_DEPTH` | `256` |  |
+| `WAIT2SEND` | `0` |  |
+| `LATENCY_CNT` | `0` |  |
+| `DUAL_CLOCK` | `0` |  |
+| `W_USER` | `1` |  |
+| `ALMOST_FULL_DEPTH` | `BUF_DEPTH * 7 / 8` |  |
+| `ALMOST_EMPTY_DEPTH` | `BUF_DEPTH / 8` |  |
+| `OUTPUT_SKID` | `1` |  |
+| `NO_BACKPRESSURE` | `0` |  |
+| `OUT_W_USER` | `W_USER` |  |
+| `USER_LAST_BEAT_MASK` | `'0` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`data_gen`](../data_gen/README.md) | [`u_axis_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/data_gen.sv#L293) | `IN_DWIDTH = W_DATA`、`OUT_DWIDTH = W_DATA`、`WAIT2SEND = 0`、`BUF_DEPTH = 16`、`DUAL_CLOCK = 0`、`OUTPUT_SKID = '0` |
+| [`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md) | [`u_axis_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L513) | `IN_DWIDTH = 8`、`OUT_DWIDTH = AXI_DWIDTH`、`WAIT2SEND = 1`、`BUF_DEPTH = MTU`、`ALMOST_FULL_DEPTH = MTU-40`、`DUAL_CLOCK = 0` |
+| [`virtual_port`](../packetizer_top/virtual_port.md) | [`axis_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L220) | `IN_DWIDTH = VP_SIZE`、`OUT_DWIDTH = DOUT_WIDTH`、`BUF_DEPTH = WR_VP_DEPTH`、`WAIT2SEND = 0`、`DUAL_CLOCK = 1`、`ALMOST_FULL_DEPTH = AF_FLAG`、`ALMOST_EMPTY_DEPTH = AE_FLAG`、`OUTPUT_SKID = 1`、`NO_BACKPRESSURE = 1` |
+| [`ptp_ingress`](../ptp_top/ptp_ingress.md) | [`u_axis_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv#L119) | `IN_DWIDTH = AXI_DWIDTH`、`OUT_DWIDTH = AXI_DWIDTH`、`DUAL_CLOCK = 1`、`BUF_DEPTH = BUF_DEPTH`、`W_USER = W_USER` |
+| [`roce_ack`](../rx_parser/roce_ack.md) | [`u_axis_out_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L620) | `IN_DWIDTH = W_DATA`、`OUT_DWIDTH = W_DATA`、`WAIT2SEND = 0`、`BUF_DEPTH = FIFO_DEPTH`、`OUTPUT_SKID = 0`、`W_USER = W_USER`、`NO_BACKPRESSURE = 0` |
+| [`bridge_pkt_proc`](../bridge_pkt_proc/README.md) | [`u_axis_hif_rx_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L189) | `IN_DWIDTH = AXI_DWIDTH`、`OUT_DWIDTH = AXI_DWIDTH`、`WAIT2SEND = 1`、`W_USER = 2` |
+| [`bridge_pkt_proc`](../bridge_pkt_proc/README.md) | [`u_axis_hif_tx_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L582) | `IN_DWIDTH = AXI_DWIDTH`、`OUT_DWIDTH = AXI_DWIDTH`、`WAIT2SEND = 1`、`BUF_DEPTH = HOST_BUF_DEPTH`、`ALMOST_FULL_DEPTH = HOST_BUF_DEPTH / 2`、`NO_BACKPRESSURE = 1` |
+| [`bridge_pkt_proc`](../bridge_pkt_proc/README.md) | [`u_axis_sif_tx_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L678) | `IN_DWIDTH = AXI_DWIDTH`、`OUT_DWIDTH = W_SIF_TX[i]`、`WAIT2SEND = 1`、`BUF_DEPTH = HOST_BUF_DEPTH`、`ALMOST_FULL_DEPTH = HOST_BUF_DEPTH / 2`、`NO_BACKPRESSURE = 1`、`DUAL_CLOCK = 1` |
+| [`rx_ls_parser`](../rx_ls_parser/README.md) | [`u_axis_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L602) | `IN_DWIDTH = AXI_LS_DWIDTH`、`OUT_DWIDTH = AXI_DWIDTH`、`WAIT2SEND = 1`、`BUF_DEPTH = FIFO_DEPTH`、`W_USER = W_NUM_HOST+AXI_UWIDTH` |
+| [`rx_parser`](../rx_parser/README.md) | [`u_axis_inp_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L679) | `IN_DWIDTH = AXI_DWIDTH`、`OUT_DWIDTH = AXI_DWIDTH`、`WAIT2SEND = 1`、`BUF_DEPTH = INP_FIFO_DEPTH`、`OUTPUT_SKID = '0`、`NO_BACKPRESSURE = 1` |
+| [`rx_parser`](../rx_parser/README.md) | [`u_axis_out_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L794) | `IN_DWIDTH = AXI_DWIDTH`、`OUT_DWIDTH = AXI_LS_DWIDTH`、`WAIT2SEND = 0`、`BUF_DEPTH = LS_FIFO_DEPTH`、`W_USER = 17 + NUM_LS_INST`、`OUTPUT_SKID = '1`、`ALMOST_FULL_DEPTH = RLS_AFULL_DEPTH`、`NO_BACKPRESSURE = 1` |
+| [`HOLOLINK_top`](../README.md) | [`u_axis_sif_rx_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1191) | `IN_DWIDTH = SIF_RX_WIDTH[m2]`、`OUT_DWIDTH = `HOST_WIDTH`、`WAIT2SEND = 1`、`BUF_DEPTH = HOST_BUF_DEPTH`、`W_USER = 2`、`DUAL_CLOCK = 1` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

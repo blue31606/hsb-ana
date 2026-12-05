@@ -23,9 +23,8 @@
 <rect x="248.4" y="199.0" width="120.0" height="88.0" rx="4" fill="#dcf2ee" stroke="#2f7d73"/>
 <rect x="244.4" y="203.0" width="120.0" height="88.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
 <path d="M350.4,204.0 H360.4 q3,0 3,3 V214.0 Z" fill="#2f7d73"/>
-<text x="304.4" y="233.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_in_axis_reg</text>
-<text x="304.4" y="248.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_reg</text>
-<text x="304.4" y="263.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">× N_INPT</text>
+<text x="304.4" y="241.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_in_axis_reg</text>
+<text x="304.4" y="256.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_reg</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/rrarb.md" target="_top">
 <rect x="531.0" y="124.0" width="120.0" height="60.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
@@ -100,7 +99,7 @@
 <rect x="697.8471999999999" y="468" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
 <text x="737.8" y="480.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
 <path d="M58,498 L90,498" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="98.0" y="502.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
-<path d="M413.02400000000006,498 L445.02400000000006,498" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<text x="453.0" y="502.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
+<text x="98.0" y="502.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱）</text>
+<path d="M238.30400000000003,498 L270.30400000000003,498" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="278.3" y="502.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
 </svg>

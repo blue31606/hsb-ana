@@ -18,6 +18,27 @@
 |---|---|
 | [本層邏輯](vec_to_axis_dyn_len-logic.md) | 長度可變版本的 vec_to_axis… |
 
+## 運作
+
+長度可變版本的 vec_to_axis：`trigger` 上升沿時鎖存 `data`、`tuser` 與 `byte_len`，算出要送幾拍（`r_d_cycles`，不足一拍算一拍）與最後一拍的 `tkeep`（`~('1 << byte_len 的餘數)`）。之後每拍送 `r_data` 的第 `cnt` 段，最後一拍拉 `tlast`；長度剛好是整拍倍數時最後一拍 `tkeep` 全 1。`tuser` 整包都帶著觸發時的值，`is_busy` 表示正在送。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `AXI_TKEEP` | `AXI_DWIDTH/8` |  |
+| `DATA_WIDTH` | `288` |  |
+| `W_USER` | `1` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`ptp_egress`](../ptp_top/ptp_egress.md) | [`req_to_axis`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_egress.sv#L60) | `AXI_DWIDTH = AXI_DWIDTH`、`W_USER = W_USER`、`DATA_WIDTH = PTP_EGRESS_WIDTH` |
+
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

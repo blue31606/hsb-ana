@@ -38,6 +38,23 @@
 
 RTL 沒有補償這段延遲；`dp_pkt_top` 的 metadata 與 CoE 時間戳都取自這個值。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DATA_WIDTH` | `64` |  |
+| `SRC_FREQ` | `100000000` |  |
+| `DST_FREQ` | `100000000` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`u_ptp_hif_cdc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1012) | `DATA_WIDTH = 80`、`SRC_FREQ = `PTP_CLK_FREQ`、`DST_FREQ = `HIF_CLK_FREQ` |
+| [`HOLOLINK_top`](../README.md) | [`u_ptp_apb_cdc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1026) | `DATA_WIDTH = 80`、`SRC_FREQ = `PTP_CLK_FREQ`、`DST_FREQ = `APB_CLK_FREQ` |
+
 ## 注意事項
 
 ### PT-7

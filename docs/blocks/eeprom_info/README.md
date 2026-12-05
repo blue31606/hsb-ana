@@ -59,6 +59,22 @@
 
 沒有定義 `ENUM_EEPROM` 時不實例化，改由板級從 `i_mac_addr`、`i_board_sn`、`i_enum_vld` 提供。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `CLK_FREQ` | `100000000` |  |
+| `I2C_CLK_FREQ` | `400000` |  |
+| `REG_ADDR_BITS` | `8` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`u_eeprom_info`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L825) | `CLK_FREQ = `APB_CLK_FREQ`、`REG_ADDR_BITS = `EEPROM_REG_ADDR_BITS` |
+
 ## 注意事項
 
 ### PE-7

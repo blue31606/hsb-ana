@@ -62,6 +62,35 @@ flowchart TB
 
 [`apb_intc_top.sv#L77–L102`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L77-L102)：任何 transaction 的 `penable` 持續 256 個 APB 時脈沒有完成，`apb_timeout` 拉高；各級 `apb_switch` 收到後回 `pready = 1`、`pserr = 1`、`prdata = 0xBADADD12`。ECB 因此回 `INVALID_ADDR`。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `N_MPORT` | `1` |  |
+| `N_SPORT` | `2` |  |
+| `W_OFSET` | `8` | offset address width |
+| `W_SW` | `4` |  |
+| `MERGE_COMPLETER_SIG` | `1` | Merge Completer (pserr, prdata, pready) signals to reduce LUT |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`apb_intc_top`](apb_intc_top.md) | [`u_apb_switch`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L120) | `N_MPORT = N_MPORT`、`N_SPORT = N_EXT_APB+1`、`W_OFSET = ADDR_SW_USER`、`W_SW = W_ADDR-ADDR_SW_USER`、`MERGE_COMPLETER_SIG = 0` |
+| [`apb_intc_top`](apb_intc_top.md) | [`u_apb_switch_int`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L164) | `N_MPORT = 1`、`N_SPORT = 7`、`W_OFSET = ADDR_SW_HOLOLINK`、`W_SW = ADDR_SW_USER-ADDR_SW_HOLOLINK` |
+| [`apb_intc_top`](apb_intc_top.md) | [`u_apb_switch_peri`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L188) | `N_MPORT = 1`、`N_SPORT = 3`、`W_OFSET = ADDR_SW_PERI`、`W_SW = ADDR_SW_HOLOLINK-ADDR_SW_PERI` |
+| [`apb_intc_top`](apb_intc_top.md) | [`u_apb_switch_roce`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L229) | `N_MPORT = 1`、`N_SPORT = 4`、`W_OFSET = ADDR_SW_ROCE`、`W_SW = ADDR_SW_HOLOLINK-ADDR_SW_ROCE` |
+| [`apb_intc_top`](apb_intc_top.md) | [`u_apb_switch_glb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L257) | `N_MPORT = 1`、`N_SPORT = 4`、`W_OFSET = w_ofst`、`W_SW = ADDR_SW_ROCE-w_ofst` |
+| [`apb_intc_top`](apb_intc_top.md) | [`u_apb_switch_sensor_txrx`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L285) | `N_MPORT = 1`、`N_SPORT = SENSOR_TXRX`、`W_OFSET = ADDR_SW_IF`、`W_SW = ADDR_SW_HOLOLINK-ADDR_SW_IF` |
+| [`apb_intc_top`](apb_intc_top.md) | [`u_apb_switch_sensor_rx_ch`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L310) | `N_MPORT = 1`、`N_SPORT = N_SENSOR_RX`、`W_OFSET = ADDR_SW_CH`、`W_SW = ADDR_SW_IF-ADDR_SW_CH` |
+| [`apb_intc_top`](apb_intc_top.md) | [`u_apb_switch_sensor_rx`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L333) | `N_MPORT = 1`、`N_SPORT = N_SENSOR_RX_MOD`、`W_OFSET = w_ofst`、`W_SW = ADDR_SW_CH-w_ofst` |
+| [`apb_intc_top`](apb_intc_top.md) | [`u_apb_switch_sensor_tx_ch`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L356) | `N_MPORT = 1`、`N_SPORT = N_SENSOR_TX`、`W_OFSET = ADDR_SW_CH`、`W_SW = ADDR_SW_IF-ADDR_SW_CH` |
+| [`apb_intc_top`](apb_intc_top.md) | [`u_apb_switch_sensor_tx`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L373) | `N_MPORT = 1`、`N_SPORT = N_SENSOR_TX_MOD`、`W_OFSET = w_ofst`、`W_SW = ADDR_SW_CH-w_ofst` |
+| [`apb_intc_top`](apb_intc_top.md) | [`u_apb_switch_host_ch`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L407) | `N_MPORT = 1`、`N_SPORT = N_HOST`、`W_OFSET = ADDR_SW_CH`、`W_SW = ADDR_SW_HOLOLINK-ADDR_SW_CH` |
+| [`apb_intc_top`](apb_intc_top.md) | [`u_apb_switch_host`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L434) | `N_MPORT = 1`、`N_SPORT = N_HOST_MOD`、`W_OFSET = w_ofst`、`W_SW = ADDR_SW_CH-w_ofst` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

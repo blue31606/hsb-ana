@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2073" height="348" viewBox="0 0 2073 348" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1943" height="326" viewBox="0 0 1943 326" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_apb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b6cb0"/></marker>
 <marker id="arr_apb_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b6cb0"/></marker>
@@ -7,11 +7,11 @@
 <marker id="arr_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
-<rect width="2073" height="348" fill="#ffffff"/>
-<rect x="1262.1" y="24.0" width="216.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="1270.1" y="37.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">VLAN_DISABLE = 0（插入 VLAN）</text>
-<rect x="1618.3" y="105.0" width="216.0" height="91.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="1626.3" y="118.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">VLAN_DISABLE = 0（插入 VLAN）</text>
+<rect width="1943" height="326" fill="#ffffff"/>
+<rect x="1132.0" y="24.0" width="216.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="1140.0" y="37.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">VLAN_DISABLE = 0（插入 VLAN）</text>
+<rect x="1488.2" y="105.0" width="216.0" height="91.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="1496.2" y="118.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">VLAN_DISABLE = 0（插入 VLAN）</text>
 <rect x="20.0" y="154.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="172.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
 <rect x="20.0" y="66.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
@@ -40,46 +40,46 @@
 <text x="921.4" y="91.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_reg</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_insert.md" target="_top">
-<rect x="1270.1" y="48.0" width="200.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
-<text x="1370.1" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_vlan_add</text>
-<text x="1370.1" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_insert</text>
+<rect x="1140.0" y="48.0" width="200.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<text x="1240.0" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_vlan_add</text>
+<text x="1240.0" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_insert</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_reg.md" target="_top">
-<rect x="1626.3" y="129.0" width="200.0" height="60.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
-<path d="M1812.3,130.0 H1822.3 q3,0 3,3 V140.0 Z" fill="#2f7d73"/>
-<text x="1726.3" y="153.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ins_axis_reg</text>
-<text x="1726.3" y="168.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_reg</text>
+<rect x="1496.2" y="129.0" width="200.0" height="60.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<path d="M1682.2,130.0 H1692.2 q3,0 3,3 V140.0 Z" fill="#2f7d73"/>
+<text x="1596.2" y="153.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ins_axis_reg</text>
+<text x="1596.2" y="168.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_reg</text>
 </a>
-<rect x="1973.1" y="173.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="2013.1" y="191.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
+<rect x="1843.0" y="173.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1883.0" y="191.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
 <path d="M641.2,82.0 L861.4,82.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M981.4,72.0 L1270.1,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M981.4,82.0 L1254.1,82.0 L1254.1,164.0 L1626.3,164.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M981.4,92.0 L1244.1,92.0 L1244.1,199.0 L1957.1,199.0 L1957.1,194.0 L1973.1,194.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1470.1,72.0 L1610.3,72.0 L1610.3,154.0 L1626.3,154.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1826.3,159.0 L1957.1,159.0 L1957.1,184.0 L1973.1,184.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M981.4,72.0 L1140.0,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M981.4,82.0 L1124.0,82.0 L1124.0,164.0 L1496.2,164.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M981.4,92.0 L1114.0,92.0 L1114.0,199.0 L1827.0,199.0 L1827.0,194.0 L1843.0,194.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1340.0,72.0 L1480.2,72.0 L1480.2,154.0 L1496.2,154.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1696.2,159.0 L1827.0,159.0 L1827.0,184.0 L1843.0,184.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,170.0 L465.2,170.0 L465.2,191.0 L481.2,191.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
 <path d="M100.0,82.0 L481.2,82.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M220.0,250.0 L455.2,250.0 L455.2,201.0 L481.2,201.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <rect x="649.2" y="64.3" width="124.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="652.2" y="76.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">arb_axis_*、arb_idx_*</text>
-<rect x="989.4" y="54.3" width="192.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="992.4" y="66.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_* ＋ins_vlan、vlan_tag_be</text>
-<rect x="1262.1" y="146.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1265.1" y="158.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">arb_pipe_*</text>
+<rect x="989.4" y="54.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="992.4" y="66.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_*</text>
+<rect x="1132.0" y="146.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1135.0" y="158.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">arb_pipe_*</text>
 <rect x="989.4" y="94.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="992.4" y="105.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="1478.1" y="54.3" width="60.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1481.1" y="66.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">ins_axis_*</text>
-<rect x="1834.3" y="141.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1837.3" y="153.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="1348.0" y="54.3" width="60.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1351.0" y="66.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">ins_axis_*</text>
+<rect x="1704.2" y="141.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1707.2" y="153.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
 <rect x="108.0" y="152.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="111.0" y="164.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
 <rect x="108.0" y="64.3" width="165.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="111.0" y="76.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_*、i_axis_tvalid_mux_*</text>
 <rect x="228.0" y="232.3" width="53.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="231.0" y="244.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">stat_reg</text>
-<line x1="14" y1="286.0" x2="2059.1" y2="286.0" stroke="#dddddd"/>
+<line x1="14" y1="286.0" x2="1929.0" y2="286.0" stroke="#dddddd"/>
 <text x="14.0" y="306.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="297" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>
 <text x="98.0" y="309.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制・暫存器（APB）</text>
@@ -98,9 +98,9 @@
 <rect x="1283.6552" y="297" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
 <text x="1323.7" y="309.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
 <path d="M1396.2551999999998,305 L1428.2551999999998,305" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="1436.3" y="309.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
-<path d="M1751.2792,305 L1783.2792,305" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<text x="1791.3" y="309.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
-<path d="M58,327 L90,327" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<text x="98.0" y="331.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
+<text x="1436.3" y="309.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱）</text>
+<path d="M1576.5592,305 L1608.5592,305" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<text x="1616.6" y="309.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
+<path d="M1656.1807999999999,305 L1688.1807999999999,305" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="1696.2" y="309.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
 </svg>

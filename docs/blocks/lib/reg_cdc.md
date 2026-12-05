@@ -40,6 +40,25 @@
 - `tools/model/reg_cdc_model.py` 照 `reg_cdc` 逐暫存器模擬兩個時脈、掃過 B 端相位：模組時脈 ≥ 8 倍 APB 時需 ≥ 6 拍、相同頻率需 ≥ 10 拍、APB 為模組時脈 2 倍時需 ≥ 16 拍；**模組時脈低於 APB 時脈約 0.48 倍時，16 拍的間隔不夠，會遺失**。
 - 板級：10G 板級的 APB 只有 19.53 MHz，所有模組時脈都比它快；PYNQ（APB 50 MHz）與 S10（APB 100 MHz）上，HIF 與 PTP 時脈都高於 0.48 倍 APB。只有 SIF 時脈低於 24 MHz（PYNQ）或 48 MHz（S10）的 SIF 區塊（例如 packetizer、`tx_stream_buffer` 的暫存器）才會觸發；SIF 時脈由板級決定，本 repo 未逐一確認。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `NBITS` | `32` |  |
+| `REG_RST_VALUE` | `'0` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`bootp`](../rx_ls_parser/bootp.md) | [`u_ctrl_cdc_apb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L150) | `NBITS = 80`、`REG_RST_VALUE = '0` |
+| [`s_apb_reg`](s_apb_reg.md) | [`u_ctrl_cdc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L175) | `REG_RST_VALUE = RST_VAL[i*32+:32]` |
+| [`s_apb_reg`](s_apb_reg.md) | [`u_ctrl_cdc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L203) | （全部預設） |
+| [`axis_buffer`](axis_buffer.md) | [`u_latency_cdc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L418) | `NBITS = 8`、`REG_RST_VALUE = '0` |
+| [`ptp_dly`](../ptp_top/ptp_dly.md) | [`u_ptp_egress_data_cdc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_dly.sv#L167) | `NBITS = 52+80+80+PTP_TX_WIDTH+1+1+48+8` |
+
 ## 注意事項
 
 ### CP-6

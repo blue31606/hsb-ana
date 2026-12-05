@@ -16,6 +16,29 @@
 |---|---|
 | [本層邏輯](ptp_ingress-logic.md) | PTP 收進路徑：`axis_to_ptp` 把收到的 PTP 封包收成一個寬向量 `ptp_ingress_data`… |
 
+## 運作
+
+PTP 收進路徑：`axis_to_ptp` 把收到的 PTP 封包收成一個寬向量 `ptp_ingress_data`，這裡把它按 byte 拆成陣列 `o_ptp_ingress_data` 給後續解析。`ptp_done` 固定為 1，表示使用端隨時可接收，向量不會卡住。每收到一個 PTP 訊息（`ptp_ingress_vld`）時把該封包的 `tuser`（時間戳相關旗標）鎖存，輸出成 `o_inp_axis_tuser`。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `KEEP_WIDTH` | `AXI_DWIDTH/8` |  |
+| `W_USER` | `17` |  |
+| `HIF_CLK_FREQ` | `156250000` |  |
+| `PTP_CLK_FREQ` | `100000000` |  |
+| `PTP_INGRESS_WIDTH` | `64*8` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`ptp_top`](README.md) | [`u_ptp_ingress`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv#L297) | `AXI_DWIDTH = AXI_DWIDTH`、`KEEP_WIDTH = KEEP_WIDTH`、`HIF_CLK_FREQ = HIF_CLK_FREQ`、`PTP_CLK_FREQ = PTP_CLK_FREQ`、`PTP_INGRESS_WIDTH = PTP_INGRESS_WIDTH` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

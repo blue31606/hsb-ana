@@ -40,6 +40,44 @@
 
 因為每個暫存器各自跨時脈，同一模組的多個控制暫存器在模組端**不保證同時更新**。需要原子性的地方，RTL 另外用「寫入觸發」的方式處理（例如 `tx_stream_buffer` 的 `prog_thresh_ena` 上升緣、`packetizer` 的 RAM 寫入）。
 
+## 運作
+
+APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下，寫入且位址合法（`!reg_addrerr`）時把 `reg_wdata` 寫進 `reg_ctrl[reg_addr]`，同時 `reg_wdval` 拉一拍；reset 值來自參數 `RST_VAL` 的每 32 bit。`reg_ready` 在任何讀寫後一拍回應 APB。控制值再送到 `u_ctrl_cdc` 搬到使用端時脈（`i_pclk`）；同時脈設定下則直接用 `reg_ctrl_q` 打一拍輸出成 `o_ctrl`。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `N_CTRL` | `8` |  |
+| `N_STAT` | `4` |  |
+| `W_OFST` | `8` |  |
+| `R_TOTL` | `(2**W_OFST)/4` | Total Reg Range |
+| `R_CTRL` | `R_TOTL/2` |  |
+| `SYNC_CLK` | `0` |  |
+| `SAME_CLK` | `0` |  |
+| `RST_VAL` | `'0` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`ctrl_bus_evt_int`](../rx_ls_parser/ctrl_bus_evt_int.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv#L110) | `N_CTRL = ctrl_evt_nctrl`、`N_STAT = ctrl_evt_nstat`、`W_OFST = w_ofst`、`SYNC_CLK = SYNC_CLK` |
+| [`data_gen`](../data_gen/README.md) | [`u_s_data_gen_apb_reg`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/data_gen.sv#L105) | `N_CTRL = sen_rx_data_gen_nctrl`、`N_STAT = sen_rx_data_gen_nstat`、`W_OFST = w_ofst`、`R_CTRL = 48` |
+| [`dp_pkt_top`](../dp_pkt_top/README.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L131) | `N_CTRL = dp_pkt_nctrl`、`N_STAT = dp_pkt_nstat`、`W_OFST = w_ofst`、`RST_VAL = RST_VAL`、`SYNC_CLK = SYNC_CLK` |
+| [`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L80) | `N_CTRL = ecb_nctrl`、`N_STAT = ecb_nstat`、`W_OFST = w_ofst`、`SYNC_CLK = SYNC_CLK` |
+| [`eth_pkt`](../eth_pkt/README.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L64) | `N_CTRL = eth_pkt_nctrl`、`N_STAT = eth_pkt_nstat`、`W_OFST = w_ofst`、`SYNC_CLK = SYNC_CLK` |
+| [`glb_ctrl_top`](../glb_ctrl_top/README.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/glb_ctrl/glb_ctrl_top.sv#L86) | `N_CTRL = glb_nctrl`、`N_STAT = glb_nstat_with_uuid`、`W_OFST = w_ofst`、`RST_VAL = RST_VAL`、`SYNC_CLK = SYNC_CLK` |
+| [`i2c_ctrl_fsm`](../i2c_ctrl_fsm/README.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv#L65) | `N_CTRL = 6`、`N_STAT = 1`、`W_OFST = w_ofst`、`RST_VAL = RST_VAL`、`SAME_CLK = 1` |
+| [`packetizer_top`](../packetizer_top/README.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L90) | `N_CTRL = pack_nctrl`、`N_STAT = pack_nstat`、`W_OFST = w_ofst` |
+| [`ptp_top`](../ptp_top/README.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv#L202) | `N_CTRL = ptp_nctrl`、`N_STAT = ptp_nstat`、`W_OFST = w_ofst`、`RST_VAL = RST_VAL`、`SYNC_CLK = SYNC_CLK` |
+| [`bridge_pkt_proc`](../bridge_pkt_proc/README.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L117) | `N_CTRL = bridge_nctrl`、`N_STAT = bridge_nstat`、`W_OFST = w_ofst`、`SYNC_CLK = SYNC_CLK` |
+| [`rx_parser`](../rx_parser/README.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L172) | `N_CTRL = inst_dec_nctrl`、`N_STAT = inst_dec_nstat`、`W_OFST = w_ofst`、`RST_VAL = RST_VAL`、`SYNC_CLK = SYNC_CLK` |
+| [`tx_stream_buffer`](../tx_stream_buffer/README.md) | [`u_sensor_tx_data_regs`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L121) | `N_CTRL = N_CTRL_REG`、`N_STAT = N_STAT_REG` |
+| [`spi_ctrl_fsm`](../spi_ctrl_fsm/README.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L53) | `N_CTRL = 5`、`N_STAT = 1`、`W_OFST = w_ofst`、`SAME_CLK = 1` |
+| [`uart_ctrl_fsm`](../uart_ctrl_fsm/README.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart_ctrl_fsm.sv#L70) | `N_CTRL = 5`、`N_STAT = 2`、`W_OFST = 8`、`SAME_CLK = 1` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

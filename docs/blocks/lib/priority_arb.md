@@ -19,6 +19,28 @@
 | [grant 規則](priority_arb-grant.md) | 與 `rrarb` 同樣的 lock 規則，挑新的時取 index 最小的 req。 |
 | [本層邏輯](priority_arb-logic.md) | 固定優先權仲裁加上鎖定：`out` 是 `req` 的 find-first（最低位優先）。 |
 
+## 運作
+
+固定優先權仲裁加上鎖定：`out` 是 `req` 的 find-first（最低位優先）。上一拍的授權 `gnt_d1` 若仍在請求，或 `STICKY_EN` 時匯流排不是 idle，就鎖住沿用 `gnt_d1`；不鎖且非 idle 時輸出 0（等目前封包結束）；idle 時才給新的最高優先請求。換句話說：封包進行中不換人，封包之間才重新比優先權。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `WIDTH` | `1` |  |
+| `STICKY_EN` | `0` |  |
+| `PORT_EN` | `{WIDTH{1'b1}}` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`ctrl_bus_evt_fsm`](../rx_ls_parser/ctrl_bus_evt_fsm.md) | [`u_priority_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv#L167) | `WIDTH = W_EVENT` |
+| [`dp_pkt_ts`](../dp_pkt_top/dp_pkt_ts.md) | [`u_priority_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_ts.sv#L121) | `WIDTH = N_INPT` |
+| [`axis_arb`](axis_arb.md) | [`axis_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L132) | `WIDTH = N_INPT`、`STICKY_EN = STICKY_EN` |
+
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

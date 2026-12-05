@@ -120,6 +120,25 @@ NAK 只送一次：送出 NAK 或 RNR NAK 後設 `has_nacked`，之後同一個 
 | 4 | `inj_err_rnr_en` | 注入的錯誤用 RNR NAK |
 | 5 | `enable_rnr` | `tx_stream_buffer` pause 時回 RNR NAK |
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `W_DATA` | `64` |  |
+| `W_USER` | `1` |  |
+| `HDR_BYTES` | `54` |  |
+| `META_FIFO_DEPTH` | `16` |  |
+| `N_QP` | `32` |  |
+| `FIFO_DEPTH` | `512` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`rx_parser`](README.md) | [`u_roce_ack`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L608) | `W_DATA = AXI_DWIDTH`、`W_USER = USER_WIDTH`、`HDR_BYTES = 54`、`N_QP = N_QP`、`META_FIFO_DEPTH = META_FIFO_DEPTH`、`FIFO_DEPTH = INP_FIFO_DEPTH` |
+
 ## 注意事項
 
 1. **兩處感測器選擇的位元範圍不同。** `roce_ack` 用 `dest_qp[7:1] - 1`，`sensor_tx_pkt_proc` 用 `dest_qp[8:1] == i + 1`。QP < 256 時結果相同；QP bit 8 為 1 時兩者不一致。（[TX-5](../system/issues.md)）

@@ -16,6 +16,29 @@
 |---|---|
 | [本層邏輯](dp_pkt-logic.md) | dp_pkt 的封包長度控制與 CRC 接力。 |
 
+## 運作
+
+dp_pkt 的封包長度控制與 CRC 接力。(1) 每次 `i_pkt_len_en`（header FSM 決定好要送哪個 VP、送多長）時鎖存授權輸入 `gnt_idx` 與 `pkt_len`，`pkt_active` 拉起，開始從該輸入搬資料；`pkt_cnt` 每拍加一，數到 `pkt_len` 就結束這個封包。(2) 來源資料比預定長度早結束（輸入 `tlast` 先到）時，剩下的拍數用 padding 補滿（`pkt_pad`，不再對上游 ready），並記下 `sif_tlast` 給上層、`unsync` 與補了幾拍（`unsync_cnt`），表示這個 frame 與封包邊界沒對齊。(3) CRC 是跨封包接力計算的：開始一個封包時先載入上次存下的該 VP CRC（`i_crc`，`crc_ld` 延遲兩拍等索引就緒），之後每個非 padding 的有效 beat 用 `frame_crc_inst` 前進；`o_crc` / `o_crc_idx` / `o_crc_valid` 把結果寫回該 VP 的狀態，供下一個封包接續。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `W_DATA` | `64` |  |
+| `W_KEEP` | `8` |  |
+| `N_INPT` | `4` |  |
+| `W_INPT` | `$clog2(N_INPT) + 1` |  |
+| `MTU` | `1500` |  |
+| `W_CNT` | `$clog2(MTU)+1` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`dp_pkt_top`](README.md) | [`dp_data_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L159) | `W_DATA = W_DATA`、`W_KEEP = W_KEEP`、`N_INPT = N_INPT`、`MTU = MTU` |
+
 ## 注意事項
 
 ### DP-9

@@ -32,6 +32,26 @@
 
 `dc_fifo_stub` 是包裝層，註解說明可替換為廠商原生 FIFO；替換後實體深度與旗標時序可能不同。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DATA_WIDTH` | `16` |  |
+| `FIFO_DEPTH` | `512` |  |
+| `ALMOST_FULL` | `FIFO_DEPTH-4` |  |
+| `ALMOST_EMPTY` | `4` |  |
+| `SYNC_DEPTH` | `2` |  |
+| `RST_SYNC` | `#quot; #quot;` | #quot;TRUE#quot;#124;#quot;FALSE#quot; |
+| `MEM_STYLE` | `#quot; #quot;` | #quot;LUT#quot;#124;#quot;BLOCK#quot; |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`dc_fifo_stub`](dc_fifo_stub.md) | [`u_dc_fifo`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_stub.sv#L58) | `DATA_WIDTH = DATA_WIDTH`、`FIFO_DEPTH = FIFO_DEPTH`、`ALMOST_FULL = ALMOST_FULL`、`ALMOST_EMPTY = ALMOST_EMPTY`、`MEM_STYLE = MEM_STYLE` |
+
 ## 注意事項
 
 ### NT-12

@@ -95,6 +95,29 @@ IPv4 checksum 用 4 級管線算 `src IP + dst IP + 0xC52D + pld_len`（[rx_ls_p
 |---|---|---|
 | ECB | `0x0000_0300` | `ecb_addr_lsb`（0x04）、`ecb_addr_msb`（0x08）、`ecb_rkey`（0x0C）、`ecb_pkey`（0x10）、`ecb_dest_qp`（0x14）：RoCE-ECB 回應用 |
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `AXI_UWIDTH` | `17` |  |
+| `AXI_LS_DWIDTH` | `8` |  |
+| `ENUM_DWIDTH` | `296` |  |
+| `NUM_LS_RX_INST` | `4` |  |
+| `NUM_LS_TX_INST` | `4` |  |
+| `NUM_HOST` | `1` |  |
+| `UUID` | `128'h0000_0000_0000_0000_0060_0DCA_FEC0_FFEE` |  |
+| `MTU` | `1500` | Maximum packet size in bytes |
+| `SYNC_CLK` | `0` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`u_rx_ls_parser`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L477) | `AXI_DWIDTH = `HOST_WIDTH`、`AXI_UWIDTH = VLAN_TUSER`、`AXI_LS_DWIDTH = 8`、`ENUM_DWIDTH = ENUM_DWIDTH`、`MTU = `HOST_MTU`、`NUM_LS_RX_INST = NUM_LS_RX_INST`、`NUM_LS_TX_INST = NUM_LS_TX_INST`、`NUM_HOST = `HOST_IF_INST`、`UUID = `UUID`、`SYNC_CLK = SYNC_CLK_HIF_APB` |
+
 ## 注意事項
 
 1. `regmap_pkg.sv` 的 `ecb_addr_lsb` / `ecb_addr_msb` 註解位址寫反（[all-registers.md](../system/registers.md#註解與程式不一致的項目)）。（[NT-2](../system/issues.md)）

@@ -1,54 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="500" height="400" viewBox="0 0 500 400" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="446" height="368" viewBox="0 0 446 368" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
-<rect width="500" height="400" fill="#ffffff"/>
-<rect x="343.9" y="10.0" width="144.0" height="111.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="351.9" y="23.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">else</text>
+<rect width="446" height="368" fill="#ffffff"/>
+<rect x="289.7" y="10.0" width="144.0" height="95.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="297.7" y="23.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">else</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_reg-logic.md" target="_top">
-<polygon points="28.0,62.0 132.0,62.0 140.0,78.0 132.0,94.0 28.0,94.0 20.0,78.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="80.0" y="80.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<polygon points="28.0,54.0 132.0,54.0 140.0,70.0 132.0,86.0 28.0,86.0 20.0,70.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="80.0" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/reg_cdc.md" target="_top">
-<rect x="359.9" y="34.0" width="120.0" height="72.0" rx="4" fill="#fbe7d3" stroke="#b5651d"/>
-<rect x="355.9" y="38.0" width="120.0" height="72.0" rx="4" fill="#fbe7d3" stroke="#b5651d"/>
-<rect x="351.9" y="42.0" width="120.0" height="72.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="411.9" y="64.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ctrl_cdc</text>
-<text x="411.9" y="79.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">reg_cdc</text>
-<text x="411.9" y="94.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">× N_CTRL</text>
+<rect x="305.7" y="34.0" width="120.0" height="56.0" rx="4" fill="#fbe7d3" stroke="#b5651d"/>
+<rect x="301.7" y="38.0" width="120.0" height="56.0" rx="4" fill="#fbe7d3" stroke="#b5651d"/>
+<rect x="297.7" y="42.0" width="120.0" height="56.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="357.7" y="64.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ctrl_cdc</text>
+<text x="357.7" y="79.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">reg_cdc</text>
 </a>
-<path d="M140.0,78.0 L351.9,78.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="148.0" y="60.3" width="115.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="151.0" y="72.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">reg_ctrl、reg_wdval</text>
-<text x="14.0" y="148.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">沒有 axis / APB 連線的 instance 與本層邏輯（訊號見下方「連線明細」）</text>
-<line x1="14" y1="155.0" x2="485.9" y2="155.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="12.0" y="148.0" width="144.0" height="103.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="20.0" y="161.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">else</text>
+<path d="M140.0,70.0 L297.7,70.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="148.0" y="52.3" width="61.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="151.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">reg_ctrl…</text>
+<text x="14.0" y="132.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">沒有 axis / APB 連線的 instance 與本層邏輯（訊號見下方「連線明細」）</text>
+<line x1="14" y1="139.0" x2="431.7" y2="139.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="12.0" y="132.0" width="144.0" height="87.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="20.0" y="145.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">else</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/reg_cdc.md" target="_top">
-<rect x="28.0" y="172.0" width="120.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d"/>
-<rect x="24.0" y="176.0" width="120.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d"/>
-<rect x="20.0" y="180.0" width="120.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="80.0" y="198.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ctrl_cdc</text>
-<text x="80.0" y="213.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">reg_cdc</text>
-<text x="80.0" y="228.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">× N_STAT</text>
+<rect x="28.0" y="156.0" width="120.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d"/>
+<rect x="24.0" y="160.0" width="120.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d"/>
+<rect x="20.0" y="164.0" width="120.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="80.0" y="182.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ctrl_cdc</text>
+<text x="80.0" y="197.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">reg_cdc</text>
 </a>
-<line x1="14" y1="272.0" x2="485.9" y2="272.0" stroke="#dddddd"/>
-<text x="14.0" y="292.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="283" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>
-<text x="98.0" y="295.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">時間・同步・reset</text>
-<rect x="211.004" y="283" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="214.004" y="286" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
-<text x="251.0" y="295.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance</text>
-<rect x="64" y="302" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>
-<rect x="61" y="305" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>
-<rect x="58" y="308" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>
-<text x="98.0" y="317.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">疊框：多份（generate for）</text>
-<rect x="58" y="325" width="34" height="20" rx="4" fill="none" stroke="#888888" stroke-dasharray="5,3"/>
-<text x="98.0" y="339.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">虛線框：ifdef / generate if 的條件</text>
-<polygon points="63,349 87,349 92,357 87,365 63,365 58,357" fill="#fff3d6" stroke="#b07a00"/>
-<text x="98.0" y="361.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
-<rect x="249.00560000000002" y="349" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="289.0" y="361.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
-<path d="M58,379 L90,379" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<text x="98.0" y="383.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
+<line x1="14" y1="240.0" x2="431.7" y2="240.0" stroke="#dddddd"/>
+<text x="14.0" y="260.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="251" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>
+<text x="98.0" y="263.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">時間・同步・reset</text>
+<rect x="211.004" y="251" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="214.004" y="254" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="251.0" y="263.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance</text>
+<rect x="64" y="270" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>
+<rect x="61" y="273" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>
+<rect x="58" y="276" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>
+<text x="98.0" y="285.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">疊框：多份（generate for）</text>
+<rect x="58" y="293" width="34" height="20" rx="4" fill="none" stroke="#888888" stroke-dasharray="5,3"/>
+<text x="98.0" y="307.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">虛線框：ifdef / generate if 的條件</text>
+<polygon points="63,317 87,317 92,325 87,333 63,333 58,325" fill="#fff3d6" stroke="#b07a00"/>
+<text x="98.0" y="329.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="249.00560000000002" y="317" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="289.0" y="329.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M58,347 L90,347" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="98.0" y="351.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
 </svg>

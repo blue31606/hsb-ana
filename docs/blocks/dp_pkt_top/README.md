@@ -395,6 +395,27 @@ Frame CRC（[L207–L249](https://github.com/nvidia-holoscan/holoscan-sensor-bri
 | 0x00 | `dp_pkt_scratch` | 0 | 未使用 |
 | 0x14 | `dp_pkt_1722B` | 0 | **RTL 沒有使用**（CoE 由每個 VP 的 `DP_QP[24]` 選擇）；host 軟體也不寫 |
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `W_DATA` | `64` |  |
+| `W_USER` | `17` |  |
+| `N_INPT` | `2` |  |
+| `N_HOST` | `2` |  |
+| `DIS_COE` | `0` |  |
+| `MTU` | `1500` |  |
+| `BUFFER_4K_REG` | `0` |  |
+| `SYNC_CLK` | `0` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`u_dp_pkt_top`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1564) | `N_INPT = TOTAL_VP_WIDTH`、`W_DATA = `HOST_WIDTH`、`W_USER = VLAN_TUSER`、`N_HOST = `HOST_IF_INST`、`MTU = `HOST_MTU`、`BUFFER_4K_REG = 1`、`DIS_COE = `REMOVE_COE`、`SYNC_CLK = SYNC_CLK_HIF_APB` |
+
 ## 注意事項
 
 1. `dp_pkt_len` 的 reset 值 `0x5CE` 只有低 8 bit 被使用（`0xCE` = 206 page = 26 KB），超過 MTU，必須由軟體設定。host 寫 `PAGES(payload_size)`。（[NT-6](../system/issues.md)）

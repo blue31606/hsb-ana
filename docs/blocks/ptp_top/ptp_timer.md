@@ -18,6 +18,28 @@
 |---|---|
 | [本層邏輯](ptp_timer-logic.md) | PTP 本地時鐘：`{sec, nano_sec}`，奈秒帶 `W_FRAC_NS` 位小數。 |
 
+## 運作
+
+PTP 本地時鐘：`{sec, nano_sec}`，奈秒帶 `W_FRAC_NS` 位小數。每拍加上增量 `inc`（標稱值加 DPLL 的頻率調整 `i_fa_adj`），所以頻率可以微調。為了時序，提前一拍算好「加兩次增量」的 `nano_sec_2inc_r`，並比較是否超過 10^9（`nano_sec_gt_bil`）：超過時秒數加一、奈秒減 10^9（小數保留），同時輸出一拍 `o_pps`。`i_sync_ts_vld` 時直接把時間設成 `i_sync_ts`（粗同步：秒與奈秒，小數清 0）。`o_dly_asymm_ns` 是累積的非對稱延遲修正取整數奈秒部分。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `HIF_CLK_FREQ` | `156250000` | clock period in Hz |
+| `PTP_CLK_FREQ` | `10000000` |  |
+| `AXI_DWIDTH` | `64` |  |
+| `W_DLY` | `32` |  |
+| `W_FA` | `32` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`ptp_top`](README.md) | [`u_ptp_timer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv#L351) | `HIF_CLK_FREQ = HIF_CLK_FREQ`、`PTP_CLK_FREQ = PTP_CLK_FREQ`、`AXI_DWIDTH = AXI_DWIDTH`、`W_DLY = W_DLY`、`W_FA = W_FA` |
+
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

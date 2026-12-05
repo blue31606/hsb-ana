@@ -170,6 +170,33 @@ flowchart LR
 | 0x80 | `pack_tvalid_cnt` | | 輸入 `tvalid` 拍數 |
 | 0x84 | `pack_psn_cnt` | | 輸入 frame 數 |
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DIN_WIDTH` | `64` |  |
+| `SORT_ENABLE` | `1` |  |
+| `SORT_RESOLUTION` | `2` |  |
+| `PIPE_DEPTH` | `3` |  |
+| `VP_COUNT` | `1` |  |
+| `VP_SIZE` | `32` |  |
+| `DOUT_WIDTH` | `64` |  |
+| `NUM_CYCLES` | `3` |  |
+| `DYNAMIC_VP` | `1` |  |
+| `MIXED_VP_SIZE` | `1` |  |
+| `MTU` | `1500` |  |
+| `PACKETIZER_ENABLE` | `0` |  |
+| `W_USER` | `1` |  |
+| `PATTERN_MASK` | `{64{1'b1}}` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`packetizer_top_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1495) | `DIN_WIDTH = SIF_RX_WIDTH[i]`、`DOUT_WIDTH = `HOST_WIDTH`、`W_USER = `DATAUSER_WIDTH`、`SORT_RESOLUTION = PACK_SORT_RESOLUTION`、`VP_COUNT = PACK_VP_COUNT`、`VP_SIZE = PACK_VP_SIZE`、`MIXED_VP_SIZE = PACK_MIXED_VP_SIZE`、`DYNAMIC_VP = PACK_DYN_VP`、`NUM_CYCLES = PACK_NUM_CYCLES`、`PACKETIZER_ENABLE = SIF_RX_PACKETIZER_EN[i]`、`PATTERN_MASK = PACK_PATTERN_MASK`、`MTU = `HOST_MTU` |
+
 ## 注意事項
 
 1. 暫存器的 `s_apb_reg` 跨到 SIF 時脈（`i_pclk = i_sclk`），不是 HIF。（[NT-5](../system/issues.md)）

@@ -142,6 +142,23 @@ POLL 每次重讀之間有一段由計數器 `cnt` 決定的間隔。
 | 0x80 | `ctrl_evt_stat` | `int_active` |
 | 0x84 | | `[4:0]` 逾時的事件 index、`[29]` 逾時、`[28]` APB 錯誤 |
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `NUM_HOST` | `1` |  |
+| `W_EVENT` | `32` |  |
+| `SYNC_CLK` | `0` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`rx_ls_parser`](README.md) | [`u_evt_int`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L314) | `AXI_DWIDTH = AXI_LS_DWIDTH`、`NUM_HOST = NUM_HOST`、`W_EVENT = 32`、`SYNC_CLK = SYNC_CLK` |
+
 ## 注意事項
 
 1. `HOLOLINK_top` 中 `event_vec` 的 bit 2、3 是 `event_internal_int = 0`，實際值在 `ctrl_bus_evt_int` 內被取代。（[NT-14](../system/issues.md)）

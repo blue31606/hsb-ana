@@ -16,6 +16,27 @@
 |---|---|
 | [本層邏輯](axis_hdr-logic.md) | 在封包前面插入 header 的控制。 |
 
+## 運作
+
+在封包前面插入 header 的控制。封包第一拍（`i_axis_rx_tvalid && !is_packet`）時把 `i_hdr` 鎖進 `hdr`，並把 `is_packet` 設起來直到該包的 `tlast` 被接受；`r_axis_tuser` 在 FSM 啟動時取第一拍的 `tuser`。`append_state` 在下游 ready 時前進，`cnt` 計算目前送到 header 的第幾拍（回 IDLE 時清 0）。因為 header 讓資料往後錯位，原封包的 `tlast` 可能落在多出來的一拍：在非 HDR / IDLE 狀態看到輸入 `tlast` 就設 `tlast_flag`，並把錯位後的最後一拍 `tkeep`（`tkeep_final` 的上半）存在 `r_tkeep`，供多出的尾拍使用。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `HDR_WIDTH` | `224` |  |
+| `DWIDTH` | `64` |  |
+| `W_USER` | `1` |  |
+| `W_KEEP` | `DWIDTH/8` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`rx_ls_parser`](../rx_ls_parser/README.md) | [`u_axis_hdr`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L532) | `HDR_WIDTH = 336`、`DWIDTH = AXI_LS_DWIDTH`、`W_USER = W_NUM_HOST + 1 + AXI_UWIDTH` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

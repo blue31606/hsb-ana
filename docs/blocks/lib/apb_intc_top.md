@@ -16,6 +16,32 @@
 |---|---|
 | [本層邏輯](apb_intc_top-logic.md) | 兩件事。 |
 
+## 運作
+
+兩件事。(1) APB 逾時看門狗：`penable` 拉起後 `err_wd_cnt` 每拍加一，數到 256（`err_wd_cnt[8]`）時 `apb_timeout` 成立並停止計數；這個旗標送到每一個 `apb_switch`，讓卡住的存取以錯誤結束，不會把整條 APB 鎖死。請求結束後計數清零。(2) 外部 APB 埠的打包：把 `N_EXT_APB` 個外接從端的 `psel` 拉成輸出向量 `o_apb_psel`，並把外部送回的 `pready`、`prdata`、`pserr` 組回內部的 `apb_s2m_ext` 結構；沒有外接埠的設定下 `o_apb_psel` 固定為 0。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `N_EXT_APB` | `2` |  |
+| `N_PER` | `2` |  |
+| `N_MPORT` | `4` |  |
+| `N_SENSOR_RX` | `2` |  |
+| `N_SENSOR_RX_MOD` | `1` |  |
+| `N_SENSOR_TX` | `0` |  |
+| `N_SENSOR_TX_MOD` | `1` |  |
+| `N_HOST` | `2` |  |
+| `N_HOST_MOD` | `4` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`u_apb_intc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L629) | `N_EXT_APB = NUM_REG_INST`、`N_SENSOR_RX = NUM_SENSOR_RX`、`N_SENSOR_RX_MOD = num_sen_rx_mod`、`N_SENSOR_TX = NUM_SENSOR_TX`、`N_SENSOR_TX_MOD = num_sen_tx_mod`、`N_HOST = `HOST_IF_INST`、`N_HOST_MOD = num_host_mod`、`N_PER = 3`、`N_MPORT = 4` |
+
 ## Instance
 
 APB 由 `u_apb_switch_int` 接到 5 個 instance（不畫）：`APB（埠）`、`u_apb_switch_peri`、`u_apb_switch_roce`、`u_apb_switch_sensor_txrx`、`u_apb_switch_host_ch`。

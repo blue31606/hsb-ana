@@ -135,6 +135,23 @@ host 軟體另外定義了 0x02、0x05、0x07–0x0A，RTL 沒有產生這些值
 | RoCE-ECB 的 pair 數 | 由 `total_pairs = (udp_len − 38) >> 3` 決定，ICRC 不會被當成資料 |
 | RoCE-ECB 的 UDP length < 38 | `total_pairs` 下溢成很大的值；一般 ECB 不使用 `total_pairs`，不受影響 |
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `W_USER` | `1` |  |
+| `MTU` | `1500` |  |
+| `SYNC_CLK` | `0` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`rx_ls_parser`](README.md) | [`ecb_rdwr_ctrl_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L224) | `AXI_DWIDTH = AXI_LS_DWIDTH`、`W_USER = AXI_UWIDTH+W_NUM_HOST`、`MTU = MTU`、`SYNC_CLK = SYNC_CLK` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

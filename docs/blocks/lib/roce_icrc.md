@@ -55,6 +55,24 @@ RoCEv2 的 ICRC 是 CRC-32，計算範圍從 IP header 開始，前面加上一�
 5. 原始資料經 4 級 `axis_reg` 延遲線對齊，CRC 存進 2 筆的 `reg_fifo`；同時在途的 CRC 達 2 個時暫停接收新封包（`fifo_tready`）。最後用 `axis_ftr` 在封包尾端附加 4 byte ICRC（[roce_icrc.sv#L248–L362](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L248-L362)）。
 6. `i_crc_en = 0` 的封包（例如 1722B CoE）直接通過，不附加 ICRC。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `W_DATA` | `64` |  |
+| `W_KEEP` | `W_DATA/8` |  |
+| `W_USER` | `1` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`dp_pkt_top`](../dp_pkt_top/README.md) | [`u_roce_icrc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1552) | `W_DATA = W_DATA`、`W_USER = W_USER` |
+| [`roce_ack`](../rx_parser/roce_ack.md) | [`u_roce_icrc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L588) | `W_DATA = W_DATA`、`W_USER = W_USER` |
+| [`rx_ls_parser`](../rx_ls_parser/README.md) | [`u_roce_icrc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L567) | `W_DATA = AXI_LS_DWIDTH`、`W_USER = W_NUM_HOST+AXI_UWIDTH` |
+
 ## 注意事項
 
 1. `roce_icrc` 不是通用的 ICRC 模組：最後一拍的有效 byte 數只支援上表幾種。改變 header 長度（例如加入 GRH 或其他 extension header）或讓 payload 不是整數拍時，ICRC 會算錯且不會報錯。（[DP-14](../system/issues.md)）

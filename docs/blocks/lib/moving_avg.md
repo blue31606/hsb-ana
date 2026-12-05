@@ -16,6 +16,25 @@
 |---|---|
 | [本層邏輯](moving_avg-logic.md) | 2^N 點滑動平均（N = `i_cfg_avg_fact`）。 |
 
+## 運作
+
+2^N 點滑動平均（N = `i_cfg_avg_fact`）。每個輸入樣本先加進累加和 `data_sum_r`，同時寫進延遲 FIFO `dly_buffer`。收滿 2^N 個樣本後（`is_cnt`）每來一個新樣本：SUM 狀態讀出 FIFO 最舊的樣本，AVG 狀態把它取負放進 `data_reg`（下一拍從和中扣掉），並輸出 `avg_data = data_sum_r >> N`；SUB 狀態結束這一輪。改變 N 時清空和與 FIFO 重新累積；N = 0 時直接輸出輸入值。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `W_DATA` | `32` |  |
+| `MAX_AVG_FACTOR` | `3` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`ptp_calc`](../ptp_top/ptp_calc.md) | [`u_moving_avg`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L341) | `W_DATA = W_DLY`、`MAX_AVG_FACTOR = 3` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

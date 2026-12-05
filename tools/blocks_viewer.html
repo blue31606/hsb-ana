@@ -88,8 +88,8 @@ const REPO = /*REPO*/"";
   const dgroups = [...new Set(DOCS.map(d => d.group))];
   pick.innerHTML = groups.map(g => `<optgroup label="${esc(g)}">` +
     FIGS.filter(f => f.group === g).map(f => `<option value="${esc(f.key)}">${esc(f.label)}</option>`).join('') + '</optgroup>').join('') +
-    dgroups.filter(g => g === '系統文件').map(g => `<optgroup label="${esc(g)}">` +
-    DOCS.filter(d => d.group === g).map(d => `<option value="doc:${esc(d.path)}">${esc(d.title)}</option>`).join('') + '</optgroup>').join('');
+    `<optgroup label="說明與總表">` + ['system/reading.md', 'system/regmap.md', 'system/memory-map.md', 'system/cdc.md']
+      .filter(p => byPath.has(p)).map(p => `<option value="doc:${esc(p)}">${esc(byPath.get(p).title)}</option>`).join('') + '</optgroup>';
   const docEl = document.getElementById('doc'), art = document.getElementById('art'), modeBtn = document.getElementById('mode');
 
   let cur = null, s = 1, x = 0, y = 0, w = 0, h = 0;

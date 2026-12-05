@@ -18,6 +18,35 @@
 |---|---|
 | [本層邏輯](vec_to_axis-logic.md) | 把一個固定長度的向量送成 AXI-Stream 封包。 |
 
+## 運作
+
+把一個固定長度的向量送成 AXI-Stream 封包。`trigger` 上升沿啟動：資料佔 `D_CYCLES` 拍，必要時再補 `P_CYCLES - D_CYCLES` 拍 padding。狀態機 AXI_SEND（送資料，下游 ready 才前進）→ AXI_PAD（補零）→ AXI_PAD_LAST / AXI_LAST（最後一拍拉 `tlast`，`tkeep` 用參數 `TKEEP_VAL`）→ AXI_IDLE。`is_busy` 從觸發那拍到最後一拍被接受為止都是 1，上層據此避免重複觸發。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `DATA_WIDTH` | `288` |  |
+| `W_USER` | `1` |  |
+| `PADDED_WIDTH` | `DATA_WIDTH` |  |
+| `REG_DATA` | `1` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`bootp`](../rx_ls_parser/bootp.md) | [`bootp_to_axis`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L321) | `AXI_DWIDTH = AXI_DWIDTH`、`DATA_WIDTH = 272`、`PADDED_WIDTH = (300-64)*8` |
+| [`bootp`](../rx_ls_parser/bootp.md) | [`bootp_vend_to_axis`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L381) | `AXI_DWIDTH = AXI_DWIDTH`、`DATA_WIDTH = BOOTP_VEND_DATA_WIDTH`、`PADDED_WIDTH = 64*8` |
+| [`ctrl_bus_evt_int`](../rx_ls_parser/ctrl_bus_evt_int.md) | [`int_to_axis`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv#L394) | `AXI_DWIDTH = AXI_DWIDTH`、`DATA_WIDTH = W_FIFO+16`、`PADDED_WIDTH = 18*8`、`REG_DATA = 0` |
+| [`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md) | [`ecb_to_axis_rdresp`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L582) | `AXI_DWIDTH = AXI_DWIDTH`、`DATA_WIDTH = RESP_WIDTH*8` |
+| [`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md) | [`ecb_to_axis_roce_hdr`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L608) | `AXI_DWIDTH = AXI_DWIDTH`、`DATA_WIDTH = ROCE_HDR_WIDTH*8` |
+| [`roce_ack`](../rx_parser/roce_ack.md) | [`roce_ack_to_axis`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L456) | `AXI_DWIDTH = W_DATA`、`W_USER = W_USER`、`DATA_WIDTH = RESP_BYTES*8` |
+| [`arp_ping_pkt_proc`](../rx_ls_parser/arp_ping_pkt_proc.md) | [`hdr_to_axis`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv#L214) | `AXI_DWIDTH = AXI_DWIDTH`、`DATA_WIDTH = HDR_BYTES*8`、`REG_DATA = 0` |
+| [`pause_gen`](../pause_gen/README.md) | [`pause_to_axis`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/pause_gen.sv#L178) | `AXI_DWIDTH = AXI_DWIDTH`、`DATA_WIDTH = PAUSE_WIDTH`、`PADDED_WIDTH = 60*8` |
+
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

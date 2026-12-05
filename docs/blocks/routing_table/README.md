@@ -35,6 +35,24 @@
 
 CAM（`misc/cam.sv`）是平行比對的暫存器陣列，比對與寫入各有一拍暫存。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `N_INPT` | `2` | Number of AXI stream inputs |
+| `N_HOST` | `2` | Number of Host ports |
+| `W_DATA` | `64` | Width of AXI stream interfaces in bits, byte align |
+| `DEPTH` | `64` |  |
+| `W_KEEP` | `W_DATA/8` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`u_routing_table`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1232) | `N_INPT = `BRIDGE_IF_INST`、`N_HOST = `HOST_IF_INST`、`W_DATA = `HOST_WIDTH`、`DEPTH = 64` |
+
 ## 注意事項
 
 ### BR-9

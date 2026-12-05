@@ -16,6 +16,28 @@
 |---|---|
 | [本層邏輯](axis_buffer_tx-logic.md) | TX 方向的封包緩衝控制（與 axis_buffer 類似但較簡化）。 |
 
+## 運作
+
+TX 方向的封包緩衝控制（與 axis_buffer 類似但較簡化）。(1) `gbx_axis_tkcnt` 把 `tkeep` 壓成最後有效 byte 的索引存進 FIFO，讀出時 `reg_axis_tkeep` 還原。(2) 寫入端每寫完一個封包（FIFO 寫入的最後一拍）送一個 `in_pkt_done` 脈衝到讀出端；讀出端以 `pkt_cnt` 記錄 FIFO 中的完整封包數（收到加一、送完減一）。(3) `WAIT2SEND` 模式下只有 `pkt_cnt` 大於 0（或這拍剛收到一包）時 `clear_to_send` 才成立，確保整包到齊才送出，避免送到一半斷流；不啟用時永遠可送。`cdc_tvalid_hold` 在下游沒接受時把 `tvalid` 保持到下一拍。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `IN_DWIDTH` | `64` |  |
+| `OUT_DWIDTH` | `8` |  |
+| `BUF_DEPTH` | `256` |  |
+| `DUAL_CLOCK` | `0` |  |
+| `W_USER` | `1` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`tx_stream_buffer`](README.md) | [`u_axis_tx_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L156) | `IN_DWIDTH = HOST_DWIDTH`、`OUT_DWIDTH = SENSOR_DWIDTH`、`BUF_DEPTH = FIFO_DEPTH`、`DUAL_CLOCK = 1` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

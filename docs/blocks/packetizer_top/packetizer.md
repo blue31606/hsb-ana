@@ -55,6 +55,32 @@ programmable 模式（`PACKETIZER_ENABLE = 1`）的資料路徑。輸入先存�
 
 bypass 的副作用：`VP_SIZE < DIN_WIDTH` 時，bypass beat 只把 `din[VP_SIZE−1:0]` 寫進 VP 0，上半部被丟掉。testbench 的 `program_packetizer_passthrough()` 為此特別寫了一個「每個輸入 beat 分 `DIN/VP_SIZE` 列依序寫出」的 pattern 來取代 bypass。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DIN_WIDTH` | `64` |  |
+| `SORT_ENABLE` | `1` |  |
+| `SORT_RESOLUTION` | `2` |  |
+| `PIPE_DEPTH` | `3` |  |
+| `VP_COUNT` | `1` |  |
+| `VP_SIZE` | `32` |  |
+| `DOUT_WIDTH` | `64` |  |
+| `LUT_RAM` | `1` |  |
+| `NUM_CYCLES` | `3` |  |
+| `DYNAMIC_VP` | `1` |  |
+| `MIXED_VP_SIZE` | `1` |  |
+| `MTU` | `1500` |  |
+| `W_USER` | `1` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`packetizer_top`](README.md) | [`packetizer_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L531) | `DIN_WIDTH = DIN_WIDTH`、`SORT_ENABLE = SORT_ENABLE_INT`、`SORT_RESOLUTION = SORT_RESOLUTION`、`PIPE_DEPTH = PIPE_DEPTH`、`VP_COUNT = VP_COUNT`、`VP_SIZE = VP_SIZE`、`DOUT_WIDTH = DOUT_WIDTH`、`NUM_CYCLES = NUM_CYCLES`、`DYNAMIC_VP = DYNAMIC_VP`、`MIXED_VP_SIZE = MIXED_VP_SIZE`、`W_USER = W_USER`、`MTU = MTU` |
+
 ## 注意事項
 
 ### DP-5

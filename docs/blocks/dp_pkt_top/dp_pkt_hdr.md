@@ -16,6 +16,31 @@
 |---|---|
 | [本層邏輯](dp_pkt_hdr-logic.md) | 把封包 header 以 AXI-Stream 送出（header 在資料之前）。 |
 
+## 運作
+
+把封包 header 以 AXI-Stream 送出（header 在資料之前）。依 `i_header_type` 選擇 header 內容與長度：`000` RoCE header；`?01` CoE header；`010` metadata + 立即值（`i_wr_imm`）+ RoCE header；`?11` metadata + CoE header；`100` 立即值 + RoCE header（WRITE with IMM）。每種型式有固定的拍數（`HDR_xx_CYCLES`）與最後一拍 `tkeep`（`HDR_xx_TKEEP`）。`i_trigger` 上升沿啟動：AXI_SEND 每拍送 `hdr` 的第 `cnt` 段，下游 ready 才前進，`is_last` 依型式判斷倒數第二拍以便下一拍拉 `tlast`；AXI_LAST 送完回 IDLE。`tuser` 在觸發時取 `i_tuser`，整個 header 期間保持。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `W_DATA` | `64` |  |
+| `W_KEEP` | `W_DATA/8` |  |
+| `W_USER` | `17` |  |
+| `ROCE_HDR_WIDTH` | `128` |  |
+| `COE_HDR_WIDTH` | `128` |  |
+| `WR_IMM_SIZE` | `128` |  |
+| `METADATA_SIZE` | `128` |  |
+| `PADDING_SIZE` | `128` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`dp_pkt_top`](README.md) | [`hdr_formation`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1411) | `W_DATA = W_DATA`、`W_KEEP = W_KEEP`、`W_USER = W_USER`、`ROCE_HDR_WIDTH = ROCE_HDR_WIDTH`、`COE_HDR_WIDTH = COE_HDR_WIDTH`、`WR_IMM_SIZE = 32`、`METADATA_SIZE = WR_IMM_SIZE`、`PADDING_SIZE = 128*8` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

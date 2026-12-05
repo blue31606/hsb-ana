@@ -24,6 +24,53 @@
 
 **使用條件**：每個 bit 各自同步，多 bit 匯流排在變化的瞬間，目的端可能看到新舊混合的值。只有以下情況安全：單 bit；各 bit 意義獨立；Gray code；或資料在另一個已同步的控制訊號之前就固定（「資料先固定、控制後同步」）。
 
+## 運作
+
+每一個 bit 一條 `SYNC_DEPTH` 級的移位暫存器（`filter_pipe`），輸出取最後一級：標準的多級正反器同步器，給慢變化的單 bit 準靜態訊號跨時脈用。依參數有同步 reset 與非同步 reset 兩種寫法，reset 值是 `RESET_VALUE`。多 bit 匯流排用這個同步時各 bit 可能在不同拍到達，只適合彼此獨立的 bit。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DATA_WIDTH` | `1` |  |
+| `RESET_VALUE` | `1'b0` |  |
+| `SYNC_DEPTH` | `2` |  |
+| `RST_SYNC` | `#quot; #quot;` | #quot;TRUE#quot;#124;#quot;FALSE#quot; |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`bootp`](../rx_ls_parser/bootp.md) | [`u_hsb_stat_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L366) | `DATA_WIDTH = 8`、`RST_SYNC = #quot; #quot;` |
+| [`ctrl_bus_evt_int`](../rx_ls_parser/ctrl_bus_evt_int.md) | [`data_glitch_filter`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv#L91) | `DATA_WIDTH = W_EVENT` |
+| [`ctrl_bus_evt_int`](../rx_ls_parser/ctrl_bus_evt_int.md) | [`fsm_timeout_sync_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv#L167) | `DATA_WIDTH = 2` |
+| [`ctrl_bus_evt_int`](../rx_ls_parser/ctrl_bus_evt_int.md) | [`timeout_sync_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv#L253) | `DATA_WIDTH = 24` |
+| [`ctrl_bus_evt_int`](../rx_ls_parser/ctrl_bus_evt_int.md) | [`evt_vec_timeout_sync_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv#L262) | `DATA_WIDTH = W_EVENT_IDX` |
+| [`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md) | [`u_apb_stat_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L655) | `DATA_WIDTH = 2`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2` |
+| [`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md) | [`u_apb_ctrl_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L666) | `DATA_WIDTH = 1`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2` |
+| [`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md) | [`u_rddata_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L677) | `DATA_WIDTH = 32`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2` |
+| [`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md) | [`u_cmd_addr_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L688) | `DATA_WIDTH = 32`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2` |
+| [`s_apb_ram`](s_apb_ram.md) | [`u_wr_en_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv#L112) | `DATA_WIDTH = 1`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2` |
+| [`s_apb_ram`](s_apb_ram.md) | [`u_rd_en_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv#L123) | `DATA_WIDTH = 1`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2` |
+| [`s_apb_ram`](s_apb_ram.md) | [`u_rdy_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv#L145) | `DATA_WIDTH = 1`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 3` |
+| [`axis_buffer`](axis_buffer.md) | [`u_pkt_cnt_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L305) | `DATA_WIDTH = PKT_CNT_WIDTH`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2` |
+| [`cdc_reset_handshake`](cdc_reset_handshake.md) | [`dst_ack_to_src_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/cdc_reset_handshake.sv#L66) | `DATA_WIDTH = 1`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2` |
+| [`cdc_reset_handshake`](cdc_reset_handshake.md) | [`dst_ready_to_src_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/cdc_reset_handshake.sv#L77) | `DATA_WIDTH = 1`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2` |
+| [`cdc_reset_handshake`](cdc_reset_handshake.md) | [`src_ready_to_dst_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/cdc_reset_handshake.sv#L113) | `DATA_WIDTH = 1`、`RESET_VALUE = 1'b1`、`SYNC_DEPTH = 2` |
+| [`dc_fifo_generic`](dc_fifo_generic.md) | [`rd_ptr_sync_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L213) | `DATA_WIDTH = ADDR_WIDTH`、`SYNC_DEPTH = SYNC_DEPTH`、`RST_SYNC = RST_SYNC` |
+| [`dc_fifo_generic`](dc_fifo_generic.md) | [`wr_ptr_sync_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L224) | `DATA_WIDTH = ADDR_WIDTH`、`SYNC_DEPTH = SYNC_DEPTH`、`RST_SYNC = RST_SYNC` |
+| [`dc_fifo_generic`](dc_fifo_generic.md) | [`rd_ptr_sync_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L236) | `DATA_WIDTH = ADDR_WIDTH`、`SYNC_DEPTH = SYNC_DEPTH`、`RST_SYNC = RST_SYNC` |
+| [`dc_fifo_generic`](dc_fifo_generic.md) | [`wr_ptr_sync_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L247) | `DATA_WIDTH = ADDR_WIDTH`、`SYNC_DEPTH = SYNC_DEPTH`、`RST_SYNC = RST_SYNC` |
+| [`pulse_sync`](pulse_sync.md) | [`src_pulse_to_dst_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/pulse_sync.sv#L77) | `DATA_WIDTH = 1`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2` |
+| [`streaming_cdc`](streaming_cdc.md) | [`u_dst_ready_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv#L103) | `DATA_WIDTH = 1`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2`、`RST_SYNC = #quot; #quot;` |
+| [`packetizer_top`](../packetizer_top/README.md) | [`u_wr_en_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L159) | `DATA_WIDTH = 1`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 3` |
+| [`tx_stream_buffer`](../tx_stream_buffer/README.md) | [`u_afull_seen_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L139) | `DATA_WIDTH = 1`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2` |
+| [`tx_stream_buffer`](../tx_stream_buffer/README.md) | [`u_dbg_en_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L330) | `DATA_WIDTH = 1` |
+| [`HOLOLINK_top`](../README.md) | [`u_init_done_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L583) | （全部預設） |
+| [`HOLOLINK_top`](../README.md) | [`u_eeprom_ip_addr_vld_sync`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L886) | （全部預設） |
+
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

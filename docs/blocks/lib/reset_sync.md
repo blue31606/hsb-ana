@@ -18,6 +18,10 @@
 |---|---|
 | [本層邏輯](reset_sync-logic.md) | 非同步 assert、同步 deassert 的 reset 同步器：`i_arst_n` 一拉低，所有級立刻進 reset |
 
+## 運作
+
+非同步 assert、同步 deassert 的 reset 同步器：`i_arst_n` 一拉低，所有級立刻進 reset；放開後 `i_srst | ~i_locked`（軟體 reset 或 PLL 尚未鎖定）經 `aasr_rst` → `aasr_rst_q` 兩級，對齊 `i_clk` 才放開 `o_arst_n`。PLL 失鎖時也會重新進 reset。
+
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

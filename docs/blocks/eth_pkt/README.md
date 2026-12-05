@@ -112,6 +112,24 @@ assign ins_vlan        = reg_axis_tuser[16];
 
 基底 `0x0200_0100 + host × 0x1_0000`（[all-registers.md](../system/registers.md#區塊總覽)）：`eth_pkt_scratch`（0x00）、`eth_pkt_ctrl`（0x04）、`eth_pkt_hp_cnt`（0x08）、`eth_pkt_stat`（0x80）。各位元意義本文件沒有分析。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `N_INPT` | `7` |  |
+| `W_DATA` | `64` |  |
+| `W_USER` | `17` |  |
+| `VLAN_DISABLE` | `0` |  |
+| `SYNC_CLK` | `0` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`HOLOLINK_top`](../README.md) | [`u_eth_pkt`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L972) | `N_INPT = PORT_NUM`、`W_DATA = `HOST_WIDTH`、`W_USER = VLAN_TUSER`、`VLAN_DISABLE = VLAN_DISABLE`、`SYNC_CLK = SYNC_CLK_HIF_APB` |
+
 ## 注意事項
 
 1. `HOLOLINK_top.sv` 的埠號註解與實際順序不一致，見 [overview §6](../system/overview.md#6-eth_pkt-輸入埠分配)。（[NT-1](../system/issues.md)）

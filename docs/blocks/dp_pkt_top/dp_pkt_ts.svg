@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="795" height="286" viewBox="0 0 795 286" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="707" height="264" viewBox="0 0 707 264" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
-<rect width="795" height="286" fill="#ffffff"/>
+<rect width="707" height="264" fill="#ffffff"/>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/dp_pkt_top/dp_pkt_ts-logic.md" target="_top">
-<polygon points="369.2,59.0 473.2,59.0 481.2,75.0 473.2,91.0 369.2,91.0 361.2,75.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="421.2" y="77.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<polygon points="309.2,59.0 413.2,59.0 421.2,75.0 413.2,91.0 309.2,91.0 301.2,75.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="361.2" y="77.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/reg_fifo.md" target="_top">
 <rect x="20.0" y="51.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1"/>
@@ -14,26 +14,26 @@
 <text x="80.0" y="84.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">reg_fifo</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/priority_arb.md" target="_top">
-<rect x="654.7" y="134.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
-<path d="M760.7,135.0 H770.7 q3,0 3,3 V145.0 Z" fill="#3d5f8f"/>
-<text x="714.7" y="152.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_priority_arb</text>
-<text x="714.7" y="167.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">priority_arb</text>
+<rect x="567.1" y="134.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<path d="M673.1,135.0 H683.1 q3,0 3,3 V145.0 Z" fill="#3d5f8f"/>
+<text x="627.1" y="152.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_priority_arb</text>
+<text x="627.1" y="167.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">priority_arb</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/dp_ram.md" target="_top">
-<rect x="654.7" y="46.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
-<text x="714.7" y="64.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_dp_ram</text>
-<text x="714.7" y="79.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">dp_ram</text>
+<rect x="567.1" y="46.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<text x="627.1" y="64.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_dp_ram</text>
+<text x="627.1" y="79.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">dp_ram</text>
 </a>
-<path d="M481.2,70.0 L654.7,70.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M140.0,75.0 L361.2,75.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M481.2,80.0 L638.7,80.0 L638.7,158.0 L654.7,158.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="489.2" y="52.3" width="77.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="492.2" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">lsb_rd 等 4 條</text>
-<rect x="148.0" y="57.3" width="125.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="151.0" y="69.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">fifo_dval、fifo_empty</text>
-<rect x="489.2" y="82.0" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="492.2" y="93.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">arb_req</text>
-<line x1="14" y1="202.0" x2="780.7" y2="202.0" stroke="#dddddd"/>
+<path d="M421.2,70.0 L567.1,70.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M140.0,75.0 L301.2,75.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M421.2,80.0 L551.1,80.0 L551.1,158.0 L567.1,158.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="429.2" y="52.3" width="49.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="432.2" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">lsb_rd…</text>
+<rect x="148.0" y="57.3" width="65.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="151.0" y="69.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">fifo_dval…</text>
+<rect x="429.2" y="82.0" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="432.2" y="93.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">arb_req</text>
+<line x1="14" y1="202.0" x2="693.1" y2="202.0" stroke="#dddddd"/>
 <text x="14.0" y="222.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="213" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>
 <text x="98.0" y="225.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制・暫存器（APB）</text>
@@ -49,6 +49,6 @@
 <text x="308.9" y="247.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
 <rect x="459.8856" y="235" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
 <text x="499.9" y="247.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
-<path d="M58,265 L90,265" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<text x="98.0" y="269.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
+<path d="M572.4856,243 L604.4856,243" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="612.5" y="247.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
 </svg>

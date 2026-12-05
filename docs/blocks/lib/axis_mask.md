@@ -18,6 +18,28 @@
 |---|---|
 | [本層邏輯](axis_mask-logic.md) | 對封包開頭的前 `MASK_CYCLES` 拍套用遮罩… |
 
+## 運作
+
+對封包開頭的前 `MASK_CYCLES` 拍套用遮罩：`STATE_MASK` 時每拍把 `i_mask` 的第 `cnt` 段依參數 `OP` 做 OR / AND / XOR 到 `tdata`，`cnt` 每拍加一；數完後（封包還沒結束）進 `STATE_SEND` 原樣通過，看到 `tlast` 回 `STATE_MASK` 並把 `cnt` 清 0，等下一個封包。`i_mask_en` 為 0 時完全不改資料。常用來改寫 header 欄位（例如把某些位元強制成固定值）。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `MASK_WIDTH` | `32` |  |
+| `DWIDTH` | `64` |  |
+| `W_KEEP` | `DWIDTH/8` |  |
+| `OP` | `#quot; #quot;` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`roce_icrc`](roce_icrc.md) | [`axis_mask_data`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L123) | `MASK_WIDTH = 64*6`、`DWIDTH = W_DATA`、`OP = #quot; #quot;` |
+| [`bridge_pkt_proc`](../bridge_pkt_proc/README.md) | [`axis_ptp_mask`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L651) | `MASK_WIDTH = 224`、`DWIDTH = AXI_DWIDTH`、`OP = #quot; #quot;` |
+
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

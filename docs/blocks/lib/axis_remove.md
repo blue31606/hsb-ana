@@ -17,6 +17,28 @@
 | [VLAN 移除](axis_remove-vlan.md) | `rx_parser` 用它去掉 byte 12–15 的 VLAN tag… |
 | [本層邏輯](axis_remove-logic.md) | 從封包固定位置（`BIT_OFFSET`）移除 `REMOVE_WIDTH` bit（例如 VLAN tag）。 |
 
+## 運作
+
+從封包固定位置（`BIT_OFFSET`）移除 `REMOVE_WIDTH` bit（例如 VLAN tag）。輸入資料經 `R_CYCLES` 級暫存（`r_axis_tdata[]`），輸出每拍依 `data_state` 拼接：移除點之前原樣（`S_REG_FILL`），移除點所在那拍把前段接上後段（`S_REG_FIRST`，封裝型用 `S_REG_FIRST_ENCAP`），之後每拍都是「本拍低位 + 上拍高位」往前補齊（`S_REG_STEADY`），封包結束時可能少一拍（`S_REG_LAST` / `S_REG_EMPTY`）。被移除的內容存在 `r_removed_data` 輸出成 `o_removed_data`（例如取出的 VLAN TCI），未致能時清 0。
+
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `REMOVE_OFFSET` | `16` |  |
+| `REMOVE_WIDTH` | `32` |  |
+| `REG` | `1` |  |
+| `W_USER` | `4` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`rx_parser`](../rx_parser/README.md) | [`u_vlan_remove`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L751) | `AXI_DWIDTH = AXI_DWIDTH`、`W_USER = NUM_LS_INST+USER_WIDTH+3+72`、`REMOVE_OFFSET = 96`、`REMOVE_WIDTH = 32` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

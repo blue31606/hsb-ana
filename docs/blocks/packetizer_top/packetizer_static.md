@@ -28,6 +28,24 @@
 
 列號與資料的相位：`pattern_cycle` 延遲 2 拍（`pattern_cycle_pipe[1]`），和可程式化路徑中 SORT RAM 讀取的相位一致（[L95–L97](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L95-L97)）。
 
+## 參數
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DIN_WIDTH` | `64` |  |
+| `VP_COUNT` | `1` |  |
+| `DOUT_WIDTH` | `64` |  |
+| `MTU` | `1500` |  |
+| `PATTERN_MASK` | `{64{1'b1}}` |  |
+
+## 各 instance 的設定
+
+上層實例化時覆寫的參數（沒列的用預設值）：
+
+| 上層 | instance | 覆寫的參數 |
+|---|---|---|
+| [`packetizer_top`](README.md) | [`packetizer_static_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L489) | `DIN_WIDTH = DIN_WIDTH`、`VP_COUNT = VP_COUNT`、`DOUT_WIDTH = DOUT_WIDTH`、`PATTERN_MASK = PATTERN_MASK`、`MTU = MTU` |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |
