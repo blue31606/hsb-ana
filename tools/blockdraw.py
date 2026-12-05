@@ -22,7 +22,7 @@ FS_SMALL = 10.5    # edge labels, table cells
 LINE = 1.4
 PAD_X, PAD_Y = 9, 6
 GRID_W = 40       # block widths are multiples of this
-TURN_GAP, TURN_STEP = 16, 10   # a vertical run sits TURN_GAP + k × TURN_STEP left of its channel's right side
+TURN_GAP, TURN_STEP = 24, 14   # a vertical run sits TURN_GAP + k × TURN_STEP left of its channel's right side
 INSET = 8                       # grid boxes are laid out this much shorter at top and bottom than drawn,
                                 # so a wire end placed at a laid-out corner is still inside the drawn box
 HOP = 4                         # radius of the hop where a horizontal wire crosses a vertical one
@@ -159,16 +159,18 @@ class Panel:
             "elk.layered.nodePlacement.favorStraightEdges": "true",
             "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
             "elk.layered.crossingMinimization.forceNodeModelOrder": "true" if self.strict else "false",
-            "elk.spacing.nodeNode": "24", "elk.layered.spacing.nodeNodeBetweenLayers": "48",
-            "elk.layered.spacing.edgeNodeBetweenLayers": "16", "elk.layered.spacing.edgeEdgeBetweenLayers": "10",
-            "elk.spacing.edgeEdge": "10", "elk.spacing.edgeNode": "14", "elk.spacing.edgeLabel": "2",
+            "elk.spacing.nodeNode": "28", "elk.layered.spacing.nodeNodeBetweenLayers": "72",
+            "elk.layered.spacing.edgeNodeBetweenLayers": "24", "elk.layered.spacing.edgeEdgeBetweenLayers": "14",
+            "elk.spacing.edgeEdge": "14", "elk.spacing.edgeNode": "20", "elk.spacing.edgeLabel": "4",
+            "elk.spacing.portPort": "22",
             "elk.edgeLabels.placement": "CENTER", "elk.layered.edgeLabels.sideSelection": "ALWAYS_UP",
             "elk.padding": "[top=10,left=10,bottom=10,right=10]",
             "elk.separateConnectedComponents": "false",
             "elk.randomSeed": "1",
         }
         if self.grid:
-            opts["elk.spacing.nodeNode"] = str(40 + 2 * INSET)
+            opts["elk.spacing.nodeNode"] = str(56 + 2 * INSET)
+            opts["elk.layered.spacing.nodeNodeBetweenLayers"] = "120"      # room for the wire labels
             opts["elk.padding"] = "[top=36,left=10,bottom=10,right=10]"
         if any(n.col is not None for n in self.nodes.values()):
             opts["elk.partitioning.activate"] = "true"
@@ -195,7 +197,7 @@ class Panel:
             ports[e["b"]].append({"id": f"{e['id']}.t", "layoutOptions": {"elk.port.side": e["into"]}})
         for nid, n in self.nodes.items():
             lo = {"elk.portConstraints": "FIXED_SIDE", "elk.portAlignment.default": "CENTER",
-                  "elk.spacing.portPort": "16"}
+                  "elk.spacing.portPort": "22"}
             if n.col is not None:
                 lo["elk.partitioning.partition"] = str(n.col)
             if n.kind == "port" and n.col is None:
@@ -403,10 +405,13 @@ def draw_panel(p, g, ox, oy, out, defs):
             if lx - 3 < x < x1 + 3 and y0 < y1 and ya > ly:
                 return x
         for xa, xb, y, other in ([] if loose else horizontals):
-            if other != eid and ly - 1 < y < y1 + 1 and xa < x1 and xb > lx:
+            if other != eid and ly - 3 < y < y1 + 3 and xa < x1 and xb > lx:
                 return xb
-        for r in list(rects.values()) + placed:
-            if r[0] < x1 + 2 and r[2] > lx - 2 and r[1] < y1 + 1 and r[3] > ly - 1:
+        for r in rects.values():
+            if r[0] < x1 + 8 and r[2] > lx - 8 and r[1] < y1 + 4 and r[3] > ly - 4:
+                return r[2]
+        for r in placed:
+            if r[0] < x1 + 6 and r[2] > lx - 6 and r[1] < y1 + 3 and r[3] > ly - 3:
                 return r[2]
         return None
 
@@ -415,8 +420,8 @@ def draw_panel(p, g, ox, oy, out, defs):
         order = runs[:1] + sorted(runs[1:], key=lambda r: r[0] - r[1])
         for loose in (False, True):                 # first clear of wires, then only of boxes / labels
             for r0, r1, y in order:
-                for ly in (y - lh - 1, y + 2):      # above the wire, else below it
-                    lx = r0 + 8
+                for ly in (y - lh - 3, y + 4):      # above the wire, else below it
+                    lx = r0 + 12
                     for _ in range(40):
                         if lx + lw > r1 - 8:
                             break
@@ -516,7 +521,7 @@ def tidy(p, paths, rects, groups):
         a bundle of n wires within the span they would take centred there."""
         r = rects[node]
         n = len(ends.get((node, side), [])) or 1
-        return abs(y - (r[1] + r[3]) / 2) <= max(10, 8 * (n - 1)) + .5
+        return abs(y - (r[1] + r[3]) / 2) <= max(10, 11 * (n - 1)) + .5
     # 1. a short jog between two ends that can meet: move one end along its side
     for eid, rec in paths.items():
         pts = rec[0]

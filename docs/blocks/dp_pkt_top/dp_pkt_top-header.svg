@@ -1,302 +1,302 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2182" height="970" viewBox="0 0 2182 970" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="2422" height="982" viewBox="0 0 2422 982" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 <marker id="arr_ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b07a00"/></marker>
 <marker id="arr_ctrl_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b07a00"/></marker>
 </defs>
-<rect width="2182" height="970" fill="#ffffff"/>
+<rect width="2422" height="982" fill="#ffffff"/>
 <text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">1. 路徑：欄位 → header 向量 → 逐拍送出 → 和 payload 拼接 → ICRC → eth_pkt（VLAN）</text>
-<line x1="14" y1="35.0" x2="2167.7" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="102.0" width="318.1" height="102.3" rx="4" fill="#f7f7f7" stroke="#aaaaaa" stroke-width="1"/>
-<text x="179.1" y="120.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">header FSM 讀到、算出、鎖住的值</text>
-<text x="29.0" y="135.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">設定 RAM：QP、rkey、位址、長度、MAC / IP / 埠、VLAN</text>
-<text x="29.0" y="150.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態 RAM：PSN、buf_ptr、frame_num</text>
-<text x="29.0" y="165.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">Eth RAM：dest MAC / IP / UDP、IPv4 checksum</text>
-<text x="29.0" y="179.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">CRC RAM：frame_crc；dp_pkt_ts：sof_ptp</text>
-<text x="29.0" y="194.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">PTP：cur_ptp（hdr_trigger 那拍）</text>
-<rect x="426.1" y="52.0" width="80.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="466.1" y="70.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_roce</text>
-<text x="466.1" y="85.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">70 B</text>
-<rect x="426.1" y="124.0" width="80.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="466.1" y="142.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">wr_imm</text>
-<text x="466.1" y="157.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">ImmDt 4 B</text>
-<rect x="386.1" y="196.0" width="160.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="466.1" y="214.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">wr_imm_data</text>
-<text x="466.1" y="229.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">metadata 48 B → 128 B</text>
-<rect x="406.1" y="268.0" width="120.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="466.1" y="286.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_coe</text>
-<text x="466.1" y="301.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">46 B（1722B）</text>
-<polygon points="602.1,121.0 746.1,121.0 754.1,153.0 746.1,185.0 602.1,185.0 594.1,153.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="674.1" y="139.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">位元組反轉 → *_be</text>
-<text x="674.1" y="154.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">向量的 byte 0</text>
-<text x="674.1" y="169.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">放到最低位，先送</text>
+<line x1="14" y1="35.0" x2="2407.7" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="112.0" width="318.1" height="102.3" rx="4" fill="#f7f7f7" stroke="#aaaaaa" stroke-width="1"/>
+<text x="179.1" y="130.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">header FSM 讀到、算出、鎖住的值</text>
+<text x="29.0" y="145.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">設定 RAM：QP、rkey、位址、長度、MAC / IP / 埠、VLAN</text>
+<text x="29.0" y="160.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態 RAM：PSN、buf_ptr、frame_num</text>
+<text x="29.0" y="175.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">Eth RAM：dest MAC / IP / UDP、IPv4 checksum</text>
+<text x="29.0" y="189.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">CRC RAM：frame_crc；dp_pkt_ts：sof_ptp</text>
+<text x="29.0" y="204.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">PTP：cur_ptp（hdr_trigger 那拍）</text>
+<rect x="450.1" y="52.0" width="80.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="490.1" y="70.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_roce</text>
+<text x="490.1" y="85.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">70 B</text>
+<rect x="450.1" y="128.0" width="80.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="490.1" y="146.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">wr_imm</text>
+<text x="490.1" y="161.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">ImmDt 4 B</text>
+<rect x="410.1" y="204.0" width="160.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="490.1" y="222.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">wr_imm_data</text>
+<text x="490.1" y="237.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">metadata 48 B → 128 B</text>
+<rect x="430.1" y="280.0" width="120.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="490.1" y="298.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_coe</text>
+<text x="490.1" y="313.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">46 B（1722B）</text>
+<polygon points="650.1,131.0 794.1,131.0 802.1,163.0 794.1,195.0 650.1,195.0 642.1,163.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="722.1" y="149.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">位元組反轉 → *_be</text>
+<text x="722.1" y="164.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">向量的 byte 0</text>
+<text x="722.1" y="179.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">放到最低位，先送</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/dp_pkt_top/dp_pkt_hdr.md" target="_top">
-<rect x="925.0" y="113.0" width="160.0" height="80.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="928.0" y="116.0" width="154.0" height="74.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<text x="1005.0" y="131.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_formation</text>
-<text x="1005.0" y="146.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">dp_pkt_hdr（全系統一份）</text>
-<text x="1005.0" y="161.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">依 header 類型逐拍送</text>
-<text x="1005.0" y="176.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">IDLE → SEND → LAST</text>
+<rect x="1021.0" y="123.0" width="160.0" height="80.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="1024.0" y="126.0" width="154.0" height="74.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<text x="1101.0" y="141.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_formation</text>
+<text x="1101.0" y="156.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">dp_pkt_hdr（全系統一份）</text>
+<text x="1101.0" y="171.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">依 header 類型逐拍送</text>
+<text x="1101.0" y="186.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">IDLE → SEND → LAST</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/dp_pkt_top/dp_pkt.md" target="_top">
-<rect x="905.0" y="217.0" width="200.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="908.0" y="220.0" width="194.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<text x="1005.0" y="235.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">dp_data_inst × N_HOST</text>
-<text x="1005.0" y="250.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">dp_pkt：pkt_len 拍 payload</text>
-<text x="1005.0" y="265.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">VP 提早 tlast → 補 0</text>
+<rect x="1001.0" y="231.0" width="200.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="1004.0" y="234.0" width="194.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<text x="1101.0" y="249.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">dp_data_inst × N_HOST</text>
+<text x="1101.0" y="264.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">dp_pkt：pkt_len 拍 payload</text>
+<text x="1101.0" y="279.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">VP 提早 tlast → 補 0</text>
 </a>
-<polygon points="1363.3,126.0 1547.3,126.0 1555.3,158.0 1547.3,190.0 1363.3,190.0 1355.3,158.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="1455.3" y="144.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">gen_hdr_mux × N_HOST</text>
-<text x="1455.3" y="159.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">header 最後一拍的空位</text>
-<text x="1455.3" y="174.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">用 payload 開頭補上</text>
+<polygon points="1507.3,142.0 1691.3,142.0 1699.3,174.0 1691.3,206.0 1507.3,206.0 1499.3,174.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="1599.3" y="160.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">gen_hdr_mux × N_HOST</text>
+<text x="1599.3" y="175.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">header 最後一拍的空位</text>
+<text x="1599.3" y="190.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">用 payload 開頭補上</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/roce_icrc.md" target="_top">
-<rect x="1678.5" y="126.0" width="200.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="1681.5" y="129.0" width="194.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<text x="1778.5" y="144.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_roce_icrc × N_HOST</text>
-<text x="1778.5" y="159.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">RoCE：附加 4 B ICRC</text>
-<text x="1778.5" y="174.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">CoE：直通</text>
+<rect x="1870.5" y="142.0" width="200.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="1873.5" y="145.0" width="194.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<text x="1970.5" y="160.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_roce_icrc × N_HOST</text>
+<text x="1970.5" y="175.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">RoCE：附加 4 B ICRC</text>
+<text x="1970.5" y="190.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">CoE：直通</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/eth_pkt/README.md" target="_top">
-<rect x="2001.7" y="126.0" width="160.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="2004.7" y="129.0" width="154.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<path d="M2147.7,127.0 H2157.7 q3,0 3,3 V137.0 Z" fill="#3d5f8f"/>
-<text x="2081.7" y="144.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">eth_pkt</text>
-<text x="2081.7" y="159.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">byte 12 插入 VLAN</text>
-<text x="2081.7" y="174.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">（見 eth_pkt 的細節圖）</text>
+<rect x="2241.7" y="142.0" width="160.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="2244.7" y="145.0" width="154.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<path d="M2387.7,143.0 H2397.7 q3,0 3,3 V153.0 Z" fill="#3d5f8f"/>
+<text x="2321.7" y="160.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">eth_pkt</text>
+<text x="2321.7" y="175.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">byte 12 插入 VLAN</text>
+<text x="2321.7" y="190.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">（見 eth_pkt 的細節圖）</text>
 </a>
-<path d="M338.1,138.0 L360.1,138.0 L360.1,76.0 L426.1,76.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M506.1,76.0 L568.1,76.0 L568.1,138.0 L594.1,138.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M338.1,148.0 L426.1,148.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M506.1,148.0 L594.1,148.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M338.1,158.0 L370.1,158.0 L370.1,220.0 L386.1,220.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M546.1,220.0 L568.1,220.0 L568.1,158.0 L594.1,158.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M338.1,168.0 L360.1,168.0 L360.1,292.0 L406.1,292.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M526.1,292.0 L578.1,292.0 L578.1,168.0 L594.1,168.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M754.1,153.0 L925.0,153.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1085.0,153.0 L1355.3,153.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1105.0,249.0 L1339.3,249.0 L1339.3,163.0 L1355.3,163.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1555.3,158.0 L1678.5,158.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1878.5,158.0 L2001.7,158.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="762.1" y="135.3" width="54.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="765.1" y="147.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">*_be 向量</text>
-<rect x="1093.0" y="135.3" width="154.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1096.0" y="147.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis（送到這次的 host）</text>
-<rect x="1113.0" y="231.3" width="44.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1116.0" y="243.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">dp_axis</text>
-<rect x="1563.3" y="140.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1566.3" y="152.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="1886.5" y="140.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1889.5" y="152.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<text x="14.0" y="358.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 欄位與來源（byte 位置是封包內的位置）</text>
-<line x1="14" y1="365.0" x2="2167.7" y2="365.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="382.0" width="599.0" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<path d="M20.0,402.7 V386.0 q0,-4 4,-4 H615.0 q4,0 4,4 V402.7 Z" fill="#dbe6f6" stroke="#666666"/>
-<text x="319.5" y="396.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_roce（70 B）</text>
-<rect x="20.0" y="402.7" width="599.0" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="402.7" x2="619.0" y2="402.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="416.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">層</text>
-<text x="66.8" y="416.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">byte</text>
-<line x1="60.8" y1="402.7" x2="60.8" y2="423.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="114.6" y="416.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">內容與來源</text>
-<line x1="108.6" y1="402.7" x2="108.6" y2="423.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="423.4" x2="619.0" y2="423.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="437.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">Eth</text>
-<text x="66.8" y="437.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0–13</text>
-<line x1="60.8" y1="423.4" x2="60.8" y2="444.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="114.6" y="437.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">dest MAC ← Eth RAM；src MAC 本機；type 0x0800</text>
-<line x1="108.6" y1="423.4" x2="108.6" y2="444.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="444.1" x2="619.0" y2="444.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="458.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">IPv4</text>
-<text x="66.8" y="458.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">14–33</text>
-<line x1="60.8" y1="444.1" x2="60.8" y2="464.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="114.6" y="458.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">total length = dma_len + 60（WR Imm + 64）；checksum ← Eth RAM</text>
-<line x1="108.6" y1="444.1" x2="108.6" y2="464.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="464.8" x2="619.0" y2="464.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="478.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">UDP</text>
-<text x="66.8" y="478.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">34–41</text>
-<line x1="60.8" y1="464.8" x2="60.8" y2="485.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="114.6" y="478.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">src 埠 dp_pkt_dev_udp_port；dst 埠 ← Eth RAM；length = dma_len + 40 / 44</text>
-<line x1="108.6" y1="464.8" x2="108.6" y2="485.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="485.5" x2="619.0" y2="485.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="499.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">BTH</text>
-<text x="66.8" y="499.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">42–53</text>
-<line x1="60.8" y1="485.5" x2="60.8" y2="506.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="114.6" y="499.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">opcode 0x2A WRITE／0x2B WRITE w/ Imm；dest QP ← DP_QP；PSN</text>
-<line x1="108.6" y1="485.5" x2="108.6" y2="506.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="506.2" x2="619.0" y2="506.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="520.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RETH</text>
-<text x="66.8" y="520.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">54–69</text>
-<line x1="60.8" y1="506.2" x2="60.8" y2="526.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="114.6" y="520.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">VA ← roce_vaddr（metadata：roce_imm_vaddr）；R_Key ← DP_RKEY；DMA length = dma_len</text>
-<line x1="108.6" y1="506.2" x2="108.6" y2="526.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="382.0" width="599.0" height="145.9" rx="4" fill="none" stroke="#666666"/>
-<rect x="20.0" y="543.9" width="530.6" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<path d="M20.0,564.6 V547.9 q0,-4 4,-4 H546.6 q4,0 4,4 V564.6 Z" fill="#dbe6f6" stroke="#666666"/>
-<text x="285.3" y="558.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_coe（46 B，IEEE 1722B）</text>
-<rect x="20.0" y="564.6" width="530.6" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="564.6" x2="550.6" y2="564.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="578.7" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">層</text>
-<text x="66.8" y="578.7" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">byte</text>
-<line x1="60.8" y1="564.6" x2="60.8" y2="585.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="114.6" y="578.7" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">內容與來源</text>
-<line x1="108.6" y1="564.6" x2="108.6" y2="585.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="585.3" x2="550.6" y2="585.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="599.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">Eth</text>
-<text x="66.8" y="599.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0–13</text>
-<line x1="60.8" y1="585.3" x2="60.8" y2="606.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="114.6" y="599.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">dest MAC ← DP_HOST_MAC；type 0x22F0</text>
-<line x1="108.6" y1="585.3" x2="108.6" y2="606.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="606.0" x2="550.6" y2="606.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="620.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">AVTP</text>
-<text x="66.8" y="620.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">14–25</text>
-<line x1="60.8" y1="606.0" x2="60.8" y2="626.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="114.6" y="620.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">subtype 0x82、sv、stream_id 常數</text>
-<line x1="108.6" y1="606.0" x2="108.6" y2="626.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="626.7" x2="550.6" y2="626.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="640.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">GISF</text>
-<text x="66.8" y="640.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">26–37</text>
-<line x1="60.8" y1="626.7" x2="60.8" y2="647.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="114.6" y="640.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ACF msg 0x0C；image_sensor_id = VP；timestamp = cur_ptp（送出時間）</text>
-<line x1="108.6" y1="626.7" x2="108.6" y2="647.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="647.4" x2="550.6" y2="647.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="661.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">CoE</text>
-<text x="66.8" y="661.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">38–45</text>
-<line x1="60.8" y1="647.4" x2="60.8" y2="668.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="114.6" y="661.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">sequence = psn[7:0]；channel = DP_QP[5:0]；flags；byte_offset = roce_addr[27:0]</text>
-<line x1="108.6" y1="647.4" x2="108.6" y2="668.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="668.1" x2="550.6" y2="668.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="682.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">flags[3:0]：1 = frame 開始、2 = metadata；flags[7:4]：1 = line 結束</text>
-<rect x="20.0" y="543.9" width="530.6" height="145.9" rx="4" fill="none" stroke="#666666"/>
-<rect x="566.6" y="543.9" width="229.4" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<path d="M566.6,564.6 V547.9 q0,-4 4,-4 H792.0 q4,0 4,4 V564.6 Z" fill="#dbe6f6" stroke="#666666"/>
-<text x="681.3" y="558.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">metadata（48 B，補 0 到 128 B）</text>
-<rect x="566.6" y="564.6" width="229.4" height="20.7" fill="#eef1f5"/>
-<line x1="566.6" y1="564.6" x2="796.0" y2="564.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="572.6" y="578.7" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">byte</text>
-<text x="622.3" y="578.7" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">內容</text>
-<line x1="616.3" y1="564.6" x2="616.3" y2="585.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="566.6" y1="585.3" x2="796.0" y2="585.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="572.6" y="599.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0–3</text>
-<text x="622.3" y="599.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">flags {bpw_only, unsync}</text>
-<line x1="616.3" y1="585.3" x2="616.3" y2="606.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="566.6" y1="606.0" x2="796.0" y2="606.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="572.6" y="620.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">4–11</text>
-<text x="622.3" y="620.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">PSN、frame_crc</text>
-<line x1="616.3" y1="606.0" x2="616.3" y2="626.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="566.6" y1="626.7" x2="796.0" y2="626.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="572.6" y="640.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">12–23</text>
-<text x="622.3" y="640.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">sof_ptp（frame 開始時間）</text>
-<line x1="616.3" y1="626.7" x2="616.3" y2="647.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="566.6" y1="647.4" x2="796.0" y2="647.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="572.6" y="661.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">24–35</text>
-<text x="622.3" y="661.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">bytes_written、frame_num</text>
-<line x1="616.3" y1="647.4" x2="616.3" y2="668.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="566.6" y1="668.1" x2="796.0" y2="668.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="572.6" y="682.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">36–47</text>
-<text x="622.3" y="682.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">cur_ptp（metadata 送出時間）</text>
-<line x1="616.3" y1="668.1" x2="616.3" y2="688.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="566.6" y="543.9" width="229.4" height="145.9" rx="4" fill="none" stroke="#666666"/>
-<rect x="812.0" y="382.0" width="373.2" height="63.1" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<path d="M812.0,402.7 V386.0 q0,-4 4,-4 H1181.2 q4,0 4,4 V402.7 Z" fill="#dbe6f6" stroke="#666666"/>
-<text x="998.6" y="396.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">ImmDt（4 B）</text>
-<rect x="812.0" y="402.7" width="373.2" height="20.7" fill="#eef1f5"/>
-<line x1="812.0" y1="402.7" x2="1185.2" y2="402.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="818.0" y="416.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">內容</text>
-<text x="961.3" y="416.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">用途</text>
-<line x1="955.3" y1="402.7" x2="955.3" y2="423.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="812.0" y1="423.4" x2="1185.2" y2="423.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="818.0" y="437.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">{psn[19:0], buf_ptr[11:0]}</text>
-<text x="961.3" y="437.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">host 的 completion 由此知道是哪個 buffer</text>
-<line x1="955.3" y1="423.4" x2="955.3" y2="444.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="812.0" y="382.0" width="373.2" height="63.1" rx="4" fill="none" stroke="#666666"/>
-<text x="14.0" y="731.8" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. header 類型與拼接（例：HOST_WIDTH 64 bit）</text>
-<line x1="14" y1="738.8" x2="2167.7" y2="738.8" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="755.8" width="414.3" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<path d="M20.0,776.5 V759.8 q0,-4 4,-4 H430.3 q4,0 4,4 V776.5 Z" fill="#dbe6f6" stroke="#666666"/>
-<text x="227.2" y="770.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">i_header_type = {is_data_wr_imm, pkt_is_imm, pkt_is_1722b}</text>
-<rect x="20.0" y="776.5" width="414.3" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="776.5" x2="434.3" y2="776.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="790.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">類型</text>
-<text x="63.9" y="790.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">內容</text>
-<line x1="57.9" y1="776.5" x2="57.9" y2="797.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="394.0" y="790.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">長度</text>
-<line x1="388.0" y1="776.5" x2="388.0" y2="797.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="797.2" x2="434.3" y2="797.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="811.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">000</text>
-<text x="63.9" y="811.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RoCE header（之後接資料）</text>
-<line x1="57.9" y1="797.2" x2="57.9" y2="817.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="394.0" y="811.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">70 B</text>
-<line x1="388.0" y1="797.2" x2="388.0" y2="817.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="817.9" x2="434.3" y2="817.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="832.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">?01</text>
-<text x="63.9" y="832.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">CoE header（之後接資料）</text>
-<line x1="57.9" y1="817.9" x2="57.9" y2="838.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="394.0" y="832.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">46 B</text>
-<line x1="388.0" y1="817.9" x2="388.0" y2="838.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="838.6" x2="434.3" y2="838.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="852.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">010</text>
-<text x="63.9" y="852.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RoCE + ImmDt + metadata 128 B（只有 header）</text>
-<line x1="57.9" y1="838.6" x2="57.9" y2="859.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="394.0" y="852.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">202 B</text>
-<line x1="388.0" y1="838.6" x2="388.0" y2="859.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="859.3" x2="434.3" y2="859.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="873.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">?11</text>
-<text x="63.9" y="873.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">CoE + metadata 128 B（只有 header）</text>
-<line x1="57.9" y1="859.3" x2="57.9" y2="880.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="394.0" y="873.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">174 B</text>
-<line x1="388.0" y1="859.3" x2="388.0" y2="880.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="880.0" x2="434.3" y2="880.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="894.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">100</text>
-<text x="63.9" y="894.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RoCE + ImmDt（md_disable 的最後一包，之後接資料）</text>
-<line x1="57.9" y1="880.0" x2="57.9" y2="900.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="394.0" y="894.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">74 B</text>
-<line x1="388.0" y1="880.0" x2="388.0" y2="900.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="755.8" width="414.3" height="145.9" rx="4" fill="none" stroke="#666666"/>
-<rect x="632.8" y="755.8" width="394.7" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<path d="M632.8,776.5 V759.8 q0,-4 4,-4 H1023.5 q4,0 4,4 V776.5 Z" fill="#dbe6f6" stroke="#666666"/>
-<text x="830.2" y="770.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">gen_hdr_mux 的輸出（RoCE，70 B header）</text>
-<rect x="632.8" y="776.5" width="394.7" height="20.7" fill="#eef1f5"/>
-<line x1="632.8" y1="776.5" x2="1027.5" y2="776.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="638.8" y="790.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">拍</text>
-<text x="681.2" y="790.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">byte 0–7 的內容</text>
-<line x1="675.2" y1="776.5" x2="675.2" y2="797.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="632.8" y1="797.2" x2="1027.5" y2="797.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="638.8" y="811.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0 – 7</text>
-<text x="681.2" y="811.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">header byte 0–63</text>
-<line x1="675.2" y1="797.2" x2="675.2" y2="817.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="632.8" y1="817.9" x2="1027.5" y2="817.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="638.8" y="832.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">8</text>
-<text x="681.2" y="832.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">header byte 64–69（6 B）＋ payload byte 0–1（2 B）</text>
-<line x1="675.2" y1="817.9" x2="675.2" y2="838.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="632.8" y1="838.6" x2="1027.5" y2="838.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="638.8" y="852.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">9 …</text>
-<text x="681.2" y="852.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">{本拍 payload 低 2 B, 上一拍 payload 高 6 B}：payload 整體錯位 2 B</text>
-<line x1="675.2" y1="838.6" x2="675.2" y2="859.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="632.8" y1="859.3" x2="1027.5" y2="859.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="638.8" y="873.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">最後</text>
-<text x="681.2" y="873.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">tkeep 只標有效 byte（依 header 類型預先算好的餘數）</text>
-<line x1="675.2" y1="859.3" x2="675.2" y2="880.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="632.8" y1="880.0" x2="1027.5" y2="880.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="638.8" y="894.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">metadata 只送 header：這時 dp_axis_tready = 0，payload 不動</text>
-<rect x="632.8" y="755.8" width="394.7" height="145.9" rx="4" fill="none" stroke="#666666"/>
-<path d="M434.3,828.8 L632.8,828.8" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="442.3" y="811.1" width="102.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="445.3" y="822.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis + dp_axis</text>
-<line x1="14" y1="929.7" x2="2167.7" y2="929.7" stroke="#dddddd"/>
-<text x="14.0" y="949.7" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="940.6999999999999" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="952.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
-<rect x="334.4" y="940.6999999999999" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="337.4" y="943.6999999999999" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
-<text x="374.4" y="952.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">模組（還有子 instance）</text>
-<rect x="517.1063999999999" y="940.6999999999999" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/>
-<text x="557.1" y="952.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">功能方塊</text>
-<polygon points="623.7864,940.6999999999999 647.7864,940.6999999999999 652.7864,948.6999999999999 647.7864,956.6999999999999 623.7864,956.6999999999999 618.7864,948.6999999999999" fill="#fff3d6" stroke="#b07a00"/>
-<text x="658.8" y="952.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
-<rect x="720.4664" y="940.6999999999999" width="34" height="16" rx="3" fill="#f7f7f7" stroke="#aaaaaa"/>
-<text x="760.5" y="952.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">說明、資料來源</text>
-<path d="M854.9064000000001,948.6999999999999 L886.9064000000001,948.6999999999999" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="894.9" y="952.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">資料</text>
-<path d="M934.7464000000001,948.6999999999999 L966.7464000000001,948.6999999999999" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<text x="974.7" y="952.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制、設定、查表</text>
+<path d="M338.1,130.0 L372.1,130.0 L372.1,76.0 L450.1,76.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M530.1,76.0 L604.1,76.0 L604.1,139.0 L642.1,139.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M338.1,152.0 L450.1,152.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M530.1,152.0 L642.1,152.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M338.1,174.0 L386.1,174.0 L386.1,228.0 L410.1,228.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M570.1,228.0 L604.1,228.0 L604.1,174.0 L642.1,174.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M338.1,196.0 L372.1,196.0 L372.1,304.0 L430.1,304.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M550.1,304.0 L618.1,304.0 L618.1,187.0 L642.1,187.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M802.1,163.0 L1021.0,163.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1181.0,163.0 L1499.3,163.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1201.0,263.0 L1475.3,263.0 L1475.3,185.0 L1499.3,185.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1699.3,174.0 L1870.5,174.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M2070.5,174.0 L2241.7,174.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="814.1" y="143.3" width="54.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="817.1" y="155.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">*_be 向量</text>
+<rect x="1193.0" y="143.3" width="154.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1196.0" y="155.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis（送到這次的 host）</text>
+<rect x="1213.0" y="243.3" width="44.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1216.0" y="255.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">dp_axis</text>
+<rect x="1711.3" y="154.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1714.3" y="166.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="2082.5" y="154.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="2085.5" y="166.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<text x="14.0" y="370.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 欄位與來源（byte 位置是封包內的位置）</text>
+<line x1="14" y1="377.0" x2="2407.7" y2="377.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="394.0" width="599.0" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<path d="M20.0,414.7 V398.0 q0,-4 4,-4 H615.0 q4,0 4,4 V414.7 Z" fill="#dbe6f6" stroke="#666666"/>
+<text x="319.5" y="408.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_roce（70 B）</text>
+<rect x="20.0" y="414.7" width="599.0" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="414.7" x2="619.0" y2="414.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="428.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">層</text>
+<text x="66.8" y="428.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">byte</text>
+<line x1="60.8" y1="414.7" x2="60.8" y2="435.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="114.6" y="428.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">內容與來源</text>
+<line x1="108.6" y1="414.7" x2="108.6" y2="435.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="435.4" x2="619.0" y2="435.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="449.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">Eth</text>
+<text x="66.8" y="449.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0–13</text>
+<line x1="60.8" y1="435.4" x2="60.8" y2="456.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="114.6" y="449.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">dest MAC ← Eth RAM；src MAC 本機；type 0x0800</text>
+<line x1="108.6" y1="435.4" x2="108.6" y2="456.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="456.1" x2="619.0" y2="456.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="470.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">IPv4</text>
+<text x="66.8" y="470.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">14–33</text>
+<line x1="60.8" y1="456.1" x2="60.8" y2="476.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="114.6" y="470.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">total length = dma_len + 60（WR Imm + 64）；checksum ← Eth RAM</text>
+<line x1="108.6" y1="456.1" x2="108.6" y2="476.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="476.8" x2="619.0" y2="476.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="490.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">UDP</text>
+<text x="66.8" y="490.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">34–41</text>
+<line x1="60.8" y1="476.8" x2="60.8" y2="497.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="114.6" y="490.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">src 埠 dp_pkt_dev_udp_port；dst 埠 ← Eth RAM；length = dma_len + 40 / 44</text>
+<line x1="108.6" y1="476.8" x2="108.6" y2="497.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="497.5" x2="619.0" y2="497.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="511.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">BTH</text>
+<text x="66.8" y="511.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">42–53</text>
+<line x1="60.8" y1="497.5" x2="60.8" y2="518.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="114.6" y="511.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">opcode 0x2A WRITE／0x2B WRITE w/ Imm；dest QP ← DP_QP；PSN</text>
+<line x1="108.6" y1="497.5" x2="108.6" y2="518.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="518.2" x2="619.0" y2="518.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="532.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RETH</text>
+<text x="66.8" y="532.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">54–69</text>
+<line x1="60.8" y1="518.2" x2="60.8" y2="538.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="114.6" y="532.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">VA ← roce_vaddr（metadata：roce_imm_vaddr）；R_Key ← DP_RKEY；DMA length = dma_len</text>
+<line x1="108.6" y1="518.2" x2="108.6" y2="538.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="394.0" width="599.0" height="145.9" rx="4" fill="none" stroke="#666666"/>
+<rect x="20.0" y="555.9" width="530.6" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<path d="M20.0,576.6 V559.9 q0,-4 4,-4 H546.6 q4,0 4,4 V576.6 Z" fill="#dbe6f6" stroke="#666666"/>
+<text x="285.3" y="570.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_coe（46 B，IEEE 1722B）</text>
+<rect x="20.0" y="576.6" width="530.6" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="576.6" x2="550.6" y2="576.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="590.7" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">層</text>
+<text x="66.8" y="590.7" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">byte</text>
+<line x1="60.8" y1="576.6" x2="60.8" y2="597.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="114.6" y="590.7" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">內容與來源</text>
+<line x1="108.6" y1="576.6" x2="108.6" y2="597.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="597.3" x2="550.6" y2="597.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="611.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">Eth</text>
+<text x="66.8" y="611.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0–13</text>
+<line x1="60.8" y1="597.3" x2="60.8" y2="618.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="114.6" y="611.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">dest MAC ← DP_HOST_MAC；type 0x22F0</text>
+<line x1="108.6" y1="597.3" x2="108.6" y2="618.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="618.0" x2="550.6" y2="618.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="632.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">AVTP</text>
+<text x="66.8" y="632.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">14–25</text>
+<line x1="60.8" y1="618.0" x2="60.8" y2="638.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="114.6" y="632.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">subtype 0x82、sv、stream_id 常數</text>
+<line x1="108.6" y1="618.0" x2="108.6" y2="638.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="638.7" x2="550.6" y2="638.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="652.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">GISF</text>
+<text x="66.8" y="652.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">26–37</text>
+<line x1="60.8" y1="638.7" x2="60.8" y2="659.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="114.6" y="652.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ACF msg 0x0C；image_sensor_id = VP；timestamp = cur_ptp（送出時間）</text>
+<line x1="108.6" y1="638.7" x2="108.6" y2="659.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="659.4" x2="550.6" y2="659.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="673.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">CoE</text>
+<text x="66.8" y="673.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">38–45</text>
+<line x1="60.8" y1="659.4" x2="60.8" y2="680.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="114.6" y="673.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">sequence = psn[7:0]；channel = DP_QP[5:0]；flags；byte_offset = roce_addr[27:0]</text>
+<line x1="108.6" y1="659.4" x2="108.6" y2="680.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="680.1" x2="550.6" y2="680.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="694.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">flags[3:0]：1 = frame 開始、2 = metadata；flags[7:4]：1 = line 結束</text>
+<rect x="20.0" y="555.9" width="530.6" height="145.9" rx="4" fill="none" stroke="#666666"/>
+<rect x="566.6" y="555.9" width="229.4" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<path d="M566.6,576.6 V559.9 q0,-4 4,-4 H792.0 q4,0 4,4 V576.6 Z" fill="#dbe6f6" stroke="#666666"/>
+<text x="681.3" y="570.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">metadata（48 B，補 0 到 128 B）</text>
+<rect x="566.6" y="576.6" width="229.4" height="20.7" fill="#eef1f5"/>
+<line x1="566.6" y1="576.6" x2="796.0" y2="576.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="572.6" y="590.7" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">byte</text>
+<text x="622.3" y="590.7" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">內容</text>
+<line x1="616.3" y1="576.6" x2="616.3" y2="597.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="566.6" y1="597.3" x2="796.0" y2="597.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="572.6" y="611.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0–3</text>
+<text x="622.3" y="611.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">flags {bpw_only, unsync}</text>
+<line x1="616.3" y1="597.3" x2="616.3" y2="618.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="566.6" y1="618.0" x2="796.0" y2="618.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="572.6" y="632.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">4–11</text>
+<text x="622.3" y="632.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">PSN、frame_crc</text>
+<line x1="616.3" y1="618.0" x2="616.3" y2="638.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="566.6" y1="638.7" x2="796.0" y2="638.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="572.6" y="652.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">12–23</text>
+<text x="622.3" y="652.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">sof_ptp（frame 開始時間）</text>
+<line x1="616.3" y1="638.7" x2="616.3" y2="659.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="566.6" y1="659.4" x2="796.0" y2="659.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="572.6" y="673.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">24–35</text>
+<text x="622.3" y="673.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">bytes_written、frame_num</text>
+<line x1="616.3" y1="659.4" x2="616.3" y2="680.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="566.6" y1="680.1" x2="796.0" y2="680.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="572.6" y="694.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">36–47</text>
+<text x="622.3" y="694.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">cur_ptp（metadata 送出時間）</text>
+<line x1="616.3" y1="680.1" x2="616.3" y2="700.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="566.6" y="555.9" width="229.4" height="145.9" rx="4" fill="none" stroke="#666666"/>
+<rect x="812.0" y="394.0" width="373.2" height="63.1" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<path d="M812.0,414.7 V398.0 q0,-4 4,-4 H1181.2 q4,0 4,4 V414.7 Z" fill="#dbe6f6" stroke="#666666"/>
+<text x="998.6" y="408.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">ImmDt（4 B）</text>
+<rect x="812.0" y="414.7" width="373.2" height="20.7" fill="#eef1f5"/>
+<line x1="812.0" y1="414.7" x2="1185.2" y2="414.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="818.0" y="428.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">內容</text>
+<text x="961.3" y="428.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">用途</text>
+<line x1="955.3" y1="414.7" x2="955.3" y2="435.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="812.0" y1="435.4" x2="1185.2" y2="435.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="818.0" y="449.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">{psn[19:0], buf_ptr[11:0]}</text>
+<text x="961.3" y="449.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">host 的 completion 由此知道是哪個 buffer</text>
+<line x1="955.3" y1="435.4" x2="955.3" y2="456.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="812.0" y="394.0" width="373.2" height="63.1" rx="4" fill="none" stroke="#666666"/>
+<text x="14.0" y="743.8" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. header 類型與拼接（例：HOST_WIDTH 64 bit）</text>
+<line x1="14" y1="750.8" x2="2407.7" y2="750.8" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="767.8" width="414.3" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<path d="M20.0,788.5 V771.8 q0,-4 4,-4 H430.3 q4,0 4,4 V788.5 Z" fill="#dbe6f6" stroke="#666666"/>
+<text x="227.2" y="782.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">i_header_type = {is_data_wr_imm, pkt_is_imm, pkt_is_1722b}</text>
+<rect x="20.0" y="788.5" width="414.3" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="788.5" x2="434.3" y2="788.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="802.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">類型</text>
+<text x="63.9" y="802.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">內容</text>
+<line x1="57.9" y1="788.5" x2="57.9" y2="809.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="394.0" y="802.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">長度</text>
+<line x1="388.0" y1="788.5" x2="388.0" y2="809.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="809.2" x2="434.3" y2="809.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="823.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">000</text>
+<text x="63.9" y="823.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RoCE header（之後接資料）</text>
+<line x1="57.9" y1="809.2" x2="57.9" y2="829.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="394.0" y="823.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">70 B</text>
+<line x1="388.0" y1="809.2" x2="388.0" y2="829.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="829.9" x2="434.3" y2="829.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="844.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">?01</text>
+<text x="63.9" y="844.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">CoE header（之後接資料）</text>
+<line x1="57.9" y1="829.9" x2="57.9" y2="850.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="394.0" y="844.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">46 B</text>
+<line x1="388.0" y1="829.9" x2="388.0" y2="850.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="850.6" x2="434.3" y2="850.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="864.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">010</text>
+<text x="63.9" y="864.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RoCE + ImmDt + metadata 128 B（只有 header）</text>
+<line x1="57.9" y1="850.6" x2="57.9" y2="871.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="394.0" y="864.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">202 B</text>
+<line x1="388.0" y1="850.6" x2="388.0" y2="871.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="871.3" x2="434.3" y2="871.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="885.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">?11</text>
+<text x="63.9" y="885.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">CoE + metadata 128 B（只有 header）</text>
+<line x1="57.9" y1="871.3" x2="57.9" y2="892.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="394.0" y="885.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">174 B</text>
+<line x1="388.0" y1="871.3" x2="388.0" y2="892.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="892.0" x2="434.3" y2="892.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="906.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">100</text>
+<text x="63.9" y="906.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RoCE + ImmDt（md_disable 的最後一包，之後接資料）</text>
+<line x1="57.9" y1="892.0" x2="57.9" y2="912.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="394.0" y="906.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">74 B</text>
+<line x1="388.0" y1="892.0" x2="388.0" y2="912.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="767.8" width="414.3" height="145.9" rx="4" fill="none" stroke="#666666"/>
+<rect x="680.8" y="767.8" width="394.7" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<path d="M680.8,788.5 V771.8 q0,-4 4,-4 H1071.5 q4,0 4,4 V788.5 Z" fill="#dbe6f6" stroke="#666666"/>
+<text x="878.2" y="782.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">gen_hdr_mux 的輸出（RoCE，70 B header）</text>
+<rect x="680.8" y="788.5" width="394.7" height="20.7" fill="#eef1f5"/>
+<line x1="680.8" y1="788.5" x2="1075.5" y2="788.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="686.8" y="802.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">拍</text>
+<text x="729.2" y="802.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">byte 0–7 的內容</text>
+<line x1="723.2" y1="788.5" x2="723.2" y2="809.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="680.8" y1="809.2" x2="1075.5" y2="809.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="686.8" y="823.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0 – 7</text>
+<text x="729.2" y="823.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">header byte 0–63</text>
+<line x1="723.2" y1="809.2" x2="723.2" y2="829.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="680.8" y1="829.9" x2="1075.5" y2="829.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="686.8" y="844.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">8</text>
+<text x="729.2" y="844.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">header byte 64–69（6 B）＋ payload byte 0–1（2 B）</text>
+<line x1="723.2" y1="829.9" x2="723.2" y2="850.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="680.8" y1="850.6" x2="1075.5" y2="850.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="686.8" y="864.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">9 …</text>
+<text x="729.2" y="864.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">{本拍 payload 低 2 B, 上一拍 payload 高 6 B}：payload 整體錯位 2 B</text>
+<line x1="723.2" y1="850.6" x2="723.2" y2="871.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="680.8" y1="871.3" x2="1075.5" y2="871.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="686.8" y="885.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">最後</text>
+<text x="729.2" y="885.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">tkeep 只標有效 byte（依 header 類型預先算好的餘數）</text>
+<line x1="723.2" y1="871.3" x2="723.2" y2="892.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="680.8" y1="892.0" x2="1075.5" y2="892.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="686.8" y="906.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">metadata 只送 header：這時 dp_axis_tready = 0，payload 不動</text>
+<rect x="680.8" y="767.8" width="394.7" height="145.9" rx="4" fill="none" stroke="#666666"/>
+<path d="M434.3,840.8 L680.8,840.8" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="446.3" y="821.1" width="102.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="449.3" y="832.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis + dp_axis</text>
+<line x1="14" y1="941.7" x2="2407.7" y2="941.7" stroke="#dddddd"/>
+<text x="14.0" y="961.7" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="952.6999999999999" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="964.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect x="334.4" y="952.6999999999999" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="337.4" y="955.6999999999999" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="374.4" y="964.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">模組（還有子 instance）</text>
+<rect x="517.1063999999999" y="952.6999999999999" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/>
+<text x="557.1" y="964.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">功能方塊</text>
+<polygon points="623.7864,952.6999999999999 647.7864,952.6999999999999 652.7864,960.6999999999999 647.7864,968.6999999999999 623.7864,968.6999999999999 618.7864,960.6999999999999" fill="#fff3d6" stroke="#b07a00"/>
+<text x="658.8" y="964.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
+<rect x="720.4664" y="952.6999999999999" width="34" height="16" rx="3" fill="#f7f7f7" stroke="#aaaaaa"/>
+<text x="760.5" y="964.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">說明、資料來源</text>
+<path d="M854.9064000000001,960.6999999999999 L886.9064000000001,960.6999999999999" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="894.9" y="964.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">資料</text>
+<path d="M934.7464000000001,960.6999999999999 L966.7464000000001,960.6999999999999" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<text x="974.7" y="964.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制、設定、查表</text>
 </svg>

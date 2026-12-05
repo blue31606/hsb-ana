@@ -1,145 +1,145 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1633" height="741" viewBox="0 0 1633 741" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1825" height="740" viewBox="0 0 1825 740" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 <marker id="arr_ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b07a00"/></marker>
 <marker id="arr_ctrl_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b07a00"/></marker>
 </defs>
-<rect width="1633" height="741" fill="#ffffff"/>
+<rect width="1825" height="740" fill="#ffffff"/>
 <text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">1. 寫入端（in_clk）：寬度只會放寬到 CENTER_WIDTH（兩端中較寬者）</text>
-<line x1="14" y1="35.0" x2="1619.1" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="68.0" width="120.0" height="48.0" rx="24.0" fill="#eeeeee" stroke="#888888"/>
-<text x="80.0" y="86.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_*</text>
-<text x="80.0" y="101.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">IN_DWIDTH</text>
+<line x1="14" y1="35.0" x2="1811.1" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="71.0" width="120.0" height="48.0" rx="24.0" fill="#eeeeee" stroke="#888888"/>
+<text x="80.0" y="89.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_*</text>
+<text x="80.0" y="104.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">IN_DWIDTH</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_gearbox.md" target="_top">
-<rect x="263.2" y="68.0" width="160.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="343.2" y="86.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_in_gearbox</text>
-<text x="343.2" y="101.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">IN → CENTER</text>
+<rect x="311.2" y="71.0" width="160.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="391.2" y="89.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_in_gearbox</text>
+<text x="391.2" y="104.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">IN → CENTER</text>
 </a>
-<polygon points="578.0,52.0 842.0,52.0 850.0,92.0 842.0,132.0 578.0,132.0 570.0,92.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="710.0" y="70.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">寫入</text>
-<text x="710.0" y="85.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">{tlast, tkeep → 最高有效 byte index,</text>
-<text x="710.0" y="100.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222"> tdata, tuser} 寫進 FIFO</text>
-<text x="710.0" y="115.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">tready = 暫存的 !afull || NO_BACKPRESSURE</text>
-<rect x="1004.4" y="55.0" width="280.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="1007.4" y="58.0" width="274.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<text x="1144.4" y="73.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">FIFO</text>
-<text x="1144.4" y="88.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">DUAL_CLOCK = 0：sc_fifo</text>
-<text x="1144.4" y="103.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">DUAL_CLOCK = 1：dc_fifo_stub（Gray 指標）</text>
-<polygon points="1012.4,143.0 1236.4,143.0 1244.4,175.0 1236.4,207.0 1012.4,207.0 1004.4,175.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="1124.4" y="161.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">in_pkt_cnt（WAIT2SEND）</text>
-<text x="1124.4" y="176.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">寫入一個 tlast → + 1</text>
-<text x="1124.4" y="191.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">雙時脈：Gray code 送到讀出端</text>
-<path d="M140.0,92.0 L263.2,92.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M423.2,92.0 L570.0,92.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M850.0,87.0 L1004.4,87.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M850.0,97.0 L988.4,97.0 L988.4,175.0 L1004.4,175.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<rect x="148.0" y="74.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="151.0" y="86.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="431.2" y="74.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="434.2" y="86.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">gbx_axis</text>
-<rect x="858.0" y="69.3" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="861.0" y="81.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">fifo_din</text>
-<rect x="858.0" y="99.0" width="58.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="861.0" y="110.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">tlast 寫入</text>
-<text x="14.0" y="249.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 讀出端（out_clk）：WAIT2SEND 時有完整封包才讀，最後縮窄到 OUT_DWIDTH</text>
-<line x1="14" y1="256.0" x2="1619.1" y2="256.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="140.0" y="284.0" width="80.0" height="48.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="143.0" y="287.0" width="74.0" height="42.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<text x="180.0" y="302.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">FIFO</text>
-<text x="180.0" y="317.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">fifo_dout</text>
-<polygon points="28.0,356.0 212.0,356.0 220.0,388.0 212.0,420.0 28.0,420.0 20.0,388.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="120.0" y="374.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">packet_available</text>
-<text x="120.0" y="389.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">in_pkt_cnt 經 2 級同步</text>
-<text x="120.0" y="404.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">≠ out_pkt_cnt → 有完整封包</text>
-<polygon points="404.3,273.0 628.3,273.0 636.3,313.0 628.3,353.0 404.3,353.0 396.3,313.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="516.3" y="291.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">讀出控制</text>
-<text x="516.3" y="306.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">fifo_rden = 非空 &amp;&amp; clear_to_send</text>
-<text x="516.3" y="321.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">&amp;&amp; 不在 latency 等待 &amp;&amp; 可預讀</text>
-<text x="516.3" y="336.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">送出 tlast 那拍不讀 → 封包間至少空一拍</text>
+<polygon points="674.0,55.0 938.0,55.0 946.0,95.0 938.0,135.0 674.0,135.0 666.0,95.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="806.0" y="73.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">寫入</text>
+<text x="806.0" y="88.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">{tlast, tkeep → 最高有效 byte index,</text>
+<text x="806.0" y="103.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222"> tdata, tuser} 寫進 FIFO</text>
+<text x="806.0" y="118.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">tready = 暫存的 !afull || NO_BACKPRESSURE</text>
+<rect x="1148.4" y="52.0" width="280.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="1151.4" y="55.0" width="274.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<text x="1288.4" y="70.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">FIFO</text>
+<text x="1288.4" y="85.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">DUAL_CLOCK = 0：sc_fifo</text>
+<text x="1288.4" y="100.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">DUAL_CLOCK = 1：dc_fifo_stub（Gray 指標）</text>
+<polygon points="1156.4,144.0 1380.4,144.0 1388.4,176.0 1380.4,208.0 1156.4,208.0 1148.4,176.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="1268.4" y="162.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">in_pkt_cnt（WAIT2SEND）</text>
+<text x="1268.4" y="177.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">寫入一個 tlast → + 1</text>
+<text x="1268.4" y="192.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">雙時脈：Gray code 送到讀出端</text>
+<path d="M140.0,95.0 L311.2,95.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M471.2,95.0 L666.0,95.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M946.0,84.0 L1148.4,84.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M946.0,106.0 L1124.4,106.0 L1124.4,176.0 L1148.4,176.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<rect x="152.0" y="75.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="155.0" y="87.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="483.2" y="75.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="486.2" y="87.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">gbx_axis</text>
+<rect x="958.0" y="64.3" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="961.0" y="76.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">fifo_din</text>
+<rect x="958.0" y="110.0" width="58.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="961.0" y="121.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">tlast 寫入</text>
+<text x="14.0" y="250.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 讀出端（out_clk）：WAIT2SEND 時有完整封包才讀，最後縮窄到 OUT_DWIDTH</text>
+<line x1="14" y1="257.0" x2="1811.1" y2="257.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="140.0" y="279.0" width="80.0" height="48.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="143.0" y="282.0" width="74.0" height="42.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<text x="180.0" y="297.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">FIFO</text>
+<text x="180.0" y="312.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">fifo_dout</text>
+<polygon points="28.0,355.0 212.0,355.0 220.0,387.0 212.0,419.0 28.0,419.0 20.0,387.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="120.0" y="373.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">packet_available</text>
+<text x="120.0" y="388.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">in_pkt_cnt 經 2 級同步</text>
+<text x="120.0" y="403.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">≠ out_pkt_cnt → 有完整封包</text>
+<polygon points="452.3,274.0 676.3,274.0 684.3,314.0 676.3,354.0 452.3,354.0 444.3,314.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="564.3" y="292.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">讀出控制</text>
+<text x="564.3" y="307.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">fifo_rden = 非空 &amp;&amp; clear_to_send</text>
+<text x="564.3" y="322.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">&amp;&amp; 不在 latency 等待 &amp;&amp; 可預讀</text>
+<text x="564.3" y="337.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">送出 tlast 那拍不讀 → 封包間至少空一拍</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_reg.md" target="_top">
-<rect x="783.1" y="289.0" width="240.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<path d="M1009.1,290.0 H1019.1 q3,0 3,3 V300.0 Z" fill="#555555"/>
-<text x="903.1" y="307.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_reg（OUTPUT_SKID）</text>
-<text x="903.1" y="322.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">skid 暫存</text>
+<rect x="879.1" y="290.0" width="240.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<path d="M1105.1,291.0 H1115.1 q3,0 3,3 V301.0 Z" fill="#555555"/>
+<text x="999.1" y="308.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_reg（OUTPUT_SKID）</text>
+<text x="999.1" y="323.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">skid 暫存</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_gearbox.md" target="_top">
-<rect x="1169.9" y="289.0" width="160.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="1249.9" y="307.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_out_gearbox</text>
-<text x="1249.9" y="322.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">CENTER → OUT</text>
+<rect x="1313.9" y="290.0" width="160.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="1393.9" y="308.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_out_gearbox</text>
+<text x="1393.9" y="323.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">CENTER → OUT</text>
 </a>
-<rect x="1453.1" y="281.0" width="160.0" height="64.0" rx="32.0" fill="#eeeeee" stroke="#888888"/>
-<text x="1533.1" y="299.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_tx_*</text>
-<text x="1533.1" y="314.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">OUT_DWIDTH</text>
-<text x="1533.1" y="329.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">!tvalid 時輸出清 0</text>
-<path d="M220.0,308.0 L396.3,308.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M220.0,388.0 L380.3,388.0 L380.3,318.0 L396.3,318.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M636.3,313.0 L783.1,313.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1023.1,313.0 L1169.9,313.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1329.9,313.0 L1453.1,313.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="228.0" y="290.3" width="56.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="231.0" y="302.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">fifo_dout</text>
-<rect x="228.0" y="370.3" width="80.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="231.0" y="382.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">clear_to_send</text>
-<rect x="644.3" y="295.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="647.3" y="307.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">cdc_axis</text>
-<rect x="1031.1" y="295.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1034.1" y="307.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis</text>
-<rect x="1337.9" y="295.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1340.9" y="307.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<text x="14.0" y="462.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. 參數與注意事項</text>
-<line x1="14" y1="469.0" x2="1619.1" y2="469.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="486.0" width="628.8" height="187.3" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="486.0" width="628.8" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="486.0" x2="648.8" y2="486.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="500.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">參數</text>
-<text x="304.4" y="500.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">作用</text>
-<line x1="298.4" y1="486.0" x2="298.4" y2="506.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="506.7" x2="648.8" y2="506.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="520.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">IN_DWIDTH / OUT_DWIDTH</text>
-<text x="304.4" y="520.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">兩端寬度；比例必須是整數（axis_gearbox）</text>
-<line x1="298.4" y1="506.7" x2="298.4" y2="527.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="527.4" x2="648.8" y2="527.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="541.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">BUF_DEPTH</text>
-<text x="304.4" y="541.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">FIFO entry 數（以 CENTER_WIDTH 計）</text>
-<line x1="298.4" y1="527.4" x2="298.4" y2="548.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="548.1" x2="648.8" y2="548.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="562.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">WAIT2SEND</text>
-<text x="304.4" y="562.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1 = 整包寫完才開始讀（下游看到的封包不會中途斷流）</text>
-<line x1="298.4" y1="548.1" x2="298.4" y2="568.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="568.8" x2="648.8" y2="568.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="582.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">DUAL_CLOCK</text>
-<text x="304.4" y="582.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1 = 跨時脈（dc_fifo_stub，預留給廠商換成原生 FIFO）</text>
-<line x1="298.4" y1="568.8" x2="298.4" y2="589.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="589.5" x2="648.8" y2="589.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="603.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">NO_BACKPRESSURE</text>
-<text x="304.4" y="603.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1 = 輸入永遠 tready，滿了就丟 beat</text>
-<line x1="298.4" y1="589.5" x2="298.4" y2="610.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="610.2" x2="648.8" y2="610.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="624.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ALMOST_FULL_DEPTH / ALMOST_EMPTY_DEPTH</text>
-<text x="304.4" y="624.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_fifo_afull / o_fifo_aempty 門檻</text>
-<line x1="298.4" y1="610.2" x2="298.4" y2="630.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="630.9" x2="648.8" y2="630.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="645.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">OUTPUT_SKID</text>
-<text x="304.4" y="645.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">輸出暫存是否為 skid（見 axis_reg）</text>
-<line x1="298.4" y1="630.9" x2="298.4" y2="651.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="651.6" x2="648.8" y2="651.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="665.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b03030">NO_BACKPRESSURE = 1 且 WAIT2SEND = 1：滿時丟掉的 tlast 仍被計數，之後整包放行失效（見 rx_parser 注意事項 5）</text>
-<rect x="20.0" y="486.0" width="628.8" height="187.3" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="701.3" x2="1619.1" y2="701.3" stroke="#dddddd"/>
-<text x="14.0" y="721.3" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="712.3" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="724.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
-<rect x="334.4" y="712.3" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="337.4" y="715.3" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
-<text x="374.4" y="724.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">模組（還有子 instance）</text>
-<rect x="517.1063999999999" y="712.3" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/>
-<text x="557.1" y="724.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">功能方塊</text>
-<polygon points="623.7864,712.3 647.7864,712.3 652.7864,720.3 647.7864,728.3 623.7864,728.3 618.7864,720.3" fill="#fff3d6" stroke="#b07a00"/>
-<text x="658.8" y="724.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
-<rect x="720.4664" y="712.3" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="760.5" y="724.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">輸入／輸出</text>
-<path d="M833.0664,720.3 L865.0664,720.3" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="873.1" y="724.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">資料</text>
-<path d="M912.9064000000001,720.3 L944.9064000000001,720.3" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<text x="952.9" y="724.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制、設定、查表</text>
+<rect x="1645.1" y="282.0" width="160.0" height="64.0" rx="32.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1725.1" y="300.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_tx_*</text>
+<text x="1725.1" y="315.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">OUT_DWIDTH</text>
+<text x="1725.1" y="330.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">!tvalid 時輸出清 0</text>
+<path d="M220.0,303.0 L444.3,303.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M220.0,387.0 L420.3,387.0 L420.3,325.0 L444.3,325.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M684.3,314.0 L879.1,314.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1119.1,314.0 L1313.9,314.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1473.9,314.0 L1645.1,314.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="232.0" y="283.3" width="56.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="235.0" y="295.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">fifo_dout</text>
+<rect x="232.0" y="367.3" width="80.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="235.0" y="379.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">clear_to_send</text>
+<rect x="696.3" y="294.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="699.3" y="306.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">cdc_axis</text>
+<rect x="1131.1" y="294.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1134.1" y="306.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis</text>
+<rect x="1485.9" y="294.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1488.9" y="306.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<text x="14.0" y="461.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. 參數與注意事項</text>
+<line x1="14" y1="468.0" x2="1811.1" y2="468.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="485.0" width="628.8" height="187.3" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="485.0" width="628.8" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="485.0" x2="648.8" y2="485.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="499.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">參數</text>
+<text x="304.4" y="499.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">作用</text>
+<line x1="298.4" y1="485.0" x2="298.4" y2="505.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="505.7" x2="648.8" y2="505.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="519.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">IN_DWIDTH / OUT_DWIDTH</text>
+<text x="304.4" y="519.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">兩端寬度；比例必須是整數（axis_gearbox）</text>
+<line x1="298.4" y1="505.7" x2="298.4" y2="526.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="526.4" x2="648.8" y2="526.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="540.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">BUF_DEPTH</text>
+<text x="304.4" y="540.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">FIFO entry 數（以 CENTER_WIDTH 計）</text>
+<line x1="298.4" y1="526.4" x2="298.4" y2="547.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="547.1" x2="648.8" y2="547.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="561.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">WAIT2SEND</text>
+<text x="304.4" y="561.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1 = 整包寫完才開始讀（下游看到的封包不會中途斷流）</text>
+<line x1="298.4" y1="547.1" x2="298.4" y2="567.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="567.8" x2="648.8" y2="567.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="581.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">DUAL_CLOCK</text>
+<text x="304.4" y="581.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1 = 跨時脈（dc_fifo_stub，預留給廠商換成原生 FIFO）</text>
+<line x1="298.4" y1="567.8" x2="298.4" y2="588.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="588.5" x2="648.8" y2="588.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="602.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">NO_BACKPRESSURE</text>
+<text x="304.4" y="602.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1 = 輸入永遠 tready，滿了就丟 beat</text>
+<line x1="298.4" y1="588.5" x2="298.4" y2="609.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="609.2" x2="648.8" y2="609.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="623.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ALMOST_FULL_DEPTH / ALMOST_EMPTY_DEPTH</text>
+<text x="304.4" y="623.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_fifo_afull / o_fifo_aempty 門檻</text>
+<line x1="298.4" y1="609.2" x2="298.4" y2="629.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="629.9" x2="648.8" y2="629.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="644.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">OUTPUT_SKID</text>
+<text x="304.4" y="644.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">輸出暫存是否為 skid（見 axis_reg）</text>
+<line x1="298.4" y1="629.9" x2="298.4" y2="650.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="650.6" x2="648.8" y2="650.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="664.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b03030">NO_BACKPRESSURE = 1 且 WAIT2SEND = 1：滿時丟掉的 tlast 仍被計數，之後整包放行失效（見 rx_parser 注意事項 5）</text>
+<rect x="20.0" y="485.0" width="628.8" height="187.3" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="700.3" x2="1811.1" y2="700.3" stroke="#dddddd"/>
+<text x="14.0" y="720.3" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="711.3" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="723.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect x="334.4" y="711.3" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="337.4" y="714.3" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="374.4" y="723.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">模組（還有子 instance）</text>
+<rect x="517.1063999999999" y="711.3" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/>
+<text x="557.1" y="723.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">功能方塊</text>
+<polygon points="623.7864,711.3 647.7864,711.3 652.7864,719.3 647.7864,727.3 623.7864,727.3 618.7864,719.3" fill="#fff3d6" stroke="#b07a00"/>
+<text x="658.8" y="723.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
+<rect x="720.4664" y="711.3" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="760.5" y="723.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">輸入／輸出</text>
+<path d="M833.0664,719.3 L865.0664,719.3" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="873.1" y="723.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">資料</text>
+<path d="M912.9064000000001,719.3 L944.9064000000001,719.3" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<text x="952.9" y="723.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制、設定、查表</text>
 </svg>

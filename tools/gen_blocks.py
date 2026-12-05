@@ -718,18 +718,18 @@ def block_panel(mod, drawn, edges, note, labels, pages):
     marks = any(n.mark for p in panels for n in p.nodes.values())
     panels[-1].legend = (
         [("box", CAT_COLOR[c], c) for c, *_ in CATEGORIES if c in cats_used] +
-        [("hier", None, "雙框：還有子 instance")] +
-        ([("stack", None, "疊框：多份（generate for）")] if any(n.stack for p in panels for n in p.nodes.values()) else []) +
-        ([("frame", None, "虛線框：ifdef / generate if 的條件")] if any(n.frame for p in panels for n in p.nodes.values()) else []) +
-        ([("mark", None, "右上角三角：有細節頁（可點）")] if marks else []) +
-        ([("logic", None, "本層 always / assign 邏輯")] if used else []) +
-        [("port", None, "本模組的埠")] +
+        [("hier", None, "雙框：有子模組（可點）")] +
+        ([("stack", None, "疊框：多份")] if any(n.stack for p in panels for n in p.nodes.values()) else []) +
+        ([("frame", None, "虛線框：條件編譯")] if any(n.frame for p in panels for n in p.nodes.values()) else []) +
+        ([("mark", None, "三角：有細節頁")] if marks else []) +
+        ([("logic", None, "本層邏輯")] if used else []) +
+        [("port", None, "埠")] +
         [("line", k, LINE_TEXT[k]) for k in ("bus", "apb", "ctrl", "sig") if k in kinds_used])
     return panels
 
 
 CAT_COLOR = {c: (fill, stroke) for c, fill, stroke, _ in CATEGORIES}
-LINE_TEXT = {"bus": "axis（標籤是 bus 名稱）", "apb": "APB",
+LINE_TEXT = {"bus": "axis", "apb": "APB",
              "ctrl": "控制關係", "sig": "其他訊號"}
 
 
@@ -1605,8 +1605,8 @@ def reading_page():
         "迴圈（例如每個 host 埠一份）列在 Instance 表。圖上只放名稱，其餘細節都在圖下方的表格。",
         "",
         "**連線**：只有水平與垂直兩種走向。線一律接在方塊側邊的中間：只有一條線時接在正中央，"
-        "同一側有多條線時以中央為準、上下對稱排開（間距 16 px）。兩端都在中央附近而能對齊時畫成直線；"
-        "要換列時先水平直走，到目標那一欄前的通道才轉彎（垂直段放在通道右側 16 px 處，同一通道再有別的線就每條往左 10 px），"
+        "同一側有多條線時以中央為準、上下對稱排開（間距 22 px）。兩端都在中央附近而能對齊時畫成直線；"
+        "要換列時先水平直走，到目標那一欄前的通道才轉彎（垂直段放在通道右側 24 px 處，同一通道再有別的線就每條往左 14 px），"
         "最後短短一段進入方塊。兩條線交叉時，水平線以小半圓跳過垂直線，表示兩者沒有相連。"
         "標籤放在線從來源出發的那一段，避開其他線、方塊與標籤。",
         "",

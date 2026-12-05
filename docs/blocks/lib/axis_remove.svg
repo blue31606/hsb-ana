@@ -1,54 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1027" height="289" viewBox="0 0 1027 289" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1459" height="294" viewBox="0 0 1459 294" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 </defs>
-<rect width="1027" height="289" fill="#ffffff"/>
-<rect x="594.2" y="99.0" width="136.0" height="91.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="602.2" y="112.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if REG</text>
-<rect x="20.0" y="64.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="80.0" y="82.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_*</text>
+<rect width="1459" height="294" fill="#ffffff"/>
+<rect x="882.2" y="113.0" width="136.0" height="91.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="890.2" y="126.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if REG</text>
+<rect x="20.0" y="72.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="80.0" y="90.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_*</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_remove-logic.md" target="_top">
-<polygon points="310.1,50.0 414.1,50.0 422.1,70.0 414.1,90.0 310.1,90.0 302.1,70.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="362.1" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<polygon points="454.1,52.0 558.1,52.0 566.1,72.0 558.1,92.0 454.1,92.0 446.1,72.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="506.1" y="74.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_reg.md" target="_top">
-<rect x="602.2" y="123.0" width="120.0" height="60.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
-<path d="M708.2,124.0 H718.2 q3,0 3,3 V134.0 Z" fill="#2f7d73"/>
-<text x="662.2" y="147.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_reg</text>
-<text x="662.2" y="162.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_reg</text>
+<rect x="890.2" y="137.0" width="120.0" height="60.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<path d="M996.2,138.0 H1006.2 q3,0 3,3 V148.0 Z" fill="#2f7d73"/>
+<text x="950.2" y="161.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_reg</text>
+<text x="950.2" y="176.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_reg</text>
 </a>
-<rect x="886.7" y="167.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="946.7" y="185.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_tx_*</text>
-<path d="M422.1,70.0 L586.2,70.0 L586.2,148.0 L602.2,148.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M722.2,153.0 L870.7,153.0 L870.7,178.0 L886.7,178.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M140.0,70.0 L302.1,70.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M140.0,80.0 L286.1,80.0 L286.1,158.0 L602.2,158.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M140.0,88.0 L276.1,88.0 L276.1,193.0 L870.7,193.0 L870.7,188.0 L886.7,188.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="430.1" y="52.3" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="433.1" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tdata_*</text>
-<rect x="730.2" y="135.3" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="733.2" y="147.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_tx_*</text>
-<rect x="148.0" y="52.3" width="66.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="151.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_rx_*</text>
-<rect x="294.1" y="140.3" width="135.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="297.1" y="152.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tkeep_*、tlast_* 等 4 組</text>
-<rect x="148.0" y="90.0" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="151.0" y="101.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_tx_*</text>
-<line x1="14" y1="227.0" x2="1012.7" y2="227.0" stroke="#dddddd"/>
-<text x="14.0" y="247.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="238" width="34" height="16" rx="3" fill="#dcf2ee" stroke="#2f7d73"/>
-<text x="98.0" y="250.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">緩衝・記憶體</text>
-<rect x="181.51999999999998" y="238" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="184.51999999999998" y="241" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
-<text x="221.5" y="250.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance</text>
-<rect x="353.30639999999994" y="236" width="34" height="20" rx="4" fill="none" stroke="#888888" stroke-dasharray="5,3"/>
-<text x="393.3" y="250.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">虛線框：ifdef / generate if 的條件</text>
-<rect x="591.2679999999999" y="238" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/><path d="M613.2679999999999,239 H621.2679999999999 q3,0 3,3 V247 Z" fill="#555555"/>
-<text x="631.3" y="250.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">右上角三角：有細節頁（可點）</text>
-<polygon points="807.1479999999999,238 831.1479999999999,238 836.1479999999999,246 831.1479999999999,254 807.1479999999999,254 802.1479999999999,246" fill="#fff3d6" stroke="#b07a00"/>
-<text x="842.1" y="250.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
-<rect x="58" y="260" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="98.0" y="272.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
-<path d="M170.6,268 L202.6,268" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="210.6" y="272.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱）</text>
+<rect x="1318.7" y="194.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1378.7" y="212.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_tx_*</text>
+<path d="M566.1,72.0 L866.2,72.0 L866.2,156.0 L890.2,156.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1010.2,167.0 L1294.7,167.0 L1294.7,202.0 L1318.7,202.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M140.0,72.0 L446.1,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M140.0,88.0 L422.1,88.0 L422.1,178.0 L890.2,178.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M140.0,96.0 L408.1,96.0 L408.1,218.0 L1318.7,218.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="578.1" y="52.3" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="581.1" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tdata_*</text>
+<rect x="1022.2" y="147.3" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1025.2" y="159.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_tx_*</text>
+<rect x="152.0" y="52.3" width="66.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="155.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_rx_*</text>
+<rect x="434.1" y="158.3" width="135.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="437.1" y="170.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tkeep_*、tlast_* 等 4 組</text>
+<rect x="152.0" y="100.0" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="155.0" y="111.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_tx_*</text>
+<line x1="14" y1="254.0" x2="1444.7" y2="254.0" stroke="#dddddd"/>
+<text x="14.0" y="274.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="265" width="34" height="16" rx="3" fill="#dcf2ee" stroke="#2f7d73"/>
+<text x="98.0" y="277.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">緩衝・記憶體</text>
+<rect x="181.51999999999998" y="265" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="184.51999999999998" y="268" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="221.5" y="277.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：有子模組（可點）</text>
+<rect x="359.64" y="263" width="34" height="20" rx="4" fill="none" stroke="#888888" stroke-dasharray="5,3"/>
+<text x="399.6" y="277.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">虛線框：條件編譯</text>
+<rect x="505.0" y="265" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/><path d="M527.0,266 H535.0 q3,0 3,3 V274 Z" fill="#555555"/>
+<text x="545.0" y="277.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">三角：有細節頁</text>
+<polygon points="644.44,265 668.44,265 673.44,273 668.44,281 644.44,281 639.44,273" fill="#fff3d6" stroke="#b07a00"/>
+<text x="679.4" y="277.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
+<rect x="741.1200000000001" y="265" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="781.1" y="277.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠</text>
+<path d="M810.0400000000001,273 L842.0400000000001,273" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="850.0" y="277.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
 </svg>

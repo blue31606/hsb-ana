@@ -1,36 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="387" height="282" viewBox="0 0 387 282" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="531" height="278" viewBox="0 0 531 278" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 </defs>
-<rect width="387" height="282" fill="#ffffff"/>
+<rect width="531" height="278" fill="#ffffff"/>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/pause_gen/pause_gen-logic.md" target="_top">
-<polygon points="28.0,50.0 132.0,50.0 140.0,70.0 132.0,90.0 28.0,90.0 20.0,70.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="80.0" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<polygon points="28.0,52.0 132.0,52.0 140.0,72.0 132.0,92.0 28.0,92.0 20.0,72.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="80.0" y="74.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/vec_to_axis.md" target="_top">
-<rect x="20.0" y="130.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
-<text x="80.0" y="148.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">pause_to_axis</text>
-<text x="80.0" y="163.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">vec_to_axis</text>
+<rect x="20.0" y="148.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<text x="80.0" y="166.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">pause_to_axis</text>
+<text x="80.0" y="181.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">vec_to_axis</text>
 </a>
-<rect x="286.8" y="59.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="326.8" y="77.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
-<path d="M140.0,70.0 L286.8,70.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M140.0,154.0 L270.8,154.0 L270.8,80.0 L286.8,80.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="148.0" y="52.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="151.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="148.0" y="136.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="151.0" y="148.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<line x1="14" y1="198.0" x2="372.8" y2="198.0" stroke="#dddddd"/>
-<text x="14.0" y="218.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="209" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>
-<text x="98.0" y="221.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
-<rect x="181.51999999999998" y="209" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="184.51999999999998" y="212" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
-<text x="221.5" y="221.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance</text>
-<polygon points="63,231 87,231 92,239 87,247 63,247 58,239" fill="#fff3d6" stroke="#b07a00"/>
-<text x="98.0" y="243.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
-<rect x="249.00560000000002" y="231" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="289.0" y="243.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
-<path d="M58,261 L90,261" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="98.0" y="265.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱）</text>
+<rect x="430.8" y="67.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="470.8" y="85.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
+<path d="M140.0,79.5 L430.8,79.5" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M140.0,172.0 L406.8,172.0 L406.8,91.0 L430.8,91.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="152.0" y="59.8" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="155.0" y="71.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="152.0" y="152.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="155.0" y="164.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<line x1="14" y1="216.0" x2="516.8" y2="216.0" stroke="#dddddd"/>
+<text x="14.0" y="236.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="227" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>
+<text x="98.0" y="239.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
+<rect x="181.51999999999998" y="227" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="184.51999999999998" y="230" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="221.5" y="239.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：有子模組（可點）</text>
+<polygon points="364.64,227 388.64,227 393.64,235 388.64,243 364.64,243 359.64,235" fill="#fff3d6" stroke="#b07a00"/>
+<text x="399.6" y="239.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
+<rect x="58" y="249" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="98.0" y="261.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠</text>
+<path d="M126.92,257 L158.92000000000002,257" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="166.9" y="261.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
 </svg>
