@@ -6,14 +6,18 @@
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
 <rect width="1094" height="364" fill="#ffffff"/>
-<rect x="20.0" y="154.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="60.0" y="172.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">din_*</text>
-<polygon points="237.1,146.0 341.1,146.0 349.1,170.0 341.1,194.0 237.1,194.0 229.1,170.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="289.1" y="164.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">寫入選擇</text>
-<text x="289.1" y="179.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">select・commit</text>
+<rect x="20.0" y="170.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="60.0" y="188.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">din_*</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/virtual_port-flow.md" target="_top">
+<polygon points="237.1,186.0 341.1,186.0 349.1,210.0 341.1,234.0 237.1,234.0 229.1,210.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="289.1" y="204.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">寫入選擇</text>
+<text x="289.1" y="219.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">select・commit</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/virtual_port-flow.md" target="_top">
 <polygon points="654.7,50.0 838.7,50.0 846.7,74.0 838.7,98.0 654.7,98.0 646.7,74.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="746.7" y="68.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">輸出閘控</text>
 <text x="746.7" y="83.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">almost empty・tlast_buffered</text>
+</a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/pulse_sync.md" target="_top">
 <rect x="646.7" y="226.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
 <rect x="649.7" y="229.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#b5651d" stroke-width="0.8"/>
@@ -27,23 +31,23 @@
 <text x="746.7" y="156.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_buffer</text>
 <text x="746.7" y="171.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_buffer</text>
 </a>
-<rect x="993.5" y="141.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="1033.5" y="159.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
-<path d="M846.7,74.0 L977.5,74.0 L977.5,152.0 L993.5,152.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M349.1,162.0 L646.7,162.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M846.7,162.0 L993.5,162.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M100.0,170.0 L229.1,170.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M349.1,178.0 L630.7,178.0 L630.7,250.0 L646.7,250.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="993.5" y="106.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1033.5" y="124.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
+<path d="M846.7,74.0 L977.5,74.0 L977.5,106.0 L993.5,106.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M349.1,186.0 L646.7,186.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M846.7,138.0 L993.5,138.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,186.0 L229.1,186.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M349.1,234.0 L646.7,234.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <rect x="854.7" y="56.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="857.7" y="68.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="357.1" y="144.3" width="201.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="360.1" y="156.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_r_*、vp_wr_data_* 等 3 組</text>
-<rect x="854.7" y="144.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="857.7" y="156.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="108.0" y="152.3" width="33.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="111.0" y="164.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
-<rect x="357.1" y="180.0" width="57.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="360.1" y="191.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">in_is_last</text>
+<rect x="357.1" y="168.3" width="201.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="360.1" y="180.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_r_*、vp_wr_data_* 等 3 組</text>
+<rect x="854.7" y="120.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="857.7" y="132.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="108.0" y="168.3" width="33.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="111.0" y="180.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
+<rect x="357.1" y="216.3" width="57.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="360.1" y="228.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">in_is_last</text>
 <line x1="14" y1="302.0" x2="1079.5" y2="302.0" stroke="#dddddd"/>
 <text x="14.0" y="322.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="313" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>

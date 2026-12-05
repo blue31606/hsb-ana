@@ -8,19 +8,19 @@
 <rect width="1151" height="619" fill="#ffffff"/>
 <text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">1. 每拍怎麼決定 grant（rrarb 與 priority_arb 相同，只差「挑新的」那一步）</text>
 <line x1="14" y1="35.0" x2="1137.1" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="79.0" width="120.0" height="48.0" rx="24.0" fill="#eeeeee" stroke="#888888"/>
-<text x="80.0" y="97.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">req[WIDTH]</text>
-<text x="80.0" y="112.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">誰在請求</text>
-<polygon points="196.0,71.0 380.0,71.0 388.0,103.0 380.0,135.0 196.0,135.0 188.0,103.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="288.0" y="89.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">lock？</text>
-<text x="288.0" y="104.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">上一拍的 grant 那一路 req 還在</text>
-<text x="288.0" y="119.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">（或 STICKY_EN 且不是 idle）</text>
-<rect x="500.9" y="70.0" width="98.3" height="43.5" rx="4" fill="#e6f4ea" stroke="#3b7a3b" stroke-width="1"/>
-<text x="550.0" y="88.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">gnt = gnt_d1</text>
-<text x="550.0" y="103.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">繼續給同一路</text>
-<polygon points="508.9,138.0 692.9,138.0 700.9,162.0 692.9,186.0 508.9,186.0 500.9,162.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="600.9" y="156.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">idle？</text>
-<text x="600.9" y="171.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">由使用端決定何時可以換人</text>
+<rect x="20.0" y="61.0" width="120.0" height="48.0" rx="24.0" fill="#eeeeee" stroke="#888888"/>
+<text x="80.0" y="79.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">req[WIDTH]</text>
+<text x="80.0" y="94.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">誰在請求</text>
+<polygon points="196.0,85.0 380.0,85.0 388.0,117.0 380.0,149.0 196.0,149.0 188.0,117.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="288.0" y="103.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">lock？</text>
+<text x="288.0" y="118.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">上一拍的 grant 那一路 req 還在</text>
+<text x="288.0" y="133.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">（或 STICKY_EN 且不是 idle）</text>
+<rect x="500.9" y="63.0" width="98.3" height="43.5" rx="4" fill="#e6f4ea" stroke="#3b7a3b" stroke-width="1"/>
+<text x="550.0" y="81.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">gnt = gnt_d1</text>
+<text x="550.0" y="96.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">繼續給同一路</text>
+<polygon points="508.9,131.0 692.9,131.0 700.9,155.0 692.9,179.0 508.9,179.0 500.9,155.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="600.9" y="149.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">idle？</text>
+<text x="600.9" y="164.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">由使用端決定何時可以換人</text>
 <rect x="913.6" y="52.0" width="116.7" height="43.5" rx="4" fill="#f7f7f7" stroke="#aaaaaa" stroke-width="1"/>
 <text x="972.0" y="70.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">gnt = 0</text>
 <text x="972.0" y="85.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">不是 idle：不給新的</text>
@@ -37,22 +37,22 @@
 <path d="M913.6,257.8 V233.0 q0,-4 4,-4 H1123.1 q4,0 4,4 V257.8 Z" fill="#ffe8b0" stroke="#9a6a00"/>
 <text x="1020.4" y="247.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">priority_arb：index 最小的 req</text>
 <text x="922.6" y="272.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0 最優先</text>
-<path d="M140.0,103.0 L188.0,103.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M388.0,92.0 L500.9,92.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M388.0,114.0 L484.9,114.0 L484.9,162.0 L500.9,162.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M700.9,150.0 L897.6,150.0 L897.6,74.0 L913.6,74.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M140.0,85.0 L188.0,85.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M388.0,85.0 L500.9,85.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M388.0,131.0 L500.9,131.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M700.9,131.0 L897.6,131.0 L897.6,74.0 L913.6,74.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M700.9,162.0 L913.6,162.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M700.9,174.0 L897.6,174.0 L897.6,257.0 L913.6,257.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<rect x="396.0" y="74.3" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="399.0" y="86.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是</text>
-<rect x="396.0" y="96.3" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="399.0" y="108.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
-<rect x="708.9" y="132.3" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="711.9" y="144.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
-<rect x="731.8" y="144.3" width="116.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="734.8" y="156.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是（ROUND_ROBIN）</text>
-<rect x="708.9" y="176.0" width="96.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="711.9" y="187.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是（PRIORITY）</text>
+<path d="M700.9,179.0 L897.6,179.0 L897.6,257.0 L913.6,257.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<rect x="396.0" y="67.3" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="399.0" y="79.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是</text>
+<rect x="396.0" y="113.3" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="399.0" y="125.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
+<rect x="708.9" y="113.3" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="711.9" y="125.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
+<rect x="708.9" y="144.3" width="116.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="711.9" y="156.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是（ROUND_ROBIN）</text>
+<rect x="708.9" y="181.0" width="96.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="711.9" y="192.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是（PRIORITY）</text>
 <text x="14.0" y="326.5" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 使用端怎麼給 idle 與 req</text>
 <line x1="14" y1="333.5" x2="1137.1" y2="333.5" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="350.5" width="715.9" height="63.1" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>

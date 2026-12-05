@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2065" height="506" viewBox="0 0 2065 506" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<defs>
+<marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
+<marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
+<marker id="arr_ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b07a00"/></marker>
+<marker id="arr_ctrl_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b07a00"/></marker>
+</defs>
+<rect width="2065" height="506" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">1. 從 packetizer 輸出挑出自己的那一段，跨到 HIF 時脈，夠一包才讓 dp_pkt_top 看見</text>
+<line x1="14" y1="35.0" x2="2051.2" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="108.0" width="200.0" height="64.0" rx="32.0" fill="#eeeeee" stroke="#888888"/>
+<text x="120.0" y="126.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">din（DIN_WIDTH）</text>
+<text x="120.0" y="141.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">＋ ctrl = {select, commit}</text>
+<text x="120.0" y="156.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">（VP RAM 或 bypass 給的）</text>
+<polygon points="276.0,140.0 580.0,140.0 588.0,172.0 580.0,204.0 276.0,204.0 268.0,172.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="428.0" y="158.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">選段</text>
+<text x="428.0" y="173.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">commit &amp;&amp; din_valid → wr_en</text>
+<text x="428.0" y="188.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">vp_wr_data = din[select × VP_SIZE +: VP_SIZE]</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md" target="_top">
+<rect x="836.4" y="52.0" width="160.0" height="88.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="839.4" y="55.0" width="154.0" height="82.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<path d="M982.4,53.0 H992.4 q3,0 3,3 V63.0 Z" fill="#3d5f8f"/>
+<text x="916.4" y="70.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_buffer</text>
+<text x="916.4" y="85.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">VP_SIZE → DOUT_WIDTH</text>
+<text x="916.4" y="100.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">雙時脈：SIF → HIF</text>
+<text x="916.4" y="115.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">NO_BACKPRESSURE = 1</text>
+<text x="916.4" y="129.9" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">深度 ≈ 2 包、afull 7/8</text>
+</a>
+<polygon points="1490.0,123.0 1714.0,123.0 1722.0,167.0 1714.0,211.0 1490.0,211.0 1482.0,167.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="1602.0" y="141.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">輸出閘控</text>
+<text x="1491.0" y="156.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">tvalid 只在下列任一成立時放行：</text>
+<text x="1491.0" y="171.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">FIFO 至少約一包（!almost_empty）</text>
+<text x="1491.0" y="186.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">下游正在取（i_axis_tready）</text>
+<text x="1491.0" y="200.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">FIFO 裡已有 frame 結尾</text>
+<rect x="1845.2" y="99.0" width="200.0" height="48.0" rx="24.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1945.2" y="117.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_* → dp_pkt_top</text>
+<text x="1945.2" y="132.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">tkeep 固定全 1、tuser 固定 0</text>
+<polygon points="804.4,204.0 1028.4,204.0 1036.4,236.0 1028.4,268.0 804.4,268.0 796.4,236.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="916.4" y="222.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">tlast_buffered</text>
+<text x="916.4" y="237.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">寫入 tlast → pulse_sync 到 HIF → + 1</text>
+<text x="916.4" y="252.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">送出 tlast → − 1（2 bit）</text>
+<rect x="1251.7" y="168.0" width="182.3" height="43.5" rx="4" fill="#f7f7f7" stroke="#aaaaaa" stroke-width="1"/>
+<text x="1342.9" y="186.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">almost_full → packetizer</text>
+<text x="1342.9" y="201.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">pack_tready = 0：停止讀 SIF</text>
+<path d="M220.0,140.0 L268.0,140.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M588.0,140.0 L836.4,140.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M996.4,123.0 L1482.0,123.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1722.0,123.0 L1845.2,123.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M588.0,204.0 L796.4,204.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M1036.4,226.0 L1466.0,226.0 L1466.0,211.0 L1482.0,211.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M916.4,140.0 L916.4,154.0 L1342.9,154.0 L1342.9,168.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<rect x="596.0" y="122.3" width="112.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="599.0" y="134.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">wr_en・vp_wr_data</text>
+<rect x="1004.4" y="105.3" width="119.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1007.4" y="117.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">w_axis_tvalid・tdata</text>
+<rect x="1730.0" y="105.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1733.0" y="117.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="596.0" y="186.3" width="58.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="599.0" y="198.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">tlast 寫入</text>
+<rect x="1044.4" y="208.3" width="78.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1047.4" y="220.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">有 frame 結尾</text>
+<rect x="1002.4" y="136.3" width="69.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1005.4" y="148.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">o_fifo_afull</text>
+<text x="14.0" y="310.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. FIFO 大小（MTU 扣 79 byte header 預留）</text>
+<line x1="14" y1="317.0" x2="2051.2" y2="317.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="334.0" width="547.4" height="104.5" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="334.0" width="547.4" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="334.0" x2="567.4" y2="334.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="348.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222"></text>
+<text x="248.1" y="348.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">MTU 4096・64 bit</text>
+<line x1="242.1" y1="334.0" x2="242.1" y2="354.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="354.4" y="348.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">MTU 1500・64 bit</text>
+<line x1="348.4" y1="334.0" x2="348.4" y2="354.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="460.8" y="348.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">MTU 4096・512 bit</text>
+<line x1="454.8" y1="334.0" x2="454.8" y2="354.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="354.7" x2="567.4" y2="354.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="368.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">AE_FLAG ≈ 一包</text>
+<text x="248.1" y="368.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">503</text>
+<line x1="242.1" y1="354.7" x2="242.1" y2="375.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="354.4" y="368.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">178</text>
+<line x1="348.4" y1="354.7" x2="348.4" y2="375.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="460.8" y="368.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">63</text>
+<line x1="454.8" y1="354.7" x2="454.8" y2="375.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="375.4" x2="567.4" y2="375.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="389.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">深度 2 × AE_FLAG（實體補到 2 的次方）</text>
+<text x="248.1" y="389.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1006（1024）</text>
+<line x1="242.1" y1="375.4" x2="242.1" y2="396.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="354.4" y="389.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">356（512）</text>
+<line x1="348.4" y1="375.4" x2="348.4" y2="396.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="460.8" y="389.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">126（128）</text>
+<line x1="454.8" y1="375.4" x2="454.8" y2="396.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="396.1" x2="567.4" y2="396.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="410.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">AF_FLAG（7/8）</text>
+<text x="248.1" y="410.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">875</text>
+<line x1="242.1" y1="396.1" x2="242.1" y2="416.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="354.4" y="410.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">308</text>
+<line x1="348.4" y1="396.1" x2="348.4" y2="416.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="460.8" y="410.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">105</text>
+<line x1="454.8" y1="396.1" x2="454.8" y2="416.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="416.8" x2="567.4" y2="416.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="430.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">效果：dp_pkt_top 一旦開始取一包就不會斷流，除非 frame 已經結束</text>
+<rect x="20.0" y="334.0" width="547.4" height="104.5" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="466.5" x2="2051.2" y2="466.5" stroke="#dddddd"/>
+<text x="14.0" y="486.5" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="477.5" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="489.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect x="334.4" y="477.5" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="337.4" y="480.5" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="374.4" y="489.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">模組（還有子 instance）</text>
+<polygon points="522.1063999999999,477.5 546.1063999999999,477.5 551.1063999999999,485.5 546.1063999999999,493.5 522.1063999999999,493.5 517.1063999999999,485.5" fill="#fff3d6" stroke="#b07a00"/>
+<text x="557.1" y="489.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
+<rect x="618.7864" y="477.5" width="34" height="16" rx="3" fill="#f7f7f7" stroke="#aaaaaa"/>
+<text x="658.8" y="489.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">說明、資料來源</text>
+<rect x="753.2264" y="477.5" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="793.2" y="489.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">輸入／輸出</text>
+<path d="M865.8264,485.5 L897.8264,485.5" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="905.8" y="489.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">資料</text>
+<path d="M945.6664000000001,485.5 L977.6664000000001,485.5" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<text x="985.7" y="489.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制、設定、查表</text>
+</svg>

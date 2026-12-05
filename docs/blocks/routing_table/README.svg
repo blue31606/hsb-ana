@@ -6,17 +6,17 @@
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
 <rect width="1202" height="364" fill="#ffffff"/>
-<rect x="20.0" y="146.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="60.0" y="164.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*</text>
-<polygon points="731.6,146.0 835.6,146.0 843.6,162.0 835.6,178.0 731.6,178.0 723.6,162.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="783.6" y="164.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<rect x="20.0" y="124.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="60.0" y="142.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*</text>
+<polygon points="731.6,140.0 835.6,140.0 843.6,156.0 835.6,172.0 731.6,172.0 723.6,156.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="783.6" y="158.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_to_vec.md" target="_top">
-<rect x="355.2" y="126.0" width="160.0" height="64.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
-<rect x="351.2" y="130.0" width="160.0" height="64.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
-<rect x="347.2" y="134.0" width="160.0" height="64.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
-<text x="427.2" y="152.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_to_destmac</text>
-<text x="427.2" y="167.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_to_vec</text>
-<text x="427.2" y="182.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">× N_INPT</text>
+<rect x="355.2" y="140.0" width="160.0" height="64.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
+<rect x="351.2" y="144.0" width="160.0" height="64.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
+<rect x="347.2" y="148.0" width="160.0" height="64.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<text x="427.2" y="166.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_to_destmac</text>
+<text x="427.2" y="181.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_to_vec</text>
+<text x="427.2" y="196.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">× N_INPT</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/rrarb.md" target="_top">
 <rect x="1062.4" y="226.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
@@ -35,21 +35,21 @@
 <text x="1122.4" y="68.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">routing_cam</text>
 <text x="1122.4" y="83.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">cam</text>
 </a>
-<path d="M100.0,162.0 L347.2,162.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M843.6,154.0 L1046.4,154.0 L1046.4,74.0 L1062.4,74.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M100.0,140.0 L347.2,140.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M843.6,140.0 L1046.4,140.0 L1046.4,74.0 L1062.4,74.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M843.6,162.0 L1062.4,162.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M515.2,162.0 L723.6,162.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M843.6,170.0 L1046.4,170.0 L1046.4,250.0 L1062.4,250.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="108.0" y="144.3" width="151.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="111.0" y="156.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis_handshake_*、i_axis_*</text>
-<rect x="851.6" y="136.3" width="86.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="854.6" y="148.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">cam_del 等 4 條</text>
-<rect x="851.6" y="164.0" width="122.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="854.6" y="175.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">mac_valid、rrarb_idle</text>
-<rect x="523.2" y="144.3" width="112.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="526.2" y="156.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">hdr_data、hdr_valid</text>
-<rect x="994.2" y="232.3" width="60.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="997.2" y="244.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rrarb_idle</text>
+<path d="M515.2,140.0 L723.6,140.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M843.6,172.0 L1046.4,172.0 L1046.4,250.0 L1062.4,250.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="108.0" y="122.3" width="151.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="111.0" y="134.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis_handshake_*、i_axis_*</text>
+<rect x="851.6" y="122.3" width="86.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="854.6" y="134.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">cam_del 等 4 條</text>
+<rect x="851.6" y="144.3" width="122.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="854.6" y="156.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">mac_valid、rrarb_idle</text>
+<rect x="523.2" y="122.3" width="112.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="526.2" y="134.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">hdr_data、hdr_valid</text>
+<rect x="851.6" y="174.0" width="60.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="854.6" y="185.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rrarb_idle</text>
 <line x1="14" y1="302.0" x2="1188.4" y2="302.0" stroke="#dddddd"/>
 <text x="14.0" y="322.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="313" width="34" height="16" rx="3" fill="#ece4f7" stroke="#6b4c9a"/>

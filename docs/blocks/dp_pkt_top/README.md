@@ -12,21 +12,16 @@ Data Plane 封包器。上半是全系統共用的一份：`axis_sif_arb`（rrar
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節：header FSM 怎麼轉、每個狀態做什麼
+## 細節
 
-一個 FSM 服務所有 VP 與 host 埠。IDLE 時 rrarb 選出 VP；LOAD_STS 到 CALC 逐拍讀這個 VP 的設定 word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。中間封包只讀 7 個 word，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊（見 [performance §3](../system/performance.md#3-hsb-內部的封包間隔逐拍模型)）。紅色是 preempt：有 frame 結束待送時放棄資料封包的計算，讓 metadata 先送。
-
-[![header FSM 怎麼轉、每個狀態做什麼](dp_pkt_fsm.svg)](dp_pkt_fsm.svg)
-
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
-
-## 細節：header 怎麼組裝
-
-FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B）、CoE（46 B）、ImmDt 與 metadata 四種向量，位元組反轉後交給唯一一個 `hdr_formation` 依 header 類型逐拍送出；每個 host 埠的 `gen_hdr_mux` 再把 header 與 `dp_pkt` 的 payload 接成一個封包，經 `roce_icrc` 送往 `eth_pkt`。
-
-[![header 怎麼組裝](dp_pkt_header.svg)](dp_pkt_header.svg)
-
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+| 頁面 | 內容 |
+|---|---|
+| [header FSM](dp_pkt_top-fsm.md) | 一個 FSM 服務所有 VP 與 host 埠。 |
+| [header 組裝](dp_pkt_top-header.md) | FSM 讀設定、狀態、Eth RAM 與位址計算的結果… |
+| [狀態 RAM（sts_ram）](dp_pkt_top-sts.md) | 每個 VP 一筆的狀態：PSN、下一個寫入位址（`vaddr`）、`buf_ptr`、frame 編號與旗標。 |
+| [CRC RAM（crc_ram）](dp_pkt_top-crcram.md) | 每個 VP 一筆的 frame CRC 中間值。 |
+| [Eth RAM（eth_ram）](dp_pkt_top-ethram.md) | 每個 VP 的 Ethernet / IPv4 / UDP 標頭快取… |
+| [暫存器](dp_pkt_top-regs.md) | 13 個暫存器（2 個區塊） |
 
 ## 說明
 

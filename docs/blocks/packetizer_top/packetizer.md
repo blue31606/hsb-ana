@@ -12,13 +12,11 @@ programmable 模式（`PACKETIZER_ENABLE = 1`）的資料路徑。輸入先存�
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節：programmable 模式怎麼排：pack_ctrl 與 CLEAR / SORT / VP RAM
+## 細節
 
-排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列，每一列決定這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。CLEAR 與 VP 的列號延遲 `PACK_PIPE_COUNT` 拍，和排序網路的輸出對齊。RAW10 排程的逐拍時序見 [packetizer_raw10](../timing/packetizer_raw10.svg)。
-
-[![programmable 模式怎麼排：pack_ctrl 與 CLEAR / SORT / VP RAM](packetizer_prog.svg)](packetizer_prog.svg)
-
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+| 頁面 | 內容 |
+|---|---|
+| [排程與設定 RAM](packetizer-prog.md) | 排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列… |
 
 ## 說明
 

@@ -12,6 +12,13 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+## 細節
+
+| 頁面 | 內容 |
+|---|---|
+| [輸入接收・SOF 偵測・背壓](packetizer_top-rx.md) | 接收 SIF 的 beat：偵測 frame 的第一拍（SOF）、追蹤 `pkt_active` 與 `last_buf`（已進入 VP 的 frame 結尾數）… |
+| [暫存器](packetizer_top-regs.md) | 0 個暫存器（1 個區塊） |
+
 ## 說明
 
 每個 SIF RX 一份。把感測器時脈下的 AXIS 串流（例如 MIPI CSI-2 RX 的輸出）在位元層級重新排列，拆成一或多個 Virtual Port（VP），跨到 HIF 時脈後交給 `dp_pkt_top`。用途是把感測器的打包格式（RAW10、RAW12 等）轉成 host 好處理的格式，並把同一條感測器串流分到多個目的地。

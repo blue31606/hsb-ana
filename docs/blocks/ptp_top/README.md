@@ -10,6 +10,12 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+## 細節
+
+| 頁面 | 內容 |
+|---|---|
+| [暫存器](ptp_top-regs.md) | 0 個暫存器（1 個區塊） |
+
 ## 說明
 
 HSB 內建 IEEE 1588 v2 slave（ordinary clock）。從 host 埠 0 收 PTP 訊息，量測與 master 的時間差與路徑延遲，用數位 PLL 調整本地計時器的頻率，輸出秒、奈秒與 PPS 給 Data Plane 時間戳、BOOTP、事件與板級使用。支援三種 profile：1588 E2E、gPTP（802.1AS）、1588 P2P。

@@ -12,6 +12,13 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+## 細節
+
+| 頁面 | 內容 |
+|---|---|
+| [門檻・預填・pause 遲滯](tx_stream_buffer-logic.md) | 緩衝門檻、預填與 pause 遲滯：FIFO 高於門檻時發出 pause 請求，低於下限才解除（`afull_seen`）。 |
+| [暫存器](tx_stream_buffer-regs.md) | 8 個暫存器（1 個區塊） |
+
 ## 說明
 
 每個 SIF TX 一份。把 HIF 時脈下突發到達的封包資料，轉成 SIF TX 時脈下連續輸出的串流：先預填 FIFO，再開始輸出；FIFO 太滿時要求 host 暫停（802.3x PAUSE 或 RoCE RNR NAK）。

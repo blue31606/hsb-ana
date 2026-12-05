@@ -10,6 +10,12 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+## 細節
+
+| 頁面 | 內容 |
+|---|---|
+| [暫存器](ctrl_bus_evt_fsm-regs.md) | 1 個暫存器（1 個區塊） |
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

@@ -1,101 +1,101 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1504" height="356" viewBox="0 0 1504 356" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1504" height="352" viewBox="0 0 1504 352" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 <marker id="arr_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
-<rect width="1504" height="356" fill="#ffffff"/>
-<rect x="12.0" y="106.0" width="176.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="20.0" y="119.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if DUAL_CLOCK == 1</text>
-<rect x="12.0" y="194.0" width="176.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="20.0" y="207.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if DUAL_CLOCK == 0</text>
-<rect x="20.0" y="58.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="80.0" y="76.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_*</text>
-<polygon points="762.6,54.0 866.6,54.0 874.6,84.0 866.6,114.0 762.6,114.0 754.6,84.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="814.6" y="86.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<rect width="1504" height="352" fill="#ffffff"/>
+<rect x="12.0" y="102.0" width="176.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="20.0" y="115.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if DUAL_CLOCK == 1</text>
+<rect x="12.0" y="190.0" width="176.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="20.0" y="203.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if DUAL_CLOCK == 0</text>
+<rect x="20.0" y="54.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="80.0" y="72.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_*</text>
+<polygon points="762.6,118.0 866.6,118.0 874.6,148.0 866.6,178.0 762.6,178.0 754.6,148.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="814.6" y="150.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_gearbox.md" target="_top">
-<rect x="400.7" y="50.0" width="160.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
-<text x="480.7" y="68.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_in_gearbox</text>
-<text x="480.7" y="83.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_gearbox</text>
+<rect x="400.7" y="70.0" width="160.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<text x="480.7" y="88.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_in_gearbox</text>
+<text x="480.7" y="103.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_gearbox</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/dc_fifo_stub.md" target="_top">
-<rect x="20.0" y="130.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1.4"/>
-<rect x="23.0" y="133.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#2f7d73" stroke-width="0.8"/>
-<text x="100.0" y="148.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_buffer_cdc</text>
-<text x="100.0" y="163.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">dc_fifo_stub</text>
+<rect x="20.0" y="126.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1.4"/>
+<rect x="23.0" y="129.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#2f7d73" stroke-width="0.8"/>
+<text x="100.0" y="144.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_buffer_cdc</text>
+<text x="100.0" y="159.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">dc_fifo_stub</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/sc_fifo.md" target="_top">
-<rect x="20.0" y="218.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
-<text x="100.0" y="236.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_buffer_sc</text>
-<text x="100.0" y="251.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">sc_fifo</text>
+<rect x="20.0" y="214.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<text x="100.0" y="232.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_buffer_sc</text>
+<text x="100.0" y="247.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">sc_fifo</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/pulse_sync.md" target="_top">
-<rect x="1039.1" y="50.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
-<rect x="1042.1" y="53.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#b5651d" stroke-width="0.8"/>
-<text x="1119.1" y="68.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_pkt_cnt_sync</text>
-<text x="1119.1" y="83.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">pulse_sync</text>
+<rect x="1039.1" y="94.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
+<rect x="1042.1" y="97.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#b5651d" stroke-width="0.8"/>
+<text x="1119.1" y="112.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_pkt_cnt_sync</text>
+<text x="1119.1" y="127.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">pulse_sync</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_reg.md" target="_top">
-<rect x="400.7" y="138.0" width="160.0" height="60.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
-<path d="M546.7,139.0 H556.7 q3,0 3,3 V149.0 Z" fill="#2f7d73"/>
-<text x="480.7" y="162.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_reg</text>
-<text x="480.7" y="177.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_reg</text>
+<rect x="400.7" y="178.0" width="160.0" height="60.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<path d="M546.7,179.0 H556.7 q3,0 3,3 V189.0 Z" fill="#2f7d73"/>
+<text x="480.7" y="202.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_reg</text>
+<text x="480.7" y="217.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_reg</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_gearbox.md" target="_top">
-<rect x="1039.1" y="138.0" width="160.0" height="60.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
-<text x="1119.1" y="162.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_out_gearbox</text>
-<text x="1119.1" y="177.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_gearbox</text>
+<rect x="1039.1" y="182.0" width="160.0" height="60.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<text x="1119.1" y="206.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_out_gearbox</text>
+<text x="1119.1" y="221.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_gearbox</text>
 </a>
-<rect x="1363.6" y="152.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="1423.6" y="170.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_tx_*</text>
-<path d="M874.6,94.0 L1023.1,94.0 L1023.1,158.0 L1039.1,158.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M560.7,74.0 L754.6,74.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M560.7,158.0 L738.6,158.0 L738.6,94.0 L754.6,94.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M560.7,178.0 L1039.1,178.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1199.1,168.0 L1363.6,168.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M140.0,74.0 L400.7,74.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M180.0,154.0 L400.7,154.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M180.0,242.0 L384.7,242.0 L384.7,178.0 L400.7,178.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M874.6,74.0 L1039.1,74.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="882.6" y="76.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="885.6" y="88.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_*</text>
-<rect x="568.7" y="56.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="571.7" y="68.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">gbx_axis_*</text>
-<rect x="568.7" y="140.3" width="97.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="571.7" y="152.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_tkcnt_*</text>
-<rect x="568.7" y="160.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="571.7" y="172.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_*</text>
-<rect x="1207.1" y="150.3" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1210.1" y="162.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_tx_*</text>
-<rect x="148.0" y="56.3" width="66.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="151.0" y="68.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_rx_*</text>
-<rect x="188.0" y="136.3" width="124.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="191.0" y="148.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">cdc_axis_tdata 等 5 條</text>
-<rect x="188.0" y="224.3" width="124.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="191.0" y="236.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">cdc_axis_tdata 等 5 條</text>
-<rect x="882.6" y="56.3" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="885.6" y="68.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">in_pkt_done</text>
-<line x1="14" y1="294.0" x2="1489.6" y2="294.0" stroke="#dddddd"/>
-<text x="14.0" y="314.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="305" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>
-<text x="98.0" y="317.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">時間・同步・reset</text>
-<rect x="211.004" y="305" width="34" height="16" rx="3" fill="#dcf2ee" stroke="#2f7d73"/>
-<text x="251.0" y="317.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">緩衝・記憶體</text>
-<rect x="334.524" y="305" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>
-<text x="374.5" y="317.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
-<rect x="458.044" y="305" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="461.044" y="308" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
-<text x="498.0" y="317.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance</text>
-<rect x="629.8303999999999" y="303" width="34" height="20" rx="4" fill="none" stroke="#888888" stroke-dasharray="5,3"/>
-<text x="669.8" y="317.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">虛線框：ifdef / generate if 的條件</text>
-<rect x="867.7919999999999" y="305" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/><path d="M889.7919999999999,306 H897.7919999999999 q3,0 3,3 V314 Z" fill="#555555"/>
-<text x="907.8" y="317.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">右上角三角：有細節頁（可點）</text>
-<polygon points="1083.672,305 1107.672,305 1112.672,313 1107.672,321 1083.672,321 1078.672,313" fill="#fff3d6" stroke="#b07a00"/>
-<text x="1118.7" y="317.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
-<rect x="1269.6776" y="305" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="1309.7" y="317.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
-<path d="M58,335 L90,335" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="98.0" y="339.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
-<path d="M413.02400000000006,335 L445.02400000000006,335" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<text x="453.0" y="339.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
+<rect x="1363.6" y="166.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1423.6" y="184.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_tx_*</text>
+<path d="M874.6,178.0 L1023.1,178.0 L1023.1,182.0 L1039.1,182.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M560.7,118.0 L754.6,118.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M560.7,178.0 L754.6,178.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M560.7,238.0 L1039.1,238.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1199.1,182.0 L1363.6,182.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M140.0,70.0 L400.7,70.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M180.0,150.0 L384.7,150.0 L384.7,178.0 L400.7,178.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M180.0,238.0 L400.7,238.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M874.6,118.0 L1039.1,118.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="882.6" y="160.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="885.6" y="172.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_*</text>
+<rect x="568.7" y="100.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="571.7" y="112.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">gbx_axis_*</text>
+<rect x="568.7" y="160.3" width="97.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="571.7" y="172.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_tkcnt_*</text>
+<rect x="568.7" y="220.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="571.7" y="232.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_*</text>
+<rect x="1207.1" y="164.3" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1210.1" y="176.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_tx_*</text>
+<rect x="148.0" y="52.3" width="66.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="151.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_rx_*</text>
+<rect x="188.0" y="132.3" width="124.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="191.0" y="144.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">cdc_axis_tdata 等 5 條</text>
+<rect x="188.0" y="220.3" width="124.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="191.0" y="232.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">cdc_axis_tdata 等 5 條</text>
+<rect x="882.6" y="100.3" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="885.6" y="112.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">in_pkt_done</text>
+<line x1="14" y1="290.0" x2="1489.6" y2="290.0" stroke="#dddddd"/>
+<text x="14.0" y="310.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="301" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>
+<text x="98.0" y="313.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">時間・同步・reset</text>
+<rect x="211.004" y="301" width="34" height="16" rx="3" fill="#dcf2ee" stroke="#2f7d73"/>
+<text x="251.0" y="313.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">緩衝・記憶體</text>
+<rect x="334.524" y="301" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>
+<text x="374.5" y="313.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
+<rect x="458.044" y="301" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="461.044" y="304" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="498.0" y="313.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance</text>
+<rect x="629.8303999999999" y="299" width="34" height="20" rx="4" fill="none" stroke="#888888" stroke-dasharray="5,3"/>
+<text x="669.8" y="313.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">虛線框：ifdef / generate if 的條件</text>
+<rect x="867.7919999999999" y="301" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/><path d="M889.7919999999999,302 H897.7919999999999 q3,0 3,3 V310 Z" fill="#555555"/>
+<text x="907.8" y="313.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">右上角三角：有細節頁（可點）</text>
+<polygon points="1083.672,301 1107.672,301 1112.672,309 1107.672,317 1083.672,317 1078.672,309" fill="#fff3d6" stroke="#b07a00"/>
+<text x="1118.7" y="313.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="1269.6776" y="301" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="1309.7" y="313.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M58,331 L90,331" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="98.0" y="335.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
+<path d="M413.02400000000006,331 L445.02400000000006,331" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="453.0" y="335.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
 </svg>

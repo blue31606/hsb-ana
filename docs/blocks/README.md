@@ -8,6 +8,12 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+## 細節
+
+| 頁面 | 內容 |
+|---|---|
+| [頂層 glue](HOLOLINK_top-logic.md) | 頂層自己的 always / assign… |
+
 ## 說明
 
 HSB IP 的頂層。左邊是 host 埠（HIF）與感測器埠（SIF）的輸入，右邊是送往 MAC 的輸出；中間依功能分成 Data Plane（`packetizer_top` → `dp_pkt_top` → `eth_pkt`）、控制平面（`rx_parser` → `rx_ls_parser`、APB 暫存器）、PTP、感測器 TX、周邊控制器。每個方塊都可以點進去，一路往下到沒有子 instance 的模組。

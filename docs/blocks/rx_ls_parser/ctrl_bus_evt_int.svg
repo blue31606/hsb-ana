@@ -8,20 +8,20 @@
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
 <rect width="1711" height="587" fill="#ffffff"/>
-<rect x="20.0" y="305.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="60.0" y="323.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
-<polygon points="1206.2,277.0 1310.2,277.0 1318.2,297.0 1310.2,317.0 1206.2,317.0 1198.2,297.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="1258.2" y="299.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<rect x="20.0" y="296.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="60.0" y="314.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
+<polygon points="1206.2,321.0 1310.2,321.0 1318.2,341.0 1310.2,361.0 1206.2,361.0 1198.2,341.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="1258.2" y="343.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
 <rect x="768.1" y="361.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
 <text x="868.1" y="379.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">data_glitch_filter</text>
 <text x="868.1" y="394.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_reg.md" target="_top">
-<rect x="369.2" y="369.0" width="160.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="372.2" y="372.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="449.2" y="387.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_reg_map</text>
-<text x="449.2" y="402.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">s_apb_reg</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/ctrl_bus_evt_int-regs.md" target="_top">
+<rect x="369.2" y="344.0" width="160.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="372.2" y="347.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="449.2" y="362.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_reg_map</text>
+<text x="449.2" y="377.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">s_apb_reg</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
 <rect x="768.1" y="185.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
@@ -29,13 +29,13 @@
 <text x="868.1" y="218.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/pulse_sync.md" target="_top">
-<rect x="1490.7" y="261.0" width="200.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d"/>
-<rect x="1486.7" y="265.0" width="200.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d"/>
-<rect x="1482.7" y="269.0" width="200.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
-<rect x="1485.7" y="272.0" width="194.0" height="58.0" rx="3" fill="none" stroke="#b5651d" stroke-width="0.8"/>
-<text x="1582.7" y="287.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">int_det_sync_inst</text>
-<text x="1582.7" y="302.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">pulse_sync</text>
-<text x="1582.7" y="317.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">gen_int_det_sync × W_EVENT</text>
+<rect x="1490.7" y="285.0" width="200.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d"/>
+<rect x="1486.7" y="289.0" width="200.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d"/>
+<rect x="1482.7" y="293.0" width="200.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
+<rect x="1485.7" y="296.0" width="194.0" height="58.0" rx="3" fill="none" stroke="#b5651d" stroke-width="0.8"/>
+<text x="1582.7" y="311.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">int_det_sync_inst</text>
+<text x="1582.7" y="326.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">pulse_sync</text>
+<text x="1582.7" y="341.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">gen_int_det_sync × W_EVENT</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
 <rect x="768.1" y="449.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
@@ -43,15 +43,15 @@
 <text x="868.1" y="482.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
-<rect x="20.0" y="377.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="120.0" y="395.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">evt_vec_timeout_sync_inst</text>
-<text x="120.0" y="410.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+<rect x="20.0" y="368.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="120.0" y="386.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">evt_vec_timeout_sync_inst</text>
+<text x="120.0" y="401.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/ctrl_bus_evt_fsm.md" target="_top">
-<rect x="369.2" y="177.0" width="160.0" height="48.0" rx="4" fill="#ece4f7" stroke="#6b4c9a" stroke-width="1.4"/>
-<rect x="372.2" y="180.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#6b4c9a" stroke-width="0.8"/>
-<text x="449.2" y="195.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ctrl_bus_evt_fsm</text>
-<text x="449.2" y="210.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">ctrl_bus_evt_fsm</text>
+<rect x="369.2" y="199.0" width="160.0" height="48.0" rx="4" fill="#ece4f7" stroke="#6b4c9a" stroke-width="1.4"/>
+<rect x="372.2" y="202.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#6b4c9a" stroke-width="0.8"/>
+<text x="449.2" y="217.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ctrl_bus_evt_fsm</text>
+<text x="449.2" y="232.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">ctrl_bus_evt_fsm</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/sc_fifo.md" target="_top">
 <rect x="768.1" y="273.0" width="200.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
@@ -67,42 +67,42 @@
 <text x="1522.7" y="72.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
 <rect x="1482.7" y="126.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="1542.7" y="144.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_int_axis_tx_*</text>
-<path d="M529.2,193.0 L752.1,193.0 L752.1,70.0 L1482.7,70.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M968.1,125.0 L1162.2,125.0 L1162.2,177.0 L1182.2,177.0 L1182.2,287.0 L1198.2,287.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M968.1,105.0 L1172.2,105.0 L1172.2,142.0 L1482.7,142.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M100.0,326.0 L353.2,326.0 L353.2,385.0 L369.2,385.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M100.0,316.0 L343.2,316.0 L343.2,201.0 L369.2,201.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M968.1,297.0 L1198.2,297.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M529.2,199.0 L742.1,199.0 L742.1,70.0 L1482.7,70.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M968.1,145.0 L1162.2,145.0 L1162.2,266.0 L1182.2,266.0 L1182.2,321.0 L1198.2,321.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M968.1,135.0 L1482.7,135.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,328.0 L353.2,328.0 L353.2,344.0 L369.2,344.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M100.0,296.0 L343.2,296.0 L343.2,247.0 L369.2,247.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M968.1,297.0 L1172.2,297.0 L1172.2,331.0 L1198.2,331.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M529.2,209.0 L768.1,209.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M1318.2,297.0 L1482.7,297.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M968.1,385.0 L1182.2,385.0 L1182.2,307.0 L1198.2,307.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M529.2,385.0 L768.1,385.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M529.2,401.0 L752.1,401.0 L752.1,473.0 L768.1,473.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M220.0,401.0 L369.2,401.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="537.2" y="175.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="540.2" y="187.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="976.1" y="107.3" width="83.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="979.1" y="119.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis_is_busy_*</text>
-<rect x="976.1" y="87.3" width="89.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="979.1" y="99.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_int_axis_tx_*</text>
-<rect x="108.0" y="328.0" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="111.0" y="339.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="108.0" y="298.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="111.0" y="310.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<path d="M1318.2,321.0 L1482.7,321.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M968.1,361.0 L1198.2,361.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M529.2,361.0 L768.1,361.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M529.2,392.0 L752.1,392.0 L752.1,473.0 L768.1,473.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M220.0,392.0 L369.2,392.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="537.2" y="181.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="540.2" y="193.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="976.1" y="147.0" width="83.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="979.1" y="158.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis_is_busy_*</text>
+<rect x="976.1" y="117.3" width="89.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="979.1" y="129.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_int_axis_tx_*</text>
+<rect x="108.0" y="310.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="111.0" y="322.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="108.0" y="278.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="111.0" y="290.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
 <rect x="976.1" y="279.3" width="134.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="979.1" y="291.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">evt_fifo_aempty 等 7 條</text>
 <rect x="537.2" y="211.0" width="142.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="540.2" y="222.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">fsm_error、fsm_timeout</text>
-<rect x="1326.2" y="279.3" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1329.2" y="291.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">int_det_apb</text>
-<rect x="976.1" y="367.3" width="76.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="979.1" y="379.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">evt_vec_sync</text>
-<rect x="537.2" y="367.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="540.2" y="379.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">w_evt_vec</text>
-<rect x="537.2" y="403.0" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="540.2" y="414.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">timeout</text>
-<rect x="228.0" y="383.3" width="53.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="231.0" y="395.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">stat_reg</text>
+<rect x="1326.2" y="303.3" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1329.2" y="315.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">int_det_apb</text>
+<rect x="976.1" y="343.3" width="76.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="979.1" y="355.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">evt_vec_sync</text>
+<rect x="537.2" y="343.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="540.2" y="355.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">w_evt_vec</text>
+<rect x="537.2" y="374.3" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="540.2" y="386.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">timeout</text>
+<rect x="228.0" y="374.3" width="53.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="231.0" y="386.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">stat_reg</text>
 <line x1="14" y1="525.0" x2="1696.7" y2="525.0" stroke="#dddddd"/>
 <text x="14.0" y="545.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="536" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>

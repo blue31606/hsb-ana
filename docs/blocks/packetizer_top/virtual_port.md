@@ -12,13 +12,11 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節：選段、跨時脈與輸出閘控
+## 細節
 
-從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO；輸出 `tvalid` 要等 FIFO 夠一包、下游正在取，或已有 frame 結尾時才放行，所以 `dp_pkt_top` 取一包時不會斷流。
-
-[![選段、跨時脈與輸出閘控](virtual_port_flow.svg)](virtual_port_flow.svg)
-
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+| 頁面 | 內容 |
+|---|---|
+| [選段與閘控](virtual_port-flow.md) | 從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO |
 
 ## 說明
 

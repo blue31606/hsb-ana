@@ -12,13 +12,11 @@
 
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
-## 細節：grant 規則
+## 細節
 
-與 `rrarb` 同樣的 lock 規則，挑新的時取 index 最小的 req。
-
-[![grant 規則](arb_lock.svg)](arb_lock.svg)
-
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+| 頁面 | 內容 |
+|---|---|
+| [grant 規則](priority_arb-grant.md) | 與 `rrarb` 同樣的 lock 規則，挑新的時取 index 最小的 req。 |
 
 ## 埠
 

@@ -12,6 +12,15 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+## 細節
+
+| 頁面 | 內容 |
+|---|---|
+| [欄位抽取・分類・IPv4 checksum](rx_parser-cls.md) | 從封包開頭（`axis_to_vec` 取前 58 byte）抽出 Ethernet、VLAN、IPv4、UDP、BTH 欄位… |
+| [讀出控制・分流](rx_parser-rd.md) | 讀出控制：metadata FIFO 有資料（`hdr_ready`）時讀一筆（`hdr_rden`）… |
+| [暫存器・統計](rx_parser-logic.md) | 本模組的暫存器讀寫與統計計數器（各類封包數、錯誤數等）。 |
+| [暫存器](rx_parser-regs.md) | 0 個暫存器（1 個區塊） |
+
 ## 說明
 
 每個 host 埠一份。接收 Ethernet MAC 的 AXIS 串流，解析 header、分類，整包收完後依分類送到 5 個輸出之一，不屬於任何分類的封包丟棄。

@@ -8,10 +8,10 @@
 <rect width="653" height="286" fill="#ffffff"/>
 <rect x="505.0" y="102.0" width="136.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
 <text x="513.0" y="115.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">else</text>
-<rect x="20.0" y="61.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="60.0" y="79.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
-<polygon points="231.6,57.0 335.6,57.0 343.6,77.0 335.6,97.0 231.6,97.0 223.6,77.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="283.6" y="79.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<rect x="20.0" y="54.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="60.0" y="72.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
+<polygon points="231.6,70.0 335.6,70.0 343.6,90.0 335.6,110.0 231.6,110.0 223.6,90.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="283.6" y="92.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/rrarb.md" target="_top">
 <rect x="513.0" y="126.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
 <path d="M619.0,127.0 H629.0 q3,0 3,3 V137.0 Z" fill="#3d5f8f"/>
@@ -21,14 +21,14 @@
 <rect x="513.0" y="54.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="553.0" y="72.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
 <path d="M343.6,70.0 L513.0,70.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M100.0,77.0 L223.6,77.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M343.6,84.0 L497.0,84.0 L497.0,150.0 L513.0,150.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M100.0,70.0 L223.6,70.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M343.6,110.0 L497.0,110.0 L497.0,150.0 L513.0,150.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <rect x="351.6" y="52.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="354.6" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="108.0" y="59.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="111.0" y="71.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="351.6" y="86.0" width="73.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="354.6" y="97.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">IDLE 等 3 條</text>
+<rect x="108.0" y="52.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="111.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="351.6" y="92.3" width="73.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="354.6" y="104.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">IDLE 等 3 條</text>
 <line x1="14" y1="202.0" x2="639.0" y2="202.0" stroke="#dddddd"/>
 <text x="14.0" y="222.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="213" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>

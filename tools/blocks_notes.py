@@ -43,14 +43,14 @@ NOTES = {
             ("fsm", "ethram", "寫（fsm_cnt 17）／讀", "<-->"),
         ],
         "details": [
-            {"title": "header FSM 怎麼轉、每個狀態做什麼", "file": "dp_pkt_fsm",
+            {"title": "header FSM", "slug": "fsm", "file": "dp_pkt_fsm",
              "text": "一個 FSM 服務所有 VP 與 host 埠。IDLE 時 rrarb 選出 VP；LOAD_STS 到 CALC 逐拍讀這個 VP 的設定 "
                      "word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）"
                      "與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。中間封包只讀 "
                      "7 個 word，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊"
                      "（見 [performance §3](@/system/performance.md#3-hsb-內部的封包間隔逐拍模型)）。紅色是 preempt："
                      "有 frame 結束待送時放棄資料封包的計算，讓 metadata 先送。"},
-            {"title": "header 怎麼組裝", "file": "dp_pkt_header",
+            {"title": "header 組裝", "slug": "header", "file": "dp_pkt_header",
              "text": "FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B）、CoE（46 B）、ImmDt 與 metadata "
                      "四種向量，位元組反轉後交給唯一一個 `hdr_formation` 依 header 類型逐拍送出；每個 host 埠的 "
                      "`gen_hdr_mux` 再把 header 與 `dp_pkt` 的 payload 接成一個封包，經 `roce_icrc` 送往 `eth_pkt`。"},
@@ -98,7 +98,7 @@ NOTES = {
              "nets": r"^(ram_|sort_sel|clear|cycle_sel)"},
         ],
         "details": [
-            {"title": "programmable 模式怎麼排：pack_ctrl 與 CLEAR / SORT / VP RAM", "file": "packetizer_prog",
+            {"title": "排程與設定 RAM", "slug": "prog", "file": "packetizer_prog",
              "text": "排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列，每一列決定"
                      "這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出"
                      "單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。CLEAR 與 VP 的列號延遲 "
@@ -147,7 +147,7 @@ NOTES = {
         "default": "DP 間隔・MAC 逾時・統計",
         "modes": {"u_vlan_add": "VLAN_DISABLE = 0（插入 VLAN）"},
         "details": [
-            {"title": "VLAN 怎麼插入", "file": "eth_pkt_vlan",
+            {"title": "VLAN 插入", "slug": "vlan", "file": "eth_pkt_vlan",
              "text": "每個來源用自己的 `tuser`（17 bit：`{插入, TCI}`）決定要不要帶 VLAN；`u_vlan_add`（`axis_insert`）在封包"
                      "第一拍鎖住這個決定，在 byte 12（兩個 MAC 位址之後）插入 `81 00` 與 TCI，之後的 byte 全部往後移 4 byte。"
                      "插入點落在第幾拍由 `HOST_WIDTH` 決定，所以 64 bit 與 512 bit 走不同的狀態；原最後一拍放不下時多送一拍。"},
@@ -190,26 +190,59 @@ CATEGORIES = [
 # Detail diagrams for library modules (drawn in blocks_detail.py). Modules without instances of
 # their own get a page in lib/ because of these.
 LIB_DETAILS = {
-    "axis_reg": ("skid 機制", "axis_reg_skid",
+    "axis_reg": ("skid", "skid", "axis_reg_skid",
                  "一級 AXIS 暫存。`SKID = 1`（預設）時有兩格：輸出暫存 `r` 卡住時，上游在同一拍已經送出的 beat 由 `sr` 接住，"
                  "`tready` 下一拍才降下來，所以 `tready` 也是暫存器輸出，下游的 ready 不會一路組合傳到上游；`r` 送出時從 `sr` 補回，"
                  "輸出沒有空拍。`SKID = 0` 時只有一格，`tready` 直接由下游 ready 組合而成。"),
-    "rrarb": ("grant 規則", "arb_lock",
+    "rrarb": ("grant 規則", "grant", "arb_lock",
               "上一拍的持有者 req 還在就繼續給它；不在且 `idle` 時才挑新的：round-robin 從 `ptr` 起找第一個 req（8 個一組分層搜尋），"
               "`ptr` 移到這次 grant 的下一個。何時算 `idle` 由使用端決定。"),
-    "priority_arb": ("grant 規則", "arb_lock",
+    "priority_arb": ("grant 規則", "grant", "arb_lock",
                      "與 `rrarb` 同樣的 lock 規則，挑新的時取 index 最小的 req。"),
-    "axis_arb": ("封包級仲裁", "axis_arb_pkt",
+    "axis_arb": ("封包仲裁", "arb", "axis_arb_pkt",
                  "每一路可選一級輸入暫存，`pkt_active` 讓仲裁器只在封包之間換人，選中的那一路經輸出 skid 暫存送出，並帶出來源 index。"),
-    "axis_buffer": ("路徑與 WAIT2SEND", "axis_buffer_path",
+    "axis_buffer": ("路徑與 WAIT2SEND", "path", "axis_buffer_path",
                     "寬度只在兩端轉換（輸入端放寬、輸出端縮窄），中間 FIFO 可單時脈或跨時脈；`WAIT2SEND` 用寫入與讀出兩端的封包計數判斷"
                     "FIFO 裡有沒有完整封包。"),
-    "virtual_port": ("選段、跨時脈與輸出閘控", "virtual_port_flow",
+    "virtual_port": ("選段與閘控", "flow", "virtual_port_flow",
                      "從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO；輸出 `tvalid` 要等 FIFO 夠一包、下游正在取，"
                      "或已有 frame 結尾時才放行，所以 `dp_pkt_top` 取一包時不會斷流。"),
-    "axis_remove": ("VLAN 移除", "axis_remove_vlan",
+    "axis_remove": ("VLAN 移除", "vlan", "axis_remove_vlan",
                     "`rx_parser` 用它去掉 byte 12–15 的 VLAN tag：每個封包在第一拍決定要不要移除，之後的資料整體提前 4 byte，"
                     "原最後一拍放不下時多送一拍。插入的對應機制見 `eth_pkt` 的 VLAN 細節圖。"),
 }
-for _m, (_title, _file, _text) in LIB_DETAILS.items():
-    NOTES.setdefault(_m, {}).setdefault("details", []).append({"title": _title, "file": _file, "text": _text})
+for _m, (_title, _slug, _file, _text) in LIB_DETAILS.items():
+    NOTES.setdefault(_m, {}).setdefault("details", []).append(
+        {"title": _title, "slug": _slug, "file": _file, "text": _text})
+
+# What each module's own logic block does (shown on its page; "detail" = slug of the detail page
+# that explains it). The block named by "default" is keyed "default".
+LOGIC_DESC = {
+    ("HOLOLINK_top", "default"): "頂層自己的 always / assign：`init_done` 閘控（初始化完成前擋住部分輸出）、裝置 MAC / IP 位址的組合，"
+                                 "以及把各 SIF TX 的 pause 請求合併成每個 host 埠一個。",
+    ("dp_pkt_top", "fsm"): "detail:fsm",
+    ("dp_pkt_top", "stitch"): "detail:header",
+    ("dp_pkt_top", "sts"): "每個 VP 一筆的狀態：PSN、下一個寫入位址（`vaddr`）、`buf_ptr`、frame 編號與旗標。header FSM 在 "
+                           "LOAD_STS 讀出，在 STORE 寫回（見 [header FSM](dp_pkt_top-fsm.md)）。",
+    ("dp_pkt_top", "crcram"): "每個 VP 一筆的 frame CRC 中間值。`dp_pkt` 每送一包就更新 CRC；header FSM 在 LOAD_STS 把上一包算好的 CRC "
+                              "寫回，frame 結束時由 metadata 帶給 host。",
+    ("dp_pkt_top", "ethram"): "每個 VP 的 Ethernet / IPv4 / UDP 標頭快取：dest MAC、IP、UDP 埠、預先算好的 IPv4 checksum 與 VLAN。"
+                              "header FSM 在 `fsm_cnt` 17 寫入；中間封包只讀前 7 個設定 word，其餘欄位直接用這份快取"
+                              "（見 [header FSM](dp_pkt_top-fsm.md) 與 [header 組裝](dp_pkt_top-header.md)）。",
+    ("packetizer_top", "fsm"): "detail:prog",
+    ("packetizer_top", "rx"): "接收 SIF 的 beat：偵測 frame 的第一拍（SOF）、追蹤 `pkt_active` 與 `last_buf`（已進入 VP 的 frame 結尾數），"
+                              "VP FIFO 快滿時拉低 `pack_tready` 停止讀入。",
+    ("packetizer", "hist"): "detail:prog",
+    ("packetizer", "ram"): "detail:prog",
+    ("virtual_port", "wr"): "detail:flow",
+    ("virtual_port", "gate"): "detail:flow",
+    ("rx_parser", "cls"): "從封包開頭（`axis_to_vec` 取前 58 byte）抽出 Ethernet、VLAN、IPv4、UDP、BTH 欄位，計算 IPv4 header checksum，"
+                          "把封包分類成 `is_stx`（感測器 TX）、`is_ls`（控制）、`is_ptp`、`is_btx`（bridge）等旗標，寫進 metadata FIFO。",
+    ("rx_parser", "rd"): "讀出控制：metadata FIFO 有資料（`hdr_ready`）時讀一筆（`hdr_rden`），依分類把資料 FIFO 的封包送往對應的出口"
+                         "（`rx_ls_parser`、PTP、`sensor_tx_pkt_proc`、bridge、`eth_pkt`）。",
+    ("rx_parser", "default"): "本模組的暫存器讀寫與統計計數器（各類封包數、錯誤數等）。",
+    ("eth_pkt", "default"): "Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。",
+    ("tx_stream_buffer", "default"): "緩衝門檻、預填與 pause 遲滯：FIFO 高於門檻時發出 pause 請求，低於下限才解除（`afull_seen`）。",
+    ("sensor_tx_pkt_proc", "default"): "依 BTH 的目的 QP 分流：`QP[8:1] == i + 1` 的封包送往第 i 個感測器 TX。",
+}
+

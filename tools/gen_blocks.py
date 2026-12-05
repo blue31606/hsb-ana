@@ -34,7 +34,7 @@ from collections import defaultdict, OrderedDict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blocks_notes import NOTES, CATEGORIES  # noqa: E402
+from blocks_notes import NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
 from blockdraw import Panel, render_all, available  # noqa: E402
 from blocks_detail import DETAILS  # noqa: E402
 
@@ -681,13 +681,17 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         path = (("note", b["group"]),) if b.get("group") else ()
         lines = b["label"].split("<br/>")
         tag, many, frame = tag_for(path)
-        p.node(nid[k], lines[0], lines[1:] + tag, kind="logic", stack=many, frame=frame)
+        lp = logic_path(mod.name, b["id"], pages)
+        p.node(nid[k], lines[0], lines[1:] + tag, kind="logic", stack=many, frame=frame,
+               url=REPO + str(lp) if lp else None)
     for inst in drawn:
         k = nid[id(inst)]
         p = main if k in wired else rest
         path = tuple((c["kind"], c["label"], c.get("cond", "")) for c in inst.ctx)
         hier = bool(inst.mod.insts)
         url = REPO + str(pages[inst.mod.name]) if inst.mod.name in pages else None
+        if inst.mod.name in REG_TYPES and regs_path(mod.name, pages):
+            url = REPO + str(regs_path(mod.name, pages))      # a register block opens its register table
         cat = category(inst.mod.name)
         cats_used.add(cat)
         tag, many, frame = tag_for(path)
@@ -828,6 +832,174 @@ def relink(text, page):
     return re.sub(r"\]\(@/", "](" + (up + "/" if up else ""), text)
 
 
+def detail_path(name, d, pages):
+    return pages[name].parent / f"{name}-{d['slug']}.md"
+
+
+def logic_desc(name, lid):
+    return LOGIC_DESC.get((name, "default" if lid == "logic" else lid), "")
+
+
+def logic_path(name, lid, pages):
+    """Page that explains a logic block: its detail page, or a page of its own."""
+    desc = logic_desc(name, lid)
+    if desc.startswith("detail:"):
+        slug = desc.split(":", 1)[1]
+        for mname, note in NOTES.items():
+            for d in note.get("details", []):
+                if d.get("slug") == slug and (mname == name or mname in SUB_OF.get(name, ())):
+                    return detail_path(mname, d, pages)
+        return None
+    return pages[name].parent / f"{name}-{lid}.md" if desc else None
+
+
+SUB_OF = {"packetizer_top": ("packetizer",)}     # a logic block explained on a child module's page
+
+REG_TYPES = {"s_apb_reg", "s_apb_ram", "m_apb_reg"}
+
+
+def register_tables():
+    """module -> (overview rows, register rows) cut from the system register page by its 區塊 column."""
+    f = TEXT / "system" / "registers.md"
+    if not f.exists():
+        return {}
+    text = f.read_text()
+    owner, out = {}, defaultdict(lambda: ([], []))
+    for line in text.split("\n"):
+        m = re.match(r"\| `0x[0-9A-F_]+` \| \[([^\]]+)\]\([^)]*\) \| `(\w+)` \|", line)
+        if m:
+            owner[m.group(1)] = m.group(2)
+            out[m.group(2)][0].append(line)
+    for line in text.split("\n"):
+        m = re.match(r"\| `0x[0-9A-F_]+` \| `[^`]+` \| [^|]* \| [^|]* \| \[([^\]]+)\]", line)
+        if m and m.group(1) in owner:
+            out[owner[m.group(1)]][1].append(line)
+    return dict(out)
+
+
+REGS = {}
+
+
+def regs_path(name, pages):
+    return pages[name].parent / f"{name}-regs.md" if name in REGS and name in pages else None
+
+
+def driver_lines(mod, nets):
+    """Lines in the module where these nets are assigned."""
+    body = mod.text
+    found = []
+    for net in sorted(nets):
+        for m in re.finditer(r"(^|[;\s])(assign\s+)?" + re.escape(net) + r"\b(\s*\[[^\]]*\])*\s*(<=|=)(?!=)", body, re.M):
+            found.append((body[:m.start()].count("\n") + 1 + (1 if m.group(1) == "\n" else 0), net))
+    return sorted(set(found))[:16]
+
+
+def logic_used(k, b, edges, note):
+    return any(k in e for e in edges) or any(b["id"] in l[:2] for l in note.get("links", []))
+
+
+def first_sentence(text):
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    m = re.match(r"(.+?[。；])", text)
+    s = (m.group(1) if m else text).rstrip("；")
+    if len(s) > 70:                      # long: keep the first clause
+        cut = [i for i, c in enumerate(s) if c in "，；：" and i > 15]
+        s = (s[:cut[0]] if cut else s[:70]) + "…"
+    if s.count("`") % 2:
+        s = s[:s.rfind("`")] + "…"
+    return s
+
+
+def sub_pages(mod, mods, pages, crumbs):
+    """Detail pages, logic block pages and the register page of one module: {path: (md, panels)}."""
+    out = {}
+    name, page = mod.name, pages[mod.name]
+    note = NOTES.get(name, {})
+    trail = [f"[`{m}`]({link(page, pages[m])})" for m, _ in crumbs.get(name, [])] + [f"[`{name}`]({page.name})"]
+    drawn, edges, wide, fan = connectivity(mod)
+    edges, labels = split_logic(edges, note)
+    src = rel_src(mod)
+    inst_name = {id(i): i.name for i in drawn}
+
+    def signals(lid):
+        key = ("LOGIC", lid) if lid != "logic" else LOGIC
+        rows, driven = [], set()
+        for (a, b), lst in edges.items():
+            if key not in (a, b):
+                continue
+            other = b if a == key else a
+            if isinstance(other, tuple) and other[0] == "LOGIC":
+                who = labels[other]["label"].split("<br/>")[0]
+            elif isinstance(other, tuple):
+                who = other[1] + ("（輸入埠）" if other[0] == "IN" else "（輸出埠）")
+            else:
+                who = inst_name.get(other, "?")
+            nets = sorted({m for *_, m in lst})
+            if a == key:
+                driven |= set(nets)
+            rows.append(f"| {'→' if a == key else '←'} | `{who}` | " + "、".join(f"`{x}`" for x in nets[:10]) +
+                        (f" …（共 {len(nets)}）" if len(nets) > 10 else "") + " |")
+        out_lines = []
+        if rows:
+            out_lines += ["## 訊號", "", "→ 表示由這段邏輯送出，← 表示送進來。", "", "| 方向 | 對象 | 訊號 |", "|---|---|---|"] + rows + [""]
+        lines = driver_lines(mod, driven)
+        if lines:
+            out_lines += ["## 原始碼", "", "送出的訊號在這些行被指定：" + "、".join(
+                f"[`{n}` L{ln}]({URL}{src}#L{ln})" for ln, n in lines) + "。", ""]
+        return out_lines
+
+    def relations(lid):
+        rows = []
+        for x, y, lab, *arrow in note.get("links", []):
+            if lid in (x, y):
+                other = y if x == lid else x
+                lab_o = next((bb["label"].split("<br/>")[0] for bb in labels.values() if bb["id"] == other), other)
+                op = logic_path(name, other, pages)
+                who = f"[{lab_o}]({op.name})" if op else f"`{lab_o}`"
+                rows.append(f"| {who} | {lab} |")
+        return (["## 與其他邏輯的關係", "", "| 對象 | 關係 |", "|---|---|"] + rows + [""]) if rows else []
+
+    for d in note.get("details", []):
+        path = detail_path(name, d, pages)
+        md = [f"# `{name}`：{d['title']}", "", "位置：" + " › ".join(trail + [f"**{d['title']}**"]), "",
+              relink(d["text"], path), ""] + figure(path.stem, d["title"])
+        for k, b in labels.items():
+            if logic_desc(name, b["id"]) == f"detail:{d['slug']}" and any(k in e for e in edges):
+                sig = signals(b["id"])
+                if sig:
+                    md += [f"## {b['label'].split('<br/>')[0]}", ""] + [l.replace("## ", "### ", 1) if l.startswith("## ") else l for l in sig]
+        for parent, kids in SUB_OF.items():          # logic of a parent module explained here
+            if name in kids and parent in pages:
+                pm = mods[parent]
+                pdrawn, pedges, *_ = connectivity(pm)
+                pedges, plabels = split_logic(pedges, NOTES.get(parent, {}))
+                for k, b in plabels.items():
+                    if logic_desc(parent, b["id"]) == f"detail:{d['slug']}" and any(k in e for e in pedges):
+                        md += [f"## {b['label'].split('<br/>')[0]}（`{parent}`）", "",
+                               f"這段邏輯在上層 [`{parent}`]({link(path, pages[parent])})。", ""]
+        out[path] = ("\n".join(md).rstrip() + "\n", d)
+    for k, b in labels.items():
+        lp = logic_path(name, b["id"], pages)
+        desc = logic_desc(name, b["id"])
+        if not lp or desc.startswith("detail:") or not logic_used(k, b, edges, note):
+            continue
+        title = b["label"].split("<br/>")[0]
+        md = [f"# `{name}`：{title}", "", "位置：" + " › ".join(trail + [f"**{title}**"]), "",
+              "本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）：" + "・".join(b["label"].split("<br/>")[1:]), "",
+              relink(desc, lp), ""] + signals(b["id"]) + relations(b["id"])
+        out[lp] = ("\n".join(md).rstrip() + "\n", None)
+    rp = regs_path(name, pages)
+    if rp:
+        blocks, regs = REGS[name]
+        md = [f"# `{name}`：暫存器", "", "位置：" + " › ".join(trail + ["**暫存器**"]), "",
+              f"APB 位址與欄位，取自[暫存器總表]({link(rp, Path('system/registers.md'))})。多實例的區塊列實例 0 的位址。", "",
+              "## 區塊", "", "| 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |", "|---|---|---|---|---:|"] + \
+             [relink(l, rp) for l in blocks] + ["", "## 暫存器", "", "| 位址 | 名稱 | 類型 | Reset | 區塊 | 說明 |",
+                                                "|---|---|---|---|---|---|"] + [relink(l, rp) for l in regs]
+        out[rp] = ("\n".join(md).rstrip() + "\n", None)
+    return out
+
+
 def render(mod, mods, pages, crumbs):
     page = pages[mod.name]
     drawn, edges, wide, fan = connectivity(mod)
@@ -849,8 +1021,21 @@ def render(mod, mods, pages, crumbs):
     out += ["## 方塊圖", ""] + figure(page.stem, f"{mod.name} block view")
     if not drawn:
         out += ["沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。", ""]
+    rows = []
     for d in note.get("details", []):
-        out += [f"## 細節：{d['title']}", "", relink(d["text"], page), ""] + figure(d["file"], d["title"])
+        rows.append(f"| [{d['title']}]({detail_path(mod.name, d, pages).name}) | {first_sentence(d['text'])} |")
+    seen = set()
+    for k, b in labels.items():
+        lp = logic_path(mod.name, b["id"], pages)
+        if lp and lp.name not in seen and not logic_desc(mod.name, b["id"]).startswith("detail:") \
+                and logic_used(k, b, edges, note):
+            seen.add(lp.name)
+            rows.append(f"| [{b['label'].split('<br/>')[0]}]({lp.name}) | {first_sentence(logic_desc(mod.name, b['id']))} |")
+    rp = regs_path(mod.name, pages)
+    if rp:
+        rows.append(f"| [暫存器]({rp.name}) | {len(REGS[mod.name][1])} 個暫存器（{len(REGS[mod.name][0])} 個區塊） |")
+    if rows:
+        out += ["## 細節", "", "| 頁面 | 內容 |", "|---|---|"] + rows + [""]
     desc, caution = fragment(mod.name)
     if desc:
         out += ["## 說明", "", relink(desc, page), ""]
@@ -947,15 +1132,19 @@ def reading_page():
         "| `#eeeeee` 圓角框 | 本模組的埠 | `i_hif_axis_*` |",
         "",
         "沒有子 instance 的模組畫成符號圖：中間是模組，左邊是輸入埠、右邊是輸出埠，同一個 axis bus 或 APB 合成一個框；"
-        "時脈與 reset 只列在頁面的埠表。右上角有三角形的方塊表示它有細節圖。圖上每個方塊都可以點，連到該模組的頁面；"
-        "細節圖裡寫到 instance 或模組名稱的方塊也一樣。",
+        "時脈與 reset 只列在頁面的埠表。右上角有三角形的方塊表示它有細節圖。圖上每個方塊都可以點：instance 連到該模組的頁面；"
+        "黃色六角形（本層邏輯）連到解釋它的頁面（細節圖，或列出用途、進出訊號與原始碼行號的說明頁）；暫存器方塊"
+        "（`s_apb_reg`、`s_apb_ram`）連到所在模組的暫存器表；細節圖裡寫到 instance 或模組名稱的方塊也連到該模組。",
         "",
         "連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，"
         "經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。細節圖另有自己的圖例，畫在圖下方。",
         "",
-        "**頁面的順序**（每頁都一樣）：位置（從 `HOLOLINK_top` 往下的路徑）→ 用途 → 原始碼 → 方塊圖 → 細節圖 → 說明 → "
+        "**頁面的順序**（每頁都一樣）：位置（從 `HOLOLINK_top` 往下的路徑）→ 用途 → 原始碼 → 方塊圖 → 細節（連到細節頁、本層邏輯頁、"
+        "暫存器頁）→ 說明 → "
         "注意事項 → Instance（含連線明細）→ 埠 → 被誰使用。說明與注意事項是人工整理的文字，其餘由 "
-        "[`tools/gen_blocks.py`](../../../tools/gen_blocks.py) 從固定 commit 的原始碼產生。",
+        "[`tools/gen_blocks.py`](../../../tools/gen_blocks.py) 從固定 commit 的原始碼產生。"
+        "細節頁的檔名一律是 `<模組>-<短名>.md`（例如 `dp_pkt_top-fsm`、`eth_pkt-vlan`、`axis_reg-skid`），"
+        "暫存器頁是 `<模組>-regs.md`，標題是「`模組`：短名」。",
         "",
     ]) + "\n"
 
@@ -1000,15 +1189,19 @@ def build(up):
     find_instances(mods)
     pages = plan_pages(mods)
     crumbs = breadcrumbs(mods, pages)
+    REGS.clear()
+    REGS.update(register_tables())
     out, figs, meta = {}, {}, {}
     for name, page in pages.items():
         text, panel = render(mods[name], mods, pages, crumbs)
         figs[page.with_suffix(".svg")] = panel
         meta[page.with_suffix(".svg")] = (name, None, page)
-        for d in NOTES.get(name, {}).get("details", []):
-            figs[page.parent / f"{d['file']}.svg"] = link_detail(DETAILS[d["file"]](), mods[name], mods, pages)
-            meta[page.parent / f"{d['file']}.svg"] = (name, d["title"], page)
         out[page] = text.rstrip() + "\n"
+        for path, (md, d) in sub_pages(mods[name], mods, pages, crumbs).items():
+            out[path] = md
+            if d:
+                figs[path.with_suffix(".svg")] = link_detail(DETAILS[d["file"]](), mods[name], mods, pages)
+                meta[path.with_suffix(".svg")] = (name, d["title"], path)
     # lib index
     lib = [(n, p) for n, p in pages.items() if p.parts[0] == "lib"]
     rows = ["# 共用元件（lib）", "", "[← top view](../README.md)", "",

@@ -150,7 +150,12 @@ const REPO = /*REPO*/"";
   };
   stage.addEventListener('pointerup', up);
   stage.addEventListener('pointercancel', e => { pts.delete(e.pointerId); pinch = null; stage.classList.remove('drag'); });
-  sheet.addEventListener('click', e => e.preventDefault());
+  // a box whose page has no diagram here (logic or register pages) opens the page on GitHub
+  sheet.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (!a || moved > 6 || target(a)) { e.preventDefault(); return; }
+    a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener');
+  });
   stage.addEventListener('wheel', e => {
     e.preventDefault();
     if (e.ctrlKey) zoomAt(Math.exp(-e.deltaY * 0.01), ...rel(e));          // trackpad pinch

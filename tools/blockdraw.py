@@ -155,6 +155,7 @@ class Panel:
             "elk.hierarchyHandling": "INCLUDE_CHILDREN",
             "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
             "elk.layered.nodePlacement.favorStraightEdges": "true",
+            "elk.layered.nodePlacement.networkSimplex.nodeFlexibility.default": "PORT_POSITION",
             "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
             "elk.layered.crossingMinimization.forceNodeModelOrder": "true" if self.strict else "false",
             "elk.spacing.nodeNode": "24", "elk.layered.spacing.nodeNodeBetweenLayers": "48",
@@ -529,7 +530,7 @@ def tidy(p, paths, rects, groups):
             if len(pts) >= 4 and e["out"] == "EAST" and abs(pts[0][1] - pts[1][1]) < .5 \
                     and abs(pts[1][0] - pts[2][0]) < .5:
                 y, r = pts[2][1], rects[e["a"]]
-                if r[1] + 6 <= y <= r[3] - 6 and free(e["a"], "s", y, pts[0][1]) \
+                if r[1] + 4 <= y <= r[3] - 4 and free(e["a"], "s", y, pts[0][1]) \
                         and not crosses(pts[0][0], pts[3][0], y, rects, {e["a"], e["b"]}):
                     ends[(e["a"], "s")] = [v for v in ends[(e["a"], "s")] if abs(v - pts[0][1]) > .5] + [y]
                     rec[0] = [[pts[0][0], y]] + pts[3:]
@@ -538,7 +539,7 @@ def tidy(p, paths, rects, groups):
             if len(pts) >= 4 and e["into"] == "WEST" and abs(pts[-1][1] - pts[-2][1]) < .5 \
                     and abs(pts[-2][0] - pts[-3][0]) < .5:
                 y, r = pts[-3][1], rects[e["b"]]
-                if r[1] + 6 <= y <= r[3] - 6 and free(e["b"], "t", y, pts[-1][1]) \
+                if r[1] + 4 <= y <= r[3] - 4 and free(e["b"], "t", y, pts[-1][1]) \
                         and not crosses(pts[-4][0], pts[-1][0], y, rects, {e["a"], e["b"]}):
                     ends[(e["b"], "t")] = [v for v in ends[(e["b"], "t")] if abs(v - pts[-1][1]) > .5] + [y]
                     rec[0] = pts[:-3] + [[pts[-1][0], y]]

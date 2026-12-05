@@ -12,6 +12,12 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+## 細節
+
+| 頁面 | 內容 |
+|---|---|
+| [demux](sensor_tx_pkt_proc-logic.md) | 依 BTH 的目的 QP 分流：`QP[8:1] == i + 1` 的封包送往第 i 個感測器 TX。 |
+
 ## 說明
 
 把 `rx_parser` 送來的 RoCE STX 封包去掉 header 與 ICRC，依 BTH dest QP 送到對應的 SIF TX。整個 HSB 只有一個實例，處理所有 host 埠。

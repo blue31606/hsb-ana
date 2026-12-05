@@ -12,13 +12,11 @@
 
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
-## 細節：grant 規則
+## 細節
 
-上一拍的持有者 req 還在就繼續給它；不在且 `idle` 時才挑新的：round-robin 從 `ptr` 起找第一個 req（8 個一組分層搜尋），`ptr` 移到這次 grant 的下一個。何時算 `idle` 由使用端決定。
-
-[![grant 規則](arb_lock.svg)](arb_lock.svg)
-
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+| 頁面 | 內容 |
+|---|---|
+| [grant 規則](rrarb-grant.md) | 上一拍的持有者 req 還在就繼續給它 |
 
 ## 埠
 

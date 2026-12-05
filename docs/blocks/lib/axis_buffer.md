@@ -10,13 +10,11 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節：路徑與 WAIT2SEND
+## 細節
 
-寬度只在兩端轉換（輸入端放寬、輸出端縮窄），中間 FIFO 可單時脈或跨時脈；`WAIT2SEND` 用寫入與讀出兩端的封包計數判斷FIFO 裡有沒有完整封包。
-
-[![路徑與 WAIT2SEND](axis_buffer_path.svg)](axis_buffer_path.svg)
-
-點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+| 頁面 | 內容 |
+|---|---|
+| [路徑與 WAIT2SEND](axis_buffer-path.md) | 寬度只在兩端轉換（輸入端放寬、輸出端縮窄），中間 FIFO 可單時脈或跨時脈 |
 
 ## 說明
 

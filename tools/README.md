@@ -6,7 +6,7 @@
 |---|---|
 | `gen_blocks.py` | 解析 `nv_hsb_ip` 的 RTL，為 `HOLOLINK_top` 以下每個模組產生一頁（統一格式）、方塊圖 SVG 與 `viewer.html`；`--write` 寫入，不加則只檢查是否最新 |
 | `blockdraw.py`、`elk_layout.js` | 排版與繪圖：Eclipse Layout Kernel（elkjs）分層排版，資料由左到右、連線只有水平與垂直；沒有子 instance 的模組畫成符號圖（輸入在左、輸出在右） |
-| `blocks_notes.py` | 人工註解：各模組本層邏輯的名稱、模式名稱、控制關係、用途說明、細節圖的掛載，以及方塊顏色的分類規則（`CATEGORIES`） |
+| `blocks_notes.py` | 人工註解：各模組本層邏輯的名稱、模式名稱、控制關係、用途說明、細節圖的掛載（`details`：短名 `title`、檔名用的 `slug`），本層邏輯的說明（`LOGIC_DESC`，`detail:<slug>` 表示由細節頁說明），以及方塊顏色的分類規則（`CATEGORIES`） |
 | `blocks_detail.py` | 手繪的細節圖（FSM、header 組裝、VLAN 插入與移除、skid、仲裁、packetizer 排程等） |
 | `blocks_text/modules/<module>.md` | 模組頁的「說明」與「注意事項」（以一行 `## 注意事項` 分開）；`_lib.md` 是 lib 目錄頁的說明 |
 | `blocks_text/system/*.md` | 系統層級頁面（架構、流程、效能、板級、位址、暫存器、CDC、參考設計、模擬環境、問題清單） |

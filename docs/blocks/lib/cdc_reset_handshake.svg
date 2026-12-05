@@ -4,8 +4,8 @@
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
 <rect width="521" height="386" fill="#ffffff"/>
-<polygon points="28.0,146.0 132.0,146.0 140.0,162.0 132.0,178.0 28.0,178.0 20.0,162.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="80.0" y="164.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<polygon points="28.0,140.0 132.0,140.0 140.0,156.0 132.0,172.0 28.0,172.0 20.0,156.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="80.0" y="158.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
 <rect x="301.0" y="50.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
 <text x="401.0" y="68.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">dst_ack_to_src_sync</text>
@@ -21,15 +21,15 @@
 <text x="401.0" y="244.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">src_ready_to_dst_sync</text>
 <text x="401.0" y="259.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
-<path d="M140.0,154.0 L285.0,154.0 L285.0,74.0 L301.0,74.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M140.0,140.0 L285.0,140.0 L285.0,74.0 L301.0,74.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M140.0,162.0 L301.0,162.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M140.0,170.0 L285.0,170.0 L285.0,250.0 L301.0,250.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="148.0" y="136.3" width="53.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="151.0" y="148.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">dest_ack</text>
-<rect x="207.2" y="144.3" width="65.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="210.2" y="156.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">dest_ready</text>
-<rect x="148.0" y="172.0" width="59.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="151.0" y="183.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">src_ready</text>
+<path d="M140.0,172.0 L285.0,172.0 L285.0,250.0 L301.0,250.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="148.0" y="122.3" width="53.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="151.0" y="134.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">dest_ack</text>
+<rect x="148.0" y="144.3" width="65.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="151.0" y="156.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">dest_ready</text>
+<rect x="148.0" y="174.0" width="59.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="151.0" y="185.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">src_ready</text>
 <line x1="14" y1="302.0" x2="507.0" y2="302.0" stroke="#dddddd"/>
 <text x="14.0" y="322.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="313" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>

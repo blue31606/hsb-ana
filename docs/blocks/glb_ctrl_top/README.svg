@@ -6,7 +6,7 @@
 <rect width="364" height="210" fill="#ffffff"/>
 <rect x="20.0" y="58.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="76.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_reg.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/glb_ctrl_top/glb_ctrl_top-regs.md" target="_top">
 <rect x="223.6" y="50.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
 <rect x="226.6" y="53.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
 <text x="283.6" y="68.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_reg_map</text>
