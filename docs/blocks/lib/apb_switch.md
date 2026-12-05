@@ -23,10 +23,6 @@ HSB 內部所有暫存器都掛在 32-bit APB 匯流排上。4 個 master（ECB�
 | [`s_apb_ram.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv) | 184 | APB 可讀寫、模組也可讀寫的 RAM | 逐行 |
 | [`m_apb_reg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/m_apb_reg.sv) | 169 | APB master：依序寫一串 `{addr, data}` | 逐行 |
 | [`apb_ff.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_ff.sv) | 54 | APB 暫存級（時序） | 結構 |
-| [`apb_to_axi4l.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_to_axi4l.sv) | 147 | APB → AXI4-Lite 橋接，給板級使用者模組 | 結構 |
-| [`apb_adapter.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_adapter.sv) | 99 | 周邊資料匯流排轉接 | 結構 |
-| [`s_apb_ram_dyn.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram_dyn.sv) | 114 | 多 bank RAM | 結構（`ram_player`、`s_apb_ila` 使用） |
-| [`s_apb_ila.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ila.sv) | 233 | 簡易邏輯分析儀（訊號擷取到 RAM，經 APB 讀出） | 結構（PYNQ 板級使用） |
 
 ### 解碼樹
 

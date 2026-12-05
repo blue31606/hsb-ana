@@ -26,6 +26,12 @@
 
 `dc_fifo_stub` 是包裝層，註解說明可替換為廠商原生 FIFO；替換後實體深度與旗標時序可能不同。
 
+## 注意事項
+
+### NT-12
+
+**註**｜`dc_fifo` AUTO RAM 判斷條件前後不一致
+
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

@@ -20,7 +20,6 @@
 | ECB `cmd_dout` | **無** | 依賴時序：資料在 `apb_send_cmd` 前固定。需要合成約束 |
 | ECB `ecb_wr`（決定 APB 端的 `cmd_wren`） | **無** | 同 `cmd_dout`：由 HIF 端鎖住的指令解碼，在 `apb_send_cmd` 前固定（[ecb_rdwr_ctrl.sv#L451–L455](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L451-L455)）。需要合成約束 |
 | `s_apb_ram` 位址、資料、位址錯誤旗標 | `data_sync`（只同步 `reg_wren` / `reg_rden`） | ✓ 與 `s_apb_reg` 相同：資料在 APB 端先固定，`pclk` 端只在同步後的 enable 下使用（[s_apb_ram.sv#L107–L137](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv#L107-L137)） |
-| `delayed_io` 設定與狀態 | 一級暫存器 | ✗ 見 [ref_design 注意事項 5](@/system/ref_design.md)；CPNX100 兩個時脈相同，不受影響 |
 | packetizer RAM 寫入 | `data_sync`（單拍脈衝，取下降緣） | 條件：SIF RX 時脈不慢於 APB 時脈，否則脈衝可能取樣不到 |
 | packetizer SOF、VP 0 結尾、`axis_buffer_tx` 封包計數、PTP TX 時間戳 | `pulse_sync` | ✓ 事件間隔遠大於同步延遲（一個 frame / 封包一次） |
 | `hsb_stat`（8 bit） | `data_sync` | 各 bit 意義獨立，短暫混合值只影響一次 BOOTP 的內容 |

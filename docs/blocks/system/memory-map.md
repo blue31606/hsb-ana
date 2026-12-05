@@ -81,8 +81,7 @@ flowchart TB
 | 沒有作用的暫存器 | `lpbk_udp_port`（NT-3）、`static_hif_qp`、`inst_dec_rsvd_1/2`、`dp_pkt_1722B`（NT-6）、`ptp_ctrl_pcp`（NT-7） | RTL 本身也沒有使用 |
 | host 沒有使用的功能 | Sensor RX Data Generator 全部 7 個；Bridge 3 個；RoCE QP RAM、Data Plane 設定 RAM 的 PSN | data generator 只在 `SIF_RX_DATA_GEN` 板級存在；Bridge 沒有板級啟用；QP RAM 只有 `ENABLE_ROCE_ACK` 時有用 |
 | host 沒有使用的功能 | ECB 區的 `ecb_addr_lsb/msb`、`ecb_rkey`、`ecb_pkey`、`ecb_dest_qp`、`ecb_scratch` | RoCE-ECB 回應的 header 欄位；host 沒有設定，回應帶 0。host 是否使用 RoCE-ECB 不在本次比對範圍（I） |
-| host 沒有使用的功能 | `delayed_io` 的 `set_now`、`clr_delayed`、`cancel` | host 只用到其中一部分操作 |
-| 只供除錯的狀態 | `hsb_stat`、`ecb_stat`、`inst_dec_stat`、`ipv4_chksum_err_cnt`、`eth_pkt_stat`、`dp_pkt_stat`、`pack_tvalid_cnt`、`pack_psn_cnt`、SIF TX 的 watermark 與 `status`、`delayed_io` 狀態、PTP 的 `ptp_sync_cf_0`、`ptp_mean_dly`、`ptp_inc`、`ptp_fa_adj`、`ptp_dly_cf_0`、`ptp_ip_dly_asymm` | 計數器與狀態；SIF TX 的溢位旗標沒有 host 讀取，溢位（TX-7）不會被軟體察覺 |
+| 只供除錯的狀態 | `hsb_stat`、`ecb_stat`、`inst_dec_stat`、`ipv4_chksum_err_cnt`、`eth_pkt_stat`、`dp_pkt_stat`、`pack_tvalid_cnt`、`pack_psn_cnt`、SIF TX 的 watermark 與 `status`、PTP 的 `ptp_sync_cf_0`、`ptp_mean_dly`、`ptp_inc`、`ptp_fa_adj`、`ptp_dly_cf_0`、`ptp_ip_dly_asymm` | 計數器與狀態；SIF TX 的溢位旗標沒有 host 讀取，溢位（TX-7）不會被軟體察覺 |
 | 位址錯誤而沒讀到 | I2S `STAT0`–`STAT3` | host 讀的是 `0x24`–`0x30`（PE-15） |
 
 host 定義了但沒有任何地方使用的位址常數有 5 個：`UART_CTRL4`（`glitch`）、`I2S_CTRL6`、`I2S_STAT1`、`I2S_STAT3`（PE-15 的錯誤位址）、`JESD_PLL_CTRL`（S10 廠商 IP）。

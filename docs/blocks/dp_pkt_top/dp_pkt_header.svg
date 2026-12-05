@@ -65,29 +65,29 @@
 <text x="2081.7" y="166.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">byte 12 插入 VLAN</text>
 <text x="2081.7" y="181.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">（見 eth_pkt 的細節圖）</text>
 </a>
-<path d="M338.1,127.0 L354.1,127.0 L354.1,76.0 L426.1,76.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M506.1,76.0 L562.1,76.0 L562.1,135.0 L594.1,135.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M338.1,127.0 L360.1,127.0 L360.1,76.0 L426.1,76.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M506.1,76.0 L568.1,76.0 L568.1,135.0 L594.1,135.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M338.1,148.0 L426.1,148.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M506.1,148.0 L594.1,148.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M338.1,168.0 L364.1,168.0 L364.1,220.0 L386.1,220.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M546.1,220.0 L562.1,220.0 L562.1,160.0 L594.1,160.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M338.1,189.0 L354.1,189.0 L354.1,292.0 L406.1,292.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M526.1,292.0 L572.1,292.0 L572.1,173.0 L594.1,173.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M338.1,168.0 L370.1,168.0 L370.1,220.0 L386.1,220.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M546.1,220.0 L568.1,220.0 L568.1,160.0 L594.1,160.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M338.1,189.0 L360.1,189.0 L360.1,292.0 L406.1,292.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M526.1,292.0 L578.1,292.0 L578.1,173.0 L594.1,173.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M754.1,154.0 L925.0,154.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1085.0,154.0 L1355.3,154.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1105.0,250.0 L1323.3,250.0 L1323.3,176.0 L1355.3,176.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1105.0,250.0 L1339.3,250.0 L1339.3,176.0 L1355.3,176.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1555.3,165.0 L1678.5,165.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1878.5,165.0 L2001.7,165.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="802.1" y="134.0" width="54.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="805.1" y="145.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">*_be 向量</text>
-<rect x="1153.0" y="134.0" width="154.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1156.0" y="145.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis（送到這次的 host）</text>
-<rect x="1207.7" y="230.0" width="44.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1210.7" y="241.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">dp_axis</text>
-<rect x="1603.3" y="145.0" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1606.3" y="156.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="1926.5" y="145.0" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1929.5" y="156.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="762.1" y="136.3" width="54.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="765.1" y="148.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">*_be 向量</text>
+<rect x="1093.0" y="136.3" width="154.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1096.0" y="148.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis（送到這次的 host）</text>
+<rect x="1113.0" y="232.3" width="44.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1116.0" y="244.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">dp_axis</text>
+<rect x="1563.3" y="147.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1566.3" y="159.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="1886.5" y="147.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1889.5" y="159.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
 <text x="14.0" y="358.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 欄位與來源（byte 位置是封包內的位置）</text>
 <line x1="14" y1="365.0" x2="2167.7" y2="365.0" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="382.0" width="599.0" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
@@ -281,8 +281,8 @@
 <text x="638.8" y="894.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">metadata 只送 header：這時 dp_axis_tready = 0，payload 不動</text>
 <rect x="632.8" y="755.8" width="394.7" height="145.9" rx="4" fill="none" stroke="#666666"/>
 <path d="M434.3,828.8 L632.8,828.8" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="482.3" y="808.8" width="102.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="485.3" y="820.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis + dp_axis</text>
+<rect x="442.3" y="811.1" width="102.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="445.3" y="822.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis + dp_axis</text>
 <line x1="14" y1="929.7" x2="2167.7" y2="929.7" stroke="#dddddd"/>
 <text x="14.0" y="949.7" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="940.6999999999999" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>

@@ -22,7 +22,8 @@ FS_SMALL = 10.5    # edge labels, table cells
 LINE = 1.4
 PAD_X, PAD_Y = 9, 6
 GRID_W = 40       # block widths are multiples of this
-TURN_GAP, TURN_STEP = 16, 10   # a vertical run sits TURN_GAP + k × TURN_STEP right of its channel's left side
+TURN_GAP, TURN_STEP = 16, 10   # a vertical run sits TURN_GAP + k × TURN_STEP left of its channel's right side
+HOP = 4                         # radius of the hop where a horizontal wire crosses a vertical one
 NODE_PATHS = ["/opt/npm-tools/node_modules", "/usr/lib/node_modules", "/usr/local/lib/node_modules"]
 
 STYLE = {   # kind: fill, stroke, title fill
@@ -68,9 +69,9 @@ def text_w(s, fs=FS, bold=False):
 
 class Node:
     def __init__(self, nid, kind, title, lines, table, url, group, col, width, align, color=None, height=0,
-                 stack=False, mark=False):
+                 stack=False, mark=False, frame=""):
         self.id, self.kind, self.title, self.lines = nid, kind, title, list(lines)
-        self.color, self.min_h, self.stack, self.mark = color, height, stack, mark
+        self.color, self.min_h, self.stack, self.mark, self.frame = color, height, stack, mark, frame
         self.table, self.url, self.group, self.col = table, url, group, col
         self.min_w, self.align = width, align
         self.size()
@@ -92,6 +93,8 @@ class Node:
         head = FS * LINE + 2 * PAD_Y if (n_title and STYLE[self.kind][2]) else FS * LINE * n_title
         self.head = head
         self.h = head + len(self.lines) * FS_SMALL * LINE + 2 * PAD_Y
+        if self.frame:                  # the condition frame's title must fit over the box
+            self.w = max(self.w, text_w(self.frame, FS_SMALL, True) + 4)
         if self.kind in ("inst", "hier", "logic", "port"):
             self.w = math.ceil(self.w / GRID_W) * GRID_W        # widths in steps of GRID_W
             self.h = math.ceil(max(self.h, self.min_h) / 8) * 8
@@ -132,9 +135,9 @@ class Panel:
         self.nodes, self.groups, self.edges = {}, {}, []
 
     def node(self, nid, title="", lines=(), kind="inst", table=None, url=None, group=None, col=None,
-             width=0, align="center", color=None, height=0, stack=False, mark=False):
+             width=0, align="center", color=None, height=0, stack=False, mark=False, frame=""):
         self.nodes[nid] = Node(nid, kind, title, lines, table, url, group, col, width, align, color, height,
-                               stack, mark)
+                               stack, mark, frame)
         return nid
 
     def group(self, gid, title, parent=None):
@@ -162,6 +165,9 @@ class Panel:
             "elk.separateConnectedComponents": "false",
             "elk.randomSeed": "1",
         }
+        if self.grid:
+            opts["elk.spacing.nodeNode"] = "40"
+            opts["elk.padding"] = "[top=36,left=10,bottom=10,right=10]"
         if any(n.col is not None for n in self.nodes.values()):
             opts["elk.partitioning.activate"] = "true"
         opts.update(self.spacing)
@@ -199,8 +205,15 @@ class Panel:
             if self.grid:
                 lo["elk.alignment"] = "LEFT"
             w = self.widths.get(nid, n.w) + (8 if n.stack else 0)
+            h = n.h
+            if self.grid and n.kind != "port":          # many wires on a side make the box taller
+                per_side = {}
+                for pt in ports[nid]:
+                    side = pt["layoutOptions"]["elk.port.side"]
+                    per_side[side] = per_side.get(side, 0) + 1
+                h = max(h, (max([0] + [c for k, c in per_side.items() if k in ("EAST", "WEST")]) + 1) * 20)
             holder[n.group]["children"].append(
-                {"id": nid, "width": round(w, 1), "height": round(n.h + (8 if n.stack else 0), 1), "ports": ports[nid],
+                {"id": nid, "width": round(w, 1), "height": round(h + (8 if n.stack else 0), 1), "ports": ports[nid],
                  "layoutOptions": lo})
         for e in self.edges:
             if e["kind"] == "sig" and not e.get("fixed"):
@@ -263,6 +276,7 @@ def draw_node(n, x, y, out, w=None, h=None):
     w, h = w or n.w, h or n.h
     if n.stack:                         # the layout box includes the copies behind
         y, w, h = y + 8, w - 8, h - 8
+    dy = max(0, (h - n.h) / 2)          # text centred when the box grew for its wires
     if n.url:
         out.append(f'<a href="{escape(n.url)}" target="_top">')
     if n.kind == "port":
@@ -283,7 +297,7 @@ def draw_node(n, x, y, out, w=None, h=None):
     if n.table is not None:
         draw_table(n, x, y, out)
     else:
-        cy = y + PAD_Y
+        cy = y + PAD_Y + (0 if head else dy)
         if n.title:
             if head:
                 hh = n.head
@@ -349,6 +363,7 @@ def draw_panel(p, g, ox, oy, out, defs):
             else:
                 nodes[ch["id"]] = (x, y, ch["width"], ch["height"])
     walk(g, ox, oy, 0)
+    draw_frames(p, nodes, out)
     for nid, (x, y, w, h) in nodes.items():
         draw_node(p.nodes[nid], x, y, out, w, h)
     emap = {e["id"]: e for e in p.edges}
@@ -364,47 +379,111 @@ def draw_panel(p, g, ox, oy, out, defs):
         paths[je["id"]] = [pts, labs, False]
     tidy(p, paths, rects, groups_abs)
     labels = []
-    verticals = [(a[0], min(a[1], b[1]), max(a[1], b[1])) for pts, _, _ in paths.values()
-                 for a, b in zip(pts, pts[1:]) if abs(a[0] - b[0]) < .5 and abs(a[1] - b[1]) > .5]
+    verticals_by_edge = [(a[0], min(a[1], b[1]), max(a[1], b[1]), eid) for eid, (pts, _, _) in paths.items()
+                         for a, b in zip(pts, pts[1:]) if abs(a[0] - b[0]) < .5 and abs(a[1] - b[1]) > .5]
+    horizontals = [(min(a[0], b[0]), max(a[0], b[0]), a[1], eid) for eid, (pts, _, _) in paths.items()
+                   for a, b in zip(pts, pts[1:]) if abs(a[1] - b[1]) < .5]
+    placed = []
 
-    def clear_x(lx, ly, lw, lh, limit):
-        """Slide a label right along its run until no vertical wire passes through it."""
-        for _ in range(20):
-            hit = [x for x, y0, y1 in verticals if lx - 2 < x < lx + lw + 2 and y0 < ly + lh + 2 and y1 > ly]
-            if not hit or max(hit) + 6 + lw > limit:
-                return lx
-            lx = max(hit) + 6
-        return lx
+    def blocked(lx, ly, lw, lh, eid, loose=False):
+        """What a label box at (lx, ly) would cover; returns the right edge of the first obstacle.
+        loose: wires may be covered, boxes and other labels may not."""
+        x1, y1 = lx + lw, ly + lh
+        for x, y0, ya, other in ([] if loose else verticals_by_edge):
+            if lx - 3 < x < x1 + 3 and y0 < y1 and ya > ly:
+                return x
+        for xa, xb, y, other in ([] if loose else horizontals):
+            if other != eid and ly - 1 < y < y1 + 1 and xa < x1 and xb > lx:
+                return xb
+        for r in list(rects.values()) + placed:
+            if r[0] < x1 + 2 and r[2] > lx - 2 and r[1] < y1 + 1 and r[3] > ly - 1:
+                return r[2]
+        return None
+
+    def place(pts, lw, lh, eid):
+        runs = [(min(a[0], b[0]), max(a[0], b[0]), a[1]) for a, b in zip(pts, pts[1:]) if abs(a[1] - b[1]) < .5]
+        order = runs[:1] + sorted(runs[1:], key=lambda r: r[0] - r[1])
+        for loose in (False, True):                 # first clear of wires, then only of boxes / labels
+            for r0, r1, y in order:
+                for ly in (y - lh - 1, y + 2):      # above the wire, else below it
+                    lx = r0 + 8
+                    for _ in range(40):
+                        if lx + lw > r1 - 8:
+                            break
+                        hit = blocked(lx, ly, lw, lh, eid, loose)
+                        if hit is None:
+                            return lx, ly
+                        lx = max(hit + 6, lx + 4)
+        if runs:                                    # a short last run: end the label at the target
+            r0, r1, y = runs[-1]
+            for ly in (y - lh - 1, y + 2):
+                lx = r1 - lw - 8
+                if blocked(lx, ly, lw, lh, eid, True) is None:
+                    return lx, ly
+        return None
+
     for eid, (pts, labs, moved) in paths.items():
         e = emap[eid]
         color, width, dash = EDGE[e["kind"]]
         mk = f"arr_{e['kind']}"
         defs.add((mk, color))
-        d = "M" + " L".join(f"{q[0]:.1f},{q[1]:.1f}" for q in pts)
+        d = hop_path(pts, [v for v in verticals_by_edge if v[3] != eid])
         da = f' stroke-dasharray="{dash}"' if dash else ""
         ms = f' marker-start="url(#{mk}_s)"' if e["both"] else ""
         out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}"{da} marker-end="url(#{mk})"{ms}/>')
         for lx, ly, lw, lh, text in labs:
-            runs = [(min(a[0], b[0]), max(a[0], b[0]), a[1]) for a, b in zip(pts, pts[1:]) if abs(a[1] - b[1]) < .5]
-            on = [r for r in runs if abs(r[2] - (ly + lh + 1)) < 3 and r[0] < lx + lw and r[1] > lx]
-            level = [r for r in runs if abs(r[2] - (ly + lh + 1)) < 3]
-            if on:                # keep it inside its run (a turn may have moved the run's start)
-                r = on[0]
-                lx = clear_x(max(lx, r[0] + 6), ly, lw, lh, r[1] - 6)
-            elif level:
-                r = max(level, key=lambda r: r[1] - r[0])
-                lx = max(r[0] + 6, min(lx, r[1] - lw - 6))
-            elif runs:            # its run is gone: put it at the start of the longest run
-                r = max(runs, key=lambda r: r[1] - r[0])
-                lx, ly = r[0] + 6, r[2] - lh - 1
-            base = [r for r in runs if abs(r[2] - (ly + lh + 1)) < 3 and r[0] - 1 <= lx <= r[1]]
-            if base:
-                lx = clear_x(lx, ly, lw, lh, base[0][1] - 6)
+            spot = place(pts, lw, lh, eid)
+            if spot:
+                lx, ly = spot
+            placed.append((lx, ly, lx + lw, ly + lh))
             labels.append((lx, ly, lw, lh, text, color))
     for x, y, w, h, text, color in labels:
         out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="#ffffff" fill-opacity="0.85"/>')
         for i, s in enumerate(text.split("\n")):
             out.append(t(x + 3, y + (i + 1) * FS_SMALL * LINE - 3, s, FS_SMALL, color="#333333" if color == "#333333" else color))
+
+
+def draw_frames(p, nodes, out):
+    """Dashed frames for ifdef / generate-if conditions, drawn after layout so they do not move
+    the boxes: boxes of one column with the same condition and nothing between them share one."""
+    cols = {}
+    for nid, (x, y, w, h) in nodes.items():
+        cols.setdefault(round(x), []).append((y, nid))
+    for col in cols.values():
+        col.sort()
+        run = []
+        for y, nid in col + [(None, None)]:
+            title = p.nodes[nid].frame if nid else None
+            if run and title == p.nodes[run[-1]].frame:
+                run.append(nid)
+                continue
+            if run and p.nodes[run[0]].frame:
+                xs = [nodes[i] for i in run]
+                x0 = min(b[0] for b in xs) - 8
+                x1 = max(b[0] + b[2] for b in xs) + 8
+                y0 = min(b[1] for b in xs) - 24
+                y1 = max(b[1] + b[3] for b in xs) + 7
+                out.append(f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{x1-x0:.1f}" height="{y1-y0:.1f}" rx="6" '
+                           f'fill="none" stroke="#888888" stroke-dasharray="6,4"/>')
+                out.append(t(x0 + 8, y0 + 13, p.nodes[run[0]].frame, FS_SMALL, "bold", color="#555555"))
+            run = [nid] if nid else []
+
+
+def hop_path(pts, verticals):
+    """SVG path of a wire; where a horizontal run crosses another wire's vertical run it hops over
+    it with a small half circle."""
+    d = [f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"]
+    for a, b in zip(pts, pts[1:]):
+        if abs(a[1] - b[1]) < .5 and abs(a[0] - b[0]) > 2 * HOP + 4:
+            y, step = a[1], (1 if b[0] > a[0] else -1)
+            lo, hi = min(a[0], b[0]), max(a[0], b[0])
+            xs = sorted({round(x, 1) for x, y0, y1, *_ in verticals
+                         if lo + HOP + 2 < x < hi - HOP - 2 and y0 + 1 < y < y1 - 1}, reverse=step < 0)
+            for x in xs:
+                d.append(f"L{x - step * HOP:.1f},{y:.1f}")
+                d.append(f"A{HOP},{HOP} 0 0 {1 if step > 0 else 0} {x + step * HOP:.1f},{y:.1f}")
+        d.append(f"L{b[0]:.1f},{b[1]:.1f}")
+    return " ".join(d)
 
 
 def crosses(x0, x1, y, rects, skip):
@@ -464,9 +543,8 @@ def tidy(p, paths, rects, groups):
                     ends[(e["b"], "t")] = [v for v in ends[(e["b"], "t")] if abs(v - pts[-1][1]) > .5] + [y]
                     rec[0] = pts[:-3] + [[pts[-1][0], y]]
                     changed = True
-    # 2. vertical runs: one place per channel (labels are obstacles too, so a run never moves past one)
-    obst = list(rects.values()) + [(lx, ly, lx + lw, ly + lh) for _, labs, _ in paths.values()
-                                   for lx, ly, lw, lh, _ in labs]
+    # 2. vertical runs: one place per channel, next to the target side (go straight first, turn late)
+    obst = list(rects.values())
     chans = {}
     for eid, rec in paths.items():
         pts = rec[0]
@@ -486,10 +564,10 @@ def tidy(p, paths, rects, groups):
             continue
         xs = sorted({round(x, 1) for x, _, _ in segs})
         rank = {x: k for k, x in enumerate(xs)}
-        if left + TURN_GAP + (len(xs) - 1) * TURN_STEP > right - 10:
+        if right - TURN_GAP - (len(xs) - 1) * TURN_STEP < left + 10:
             continue
         for x, eid, i in segs:
-            nx = left + TURN_GAP + rank[round(x, 1)] * TURN_STEP
+            nx = right - TURN_GAP - (len(xs) - 1 - rank[round(x, 1)]) * TURN_STEP
             pts = paths[eid][0]
             pts[i][0] = pts[i + 1][0] = nx
 
@@ -537,6 +615,8 @@ def draw_legend(items, x0, y0, maxw, out, defs):
         elif kind == "logic":
             f, st, _ = STYLE["logic"]
             out.append(f'<polygon points="{sx+5},{sy} {sx+29},{sy} {sx+34},{sy+8} {sx+29},{sy+16} {sx+5},{sy+16} {sx},{sy+8}" fill="{f}" stroke="{st}"/>')
+        elif kind == "frame":
+            out.append(f'<rect x="{sx}" y="{sy-2}" width="34" height="20" rx="4" fill="none" stroke="#888888" stroke-dasharray="5,3"/>')
         elif kind == "stack":
             for d in (6, 3, 0):
                 out.append(f'<rect x="{sx+d}" y="{sy+3-d}" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>')

@@ -46,21 +46,21 @@
 <path d="M588.0,96.0 L836.4,96.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M996.4,123.0 L1482.0,123.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1722.0,138.0 L1845.2,138.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M588.0,127.0 L764.4,127.0 L764.4,226.0 L796.4,226.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M1036.4,226.0 L1450.0,226.0 L1450.0,153.0 L1482.0,153.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M588.0,127.0 L780.4,127.0 L780.4,226.0 L796.4,226.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M1036.4,226.0 L1466.0,226.0 L1466.0,153.0 L1482.0,153.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M916.4,140.0 L916.4,154.0 L1342.9,154.0 L1342.9,168.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<rect x="636.0" y="76.0" width="112.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="639.0" y="87.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">wr_en・vp_wr_data</text>
-<rect x="1084.4" y="103.0" width="119.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1087.4" y="114.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">w_axis_tvalid・tdata</text>
-<rect x="1770.0" y="118.0" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1773.0" y="129.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="663.0" y="107.0" width="58.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="666.0" y="118.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">tlast 寫入</text>
-<rect x="1104.7" y="206.0" width="78.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1107.7" y="217.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">有 frame 結尾</text>
-<rect x="1109.2" y="134.0" width="69.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1112.2" y="145.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">o_fifo_afull</text>
+<rect x="596.0" y="78.3" width="112.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="599.0" y="90.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">wr_en・vp_wr_data</text>
+<rect x="1004.4" y="105.3" width="119.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1007.4" y="117.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">w_axis_tvalid・tdata</text>
+<rect x="1730.0" y="120.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1733.0" y="132.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="596.0" y="109.3" width="58.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="599.0" y="121.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">tlast 寫入</text>
+<rect x="1044.4" y="208.3" width="78.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1047.4" y="220.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">有 frame 結尾</text>
+<rect x="1002.4" y="136.3" width="69.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1005.4" y="148.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">o_fifo_afull</text>
 <text x="14.0" y="300.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. FIFO 大小（MTU 扣 79 byte header 預留）</text>
 <line x1="14" y1="307.0" x2="2051.2" y2="307.0" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="324.0" width="547.4" height="104.5" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>

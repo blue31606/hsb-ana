@@ -1,67 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="915" height="442" viewBox="0 0 915 442" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="915" height="452" viewBox="0 0 915 452" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
-<rect width="915" height="442" fill="#ffffff"/>
-<polygon points="476.3,131.0 580.3,131.0 588.3,147.0 580.3,163.0 476.3,163.0 468.3,147.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="528.3" y="149.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<rect width="915" height="452" fill="#ffffff"/>
+<rect x="12.0" y="117.0" width="216.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="20.0" y="130.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if RST_SYNC == &quot; &quot;</text>
+<rect x="727.1" y="26.0" width="176.0" height="167.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="735.1" y="39.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if RST_SYNC == &quot; &quot;</text>
+<rect x="727.1" y="202.0" width="176.0" height="167.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="735.1" y="215.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">else</text>
+<polygon points="476.3,149.0 580.3,149.0 588.3,165.0 580.3,181.0 476.3,181.0 468.3,165.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="528.3" y="167.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/cdc_reset_handshake.md" target="_top">
-<rect x="20.0" y="115.0" width="200.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
-<rect x="23.0" y="118.0" width="194.0" height="58.0" rx="3" fill="none" stroke="#b5651d" stroke-width="0.8"/>
-<text x="120.0" y="133.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_cdc_reset_handshake</text>
-<text x="120.0" y="148.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">cdc_reset_handshake</text>
-<text x="120.0" y="163.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">if RST_SYNC == &quot; &quot;</text>
+<rect x="20.0" y="141.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
+<rect x="23.0" y="144.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#b5651d" stroke-width="0.8"/>
+<text x="120.0" y="159.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_cdc_reset_handshake</text>
+<text x="120.0" y="174.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">cdc_reset_handshake</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
-<rect x="735.1" y="24.0" width="160.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="815.1" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">rd_ptr_sync_inst</text>
-<text x="815.1" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
-<text x="815.1" y="72.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">if RST_SYNC == &quot; &quot;</text>
+<rect x="735.1" y="50.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="815.1" y="68.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">rd_ptr_sync_inst</text>
+<text x="815.1" y="83.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
-<rect x="735.1" y="112.0" width="160.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="815.1" y="130.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">wr_ptr_sync_inst</text>
-<text x="815.1" y="145.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
-<text x="815.1" y="160.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">if RST_SYNC == &quot; &quot;</text>
+<rect x="735.1" y="138.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="815.1" y="156.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">wr_ptr_sync_inst</text>
+<text x="815.1" y="171.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
-<rect x="735.1" y="200.0" width="160.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="815.1" y="218.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">rd_ptr_sync_inst</text>
-<text x="815.1" y="233.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
-<text x="815.1" y="248.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">else</text>
+<rect x="735.1" y="226.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="815.1" y="244.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">rd_ptr_sync_inst</text>
+<text x="815.1" y="259.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
-<rect x="735.1" y="288.0" width="160.0" height="64.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<text x="815.1" y="306.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">wr_ptr_sync_inst</text>
-<text x="815.1" y="321.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
-<text x="815.1" y="336.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">else</text>
+<rect x="735.1" y="314.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="815.1" y="332.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">wr_ptr_sync_inst</text>
+<text x="815.1" y="347.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
-<path d="M220.0,147.0 L468.3,147.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M588.3,137.0 L604.3,137.0 L604.3,56.0 L735.1,56.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M588.3,144.0 L735.1,144.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M588.3,150.0 L614.3,150.0 L614.3,232.0 L735.1,232.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M588.3,157.0 L604.3,157.0 L604.3,320.0 L735.1,320.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="268.0" y="127.0" width="152.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="271.0" y="138.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_init_done、wr_init_done</text>
-<rect x="638.0" y="36.0" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="641.0" y="47.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_gray</text>
-<rect x="636.3" y="124.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="639.3" y="135.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">wr_gray</text>
-<rect x="638.0" y="212.0" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="641.0" y="223.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_gray</text>
-<rect x="636.3" y="300.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="639.3" y="311.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">wr_gray</text>
-<line x1="14" y1="380.0" x2="901.1" y2="380.0" stroke="#dddddd"/>
-<text x="14.0" y="400.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="391" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>
-<text x="98.0" y="403.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">時間・同步・reset</text>
-<rect x="211.004" y="391" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="214.004" y="394" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
-<text x="251.0" y="403.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance</text>
-<polygon points="387.7904,391 411.7904,391 416.7904,399 411.7904,407 387.7904,407 382.7904,399" fill="#fff3d6" stroke="#b07a00"/>
-<text x="422.8" y="403.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
-<rect x="573.796" y="391" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="613.8" y="403.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
-<path d="M58,421 L90,421" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<text x="98.0" y="425.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
+<path d="M220.0,165.0 L468.3,165.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M588.3,155.0 L709.1,155.0 L709.1,74.0 L735.1,74.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M588.3,162.0 L735.1,162.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M588.3,168.0 L719.1,168.0 L719.1,250.0 L735.1,250.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M588.3,175.0 L709.1,175.0 L709.1,338.0 L735.1,338.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="228.0" y="147.3" width="152.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="231.0" y="159.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_init_done、wr_init_done</text>
+<rect x="596.3" y="137.3" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="599.3" y="149.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_gray</text>
+<rect x="649.6" y="144.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="652.6" y="156.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">wr_gray</text>
+<rect x="596.3" y="170.0" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="599.3" y="181.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_gray</text>
+<rect x="649.6" y="177.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="652.6" y="188.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">wr_gray</text>
+<line x1="14" y1="390.0" x2="901.1" y2="390.0" stroke="#dddddd"/>
+<text x="14.0" y="410.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="401" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>
+<text x="98.0" y="413.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">時間・同步・reset</text>
+<rect x="211.004" y="401" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="214.004" y="404" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="251.0" y="413.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance</text>
+<rect x="382.7904" y="399" width="34" height="20" rx="4" fill="none" stroke="#888888" stroke-dasharray="5,3"/>
+<text x="422.8" y="413.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">虛線框：ifdef / generate if 的條件</text>
+<polygon points="625.752,401 649.752,401 654.752,409 649.752,417 625.752,417 620.752,409" fill="#fff3d6" stroke="#b07a00"/>
+<text x="660.8" y="413.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="58" y="423" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="98.0" y="435.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M170.6,431 L202.6,431" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="210.6" y="435.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
 </svg>

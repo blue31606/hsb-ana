@@ -61,6 +61,7 @@
 | [NT-9](../uart_ctrl_fsm/uart.md#nt-9) | 註 | `uart` | 埠註解寫 16x oversampling，參數是 8 |
 | [NT-10](../eeprom_info/README.md#nt-10) | 註 | `eeprom_info` | 檔頭寫 CRC 多項式 0xB0，程式是 0x8C（N） |
 | [NT-11](../tx_stream_buffer/README.md#nt-11) | 註 | `tx_stream_buffer` | `HALF_SECOND` heartbeat 沒有使用 |
+| [NT-12](../lib/dc_fifo_generic.md#nt-12) | 註 | `dc_fifo_generic` | `dc_fifo` AUTO RAM 判斷條件前後不一致 |
 | [NT-14](../rx_ls_parser/ctrl_bus_evt_int.md#nt-14) | 註 | `ctrl_bus_evt_int` | `event_vec` bit 2、3 在 `HOLOLINK_top` 是 0，實際值在 `ctrl_bus_evt_int` 內取代 |
 | [NT-15](../i2c_ctrl_fsm/i2c.md#nt-15) | 註 | `i2c` | host 檢查 I2C `status[1]`（`I2C_FSM_ERR`），RTL 把這一位固定為 0（`stat_reg[0][1]`，[i2c_ctrl_fsm.sv#L103](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv#L103)），host 的這個錯誤分支不會發生（`tools/check_host_regs.py --reads`） |
 | [PE-1](../spi_ctrl_fsm/README.md#pe-1) | 中 | `spi_ctrl_fsm` | 只讀不寫（`num_cmd = num_wr = 0`）的交易永遠不開始，`busy` 一直為 1，只能整體 reset |
@@ -71,7 +72,6 @@
 | [PE-6](../i2c_ctrl_fsm/i2c.md#pe-6) | 低 | `i2c` | 10-bit 位址讀取在 repeated start 後走 `I2C_RS_10b_DEV_ADDR → I2C_RS_DEV_ADDR`，又寫出一次低 8 bit 位址；I2C 規格在 Sr 後只送第一個位址 byte（讀取位元為 1） |
 | [PE-7](../eeprom_info/README.md#pe-7) | 中 | `eeprom_info` | EEPROM 不存在時 MAC 變成 I2C 資料緩衝 RAM 的上電內容（多數 FPGA 為 0），不保留預設 `CA:FE:C0:FF:EE:00`；`eeprom_info` 不檢查 NACK |
 | [PE-8](../eeprom_info/README.md#pe-8) | 低 | `eeprom_info` | CRC 計算跳過 byte 255 又檢查是否為 0，正確燒錄的 EEPROM 約 99.6 % 判為錯誤；`eeprom_crc_err` 沒有接 |
-| [PE-11](../data_gen/README.md#pe-11) | 低 | `data_gen` | `timer = 0` 時不循環；`window_size < W_KEEP` 時沒有 `tlast`；中途停止時收尾拍可能未被接受就撤回 |
 | [PE-16](../rx_ls_parser/ctrl_bus_evt_int.md#pe-16) | 低 | `ctrl_bus_evt_int` | `ctrl_evt_apb_timeout` 以 APB 時脈計數（`timer_cnt` 在 `i_aclk = i_apb_clk` 上加一），host 卻固定用 51.2 ns 換算（`APB_TIMEOUT_SCALE = 1 / 51.2e-9`、`0x3937` 註解「750us」），這只對 19.53 MHz 的 APB 成立。PYNQ（50 MHz）的實際逾時是預期的 0.41 倍，S10（100 MHz）是 0.20 倍；I2C 等事件序列可能在 host 認為還沒逾時前就被中止並觸發錯誤事件 |
 | [PE-17](../i2c_ctrl_fsm/i2c.md#pe-17) | 低 | `i2c` | I2C、SPI 控制器的輸入沒有同步器（UART 有）；CPNX100、NV MIPI 板級在 `hif_clk` 上同步後送進 APB 時脈的控制器，MPF200 直接接 I/O，只有 S10 在 APB 時脈上同步 |
 | [PT-1](../ptp_top/README.md#pt-1) | 中 | `ptp_top` | 沒有 BMCA、忽略 Announce，多個 master 時被輪流拉動 |

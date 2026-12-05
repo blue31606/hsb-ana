@@ -41,11 +41,11 @@
 
 | 板級 | 主要實例 |
 |---|---|
-| CPNX100 | `eth_10gb_top`、`cam_rcvr`（相機接收）、`vsync_gen`、`delayed_io`、`i2s_top`、`clk_n_rst`、`apb_switch`（使用者 APB 分派） |
+| CPNX100 | `eth_10gb_top`、`cam_rcvr`（相機接收）、`clk_n_rst`、`apb_switch`（使用者 APB 分派） |
 | CLNX17 | `mipi_bridge`（MIPI CSI-2 接收後轉 LVDS 給 CPNX100）、`FPGA_spi_peri_ctrl_fsm`（從 CPNX100 經 SPI 控制） |
 | MPF200 | `MAC_Hololink`（`MAC_BaseR` × 2 + `HoloLink_SD` 包住 `HOLOLINK_top`）、`IMX477_IF_TOP` × 2 |
-| NV MIPI 參考 | `eth_10gb_top`、`mipi_cam_rcvr`、`vsync_gen` |
-| PYNQ RFSoC | `eth_100gb_top`、`sensor_if_path`（含 `ram_player`、`s_apb_ila`）、`streaming_cdc` |
+| NV MIPI 參考 | `eth_10gb_top`、`mipi_cam_rcvr` |
+| PYNQ RFSoC | `eth_100gb_top`、`sensor_if_path`、`streaming_cdc` |
 | Terasic S10 | `eth_top`（100G）、`jesd_top`（JESD204 資料轉換器介面，用 SIF TX / RX）、`mailbox_top`、`general_purpose_regs` |
 
 ## 感測器接收路徑
@@ -84,21 +84,21 @@ flowchart LR
 
 ### NV MIPI 參考設計（單晶片）
 
-`mipi_cam_rcvr` 在 CertusPro-NX 內直接用 MIPI D-PHY RX IP（4 lane）接相機，CSI-2 解析邏輯與 `mipi_bridge` 相同（DT 0x12 為 embedded、line 補到 8 byte），之後經 `axis_packer` 與 `axis_reg` 送進 SIF RX；`o_axis_tidx` 輸出 virtual channel 編號（[`mipi_cam_rcvr.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_mipi_ref_design/mipi_cpnx_ref_design/rtl/mipi_cam_rcvr/mipi_cam_rcvr.sv)）。
+`mipi_cam_rcvr` 在 CertusPro-NX 內直接用 MIPI D-PHY RX IP（4 lane）接相機，CSI-2 解析邏輯與 `mipi_bridge` 相同（DT 0x12 為 embedded、line 補到 8 byte），之後經板級的打包邏輯與 `axis_reg` 送進 SIF RX；`o_axis_tidx` 輸出 virtual channel 編號（[`mipi_cam_rcvr.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_mipi_ref_design/mipi_cpnx_ref_design/rtl/mipi_cam_rcvr/mipi_cam_rcvr.sv)）。
 
 ### 其他板級
 
 | 板級 | SIF RX 來源 | SIF TX 去處 |
 |---|---|---|
 | Microchip MPF200 | `IMX477_IF_TOP` × 2：`CAM_IOD_TIP_TOP`（D-PHY I/O）+ `mipicsi2rxdecoderPF_C0`（Microchip CSI-2 IP）+ `HSB_AXIS` 轉接 | 無 |
-| PYNQ RFSoC | `sensor_if_path` 中的 `ram_player`：從 RAM 重播資料；另有 `SIF_RX_DATA_GEN` 測試產生器 | `s_apb_ila`：擷取到 RAM 供 APB 讀回（測試用迴路） |
+| PYNQ RFSoC | `SIF_RX_DATA_GEN` 測試產生器 | 測試用迴路 |
 | Terasic S10 | `jesd_top`：JESD204 資料轉換器 | `jesd_top`（host 軟體 `jesd.cpp` 設定 SIF TX `0x0120_0000`） |
 
 ## 共通整合模式
 
 1. **時脈**：板級提供 `i_hif_clk`（MAC 使用者時脈）、`i_apb_clk`、`i_ptp_clk`、各 SIF 時脈；`HOLOLINK_top` 回傳同步後的 reset。
 2. **MAC 介面**：AXIS。`HOLOLINK_top` 的 HIF RX 沒有背壓能力（`o_hif_axis_tready` 只反映 `init_done`），MAC 端不能依賴 `tready`。HIF RX 的 `tuser[0]` 必須是 FCS 錯誤旗標。
-3. **使用者暫存器**：`o_apb_*`（`REG_INST` 個 `psel`），板級再用 `apb_switch` 或 `apb_to_axi4l` 分派到 PCS / MAC / 感測器 IP。
+3. **使用者暫存器**：`o_apb_*`（`REG_INST` 個 `psel`），板級再用 `apb_switch` 分派到 PCS / MAC / 感測器 IP。
 4. **開機設定**：用 `init_reg` 在開機時設定 PCS / MAC（CPNX100 的 22 筆即為此用途）。
 5. **感測器事件**：`i_sif_event[15:0]` 接 frame start / end、GPIO 等，供 host 等待事件。
 

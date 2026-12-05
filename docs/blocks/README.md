@@ -26,7 +26,6 @@ Bridge 模式（`BRIDGE_IF_INST`）、測試資料產生器（`SIF_RX_DATA_GEN`�
 | [暫存器總表](system/registers.md) | 全部 APB 暫存器 |
 | [周邊控制器總覽](system/peripherals.md) | I2C / SPI / UART / GPIO 的共通部分 |
 | [跨時脈元件與使用檢查](system/cdc.md) | CDC 元件與 HSB 中的使用檢查 |
-| [參考設計周邊](system/ref_design.md) | `ref_design/`：不在 `HOLOLINK_top` 內、給板級 top 選用的模組 |
 | [模擬環境](system/testbench.md) | 上游的 `nv_hsb_ip_simple_tb` |
 | [問題清單](system/issues.md) | 全部問題的索引（每項的內容在所屬模組頁） |
 | [共用元件](lib/README.md) | `lib_axis/`、`lib_apb/`、`misc/` 的元件一覽 |

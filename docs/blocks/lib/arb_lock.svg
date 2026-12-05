@@ -39,20 +39,20 @@
 <text x="922.6" y="272.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0 最優先</text>
 <path d="M140.0,103.0 L188.0,103.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M388.0,92.0 L500.9,92.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M388.0,114.0 L404.0,114.0 L404.0,162.0 L500.9,162.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M700.9,150.0 L716.9,150.0 L716.9,74.0 L913.6,74.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M388.0,114.0 L484.9,114.0 L484.9,162.0 L500.9,162.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M700.9,150.0 L897.6,150.0 L897.6,74.0 L913.6,74.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M700.9,162.0 L913.6,162.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M700.9,174.0 L716.9,174.0 L716.9,257.0 L913.6,257.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<rect x="436.0" y="72.0" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="439.0" y="83.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是</text>
-<rect x="436.0" y="142.0" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="439.0" y="153.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
-<rect x="798.8" y="54.0" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="801.8" y="65.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
-<rect x="748.9" y="142.0" width="116.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="751.9" y="153.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是（ROUND_ROBIN）</text>
-<rect x="759.0" y="237.0" width="96.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="762.0" y="248.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是（PRIORITY）</text>
+<path d="M700.9,174.0 L897.6,174.0 L897.6,257.0 L913.6,257.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<rect x="396.0" y="74.3" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="399.0" y="86.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是</text>
+<rect x="396.0" y="96.3" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="399.0" y="108.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
+<rect x="708.9" y="132.3" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="711.9" y="144.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
+<rect x="731.8" y="144.3" width="116.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="734.8" y="156.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是（ROUND_ROBIN）</text>
+<rect x="708.9" y="176.0" width="96.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="711.9" y="187.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是（PRIORITY）</text>
 <text x="14.0" y="326.5" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 使用端怎麼給 idle 與 req</text>
 <line x1="14" y1="333.5" x2="1137.1" y2="333.5" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="350.5" width="715.9" height="63.1" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>

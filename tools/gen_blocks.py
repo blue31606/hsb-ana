@@ -634,10 +634,10 @@ def block_panel(mod, drawn, edges, note, labels, pages):
             continue
         if kinds == {"sig"}:
             if not any(isinstance(x, tuple) and x[0] in ("IN", "OUT") and x[1] == "其他" for x in (a, b)):
-                sigs.append((-len({m for *_, m in lst}), nid[a], nid[b], label_of(lst, "\n")))
+                sigs.append((-len({m for *_, m in lst}), nid[a], nid[b], label_of(lst, " ")))
             continue
         kind = "bus" if "axis" in kinds else "apb"
-        wires.append((nid[a], nid[b], label_of(lst).replace("<br/>", "\n"), kind, False))
+        wires.append((nid[a], nid[b], label_of(lst, " "), kind, False))
     # Other signals are listed in the table. One is drawn only where it is what joins two parts of
     # the drawing that the axis / APB edges leave apart (a spanning forest, widest nets first).
     root = {}
@@ -666,10 +666,12 @@ def block_panel(mod, drawn, edges, note, labels, pages):
     groups, cats_used = {}, set()
 
     def tag_for(path):
-        """generate / ifdef context as a line in the box (no frames: frames break the columns)."""
+        """Loops (generate for) become a grey line in the box and a stacked box; conditions
+        (ifdef / generate if) become the title of a dashed frame drawn after layout."""
         ts = [path[d][1] if path[d][0] == "note" else titles.get(path[:d + 1], "") for d in range(len(path))]
-        ts = [t for t in ts if t]
-        return (["~" + " › ".join(ts[-2:])] if ts else []), any("×" in t for t in ts)
+        loops = [t for t, c in zip(ts, path) if t and ("×" in t or c[0] == "for")]
+        conds = [t for t, c in zip(ts, path) if t and t not in loops]
+        return (["~" + " › ".join(loops[-2:])] if loops else []), bool(loops), " › ".join(conds[-2:])
     for k in io:
         if k[0] == "IN" and nid[k] in wired:
             main.node(nid[k], k[1], kind="port")
@@ -678,8 +680,8 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         p = main if nid[k] in wired else rest
         path = (("note", b["group"]),) if b.get("group") else ()
         lines = b["label"].split("<br/>")
-        tag, many = tag_for(path)
-        p.node(nid[k], lines[0], lines[1:] + tag, kind="logic", stack=many)
+        tag, many, frame = tag_for(path)
+        p.node(nid[k], lines[0], lines[1:] + tag, kind="logic", stack=many, frame=frame)
     for inst in drawn:
         k = nid[id(inst)]
         p = main if k in wired else rest
@@ -688,9 +690,9 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         url = REPO + str(pages[inst.mod.name]) if inst.mod.name in pages else None
         cat = category(inst.mod.name)
         cats_used.add(cat)
-        tag, many = tag_for(path)
+        tag, many, frame = tag_for(path)
         p.node(k, inst.name, ["~" + inst.mod.name] + tag, kind="hier" if hier else "inst", url=url,
-               color=CAT_COLOR[cat], stack=many, mark=bool(NOTES.get(inst.mod.name, {}).get("details")))
+               color=CAT_COLOR[cat], stack=many, mark=bool(NOTES.get(inst.mod.name, {}).get("details")), frame=frame)
     for k in io:
         if k[0] == "OUT" and nid[k] in wired:
             main.node(nid[k], k[1], kind="port")
@@ -703,6 +705,7 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         [("box", CAT_COLOR[c], c) for c, *_ in CATEGORIES if c in cats_used] +
         [("hier", None, "雙框：還有子 instance")] +
         ([("stack", None, "疊框：多份（generate for）")] if any(n.stack for p in panels for n in p.nodes.values()) else []) +
+        ([("frame", None, "虛線框：ifdef / generate if 的條件")] if any(n.frame for p in panels for n in p.nodes.values()) else []) +
         ([("mark", None, "右上角三角：有細節頁（可點）")] if marks else []) +
         ([("logic", None, "本層 always / assign 邏輯")] if used else []) +
         [("port", None, "本模組的埠")] +
@@ -916,13 +919,15 @@ def reading_page():
 
         "**擺放**：資料由左往右流。本模組的輸入埠固定在最左欄、輸出埠在最右欄（灰色圓角框）；其餘方塊依資料流分欄，"
         "讓每條線跨過的欄數最少，同一欄由上往下排，盡量和上游方塊對齊。同一欄的方塊靠左對齊、寬度相同（以 40 px 為單位），"
-        "排成整齊的格子。沒有 axis / APB 連線的 instance 集中在圖下方另一區。generate for / if / else 或 `ifdef 的條件"
-        "寫在方塊的第三行（灰字，最多兩層，例如 `ifdef SENSOR_TX_IF_INST › gen_pause × HOST_IF_INST`）；有多份的方塊"
-        "（generate for，`× N_HOST` 表示每個 host 埠一份）畫成疊框。",
+        "排成整齊的格子；一側接了很多線的方塊會加高，讓每條線有自己的位置。沒有 axis / APB 連線的 instance 集中在圖下方另一區。"
+        "`ifdef 與 generate if 的條件畫成虛線框（框的標題是條件，最多兩層，例如 `ifndef BRIDGE_IF_INST › ifdef SENSOR_TX_IF_INST`），"
+        "同一欄上下相鄰、條件相同的方塊共用一個框；框是排版完成後才畫上的，不會打亂對齊。generate for 的方塊畫成疊框，"
+        "迴圈寫在方塊的灰字（`× N_HOST` 表示每個 host 埠一份）。",
         "",
         "**連線**：只有水平與垂直兩種走向。線的第一段或最後一段如果能和方塊側邊對齊，就把接點移過去畫成直線；"
-        "要轉折時，垂直段固定放在兩欄之間通道的左側 16 px 處，同一通道再有別的線就每條往右 10 px，所以同一欄的轉折都排在一起。"
-        "標籤放在線的水平段上，避開穿過的其他線。",
+        "要換列時先水平直走，到目標那一欄前的通道才轉彎（垂直段放在通道右側 16 px 處，同一通道再有別的線就每條往左 10 px），"
+        "最後短短一段進入方塊。兩條線交叉時，水平線以小半圓跳過垂直線，表示兩者沒有相連。"
+        "標籤放在線從來源出發的那一段，避開其他線、方塊與標籤。",
         "",
         "| 線 | 意思 |",
         "|---|---|",
