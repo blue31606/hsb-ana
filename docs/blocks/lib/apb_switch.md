@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](apb_switch-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](apb_switch-logic.md) | APB 一對多（以及可選的多對一）交換。 |
 
 ## 說明
 

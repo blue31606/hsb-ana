@@ -4,6 +4,8 @@
 
 本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
 
+分組式輪詢（round-robin）仲裁器。`ptr` 指向上次得到授權者的下一個；請求分成 `N_GROUP` 組、每組 `GROUP_SIZE` 個，以降低大量請求時的邏輯深度。勝出順序：指標所在組裡、指標之後的請求（`ptr_hi`）→ 指標之後的組（`after_group`）→ 指標之前的組（`before_group`）→ 指標所在組裡、指標之前的請求（`ptr_lo`）——效果等同把所有請求攤平後從指標開始找第一個。鎖定規則與 priority_arb 相同：上一拍的授權仍在請求、或 `STICKY_EN` 且不 idle 時沿用 `gnt_d1` / `gnt_idx_d1`；不 idle 又沒鎖時輸出 0。只在 `idle` 時更新指標到這次授權者的下一個，所以每個請求者輪流得到一個完整封包。
+
 [![本層邏輯](rrarb-logic.svg)](rrarb-logic.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
@@ -17,9 +19,55 @@
 | ← | `其他（輸入埠）` | `idle`、`req` |
 | → | `其他（輸出埠）` | `gnt`、`gnt_idx` |
 
+## 宣告
+
+```systemverilog
+L41   logic [WIDTH-1:0]      gnt_d1;   // grant vector from last cycle.
+L42   logic [PTR_W-1:0]      gnt_idx_d1;
+L43   logic [PTR_W-1:0]      ptr;      // first request index to check for round-robin priority.
+L44   logic [PTR_W-1:0]      next_ptr;
+L45   logic [GROUP_W-1:0]    ptr_group;
+L46   logic [GROUP_W-1:0]    next_ptr_group;
+L47   logic [GROUP_SIZE-1:0] ptr_local_mask;
+L48   logic [GROUP_SIZE-1:0] next_ptr_local_mask;
+L50   logic [PAD_WIDTH-1:0]  req_pad;
+L51   logic [PAD_WIDTH-1:0]  gnt_pad;
+L52   logic [GROUP_SIZE-1:0] group_req     [N_GROUP];
+L53   logic [GROUP_SIZE-1:0] group_gnt     [N_GROUP];
+L54   logic [LOCAL_W-1:0]    group_idx     [N_GROUP];
+L55   logic [N_GROUP-1:0]    group_valid;
+L56   logic [N_GROUP-1:0]    group_after_ptr;
+L57   logic [N_GROUP-1:0]    group_before_ptr;
+L59   logic [GROUP_SIZE-1:0] ptr_hi_req;
+L60   logic [GROUP_SIZE-1:0] ptr_lo_req;
+L61   logic [GROUP_SIZE-1:0] ptr_hi_gnt;
+L62   logic [GROUP_SIZE-1:0] ptr_lo_gnt;
+L63   logic [LOCAL_W-1:0]    ptr_hi_idx;
+L64   logic [LOCAL_W-1:0]    ptr_lo_idx;
+L65   logic                  ptr_hi_valid;
+L66   logic                  ptr_lo_valid;
+L68   logic [GROUP_W-1:0]    after_group_idx;
+L69   logic [GROUP_W-1:0]    before_group_idx;
+L70   logic                  after_group_valid;
+L71   logic                  before_group_valid;
+L73   logic [GROUP_SIZE-1:0] win_local_gnt;
+L74   logic [LOCAL_W-1:0]    win_local_idx;
+L75   logic [GROUP_W-1:0]    win_group_idx;
+L76   logic [PTR_W-1:0]      win_idx;
+L77   logic                  win_valid;
+L78   logic [PTR_W-1:0]      update_idx;
+L79   logic                  update_valid;
+L81   logic                  lock;   // set if the granted request from last cycle is still asserted
+L84     logic [GROUP_SIZE-1:0] onehot;
+L85     logic [LOCAL_W-1:0]    idx;
+L86     logic                  valid;
+L103    logic [GROUP_W-1:0] idx;
+L104    logic               valid;
+```
+
 ## 原始碼
 
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/rrarb.sv)）：
+本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/rrarb.sv)）：
 
 ```systemverilog
 L118  always_ff @(posedge clk) begin

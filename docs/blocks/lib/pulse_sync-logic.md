@@ -4,6 +4,8 @@
 
 本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
 
+單拍脈衝跨時脈（toggle 式）：來源端每收到一個 `i_src_pulse` 就把 `src_pulse_reg` 翻轉一次；這個電位經同步器到目的端成 `dst_pulse_sync`，目的端再與前一拍比較（XOR），每次翻轉就產生一拍 `o_dst_pulse`。兩端都要等 `u_cdc_reset_handshake` 回報 init_done 才開始動作，避免 reset 放開時的雜訊被當成脈衝。兩個脈衝間隔太近（小於同步延遲）會合併或遺失。
+
 [![本層邏輯](pulse_sync-logic.svg)](pulse_sync-logic.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
@@ -27,11 +29,12 @@ L30   logic   src_init_done;
 L31   logic   dst_init_done;
 L33   logic   src_pulse_reg;
 L34   logic   dst_pulse_sync;
+L35   logic   dst_pulse_sync_reg;
 ```
 
 ## 原始碼
 
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/pulse_sync.sv)）：
+本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/pulse_sync.sv)）：
 
 ```systemverilog
 L54   always_ff @(posedge src_clk) begin

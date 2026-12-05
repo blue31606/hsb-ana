@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](uart-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](uart-logic.md) | UART 收發核心。 |
 
 ## 說明
 

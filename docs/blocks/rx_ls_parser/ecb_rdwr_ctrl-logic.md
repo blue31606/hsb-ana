@@ -4,6 +4,8 @@
 
 本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
 
+ECB（Ethernet Control Bus）命令的解碼與執行：host 用 UDP（或 RoCE WRITE）封包送來「APB 位址 + 資料」對，FPGA 逐對執行 APB 讀寫，再回一個回應封包。(1) header 解碼（DCD_HDR）：逐 byte 計數，取出 host 的 MAC（byte 6–11）、IP（26–29）、UDP port（34–37，ECB 與 RoCE 兩種情況下 host / device 的 port 方向相反）、UDP 長度（38–39），以及 ECB 命令、旗標、序號（一般 ECB 在 byte 42–45，RoCE 封裝在 54–57，因為前面多了 BTH）。由 UDP 長度扣掉 header 算出這個封包帶幾對位址 / 資料（`total_pairs`）。(2) DCD_CHK_HDR 檢查命令與序號：序號不連續或命令不合法時不執行，直接回錯誤回應（DCD_FLUSH 丟掉其餘資料）；正確則記下序號。(3) DCD_DATA 每 8 byte 取一對：前 4 byte 是 `cmd_addr`、後 4 byte 是寫入資料 `cmd_dout`；DCD_WAIT 透過 `u_apb_ctrl_sync` 發 `apb_send_cmd` 跨到 APB 時脈執行，等 `apb_cmd_done` 回來；DCD_WAIT_STATUS 看是否出錯，若是區塊命令（`ecb_block`）且還有下一對就繼續，否則觸發回應。(4) 回應：`ecb_to_axis_roce_hdr`（RoCE 時）與 `ecb_to_axis_rdresp` 組出回應封包，讀命令帶回讀到的資料 `cmd_rddata`；APB 的讀值也經 `u_axis_buffer` 暫存。輸出的 host MAC / IP / port 與 `o_pld_len` 用來填回應封包的 header。
+
 [![本層邏輯](ecb_rdwr_ctrl-logic.svg)](ecb_rdwr_ctrl-logic.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
@@ -34,29 +36,93 @@
 ## 宣告
 
 ```systemverilog
+L65   logic [31:0] ctrl_reg [ecb_nctrl];
 L66   logic [31:0] stat_reg [ecb_nstat];
+L70   logic [63:0] roce_vaddr;
+L71   logic [31:0] roce_rkey;
+L72   logic [15:0] roce_pkey;
+L73   logic [23:0] roce_dest_qp;
+L104  logic [7:0]   ecb_cmd;
+L105  logic [7:0]   ecb_flags;
+L106  logic [15:0]  ecb_seq;
+L108  logic [7:0]   roce_opcode;
+L110  logic [15:0]  udp_len;
+L112  logic [5:0]   byte_cnt;
+L113  logic [7:0]   data_cnt;
+L114  logic         tready;
 L116  logic [31:0] cmd_addr        /* synthesis syn_keep=1 nomerge=""*/;
+L117  logic [31:0] cmd_addr_sync   /* synthesis syn_keep=1 nomerge=""*/;
+L118  logic [31:0] cmd_dout;
+L120  logic   [8:0]  num_pairs;
+L121  logic   [8:0]  total_pairs;
+L122  logic          response_sent;
+L123  logic          drop_packet;
+L125  logic                                       ecb_wr;
+L126  logic                                       ecb_rd;
+L127  logic                                       ecb_block;
+L128  logic                                       cmd_wren;
+L129  logic                                       cmd_en;
 L130  logic                                       cmd_err;
+L137  logic decode_data;
+L138  logic decode_flush;
+L139  logic decode_done;
+L140  logic decode_start;
+L141  logic decode_last;
+L142  logic decode_tlast_seen;
+L143  logic hdr_tlast;
+L145  logic ecb_error;
+L146  logic r_ecb_error;
+L147  logic [15:0] prev_seq_num_latch;
+L148  logic [15:0] seq_num_latch;
 L149  logic apb_cmd_done;
 L150  logic apb_cmd_done_sync;
 L151  logic cmd_err_sync;
+L153  logic ecb_seq_chk_error_latched;
+L154  logic ecb_seq_chk_error;
 L156  logic apb_send_cmd;
 L157  logic apb_send_cmd_sync;
+L159  logic ecb_cmd_error;
+L160  logic ecb_flag_error;
+L161  logic ecb_addr_error;
+L162  logic [7:0] ecb_cmd_code;
 L163  logic resp_vec_is_busy;
 L165  logic [31:0] cmd_rddata;
+L166  logic [31:0] cmd_rddata_sync;
+L168  logic [7:0] ecb_resp_code;
+L170  logic [W_USER-1:0] tuser;
 L172  logic ecb_is_roce;
 L173  logic resp_trigger;
+L174  logic   [2:0]  apb_cnt;
 L176  logic [RESP_WIDTH*8-1:0] resp_data;
 L179  logic          apb_axis_tlast;
+L180  logic   [63:0] apb_axis_tdata;
 L181  logic          apb_axis_tvalid;
 ```
 
 ## 原始碼
 
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv)）：
+本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv)）：
 
 ```systemverilog
 L68   assign stat_reg[ecb_stat-stat_ofst] = '{default:0};
+
+L93   assign roce_vaddr   = {ctrl_reg[ecb_addr_msb][31:0], ctrl_reg[ecb_addr_lsb][31:0]};
+
+L94   assign roce_rkey    = ctrl_reg[ecb_rkey][31:0];
+
+L95   assign roce_pkey    = ctrl_reg[ecb_pkey][15:0];
+
+L96   assign roce_dest_qp = ctrl_reg[ecb_dest_qp][23:0];
+
+L132  assign ecb_wr             = ((ecb_cmd == WR_DWORD) || (ecb_cmd == WR_BLOCK));
+
+L133  assign ecb_rd             = ((ecb_cmd == RD_DWORD) || (ecb_cmd == RD_BLOCK));
+
+L134  assign ecb_block          = ((ecb_cmd == WR_BLOCK) || (ecb_cmd == RD_BLOCK));
+
+L183  assign decode_data = (decode_state == DCD_DATA);
+
+L184  assign decode_flush = (decode_state == DCD_FLUSH);
 
 L185  assign hdr_tlast = i_axis_tlast && (i_axis_tvalid[0] || i_axis_tvalid[1]);
 
@@ -298,6 +364,6 @@ L423    end
 L424  end
 ```
 
-（只列前 120 行，其餘見原始檔。）
+（只列前 300 行，其餘見原始檔。）
 
-行號連結：[L68](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L68-L68)、[L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L185-L185)、[L188](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L188-L249)、[L251](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L251-L274)、[L277](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L277-L424)
+行號連結：[L68](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L68-L68)、[L93](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L93-L93)、[L94](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L94-L94)、[L95](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L95-L95)、[L96](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L96-L96)、[L132](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L132-L132)、[L133](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L133-L133)、[L134](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L134-L134)、[L183](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L183-L183)、[L184](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L184-L184)、[L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L185-L185)、[L188](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L188-L249)、[L251](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L251-L274)、[L277](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L277-L424)

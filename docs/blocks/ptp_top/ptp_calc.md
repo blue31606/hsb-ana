@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](ptp_calc-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](ptp_calc-logic.md) | PTP 的 offset 與路徑延遲計算，兩個獨立的狀態機。 |
 
 ## Instance
 

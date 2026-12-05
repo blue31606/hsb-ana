@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](dp_ram-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](dp_ram-logic.md) | 雙埠 RAM 的行為模型，依參數選三種記憶體樣式（`lut_mem` 分散式、`blk_mem` block RAM、`mem` 一般）與兩種結構… |
 
 ## 埠
 

@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](roce_ack-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](roce_ack-logic.md) | RoCE RC（可靠連線）接收端的 ACK / NAK 產生。 |
 | [暫存器](roce_ack-regs.md) | `u_host_qp_ram` 的位址與用途；總表 1 個暫存器 |
 
 ## 說明

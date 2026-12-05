@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](ptp_egress-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](ptp_egress-logic.md) | PTP 送出路徑的輸出接線：把內部 `ptp_tx_axis_*` 直接接到 `o_axis_*`（`tuser` 固定 0）… |
 
 ## Instance
 

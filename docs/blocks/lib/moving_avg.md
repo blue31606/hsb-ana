@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](moving_avg-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](moving_avg-logic.md) | 2^N 點滑動平均（N = `i_cfg_avg_fact`）。 |
 
 ## Instance
 

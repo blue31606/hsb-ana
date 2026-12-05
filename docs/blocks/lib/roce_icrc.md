@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](roce_icrc-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](roce_icrc-logic.md) | RoCEv2 ICRC 計算。 |
 
 ## 說明
 

@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](rx_ls_parser-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](rx_ls_parser-logic.md) | 低速（控制面）回覆封包共用一條輸出路徑，這裡做三件事。 |
 
 ## 說明
 

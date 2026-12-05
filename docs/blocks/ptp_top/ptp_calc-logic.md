@@ -4,6 +4,8 @@
 
 本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
 
+PTP 的 offset 與路徑延遲計算，兩個獨立的狀態機。共同前處理：`dly_asymm` = 設定的非對稱延遲 + IP 內部非對稱；`sync_cf` = Sync 與 Follow_Up 的 correctionField 相加；`dly_cf` 同理。每個時間戳 `{sec, ns}` 都先換算成以奈秒為單位的定點數（`*_TS*_MULTI` 狀態用多拍乘法器，等 `sync_timer_done` / `dly_timer_done`）。Sync 路徑：`i_sync_ld` 時取 t1（master 送出）、t2（本地收到），算 `t1 − t2`，加上 correctionField 得 `ofm_no_dly`，再加非對稱修正，最後加上平均路徑延遲 `mean_dly_avg`，輸出 offset `o_ofm`（給 DPLL 當相位誤差）。Delay 路徑：E2E 模式下 t1/t2 是 Delay_Req 的兩端時間，差值加 CF 成 `dly_sm`，另一半直接用 Sync 路徑的 `ofm_no_dly`；P2P 模式另外取 t3/t4 算 `dly_ms`。兩者相加取絕對值再除以 2 成 `mean_dly`，送 `u_moving_avg` 平滑後回到 offset 計算。
+
 [![本層邏輯](ptp_calc-logic.svg)](ptp_calc-logic.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
@@ -21,15 +23,96 @@
 ## 宣告
 
 ```systemverilog
+L78   logic [2:0] sync_timer;
+L79   logic       sync_timer_done;
+L82   logic [2:0] dly_timer;
+L83   logic       dly_timer_done;
+L86   logic [79:0] sync_ts;
+L87   logic [79:0] sync_ts_r;
+L88   logic [79:0] dly_ts;
+L89   logic [79:0] dly_ts_r;
+L103  logic [63:0] sync_mult;
+L104  logic [63:0] dly_mult;
+L105  logic [63:0] sync_mult_ts_f;
+L106  logic [63:0] dly_mult_ts_f;
+L123  logic          [63:0] sync_ts_add;
+L124  logic          [63:0] dly_ts_add;
+L126  logic unsigned [63:0] sync_ts_fp;
+L127  logic unsigned [63:0] dly_ts_fp;
+L144  logic        [63:0]      sync_ts1_fp;
+L145  logic        [63:0]      sync_ts2_fp;
+L146  logic        [W_DLY-1:0] sync_cf;
+L147  logic        [W_DLY-1:0] dly_cf;
+L148  logic signed [W_OFM-1:0] sync_diff;
+L149  logic signed [W_OFM-1:0] corr_sync;
+L150  logic signed [W_OFM-1:0] ofm_no_dly;
+L151  logic signed [W_OFM-1:0] ofm;
+L152  logic                    ofm_vld;
+L154  logic        [63:0]      dly_ts1_fp;
+L155  logic        [63:0]      dly_ts2_fp;
+L156  logic        [63:0]      dly_ts3_fp;
+L157  logic        [63:0]      dly_ts4_fp;
 L158  logic        [W_DLY-1:0] mean_dly;
 L159  logic                    mean_dly_vld;
+L160  logic        [W_DLY-1:0] mean_dly_avg;
+L161  logic                    mean_dly_avg_vld;
+L163  logic signed [W_OFM-1:0] dly_sm;
+L164  logic signed [W_OFM-1:0] dly_ms;
+L165  logic signed [W_OFM-1:0] dly_diff;
+L166  logic signed [W_DLY-1:0] dly;
+L167  logic        [W_DLY-1:0] dly_asymm;
 ```
 
 ## 原始碼
 
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv)）：
+本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv)）：
 
 ```systemverilog
+L80   assign sync_timer_done = sync_timer[2];
+
+L84   assign dly_timer_done = dly_timer[2];
+
+L92   always_ff @(posedge i_pclk) begin
+L93     if (i_prst) begin
+L94       sync_ts_r <= 0;
+L95       dly_ts_r  <= 0;
+L96     end
+L97     else begin
+L98       sync_ts_r <= sync_ts;
+L99       dly_ts_r  <= dly_ts;
+L100    end
+L101  end
+
+L108  assign sync_mult = sync_ts_r[63:32] * BILLION;
+
+L109  assign dly_mult  = dly_ts_r[63:32]  * BILLION;
+
+L112  always_ff @(posedge i_pclk) begin
+L113    if (i_prst) begin
+L114      sync_mult_ts_f  <= 0;
+L115      dly_mult_ts_f   <= 0;
+L116    end
+L117    else begin
+L118      sync_mult_ts_f  <= sync_mult;
+L119      dly_mult_ts_f   <= dly_mult;
+L120    end
+L121  end
+
+L129  assign sync_ts_add = sync_mult_ts_f + sync_ts_r[29:0];
+
+L130  assign dly_ts_add  = dly_mult_ts_f  + dly_ts_r[29:0];
+
+L133  always_ff @(posedge i_pclk) begin
+L134    if (i_prst) begin
+L135      sync_ts_fp <= 0;
+L136      dly_ts_fp  <= 0;
+L137    end
+L138    else begin
+L139      sync_ts_fp <= sync_ts_add;
+L140      dly_ts_fp  <= dly_ts_add;
+L141    end
+L142  end
+
 L169  always_ff @(posedge i_pclk) begin
 L170    if (i_prst) begin
 L171      dly_asymm <= '0;
@@ -199,8 +282,14 @@ L333        end
 L334      endcase
 L335    end
 L336  end
+
+L351  assign o_mean_dly     = mean_dly_avg;
+
+L352  assign o_mean_dly_vld = mean_dly_avg_vld;
+
+L354  assign o_ofm          = ofm;
+
+L355  assign o_ofm_vld      = ofm_vld;
 ```
 
-（只列前 120 行，其餘見原始檔。）
-
-行號連結：[L169](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L169-L180)、[L181](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L181-L239)、[L241](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L241-L336)
+行號連結：[L80](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L80-L80)、[L84](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L84-L84)、[L92](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L92-L101)、[L108](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L108-L108)、[L109](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L109-L109)、[L112](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L112-L121)、[L129](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L129-L129)、[L130](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L130-L130)、[L133](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L133-L142)、[L169](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L169-L180)、[L181](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L181-L239)、[L241](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L241-L336)、[L351](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L351-L351)、[L352](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L352-L352)、[L354](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L354-L354)、[L355](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L355-L355)

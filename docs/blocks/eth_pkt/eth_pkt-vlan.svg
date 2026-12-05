@@ -1,127 +1,127 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1789" height="548" viewBox="0 0 1789 548" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1789" height="544" viewBox="0 0 1789 544" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 <marker id="arr_ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b07a00"/></marker>
 <marker id="arr_ctrl_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b07a00"/></marker>
 </defs>
-<rect width="1789" height="548" fill="#ffffff"/>
+<rect width="1789" height="544" fill="#ffffff"/>
 <text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">1. 每個封包自己決定要不要 VLAN：axis_insert（INSERT_OFFSET 96 bit、INSERT_WIDTH 32 bit）</text>
 <line x1="14" y1="35.0" x2="1774.5" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="80.0" width="240.0" height="80.0" rx="40.0" fill="#eeeeee" stroke="#888888"/>
-<text x="140.0" y="98.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">tuser（17 bit）</text>
-<text x="140.0" y="113.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">{插入, TCI[15:0]}</text>
-<text x="140.0" y="128.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">dp 封包：VP 設定 RAM 的 DP_VLAN</text>
-<text x="140.0" y="143.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">Event 封包：ctrl_evt_vlan</text>
+<rect x="20.0" y="76.0" width="240.0" height="80.0" rx="40.0" fill="#eeeeee" stroke="#888888"/>
+<text x="140.0" y="94.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">tuser（17 bit）</text>
+<text x="140.0" y="109.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">{插入, TCI[15:0]}</text>
+<text x="140.0" y="124.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">dp 封包：VP 設定 RAM 的 DP_VLAN</text>
+<text x="140.0" y="139.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">Event 封包：ctrl_evt_vlan</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_arb.md" target="_top">
-<rect x="308.0" y="72.0" width="280.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<path d="M574.0,73.0 H584.0 q3,0 3,3 V83.0 Z" fill="#555555"/>
-<text x="448.0" y="90.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_data_cmd_arb → u_arb_axis_reg</text>
-<text x="448.0" y="105.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">6 個來源封包級優先權仲裁</text>
+<rect x="308.0" y="92.0" width="280.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<path d="M574.0,93.0 H584.0 q3,0 3,3 V103.0 Z" fill="#555555"/>
+<text x="448.0" y="110.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_data_cmd_arb → u_arb_axis_reg</text>
+<text x="448.0" y="125.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">6 個來源封包級優先權仲裁</text>
 </a>
-<polygon points="778.2,107.0 1002.2,107.0 1010.2,131.0 1002.2,155.0 778.2,155.0 770.2,131.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="890.2" y="125.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">vlan_tag_be</text>
-<text x="890.2" y="140.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">{0x81, 0x00, TCI[15:8], TCI[7:0]}</text>
+<polygon points="778.2,97.0 1002.2,97.0 1010.2,121.0 1002.2,145.0 778.2,145.0 770.2,121.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="890.2" y="115.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">vlan_tag_be</text>
+<text x="890.2" y="130.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">{0x81, 0x00, TCI[15:8], TCI[7:0]}</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_insert.md" target="_top">
-<rect x="1184.1" y="72.0" width="240.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="1187.1" y="75.0" width="234.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<text x="1304.1" y="90.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_vlan_add（axis_insert）</text>
-<text x="1304.1" y="105.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">封包第一拍鎖住 i_enable（tuser[16]）</text>
-<text x="1304.1" y="120.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">之後的 byte 全部往後移 4 B</text>
+<rect x="1184.1" y="84.0" width="240.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="1187.1" y="87.0" width="234.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<text x="1304.1" y="102.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_vlan_add（axis_insert）</text>
+<text x="1304.1" y="117.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">封包第一拍鎖住 i_enable（tuser[16]）</text>
+<text x="1304.1" y="132.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">之後的 byte 全部往後移 4 B</text>
 </a>
-<rect x="1568.5" y="120.0" width="200.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="1668.5" y="138.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">u_ins_axis_reg → MAC</text>
-<path d="M260.0,100.0 L308.0,100.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M588.0,96.0 L1184.1,96.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M588.0,107.0 L770.2,107.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M1010.2,121.5 L1184.1,121.5" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M1424.1,128.0 L1568.5,128.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="596.0" y="78.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="599.0" y="90.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis</text>
-<rect x="596.0" y="109.0" width="86.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="599.0" y="120.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">reg_axis_tuser</text>
-<rect x="1018.2" y="103.8" width="77.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1021.2" y="115.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">i_insert_data</text>
-<rect x="1432.1" y="110.3" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1435.1" y="122.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">ins_axis</text>
-<text x="14.0" y="202.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. VLAN 插入逐拍：64 bit（S_DATA → S_DATA_INSERT → S_REG_DATA → S_REG_PAD）</text>
-<line x1="14" y1="209.0" x2="1774.5" y2="209.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="226.0" width="498.9" height="104.5" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="226.0" width="498.9" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="226.0" x2="518.9" y2="226.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="240.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">輸出拍</text>
-<text x="70.8" y="240.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">狀態</text>
-<line x1="64.8" y1="226.0" x2="64.8" y2="246.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="173.8" y="240.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">byte 0–7 的內容（括號是原封包的 byte）</text>
-<line x1="167.8" y1="226.0" x2="167.8" y2="246.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="246.7" x2="518.9" y2="246.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="260.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0</text>
-<text x="70.8" y="260.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_DATA</text>
-<line x1="64.8" y1="246.7" x2="64.8" y2="267.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="173.8" y="260.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">(0–7)：dest MAC、src MAC 前 2 B</text>
-<line x1="167.8" y1="246.7" x2="167.8" y2="267.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="267.4" x2="518.9" y2="267.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="281.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
-<text x="70.8" y="281.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_DATA_INSERT</text>
-<line x1="64.8" y1="267.4" x2="64.8" y2="288.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="173.8" y="281.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">(8–11) src MAC 後 4 B ＋ VLAN 81 00 TCI</text>
-<line x1="167.8" y1="267.4" x2="167.8" y2="288.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="288.1" x2="518.9" y2="288.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="302.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2 …</text>
-<text x="70.8" y="302.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_REG_DATA</text>
-<line x1="64.8" y1="288.1" x2="64.8" y2="308.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="173.8" y="302.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">{本拍輸入低 4 B, 上一拍輸入高 4 B}：(12–15)(16–19)… 整體錯 4 B</text>
-<line x1="167.8" y1="288.1" x2="167.8" y2="308.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="308.8" x2="518.9" y2="308.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="322.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">最後</text>
-<text x="70.8" y="322.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_REG_PAD</text>
-<line x1="64.8" y1="308.8" x2="64.8" y2="329.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="173.8" y="322.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">原最後一拍超過 4 B 有效 → 多送一拍，這拍對輸入拉低 tready</text>
-<line x1="167.8" y1="308.8" x2="167.8" y2="329.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="226.0" width="498.9" height="104.5" rx="4" fill="none" stroke="#666666"/>
-<text x="14.0" y="372.5" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. VLAN 插入逐拍：512 bit（插入點在第一拍內，S_DATA → S_REG_DATA → S_REG_PAD）</text>
-<line x1="14" y1="379.5" x2="1774.5" y2="379.5" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="396.5" width="356.5" height="83.8" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="396.5" width="356.5" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="396.5" x2="376.5" y2="396.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="410.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">輸出拍</text>
-<text x="70.8" y="410.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">狀態</text>
-<line x1="64.8" y1="396.5" x2="64.8" y2="417.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="152.2" y="410.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">byte 0–63 的內容（括號是原封包的 byte）</text>
-<line x1="146.2" y1="396.5" x2="146.2" y2="417.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="417.2" x2="376.5" y2="417.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="431.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0</text>
-<text x="70.8" y="431.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_DATA</text>
-<line x1="64.8" y1="417.2" x2="64.8" y2="437.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="152.2" y="431.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">(0–11) ＋ VLAN 4 B ＋ (12–59)</text>
-<line x1="146.2" y1="417.2" x2="146.2" y2="437.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="437.9" x2="376.5" y2="437.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="452.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1 …</text>
-<text x="70.8" y="452.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_REG_DATA</text>
-<line x1="64.8" y1="437.9" x2="64.8" y2="458.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="152.2" y="452.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">{本拍輸入低 60 B, 上一拍輸入高 4 B}</text>
-<line x1="146.2" y1="437.9" x2="146.2" y2="458.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="458.6" x2="376.5" y2="458.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="472.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">最後</text>
-<text x="70.8" y="472.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_REG_PAD</text>
-<line x1="64.8" y1="458.6" x2="64.8" y2="479.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="152.2" y="472.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">原最後一拍超過 60 B 有效時多送一拍</text>
-<line x1="146.2" y1="458.6" x2="146.2" y2="479.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="396.5" width="356.5" height="83.8" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="508.3" x2="1774.5" y2="508.3" stroke="#dddddd"/>
-<text x="14.0" y="528.3" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="519.3" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="531.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
-<rect x="334.4" y="519.3" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="337.4" y="522.3" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
-<text x="374.4" y="531.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">模組（還有子 instance）</text>
-<rect x="517.1063999999999" y="519.3" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/>
-<text x="557.1" y="531.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">功能方塊</text>
-<polygon points="623.7864,519.3 647.7864,519.3 652.7864,527.3 647.7864,535.3 623.7864,535.3 618.7864,527.3" fill="#fff3d6" stroke="#b07a00"/>
-<text x="658.8" y="531.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
-<rect x="720.4664" y="519.3" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="760.5" y="531.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">輸入／輸出</text>
-<path d="M833.0664,527.3 L865.0664,527.3" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="873.1" y="531.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">資料</text>
-<path d="M912.9064000000001,527.3 L944.9064000000001,527.3" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<text x="952.9" y="531.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制、設定、查表</text>
+<rect x="1568.5" y="100.0" width="200.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1668.5" y="118.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">u_ins_axis_reg → MAC</text>
+<path d="M260.0,116.0 L308.0,116.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M588.0,111.0 L754.2,111.0 L754.2,72.0 L1168.1,72.0 L1168.1,111.0 L1184.1,111.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M588.0,121.0 L770.2,121.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M1010.2,121.0 L1184.1,121.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M1424.1,116.0 L1568.5,116.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="596.0" y="93.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="599.0" y="105.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis</text>
+<rect x="596.0" y="123.0" width="86.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="599.0" y="134.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">reg_axis_tuser</text>
+<rect x="1018.2" y="103.3" width="77.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1021.2" y="115.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">i_insert_data</text>
+<rect x="1432.1" y="98.3" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1435.1" y="110.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">ins_axis</text>
+<text x="14.0" y="198.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. VLAN 插入逐拍：64 bit（S_DATA → S_DATA_INSERT → S_REG_DATA → S_REG_PAD）</text>
+<line x1="14" y1="205.0" x2="1774.5" y2="205.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="222.0" width="498.9" height="104.5" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="222.0" width="498.9" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="222.0" x2="518.9" y2="222.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="236.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">輸出拍</text>
+<text x="70.8" y="236.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">狀態</text>
+<line x1="64.8" y1="222.0" x2="64.8" y2="242.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="173.8" y="236.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">byte 0–7 的內容（括號是原封包的 byte）</text>
+<line x1="167.8" y1="222.0" x2="167.8" y2="242.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="242.7" x2="518.9" y2="242.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="256.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0</text>
+<text x="70.8" y="256.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_DATA</text>
+<line x1="64.8" y1="242.7" x2="64.8" y2="263.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="173.8" y="256.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">(0–7)：dest MAC、src MAC 前 2 B</text>
+<line x1="167.8" y1="242.7" x2="167.8" y2="263.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="263.4" x2="518.9" y2="263.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="277.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<text x="70.8" y="277.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_DATA_INSERT</text>
+<line x1="64.8" y1="263.4" x2="64.8" y2="284.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="173.8" y="277.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">(8–11) src MAC 後 4 B ＋ VLAN 81 00 TCI</text>
+<line x1="167.8" y1="263.4" x2="167.8" y2="284.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="284.1" x2="518.9" y2="284.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="298.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2 …</text>
+<text x="70.8" y="298.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_REG_DATA</text>
+<line x1="64.8" y1="284.1" x2="64.8" y2="304.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="173.8" y="298.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">{本拍輸入低 4 B, 上一拍輸入高 4 B}：(12–15)(16–19)… 整體錯 4 B</text>
+<line x1="167.8" y1="284.1" x2="167.8" y2="304.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="304.8" x2="518.9" y2="304.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="318.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">最後</text>
+<text x="70.8" y="318.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_REG_PAD</text>
+<line x1="64.8" y1="304.8" x2="64.8" y2="325.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="173.8" y="318.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">原最後一拍超過 4 B 有效 → 多送一拍，這拍對輸入拉低 tready</text>
+<line x1="167.8" y1="304.8" x2="167.8" y2="325.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="222.0" width="498.9" height="104.5" rx="4" fill="none" stroke="#666666"/>
+<text x="14.0" y="368.5" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. VLAN 插入逐拍：512 bit（插入點在第一拍內，S_DATA → S_REG_DATA → S_REG_PAD）</text>
+<line x1="14" y1="375.5" x2="1774.5" y2="375.5" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="392.5" width="356.5" height="83.8" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="392.5" width="356.5" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="392.5" x2="376.5" y2="392.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="406.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">輸出拍</text>
+<text x="70.8" y="406.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">狀態</text>
+<line x1="64.8" y1="392.5" x2="64.8" y2="413.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="152.2" y="406.6" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">byte 0–63 的內容（括號是原封包的 byte）</text>
+<line x1="146.2" y1="392.5" x2="146.2" y2="413.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="413.2" x2="376.5" y2="413.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="427.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0</text>
+<text x="70.8" y="427.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_DATA</text>
+<line x1="64.8" y1="413.2" x2="64.8" y2="433.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="152.2" y="427.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">(0–11) ＋ VLAN 4 B ＋ (12–59)</text>
+<line x1="146.2" y1="413.2" x2="146.2" y2="433.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="433.9" x2="376.5" y2="433.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="448.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1 …</text>
+<text x="70.8" y="448.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_REG_DATA</text>
+<line x1="64.8" y1="433.9" x2="64.8" y2="454.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="152.2" y="448.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">{本拍輸入低 60 B, 上一拍輸入高 4 B}</text>
+<line x1="146.2" y1="433.9" x2="146.2" y2="454.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="454.6" x2="376.5" y2="454.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="468.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">最後</text>
+<text x="70.8" y="468.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">S_REG_PAD</text>
+<line x1="64.8" y1="454.6" x2="64.8" y2="475.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="152.2" y="468.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">原最後一拍超過 60 B 有效時多送一拍</text>
+<line x1="146.2" y1="454.6" x2="146.2" y2="475.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="392.5" width="356.5" height="83.8" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="504.3" x2="1774.5" y2="504.3" stroke="#dddddd"/>
+<text x="14.0" y="524.3" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="515.3" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="527.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect x="334.4" y="515.3" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="337.4" y="518.3" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="374.4" y="527.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">模組（還有子 instance）</text>
+<rect x="517.1063999999999" y="515.3" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/>
+<text x="557.1" y="527.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">功能方塊</text>
+<polygon points="623.7864,515.3 647.7864,515.3 652.7864,523.3 647.7864,531.3 623.7864,531.3 618.7864,523.3" fill="#fff3d6" stroke="#b07a00"/>
+<text x="658.8" y="527.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
+<rect x="720.4664" y="515.3" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="760.5" y="527.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">輸入／輸出</text>
+<path d="M833.0664,523.3 L865.0664,523.3" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="873.1" y="527.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">資料</text>
+<path d="M912.9064000000001,523.3 L944.9064000000001,523.3" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<text x="952.9" y="527.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制、設定、查表</text>
 </svg>

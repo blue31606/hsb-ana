@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](ctrl_bus_evt_fsm-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](ctrl_bus_evt_fsm-logic.md) | 事件觸發的 APB 指令序列器：某個事件發生時，自動執行預先寫在 `u_config_ram` 裡的一段 APB 讀寫程式。 |
 | [暫存器](ctrl_bus_evt_fsm-regs.md) | `u_config_ram` 的位址與用途；總表 1 個暫存器 |
 
 ## Instance

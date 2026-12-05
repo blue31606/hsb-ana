@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](ptp_timer-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](ptp_timer-logic.md) | PTP 本地時鐘：`{sec, nano_sec}`，奈秒帶 `W_FRAC_NS` 位小數。 |
 
 ## 埠
 

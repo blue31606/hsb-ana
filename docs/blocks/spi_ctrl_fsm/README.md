@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](spi_ctrl_fsm-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](spi_ctrl_fsm-logic.md) | SPI 交易層：把軟體寫在 data buffer 裡的一筆交易（命令長度、寫入長度、讀取長度、turnaround 長度）拆成一連串 by… |
 | [暫存器](spi_ctrl_fsm-regs.md) | `u_reg_map` 的位址與用途；總表 7 個暫存器 |
 
 ## 說明

@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](ptp_ingress-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](ptp_ingress-logic.md) | PTP 收進路徑：`axis_to_ptp` 把收到的 PTP 封包收成一個寬向量 `ptp_ingress_data`… |
 
 ## Instance
 

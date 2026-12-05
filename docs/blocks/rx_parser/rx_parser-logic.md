@@ -4,7 +4,7 @@
 
 本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
 
-本模組的暫存器讀寫與統計計數器（各類封包數、錯誤數等）。
+只接狀態暫存器：`stat_reg` 的 `inst_dec_stat` 固定為 0，`ipv4_chksum_err_cnt` 接到 IPv4 checksum 錯誤計數器 `parser_ipv4_chksum_err_cnt` 的低 32 bit，軟體可經 `u_reg_map` 讀到。rx_parser 主要的解析與分流邏輯在另外兩個六角形（欄位抽取・分類・IPv4 checksum，以及讀出控制・分流）。
 
 [![暫存器・統計](rx_parser-logic.svg)](rx_parser-logic.svg)
 

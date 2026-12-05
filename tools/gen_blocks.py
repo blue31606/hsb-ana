@@ -1023,14 +1023,14 @@ def statements(mod):
     return out
 
 
-def logic_code(mod, nets, limit=120):
+def logic_code(mod, nets, limit=120, everything=False):
     """Source lines of the statements that drive or read these nets."""
     lines = RAW.get(mod.path, mod.text).split("\n")
     rx = re.compile(r"\b(" + "|".join(re.escape(n) for n in sorted(nets, key=len, reverse=True)) + r")\b") if nets else None
     keep, used = [], 0
     for a, z, kw in statements(mod):
         text = "\n".join(mod.text.split("\n")[a - 1:z])
-        if not rx or not rx.search(text):
+        if not everything and (not rx or not rx.search(text)):
             continue
         if kw in ("logic", "wire", "reg"):
             z = a
@@ -1098,18 +1098,20 @@ def sub_pages(mod, mods, pages, crumbs):
             if key in (a, b):
                 allnets |= {m for *_, m in lst}
         allnets = {n for n in allnets if re.fullmatch(r"\w+", n)}
-        keep, lines, cut = logic_code(mod, allnets)
+        alone = lid == "logic" and len(labels) == 1          # the module's only logic block: list all of it
+        keep, lines, cut = logic_code(mod, allnets, 300 if alone else 120, everything=alone)
         decl = [x for x in keep if x[2] in ("logic", "wire", "reg")]
         body = [x for x in keep if x[2] not in ("logic", "wire", "reg")]
         if decl:
             out_lines += ["## 宣告", "", "```systemverilog"] + [f"L{a:<5}" + lines[a - 1].rstrip() for a, z, _ in decl] + ["```", ""]
         if body:
-            out_lines += ["## 原始碼", "", f"用到上面訊號的 assign / always，逐行列出（[原始檔]({URL}{src})）：", "", "```systemverilog"]
+            what = "本模組全部的 assign / always" if alone else "用到上面訊號的 assign / always"
+            out_lines += ["## 原始碼", "", f"{what}，逐行列出（[原始檔]({URL}{src})）：", "", "```systemverilog"]
             for a, z, _ in body:
                 out_lines += [f"L{n:<5}" + lines[n - 1].rstrip() for n in range(a, z + 1)] + [""]
             out_lines[-1:] = ["```", ""]
             if cut:
-                out_lines += ["（只列前 120 行，其餘見原始檔。）", ""]
+                out_lines += [f"（只列前 {300 if alone else 120} 行，其餘見原始檔。）", ""]
             out_lines += ["行號連結：" + "、".join(f"[L{a}]({URL}{src}#L{a}-L{z})" for a, z, _ in body[:40]), ""]
         out_lines.append(("TABLE", rows_t))
         return out_lines
@@ -1324,7 +1326,8 @@ def reading_page():
         "同一欄上下相鄰、條件相同的方塊共用一個框；框是排版完成後才畫上的，不會打亂對齊。generate for 的方塊畫成疊框，"
         "迴圈寫在方塊的灰字（`× N_HOST` 表示每個 host 埠一份）。",
         "",
-        "**連線**：只有水平與垂直兩種走向。線的第一段或最後一段如果能和方塊側邊對齊，就把接點移過去畫成直線；"
+        "**連線**：只有水平與垂直兩種走向。線一律接在方塊側邊的中間：只有一條線時接在正中央，"
+        "同一側有多條線時以中央為準、上下對稱排開（間距 16 px）。兩端都在中央附近而能對齊時畫成直線；"
         "要換列時先水平直走，到目標那一欄前的通道才轉彎（垂直段放在通道右側 16 px 處，同一通道再有別的線就每條往左 10 px），"
         "最後短短一段進入方塊。兩條線交叉時，水平線以小半圓跳過垂直線，表示兩者沒有相連。"
         "標籤放在線從來源出發的那一段，避開其他線、方塊與標籤。",

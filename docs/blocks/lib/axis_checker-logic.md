@@ -4,6 +4,8 @@
 
 本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
 
+逐封包計算 byte 數：每個成交的 beat（`tvalid && tready`）把 `tkeep` 裡 1 的個數加進 `byte_count`，遇到 `tlast` 時清為 0 重新開始。`byte_count_nxt` 是加上本拍之後的值，供檢查邏輯在 `tlast` 那拍比對封包長度。只用在模擬 / 除錯檢查。
+
 [![本層邏輯](axis_checker-logic.svg)](axis_checker-logic.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
@@ -19,7 +21,7 @@
 
 ## 原始碼
 
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv)）：
+本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv)）：
 
 ```systemverilog
 L35   assign byte_count_nxt = (byte_count + $countones(axis_tkeep));

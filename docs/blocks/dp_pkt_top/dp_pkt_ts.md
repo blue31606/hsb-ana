@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](dp_pkt_ts-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](dp_pkt_ts-logic.md) | PTP 時間戳的收集與分配。 |
 
 ## 注意事項
 

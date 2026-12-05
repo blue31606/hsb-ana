@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](m_apb_reg-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](m_apb_reg-logic.md) | APB 主端序列器：啟動後依序發出 `N_REG` 筆 APB 存取（位址 / 資料 / 讀寫取自 `i_addr`、`i_data`、… |
 
 ## 說明
 

@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](apb_intc_top-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](apb_intc_top-logic.md) | 兩件事。 |
 
 ## Instance
 

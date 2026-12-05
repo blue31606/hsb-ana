@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](axis_drop_tail-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](axis_drop_tail-logic.md) | 把每個封包最後 `DROP_BYTES` 個 byte（例如 FCS）去掉。 |
 
 ## 說明
 

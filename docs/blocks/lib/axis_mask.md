@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](axis_mask-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](axis_mask-logic.md) | 對封包開頭的前 `MASK_CYCLES` 拍套用遮罩… |
 
 ## 埠
 

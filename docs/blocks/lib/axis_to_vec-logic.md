@@ -4,6 +4,8 @@
 
 本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
 
+把一個 AXI-Stream 封包收成一個寬向量。第 `cnt` 拍的資料寫進 `data_buffer[cnt]`，`byte_cnt` 累加 `tkeep` 的 1 數。狀態機：`A2V_IDLE` 收資料；收滿 `D_CYCLES` 拍或看到 `tlast` 時，向量完成並拉 `o_valid`——`A2V_WAIT`（滿了但封包還沒完）或 `A2V_HOLD`（封包結束，等使用端）；使用端處理完回 `i_done` 後清除 buffer 回 IDLE；若使用端在封包還沒結束時就 done，進 `A2V_DONE` 丟掉其餘 beat 直到 `tlast`。封包短到第一拍就是 `tlast` 且 `i_done` 已成立時走 `early_pkt` 捷徑。`o_busy` 表示向量還沒被消化。
+
 [![本層邏輯](axis_to_vec-logic.svg)](axis_to_vec-logic.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
@@ -18,9 +20,25 @@
 | ← | `其他（輸入埠）` | `i_done` |
 | → | `其他（輸出埠）` | `o_busy`、`o_byte_cnt`、`o_data`、`o_valid` |
 
+## 宣告
+
+```systemverilog
+L42   logic [CNT_WIDTH-1:0]         byte_cnt;
+L43   logic [ $clog2(D_CYCLES):0]   cnt;
+L44   logic                         pipe_incr;
+L45   logic                         early_pkt;
+L46   logic                         early_pkt_r;
+L47   logic [ $clog2(W_KEEP)-1:0]   byte_incr;
+L48   logic                         busy_r;
+L49   logic                         clear_nxt;
+L50   logic                         clear_r;
+L64   logic [AXI_DWIDTH-1:0]            data_buffer [D_CYCLES];
+L65   logic [(D_CYCLES*AXI_DWIDTH)-1:0] w_data;
+```
+
 ## 原始碼
 
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv)）：
+本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv)）：
 
 ```systemverilog
 L71       always_ff @(posedge clk) begin
@@ -84,9 +102,43 @@ L136      end
 L137    endcase
 L138  end
 
+L140  always_ff @(posedge clk) begin
+L141    if (rst) begin
+L142      a2v_state   <= A2V_IDLE;
+L143      byte_cnt    <= '0;
+L144      cnt         <= '0;
+L145      early_pkt_r <= '0;
+L146      busy_r      <= '0;
+L147    end
+L148    else begin
+L149      a2v_state   <= a2v_state_nxt;
+L150      clear_r     <= clear_nxt;
+L151      early_pkt_r <= early_pkt;
+L152      busy_r      <= (a2v_state_nxt != A2V_IDLE);
+L153      if (pipe_incr) begin
+L154        cnt      <= (early_pkt) ? '0 : cnt + 1'b1;
+L155        byte_cnt <= (early_pkt_r) ? byte_incr : byte_incr + byte_cnt;
+L156      end
+L157      else if (early_pkt_r) begin
+L158        byte_cnt <= '0;
+L159        cnt      <= '0;
+L160      end
+L161      else if ((a2v_state_nxt == A2V_IDLE) && (a2v_state != A2V_IDLE)) begin
+L162        byte_cnt <= '0;
+L163        cnt      <= '0;
+L164      end
+L165    end
+L166  end
+
+L178      assign w_data = data_buffer[0][0+:DATA_WIDTH];
+
 L179      assign byte_incr = $countones(i_axis_rx_tkeep[0+:(DATA_WIDTH/8)]);
 
+L183        assign w_data[j*AXI_DWIDTH+:AXI_DWIDTH] = data_buffer[j];
+
 L185      assign byte_incr = $countones(i_axis_rx_tkeep);
+
+L189  assign o_axis_rx_tready = (a2v_state_nxt == A2V_IDLE) || (a2v_state_nxt == A2V_DONE) || (a2v_state_nxt == A2V_WAIT);
 
 L190  assign o_valid = ((a2v_state == A2V_WAIT) || (a2v_state == A2V_HOLD) || (early_pkt_r));
 
@@ -97,4 +149,4 @@ L192  assign o_byte_cnt = byte_cnt;
 L193  assign o_data = w_data[DATA_WIDTH-1:0];
 ```
 
-行號連結：[L71](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L71-L78)、[L81](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L81-L93)、[L98](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L98-L98)、[L104](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L104-L138)、[L179](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L179-L179)、[L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L185-L185)、[L190](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L190-L190)、[L191](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L191-L191)、[L192](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L192-L192)、[L193](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L193-L193)
+行號連結：[L71](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L71-L78)、[L81](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L81-L93)、[L98](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L98-L98)、[L104](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L104-L138)、[L140](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L140-L166)、[L178](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L178-L178)、[L179](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L179-L179)、[L183](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L183-L183)、[L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L185-L185)、[L189](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L189-L189)、[L190](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L190-L190)、[L191](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L191-L191)、[L192](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L192-L192)、[L193](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L193-L193)

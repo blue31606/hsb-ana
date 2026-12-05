@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](axis_insert-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](axis_insert-logic.md) | 在封包的固定位置（`BIT_OFFSET`）插入 `i_insert_data`。 |
 
 ## 說明
 

@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](sys_init-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](sys_init-logic.md) | 開機初始化的觸發與完成旗標：`i_init` 的上升沿產生 `init_en`（一旦拉起就保持）… |
 | [暫存器](sys_init-regs.md) | `u_reg_init` 的位址與用途 |
 
 ## 說明

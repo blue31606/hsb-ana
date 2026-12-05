@@ -4,6 +4,8 @@
 
 本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
 
+SPI 位元組層控制器，支援 single / dual / quad（`spi_width` 0 / 1 / 2）與四種 SPI mode（CPOL / CPHA）。IDLE 收到 `start` 時鎖存這個 byte 的命令（讀 / 寫 / 是否結束、寬度、分頻 `prescaler`），拉低選定目標的 `CS_N`，SCK 停在 CPOL 電位，並先把第一筆資料放上 SDIO。CS_SETUP 固定等兩個 SCK 週期才開始時脈。之後 SEND / WAIT 兩個狀態交替翻轉 SCK（每 `prescaler + 1` 拍一次）：SEND 邊緣上把寫入資料左移、讀取時從 SDIO 取樣進 `rRdData`（每次 1 / 2 / 4 bit）；WAIT 邊緣上送出下一段寫入資料。一個 byte（`rSentCnt` 到 8）結束時：若是結束命令就拉高 CS 回 IDLE；若要求 turnaround（例如讀取前的 dummy cycle），進 TURNAROUND 空轉 `turnaround_len` 個時脈並放開 SDIO；否則立即接著下一個 byte（`cmd_ack` 通知上層），CS 保持低。讀滿一個 byte 時拉 `rd_data_valid`。
+
 [![本層邏輯](spi-logic.svg)](spi-logic.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
@@ -17,11 +19,55 @@
 | ← | `其他（輸入埠）` | `SDIO_in`、`prescaler`、`read`、`spi_mode`、`spi_width`、`start`、`stop`、`targ_sel`、`turnaround`、`turnaround_len` …（共 12） |
 | → | `其他（輸出埠）` | `CS_N`、`SCK`、`SDIO_en`、`SDIO_out`、`busy`、`cmd_ack`、`rd_data`、`rd_data_valid` |
 
-## 原始碼
-
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv)）：
+## 宣告
 
 ```systemverilog
+L65   reg  [`STATE_SPI_WIDTH-1:0]      rSpiState;
+L76   reg [3:0]           rSDIO;
+L77   reg [3:0]           rSDIO_en;
+L78   reg                 rSCK;
+L79   reg [MAX_TARGET:0]  rCS_N;
+L82   reg [2:0]           rCsSetupCnt;
+L84   reg [3:0]                    rCycleCnt;
+L85   reg [`BITS_PER_WORD-1:0]     rWrData;
+L86   reg [5:0]                    rSentCnt;
+L87   reg [5:0]                    rSentCntMax;
+L88   reg [7:0]                    rRdData;
+L90   reg rCmdAck;
+L91   reg rRdDataValid;
+L93   reg [4:0]                    rSpiCmd;
+L94   reg [7:0]                    rTurnaroundLen;
+L95   reg [1:0]                    rSpiWidth;
+L96   reg [3:0]                    rPreScaler;
+L97   reg [2:0]                    incr;
+```
+
+## 原始碼
+
+本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv)）：
+
+```systemverilog
+L114  always_comb begin
+L115    case (rSpiWidth)
+L116      2'h0:   begin           // Single SPI
+L117        incr        = 3'h1;
+L118        rSentCntMax = 6'h7;
+L119      end
+L120      2'h1:   begin           // Dual SPI
+L121        incr        = 3'h2;
+L122        rSentCntMax = 6'h6;
+L123      end
+L124      2'h2:   begin           // Quad SPI
+L125        incr        = 3'h4;
+L126        rSentCntMax = 6'h4;
+L127      end
+L128      default:    begin
+L129        incr        = 3'h1;
+L130        rSentCntMax = 6'h7;
+L131      end
+L132    endcase
+L133  end
+
 L135  always@(posedge clk) begin
 L136    if (rst) begin
 L137      rSpiState       <=  STATE_SPI_IDLE ;
@@ -198,8 +244,22 @@ L307        end
 L308      endcase
 L309    end
 L310  end
+
+L314  assign SCK = rSCK;
+
+L315  assign SDIO_en  = rSDIO_en;
+
+L316  assign SDIO_out = rSDIO;
+
+L317  assign CS_N = rCS_N;
+
+L318  assign rd_data = rRdData;
+
+L319  assign rd_data_valid = rRdDataValid;
+
+L320  assign cmd_ack = rCmdAck;
+
+L321  assign busy = (rSpiState != STATE_SPI_IDLE);
 ```
 
-（只列前 120 行，其餘見原始檔。）
-
-行號連結：[L135](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L135-L310)
+行號連結：[L114](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L114-L133)、[L135](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L135-L310)、[L314](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L314-L314)、[L315](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L315-L315)、[L316](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L316-L316)、[L317](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L317-L317)、[L318](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L318-L318)、[L319](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L319-L319)、[L320](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L320-L320)、[L321](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L321-L321)

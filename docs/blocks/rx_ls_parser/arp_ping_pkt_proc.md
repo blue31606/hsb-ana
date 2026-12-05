@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](arp_ping_pkt_proc-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](arp_ping_pkt_proc-logic.md) | 把裝置 MAC 位址 `i_dev_mac_addr` 逐 host 埠打一拍成 `dev_mac_addr`… |
 
 ## 說明
 

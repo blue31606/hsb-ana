@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](ecb_rdwr_ctrl-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](ecb_rdwr_ctrl-logic.md) | ECB（Ethernet Control Bus）命令的解碼與執行… |
 | [暫存器](ecb_rdwr_ctrl-regs.md) | `u_reg_map` 的位址與用途；總表 7 個暫存器 |
 
 ## 說明

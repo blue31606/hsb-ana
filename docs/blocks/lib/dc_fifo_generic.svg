@@ -4,21 +4,21 @@
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
 <rect width="915" height="440" fill="#ffffff"/>
-<rect x="12.0" y="112.0" width="216.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="20.0" y="125.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if RST_SYNC == &quot; &quot;</text>
+<rect x="12.0" y="113.0" width="216.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="20.0" y="126.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if RST_SYNC == &quot; &quot;</text>
 <rect x="727.1" y="22.0" width="176.0" height="167.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
 <text x="735.1" y="35.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if RST_SYNC == &quot; &quot;</text>
 <rect x="727.1" y="198.0" width="176.0" height="167.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
 <text x="735.1" y="211.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">else</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/dc_fifo_generic-logic.md" target="_top">
-<polygon points="476.3,144.0 580.3,144.0 588.3,160.0 580.3,176.0 476.3,176.0 468.3,160.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="528.3" y="162.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<polygon points="476.3,145.0 580.3,145.0 588.3,161.0 580.3,177.0 476.3,177.0 468.3,161.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="528.3" y="163.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/cdc_reset_handshake.md" target="_top">
-<rect x="20.0" y="136.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
-<rect x="23.0" y="139.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#b5651d" stroke-width="0.8"/>
-<text x="120.0" y="154.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_cdc_reset_handshake</text>
-<text x="120.0" y="169.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">cdc_reset_handshake</text>
+<rect x="20.0" y="137.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
+<rect x="23.0" y="140.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#b5651d" stroke-width="0.8"/>
+<text x="120.0" y="155.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_cdc_reset_handshake</text>
+<text x="120.0" y="170.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">cdc_reset_handshake</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
 <rect x="735.1" y="46.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
@@ -40,21 +40,21 @@
 <text x="815.1" y="328.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">wr_ptr_sync_inst</text>
 <text x="815.1" y="343.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
-<path d="M220.0,160.0 L468.3,160.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M588.3,155.0 L709.1,155.0 L709.1,70.0 L735.1,70.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M220.0,161.0 L468.3,161.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M588.3,153.0 L709.1,153.0 L709.1,70.0 L735.1,70.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M588.3,158.0 L735.1,158.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M588.3,162.0 L719.1,162.0 L719.1,246.0 L735.1,246.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M588.3,165.0 L709.1,165.0 L709.1,334.0 L735.1,334.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="228.0" y="142.3" width="152.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="231.0" y="154.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_init_done、wr_init_done</text>
-<rect x="596.3" y="137.3" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="599.3" y="149.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_gray</text>
+<path d="M588.3,164.0 L719.1,164.0 L719.1,246.0 L735.1,246.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M588.3,169.0 L709.1,169.0 L709.1,334.0 L735.1,334.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="228.0" y="143.3" width="152.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="231.0" y="155.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_init_done、wr_init_done</text>
+<rect x="596.3" y="135.3" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="599.3" y="147.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_gray</text>
 <rect x="649.6" y="140.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="652.6" y="152.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">wr_gray</text>
-<rect x="596.3" y="164.0" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="599.3" y="175.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_gray</text>
-<rect x="649.6" y="167.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="652.6" y="178.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">wr_gray</text>
+<rect x="596.3" y="166.0" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="599.3" y="177.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_gray</text>
+<rect x="649.6" y="171.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="652.6" y="182.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">wr_gray</text>
 <line x1="14" y1="378.0" x2="901.1" y2="378.0" stroke="#dddddd"/>
 <text x="14.0" y="398.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="389" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>

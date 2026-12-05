@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](axis_checker-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](axis_checker-logic.md) | 逐封包計算 byte 數：每個成交的 beat（`tvalid && tready`）把 `tkeep` 裡 1 的個數加進 `byte_count`… |
 
 ## 埠
 

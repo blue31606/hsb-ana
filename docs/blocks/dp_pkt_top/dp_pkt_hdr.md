@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](dp_pkt_hdr-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](dp_pkt_hdr-logic.md) | 把封包 header 以 AXI-Stream 送出（header 在資料之前）。 |
 
 ## Instance
 

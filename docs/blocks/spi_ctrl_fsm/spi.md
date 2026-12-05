@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](spi-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](spi-logic.md) | SPI 位元組層控制器，支援 single / dual / quad（`spi_width` 0 / 1 / 2）與四種 SPI mode… |
 
 ## 說明
 

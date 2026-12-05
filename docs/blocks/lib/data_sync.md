@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](data_sync-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](data_sync-logic.md) | 每一個 bit 一條 `SYNC_DEPTH` 級的移位暫存器（`filter_pipe`）… |
 
 ## 說明
 

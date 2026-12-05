@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](routing_table-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](routing_table-logic.md) | bridge 模式的 MAC 學習與查詢表。 |
 
 ## 說明
 

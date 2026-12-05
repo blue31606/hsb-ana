@@ -24,16 +24,82 @@
 ## 宣告
 
 ```systemverilog
+L65   logic [31:0]                    ctrl_reg [N_CTRL_REG];
 L66   logic [31:0]                    stat_reg [N_STAT_REG];
+L67   logic                           buffer_aempty;
+L68   logic                           buffer_afull;
 L69   logic [FIFO_DEPTH_W-1:0]        buffer_count;
+L70   logic                           aempty_seen;
 L71   logic                           afull_seen;
+L72   logic                           afull_seen_sync;
+L73   logic                           tx_data_output_ena;
+L74   logic                           pause;
+L75   logic                           pause_ena;
+L76   logic                           prog_thresh_ena;
+L77   logic [FIFO_DEPTH_W-1:0]        almost_full_thresh;
+L78   logic [FIFO_DEPTH_W-1:0]        almost_empty_thresh;
+L79   logic [FIFO_DEPTH_W-1:0]        sw_almost_full_thresh;
+L80   logic [FIFO_DEPTH_W-1:0]        sw_almost_empty_thresh;
+L81   logic [25:0]                    second_cnt;
+L82   logic                           heartbeat;
+L83   logic                           axis_buffer_tx_tready;
+L84   logic                           axis_buffer_tvalid;
+L85   logic                           prog_thresh_ena_reg;
+L86   logic [FIFO_DEPTH_W-1:0]        high_watermark;
+L87   logic [FIFO_DEPTH_W-1:0]        low_watermark;
+L88   logic                           saw_overflow;
+L89   logic                           saw_underflow;
+L90   logic                           is_quanta_overwrite;
+L91   logic [NUM_HOSTS-1:0]           host_pause_mapping;
+L92   logic                           dbg_ena_output_sync;
+L93   logic                           dbg_ena_output;
+L94   logic                           stat_rst;
+L338  logic [15:0] quanta_reg;
 ```
 
 ## 原始碼
 
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv)）：
+本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv)）：
 
 ```systemverilog
+L100  always_ff @(posedge i_apb_clk) begin
+L101    if (i_apb_rst) begin
+L102      second_cnt                            <= 26'b0;
+L103      heartbeat                             <= 1'b0;
+L104    end
+L105    else begin
+L106      if (second_cnt == HALF_SECOND) begin
+L107        second_cnt                          <= 26'b0;
+L108        heartbeat                           <= ~heartbeat;
+L109      end
+L110      else begin
+L111        second_cnt                          <= second_cnt + 1'b1;
+L112      end
+L113    end
+L114  end
+
+L146  assign axis_buffer_tx_tready = (afull_seen_sync & i_axis_tready) || dbg_ena_output_sync;
+
+L147  assign o_axis_tvalid         = afull_seen_sync & axis_buffer_tvalid;
+
+L184  assign tx_data_output_ena     = ctrl_reg[0][0];
+
+L185  assign pause_ena              = ctrl_reg[0][1];
+
+L186  assign prog_thresh_ena        = ctrl_reg[0][2];
+
+L187  assign stat_rst               = ctrl_reg[0][4];
+
+L188  assign dbg_ena_output         = ctrl_reg[0][8];
+
+L189  assign sw_almost_full_thresh  = ctrl_reg[1];
+
+L190  assign sw_almost_empty_thresh = ctrl_reg[2];
+
+L191  assign host_pause_mapping     = ctrl_reg[3];
+
+L192  assign o_pause_quanta         = is_quanta_overwrite ? ctrl_reg[4][15:0] : 16'hFFFF;
+
 L194  assign stat_reg[0]            = high_watermark;
 
 L195  assign stat_reg[1]            = low_watermark;
@@ -94,6 +160,27 @@ L253      end
 L254    end
 L255  end
 
+L259  always_ff @(posedge i_hif_clk) begin
+L260    if (i_hif_rst) begin
+L261      pause                             <= 0;
+L262    end
+L263    else begin
+L264      if (pause_ena) begin
+L265        if (buffer_afull) begin
+L266          pause                         <= 1'b1;
+L267        end
+L268        else if (buffer_aempty) begin
+L269          pause                         <= 1'b0;
+L270        end
+L271      end
+L272      else begin
+L273        pause                           <= 0;
+L274      end
+L275    end
+L276  end
+
+L278  assign o_eth_pause = {NUM_HOSTS{pause}} & host_pause_mapping;
+
 L279  assign o_stx_is_ready = !pause;
 
 L283  always_ff @(posedge i_hif_clk) begin
@@ -140,6 +227,19 @@ L323        saw_underflow                   <= 0;
 L324      end
 L325    end
 L326  end
+
+L339  always_ff @(posedge i_hif_clk) begin
+L340    if (i_hif_rst) begin
+L341      is_quanta_overwrite <= 1'b0;
+L342      quanta_reg          <= ctrl_reg[4][15:0];
+L343    end
+L344    else begin
+L345      quanta_reg <= ctrl_reg[4][15:0];
+L346      if (ctrl_reg[4][15:0] != quanta_reg) begin
+L347        is_quanta_overwrite <= 1'b1;
+L348      end
+L349    end
+L350  end
 ```
 
-行號連結：[L194](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L194-L194)、[L195](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L195-L195)、[L196](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L196-L196)、[L201](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L201-L230)、[L234](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L234-L255)、[L279](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L279-L279)、[L283](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L283-L326)
+行號連結：[L100](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L100-L114)、[L146](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L146-L146)、[L147](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L147-L147)、[L184](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L184-L184)、[L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L185-L185)、[L186](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L186-L186)、[L187](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L187-L187)、[L188](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L188-L188)、[L189](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L189-L189)、[L190](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L190-L190)、[L191](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L191-L191)、[L192](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L192-L192)、[L194](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L194-L194)、[L195](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L195-L195)、[L196](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L196-L196)、[L201](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L201-L230)、[L234](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L234-L255)、[L259](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L259-L276)、[L278](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L278-L278)、[L279](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L279-L279)、[L283](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L283-L326)、[L339](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L339-L350)

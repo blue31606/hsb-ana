@@ -17,7 +17,7 @@
 | 頁面 | 內容 |
 |---|---|
 | [grant 規則](rrarb-grant.md) | 上一拍的持有者 req 還在就繼續給它 |
-| [本層邏輯](rrarb-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](rrarb-logic.md) | 分組式輪詢（round-robin）仲裁器。 |
 
 ## 埠
 

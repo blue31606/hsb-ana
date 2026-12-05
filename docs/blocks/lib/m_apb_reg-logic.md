@@ -4,6 +4,8 @@
 
 本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
 
+APB 主端序列器：啟動後依序發出 `N_REG` 筆 APB 存取（位址 / 資料 / 讀寫取自 `i_addr`、`i_data`、`i_wren` 陣列）。啟動條件 `init_en`：上電後倒數 `N_DELAY` 拍自動觸發（`i_init_en` 為 0 時），或 `i_init` 上升沿手動觸發。狀態機 IDLE → SEQ_START（拉 `psel`，下一拍 `penable`，等 `pready`）→ 記下這筆的位址與讀回值（`reg_addr` / `reg_rdbk`）→ SEQ_WAIT 等 `N_DELAY` 拍 → 下一筆；最後一筆完成時回 IDLE 並拉 `o_done`。`o_err` 記錄回應中的 `pserr`。用在 `sys_init` 開機時寫一串初始暫存器。
+
 [![本層邏輯](m_apb_reg-logic.svg)](m_apb_reg-logic.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
@@ -18,9 +20,29 @@
 | → | `其他（輸出埠）` | `o_addr`、`o_data`、`o_done`、`o_err`、`o_ready` |
 | → | `APB（輸出埠）` | `o_apb_m2s` |
 
+## 宣告
+
+```systemverilog
+L41   logic [7:0] init_delay;
+L42   logic       init_q;
+L43   logic       init_en;
+L63   logic [W_DATA-1:0] reg_rdbk [N_REG];
+L64   logic [W_ADDR-1:0] reg_addr [N_REG];
+L65   logic [ W_CNT-1:0] reg_seq;
+L66   logic [       7:0] cntr;
+L67   logic              done;
+L68   logic              ready;
+L70   logic              psel;
+L71   logic              penable;
+L72   logic [W_ADDR-1:0] paddr;
+L73   logic [W_DATA-1:0] pwdata;
+L74   logic              pwrite;
+L75   logic              pserr;
+```
+
 ## 原始碼
 
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/m_apb_reg.sv)）：
+本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/m_apb_reg.sv)）：
 
 ```systemverilog
 L48   always_ff @(posedge i_aclk) begin

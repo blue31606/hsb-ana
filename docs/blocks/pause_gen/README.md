@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](pause_gen-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](pause_gen-logic.md) | 產生 Ethernet PAUSE 訊框的控制。 |
 
 ## Instance
 

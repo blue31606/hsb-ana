@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](apb_ff-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](apb_ff-logic.md) | 把暫存一拍的 APB 請求（`apb_m2s_q`）逐欄位接到輸出 `o_apb_m2s`… |
 
 ## 埠
 

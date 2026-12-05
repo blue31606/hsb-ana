@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](dp_pkt-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](dp_pkt-logic.md) | dp_pkt 的封包長度控制與 CRC 接力。 |
 
 ## 注意事項
 

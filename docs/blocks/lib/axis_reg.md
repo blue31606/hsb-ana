@@ -17,7 +17,7 @@
 | 頁面 | 內容 |
 |---|---|
 | [skid](axis_reg-skid.md) | 一級 AXIS 暫存。 |
-| [本層邏輯](axis_reg-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](axis_reg-logic.md) | AXI-Stream 暫存級，`SKID` 參數決定是否帶 skid buffer。 |
 
 ## 埠
 

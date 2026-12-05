@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](axis_buffer_tx-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](axis_buffer_tx-logic.md) | TX 方向的封包緩衝控制（與 axis_buffer 類似但較簡化）。 |
 
 ## Instance
 

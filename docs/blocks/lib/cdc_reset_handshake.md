@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](cdc_reset_handshake-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](cdc_reset_handshake-logic.md) | 讓跨時脈元件的兩端都確定對方已離開 reset 才開始動作的四步握手。 |
 
 ## 說明
 

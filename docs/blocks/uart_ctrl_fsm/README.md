@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](uart_ctrl_fsm-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](uart_ctrl_fsm-logic.md) | UART 的暫存器介面與 FIFO 管理。 |
 | [暫存器](uart_ctrl_fsm-regs.md) | `u_reg_map` 的位址與用途；總表 10 個暫存器 |
 
 ## 說明

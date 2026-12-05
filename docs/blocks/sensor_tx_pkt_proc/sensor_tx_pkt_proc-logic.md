@@ -22,6 +22,11 @@
 ## 宣告
 
 ```systemverilog
+L59   logic   [  NUM_HOST-1:0]           drp_axis_tvalid           ;
+L60   logic   [AXI_DWIDTH-1:0]           drp_axis_tdata  [NUM_HOST];
+L61   logic   [  NUM_HOST-1:0]           drp_axis_tlast            ;
+L62   logic   [DEST_USER_WIDTH-1:0]      drp_axis_tuser  [NUM_HOST];
+L63   logic   [KEEP_WIDTH-1:0]           drp_axis_tkeep  [NUM_HOST];
 L65   logic   [  NUM_HOST-1:0]           raw_axis_tvalid           ;
 L66   logic   [AXI_DWIDTH-1:0]           raw_axis_tdata  [NUM_HOST];
 L67   logic   [  NUM_HOST-1:0]           raw_axis_tlast            ;
@@ -31,7 +36,7 @@ L69   logic   [KEEP_WIDTH-1:0]           raw_axis_tkeep  [NUM_HOST];
 
 ## 原始碼
 
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv)）：
+本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv)）：
 
 ```systemverilog
 L129      always_comb begin

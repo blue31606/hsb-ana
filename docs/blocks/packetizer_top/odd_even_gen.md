@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](odd_even_gen-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](odd_even_gen-logic.md) | 只有兩行接線：把輸入的 `sel`（目前是奇數還是偶數行）與 `bypass` 放進延遲管線的第 0 級（`selq[0]`、`bq[0]`）… |
 
 ## 埠
 

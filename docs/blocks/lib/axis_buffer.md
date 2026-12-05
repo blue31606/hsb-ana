@@ -15,7 +15,7 @@
 | 頁面 | 內容 |
 |---|---|
 | [路徑與 WAIT2SEND](axis_buffer-path.md) | 寬度只在兩端轉換（輸入端放寬、輸出端縮窄），中間 FIFO 可單時脈或跨時脈 |
-| [本層邏輯](axis_buffer-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](axis_buffer-logic.md) | 這段是 axis_buffer 的封包計數與延遲控制。 |
 
 ## 說明
 

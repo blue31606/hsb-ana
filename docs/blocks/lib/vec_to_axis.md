@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](vec_to_axis-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](vec_to_axis-logic.md) | 把一個固定長度的向量送成 AXI-Stream 封包。 |
 
 ## 埠
 

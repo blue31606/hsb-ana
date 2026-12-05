@@ -13,12 +13,12 @@
 <text x="100.0" y="148.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">req_to_axis</text>
 <text x="100.0" y="163.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">vec_to_axis_dyn_len</text>
 </a>
-<rect x="326.8" y="70.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="366.8" y="88.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
-<path d="M180.0,80.0 L326.8,80.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M180.0,154.0 L310.8,154.0 L310.8,94.0 L326.8,94.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="188.0" y="62.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="191.0" y="74.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="326.8" y="59.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="366.8" y="77.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
+<path d="M180.0,70.0 L326.8,70.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M180.0,154.0 L310.8,154.0 L310.8,80.0 L326.8,80.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="188.0" y="52.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="191.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
 <rect x="188.0" y="136.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="191.0" y="148.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
 <line x1="14" y1="198.0" x2="412.8" y2="198.0" stroke="#dddddd"/>

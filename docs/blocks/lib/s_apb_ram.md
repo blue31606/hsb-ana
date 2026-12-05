@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](s_apb_ram-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](s_apb_ram-logic.md) | APB 可存取的 RAM，同時給使用端讀寫。 |
 
 ## 說明
 

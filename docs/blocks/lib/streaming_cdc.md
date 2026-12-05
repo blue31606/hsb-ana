@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](streaming_cdc-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](streaming_cdc-logic.md) | 固定速率的跨時脈串流：來源端在目的端就緒（`dst_ready` 經 `u_dst_ready_sync` 同步）且 FIFO 未接近滿時寫… |
 
 ## 說明
 

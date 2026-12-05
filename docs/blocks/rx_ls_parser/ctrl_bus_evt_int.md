@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](ctrl_bus_evt_int-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](ctrl_bus_evt_int-logic.md) | 把外部事件訊號（GPIO 等）轉成送給 host 的中斷封包。 |
 | [暫存器](ctrl_bus_evt_int-regs.md) | `u_reg_map` 的位址與用途；總表 14 個暫存器 |
 
 ## 說明

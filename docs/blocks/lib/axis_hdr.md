@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](axis_hdr-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](axis_hdr-logic.md) | 在封包前面插入 header 的控制。 |
 
 ## Instance
 

@@ -4,6 +4,8 @@
 
 本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
 
+處理收到的 Sync / Follow_Up 訊息。IDLE 收到 Sync 時記下序號、來源 port / clock ID、本地收到時間 t2（`{i_sec, i_nano_sec}`）與 correctionField。若是 one-step（`flag[9]` two_step 為 0），Sync 本身就帶 t1，立即輸出 `sync_ld` 並發 `dly_req`（觸發送 Delay_Req）。two-step 時進 SYNC 狀態等 Follow_Up：序號、來源 port、clock ID 都與剛才的 Sync 相符才採用它帶的 t1 與 correctionField，然後輸出 `sync_ld` / `dly_req`；等待中又來新的 Sync 就以新的取代。
+
 [![本層邏輯](ptp_sync-logic.svg)](ptp_sync-logic.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
@@ -17,9 +19,24 @@
 | ← | `其他（輸入埠）` | `i_cf_ns`、`i_flag`、`i_follow_up_msg_vld`、`i_nano_sec`、`i_sec`、`i_seq_id`、`i_src_clkid`、`i_src_portid`、`i_sync_msg_vld`、`i_timestamp` |
 | → | `其他（輸出埠）` | `o_dly_req`、`o_follow_up_cf_ns`、`o_sync_cf_ns`、`o_sync_ld`、`o_sync_t1_ts`、`o_sync_t2_ts` |
 
+## 宣告
+
+```systemverilog
+L46   logic [79:0] sync_t1_ts;
+L47   logic [79:0] sync_t2_ts;
+L48   logic [47:0] sync_cf_ns;
+L49   logic [47:0] follow_up_cf_ns;
+L50   logic [15:0] sync_srcportid;
+L51   logic [63:0] sync_clkid;
+L52   logic [15:0] sync_seq_id;
+L53   logic        sync_ld;
+L54   logic        dly_req;
+L55   logic        two_step;
+```
+
 ## 原始碼
 
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_sync.sv)）：
+本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_sync.sv)）：
 
 ```systemverilog
 L56   assign two_step = i_flag[9];

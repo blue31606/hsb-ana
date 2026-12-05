@@ -11,18 +11,18 @@
 <text x="403.6" y="152.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/sys_init/sys_init-regs.md" target="_top">
-<rect x="20.0" y="62.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1"/>
-<text x="80.0" y="80.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_reg_init</text>
-<text x="80.0" y="95.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">m_apb_reg</text>
+<rect x="20.0" y="51.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1"/>
+<text x="80.0" y="69.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_reg_init</text>
+<text x="80.0" y="84.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">m_apb_reg</text>
 </a>
 <rect x="343.6" y="54.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="383.6" y="72.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
 <path d="M140.0,70.0 L343.6,70.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M140.0,102.0 L327.6,102.0 L327.6,150.0 L343.6,150.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M140.0,80.0 L327.6,80.0 L327.6,150.0 L343.6,150.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <rect x="148.0" y="52.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="151.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="148.0" y="84.3" width="107.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="151.0" y="96.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">init_done、init_err</text>
+<rect x="148.0" y="82.0" width="107.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="151.0" y="93.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">init_done、init_err</text>
 <line x1="14" y1="186.0" x2="469.6" y2="186.0" stroke="#dddddd"/>
 <text x="14.0" y="206.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="197" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>

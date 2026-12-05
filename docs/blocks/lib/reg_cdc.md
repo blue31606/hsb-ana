@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](reg_cdc-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](reg_cdc-logic.md) | 多 bit 暫存器值的握手式跨時脈。 |
 
 ## 說明
 

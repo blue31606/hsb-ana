@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](sc_fifo-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](sc_fifo-logic.md) | 單時脈 FIFO：`wr_en = wr & ~full` 時寫 `mem[wr_ptr]`、指標前進 |
 
 ## 說明
 

@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](s_apb_reg-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](s_apb_reg-logic.md) | APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下… |
 
 ## 說明
 

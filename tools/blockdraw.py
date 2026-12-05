@@ -157,7 +157,6 @@ class Panel:
             "elk.hierarchyHandling": "INCLUDE_CHILDREN",
             "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
             "elk.layered.nodePlacement.favorStraightEdges": "true",
-            "elk.layered.nodePlacement.networkSimplex.nodeFlexibility.default": "PORT_POSITION",
             "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
             "elk.layered.crossingMinimization.forceNodeModelOrder": "true" if self.strict else "false",
             "elk.spacing.nodeNode": "24", "elk.layered.spacing.nodeNodeBetweenLayers": "48",
@@ -195,7 +194,8 @@ class Panel:
             ports[e["a"]].append({"id": f"{e['id']}.s", "layoutOptions": {"elk.port.side": e["out"]}})
             ports[e["b"]].append({"id": f"{e['id']}.t", "layoutOptions": {"elk.port.side": e["into"]}})
         for nid, n in self.nodes.items():
-            lo = {"elk.portConstraints": "FIXED_SIDE", "elk.portAlignment.default": "DISTRIBUTED"}
+            lo = {"elk.portConstraints": "FIXED_SIDE", "elk.portAlignment.default": "CENTER",
+                  "elk.spacing.portPort": "16"}
             if n.col is not None:
                 lo["elk.partitioning.partition"] = str(n.col)
             if n.kind == "port" and n.col is None:
@@ -511,6 +511,12 @@ def tidy(p, paths, rects, groups):
         if pts:
             ends.setdefault((emap[eid]["a"], "s"), []).append(pts[0][1])
             ends.setdefault((emap[eid]["b"], "t"), []).append(pts[-1][1])
+    def near_mid(node, side, y):
+        """Wires meet a box near the middle of its side: a lone wire within 10 px of the centre,
+        a bundle of n wires within the span they would take centred there."""
+        r = rects[node]
+        n = len(ends.get((node, side), [])) or 1
+        return abs(y - (r[1] + r[3]) / 2) <= max(10, 8 * (n - 1)) + .5
     # 1. a short jog between two ends that can meet: move one end along its side
     for eid, rec in paths.items():
         pts = rec[0]
@@ -521,7 +527,7 @@ def tidy(p, paths, rects, groups):
             y = pts[keep][1]
             r = rects[node]
             others = [v for v in ends[(node, side)] if abs(v - pts[move][1]) > .5]
-            if r[1] + 6 <= y <= r[3] - 6 and all(abs(v - y) > 10 for v in others) \
+            if r[1] + 6 <= y <= r[3] - 6 and near_mid(node, side, y) and all(abs(v - y) > 10 for v in others) \
                     and not crosses(pts[0][0], pts[-1][0], y, rects, {e["a"], e["b"]}):
                 ends[(node, side)] = others + [y]
                 rec[0] = [[pts[0][0], y], [pts[-1][0], y]]
@@ -571,6 +577,7 @@ def tidy(p, paths, rects, groups):
             if not (lo <= y <= hi):
                 continue
             if free(e["a"], "s", y, pts[0][1]) and free(e["b"], "t", y, pts[-1][1]) \
+                    and near_mid(e["a"], "s", y) and near_mid(e["b"], "t", y) \
                     and not crosses(x0, x1, y, rects, {e["a"], e["b"]}) and level_free(y, eid, x0, x1):
                 ends[(e["a"], "s")] = [v for v in ends[(e["a"], "s")] if abs(v - pts[0][1]) > .5] + [y]
                 ends[(e["b"], "t")] = [v for v in ends[(e["b"], "t")] if abs(v - pts[-1][1]) > .5] + [y]
@@ -586,7 +593,7 @@ def tidy(p, paths, rects, groups):
             if len(pts) >= 4 and e["out"] == "EAST" and abs(pts[0][1] - pts[1][1]) < .5 \
                     and abs(pts[1][0] - pts[2][0]) < .5:
                 y, r = pts[2][1], rects[e["a"]]
-                if r[1] + M <= y <= r[3] - M and free(e["a"], "s", y, pts[0][1]) \
+                if r[1] + M <= y <= r[3] - M and near_mid(e["a"], "s", y) and free(e["a"], "s", y, pts[0][1]) \
                         and not crosses(pts[0][0], pts[3][0], y, rects, {e["a"], e["b"]}):
                     ends[(e["a"], "s")] = [v for v in ends[(e["a"], "s")] if abs(v - pts[0][1]) > .5] + [y]
                     rec[0] = [[pts[0][0], y]] + pts[3:]
@@ -595,7 +602,7 @@ def tidy(p, paths, rects, groups):
             if len(pts) >= 4 and e["into"] == "WEST" and abs(pts[-1][1] - pts[-2][1]) < .5 \
                     and abs(pts[-2][0] - pts[-3][0]) < .5:
                 y, r = pts[-3][1], rects[e["b"]]
-                if r[1] + M <= y <= r[3] - M and free(e["b"], "t", y, pts[-1][1]) \
+                if r[1] + M <= y <= r[3] - M and near_mid(e["b"], "t", y) and free(e["b"], "t", y, pts[-1][1]) \
                         and not crosses(pts[-4][0], pts[-1][0], y, rects, {e["a"], e["b"]}):
                     ends[(e["b"], "t")] = [v for v in ends[(e["b"], "t")] if abs(v - pts[-1][1]) > .5] + [y]
                     rec[0] = pts[:-3] + [[pts[-1][0], y]]

@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](pulse_sync-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](pulse_sync-logic.md) | 單拍脈衝跨時脈（toggle 式）：來源端每收到一個 `i_src_pulse` 就把 `src_pulse_reg` 翻轉一次 |
 
 ## 說明
 

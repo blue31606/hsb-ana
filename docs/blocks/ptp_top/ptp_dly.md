@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](ptp_dly-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](ptp_dly-logic.md) | 負責送出量測路徑延遲用的 PTP 訊息，並收集時間戳。 |
 
 ## Instance
 

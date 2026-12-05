@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](eeprom_info-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](eeprom_info-logic.md) | 開機時透過 I2C 從板上 EEPROM 讀出板資訊。 |
 
 ## 說明
 

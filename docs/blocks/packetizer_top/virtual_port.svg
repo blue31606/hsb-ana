@@ -6,12 +6,12 @@
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
 <rect width="1094" height="352" fill="#ffffff"/>
-<rect x="20.0" y="190.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="60.0" y="208.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">din_*</text>
+<rect x="20.0" y="147.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="60.0" y="165.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">din_*</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/virtual_port-flow.md" target="_top">
-<polygon points="237.1,166.0 341.1,166.0 349.1,190.0 341.1,214.0 237.1,214.0 229.1,190.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="289.1" y="184.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">寫入選擇</text>
-<text x="289.1" y="199.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">select・commit</text>
+<polygon points="237.1,139.0 341.1,139.0 349.1,163.0 341.1,187.0 237.1,187.0 229.1,163.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="289.1" y="157.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">寫入選擇</text>
+<text x="289.1" y="172.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">select・commit</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/virtual_port-flow.md" target="_top">
 <polygon points="654.7,46.0 838.7,46.0 846.7,70.0 838.7,94.0 654.7,94.0 646.7,70.0" fill="#fff3d6" stroke="#b07a00"/>
@@ -31,23 +31,23 @@
 <text x="746.7" y="152.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_buffer</text>
 <text x="746.7" y="167.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_buffer</text>
 </a>
-<rect x="993.5" y="110.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="1033.5" y="128.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
-<path d="M846.7,70.0 L977.5,70.0 L977.5,118.0 L993.5,118.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M349.1,174.0 L646.7,174.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M846.7,142.0 L993.5,142.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M100.0,206.0 L229.1,206.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M349.1,206.0 L630.7,206.0 L630.7,246.0 L646.7,246.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="993.5" y="137.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1033.5" y="155.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
+<path d="M846.7,70.0 L977.5,70.0 L977.5,148.0 L993.5,148.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M349.1,158.0 L646.7,158.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M846.7,158.0 L993.5,158.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,163.0 L229.1,163.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M349.1,168.0 L630.7,168.0 L630.7,246.0 L646.7,246.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <rect x="854.7" y="52.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="857.7" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="357.1" y="156.3" width="201.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="360.1" y="168.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_r_*、vp_wr_data_* 等 3 組</text>
-<rect x="854.7" y="124.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="857.7" y="136.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="108.0" y="188.3" width="33.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="111.0" y="200.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
-<rect x="357.1" y="188.3" width="57.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="360.1" y="200.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">in_is_last</text>
+<rect x="357.1" y="140.3" width="201.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="360.1" y="152.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_r_*、vp_wr_data_* 等 3 組</text>
+<rect x="854.7" y="140.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="857.7" y="152.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="108.0" y="145.3" width="33.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="111.0" y="157.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
+<rect x="357.1" y="170.0" width="57.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="360.1" y="181.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">in_is_last</text>
 <line x1="14" y1="290.0" x2="1079.5" y2="290.0" stroke="#dddddd"/>
 <text x="14.0" y="310.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="301" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>

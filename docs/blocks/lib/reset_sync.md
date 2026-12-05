@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](reset_sync-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](reset_sync-logic.md) | 非同步 assert、同步 deassert 的 reset 同步器：`i_arst_n` 一拉低，所有級立刻進 reset |
 
 ## 埠
 

@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](dc_fifo_generic-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](dc_fifo_generic-logic.md) | 雙時脈 FIFO 的指標與旗標邏輯。 |
 
 ## 說明
 

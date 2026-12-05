@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](vec_to_axis_dyn_len-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](vec_to_axis_dyn_len-logic.md) | 長度可變版本的 vec_to_axis… |
 
 ## 埠
 

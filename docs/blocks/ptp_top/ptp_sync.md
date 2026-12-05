@@ -16,7 +16,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](ptp_sync-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](ptp_sync-logic.md) | 處理收到的 Sync / Follow_Up 訊息。 |
 
 ## 埠
 

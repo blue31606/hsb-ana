@@ -14,7 +14,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| [本層邏輯](bridge_pkt_proc-logic.md) | 本模組自己的 assign / always（逐行列出） |
+| [本層邏輯](bridge_pkt_proc-logic.md) | bridge 模式的本層邏輯，分四部分。 |
 | [暫存器](bridge_pkt_proc-regs.md) | `u_reg_map` 的位址與用途；總表 3 個暫存器 |
 
 ## 說明
