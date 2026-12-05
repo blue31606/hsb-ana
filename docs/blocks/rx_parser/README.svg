@@ -42,18 +42,30 @@
 <text x="955.6" y="597.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_reg_map</text>
 <text x="955.6" y="612.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">s_apb_reg</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_to_vec.md" target="_top">
 <rect x="383.7" y="418.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<path d="M489.7,419.0 H499.7 q3,0 3,3 V429.0 Z" fill="#3d5f8f"/>
 <text x="443.7" y="436.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_to_hdr</text>
 <text x="443.7" y="451.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_to_vec</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/sc_fifo.md" target="_top">
 <rect x="895.6" y="300.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<path d="M1001.6,301.0 H1011.6 q3,0 3,3 V311.0 Z" fill="#2f7d73"/>
 <text x="955.6" y="318.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">ipv4_buffer</text>
 <text x="955.6" y="333.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">sc_fifo</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/sc_fifo.md" target="_top">
 <rect x="323.7" y="104.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<path d="M429.7,105.0 H439.7 q3,0 3,3 V115.0 Z" fill="#2f7d73"/>
 <text x="383.7" y="122.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">fcs_buffer</text>
 <text x="383.7" y="137.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">sc_fifo</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/sc_fifo.md" target="_top">
 <rect x="895.6" y="372.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<path d="M1001.6,373.0 H1011.6 q3,0 3,3 V383.0 Z" fill="#2f7d73"/>
 <text x="955.6" y="390.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_buffer</text>
 <text x="955.6" y="405.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">sc_fifo</text>
+</a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md" target="_top">
 <rect x="390.4" y="176.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1.4"/>
 <rect x="393.4" y="179.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#2f7d73" stroke-width="0.8"/>

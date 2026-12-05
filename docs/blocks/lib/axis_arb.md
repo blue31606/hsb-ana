@@ -1,10 +1,10 @@
 # `axis_arb`
 
-要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
+位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](../rx_ls_parser/README.md) › **`axis_arb`**（`u_inp_axis_arb`）
 
-顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_arb.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv)（169 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_arb.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv)（169 行）。上層：[`eth_pkt`](../eth_pkt/README.md)（`u_data_cmd_arb`）、[`rx_ls_parser`](../rx_ls_parser/README.md)（`u_inp_axis_arb`、`u_out_axis_arb`）。行為說明見 [lib](../../modules/lib.md)。
+## 方塊圖
 
 [![axis_arb block view](axis_arb.svg)](axis_arb.svg)
 
@@ -18,14 +18,14 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## Instance 與連線
+## Instance
 
-| Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
-|---|---|---|---|---|
-| `u_in_axis_reg` | `axis_reg` | for（i<N_INPT）；if（REG[i]） | [L62](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L62-L65) | [axis_reg](axis_reg.md) |
-| `axis_arb` | `rrarb` | if（ARB_TYPE == " "） | [L116](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L116-L119) | [rrarb](rrarb.md) |
-| `axis_arb` | `priority_arb` | else | [L129](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L129-L132) | [priority_arb](priority_arb.md) |
-| `u_in_axis_reg` | `axis_reg` |  | [L155](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L155-L157) | [axis_reg](axis_reg.md) |
+| Instance | Module | 所在區塊 | 原始碼 |
+|---|---|---|---|
+| `u_in_axis_reg` | [`axis_reg`](axis_reg.md) | for（i<N_INPT）；if（REG[i]） | [L62](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L62-L65) |
+| `axis_arb` | [`rrarb`](rrarb.md) | if（ARB_TYPE == " "） | [L116](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L116-L119) |
+| `axis_arb` | [`priority_arb`](priority_arb.md) | else | [L129](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L129-L132) |
+| `u_in_axis_reg` | [`axis_reg`](axis_reg.md) |  | [L155](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L155-L157) |
 
 <details><summary>連線明細</summary>
 
@@ -45,3 +45,28 @@
 | `本層邏輯` | `axis_arb` | pkt_active | `pkt_active` |
 
 </details>
+
+## 埠
+
+| 埠 | 方向 | 寬度或型別 |
+|---|---|---|
+| `i_clk` | 輸入 | 1 |
+| `i_rst` | 輸入 | 1 |
+| `i_axis_tvalid` | 輸入 | `[N_INPT-1:0]` |
+| `i_axis_tlast` | 輸入 | `[N_INPT-1:0]` |
+| `i_axis_tdata` | 輸入 | `[W_DATA-1:0]` |
+| `i_axis_tkeep` | 輸入 | `[W_KEEP-1:0]` |
+| `i_axis_tuser` | 輸入 | `[W_USER-1:0]` |
+| `o_axis_tready` | 輸出 | `[N_INPT-1:0]` |
+| `o_axis_idx` | 輸出 | `[W_INDX-1:0]` |
+| `o_axis_tvalid` | 輸出 | 1 |
+| `o_axis_tlast` | 輸出 | 1 |
+| `o_axis_tdata` | 輸出 | `[W_DATA-1:0]` |
+| `o_axis_tkeep` | 輸出 | `[W_KEEP-1:0]` |
+| `o_axis_tuser` | 輸出 | `[W_USER-1:0]` |
+| `i_axis_tready` | 輸入 | 1 |
+
+## 被誰使用
+
+- [`eth_pkt`](../eth_pkt/README.md)：`u_data_cmd_arb`
+- [`rx_ls_parser`](../rx_ls_parser/README.md)：`u_inp_axis_arb`、`u_out_axis_arb`

@@ -1,10 +1,10 @@
 # `axis_remove`
 
-要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
+位置：[`HOLOLINK_top`](../README.md) › [`rx_parser`](../rx_parser/README.md) › **`axis_remove`**（`u_vlan_remove`）
 
-顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_remove.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv)（426 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_remove.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv)（426 行）。上層：[`rx_parser`](../rx_parser/README.md)（`u_vlan_remove`）。
+## 方塊圖
 
 [![axis_remove block view](axis_remove.svg)](axis_remove.svg)
 
@@ -18,11 +18,11 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## Instance 與連線
+## Instance
 
-| Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
-|---|---|---|---|---|
-| `u_axis_reg` | `axis_reg` | if（REG） | [L389](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L389-L392) | [axis_reg](axis_reg.md) |
+| Instance | Module | 所在區塊 | 原始碼 |
+|---|---|---|---|
+| `u_axis_reg` | [`axis_reg`](axis_reg.md) | if（REG） | [L389](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L389-L392) |
 
 <details><summary>連線明細</summary>
 
@@ -39,3 +39,33 @@
 | `本層邏輯` | `u_axis_reg` | tdata_* | `tdata` |
 
 </details>
+
+## 埠
+
+<details><summary>17 個埠</summary>
+
+| 埠 | 方向 | 寬度或型別 |
+|---|---|---|
+| `clk` | 輸入 | 1 |
+| `rst` | 輸入 | 1 |
+| `i_enable` | 輸入 | 1 |
+| `o_removed_data` | 輸出 | `[REMOVE_WIDTH-1:0]` |
+| `o_gated_enable` | 輸出 | 1 |
+| `i_axis_rx_tvalid` | 輸入 | 1 |
+| `i_axis_rx_tdata` | 輸入 | `[AXI_DWIDTH-1:0]` |
+| `i_axis_rx_tlast` | 輸入 | 1 |
+| `i_axis_rx_tuser` | 輸入 | `[W_USER-1:0]` |
+| `i_axis_rx_tkeep` | 輸入 | `[(AXI_DWIDTH/8)-1:0]` |
+| `o_axis_rx_tready` | 輸出 | 1 |
+| `o_axis_tx_tvalid` | 輸出 | 1 |
+| `o_axis_tx_tdata` | 輸出 | `[AXI_DWIDTH-1:0]` |
+| `o_axis_tx_tlast` | 輸出 | 1 |
+| `o_axis_tx_tuser` | 輸出 | `[W_USER-1:0]` |
+| `o_axis_tx_tkeep` | 輸出 | `[(AXI_DWIDTH/8)-1:0]` |
+| `i_axis_tx_tready` | 輸入 | 1 |
+
+</details>
+
+## 被誰使用
+
+- [`rx_parser`](../rx_parser/README.md)：`u_vlan_remove`

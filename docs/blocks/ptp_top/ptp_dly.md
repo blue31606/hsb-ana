@@ -1,18 +1,20 @@
 # `ptp_dly`
 
-要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
+位置：[`HOLOLINK_top`](../README.md) › [`ptp_top`](README.md) › **`ptp_dly`**（`u_ptp_dly`）
 
-顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
+原始碼：[`fpga/nv_hsb_ip/ptp/ptp_dly.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_dly.sv)（440 行）。分類：時間・同步・reset。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_dly.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_dly.sv)（440 行）。上層：[`ptp_top`](README.md)（`u_ptp_dly`）。
+## 方塊圖
 
 [![ptp_dly block view](ptp_dly.svg)](ptp_dly.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-| Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
-|---|---|---|---|---|
-| `u_ptp_egress_data_cdc` | `reg_cdc` |  | [L165](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_dly.sv#L165-L167) |  |
+## Instance
+
+| Instance | Module | 所在區塊 | 原始碼 |
+|---|---|---|---|
+| `u_ptp_egress_data_cdc` | [`reg_cdc`](../lib/reg_cdc.md) |  | [L165](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_dly.sv#L165-L167) |
 
 <details><summary>連線明細</summary>
 
@@ -26,3 +28,52 @@
 | `本層邏輯` | `其他（輸出）` | o_dly_cf_ns 等 9 條 | `o_dly_cf_ns`、`o_dly_follow_up_cf_ns`、`o_dly_ld`、`o_dly_t1_ts`、`o_dly_t2_ts`、`o_dly_t3_ts`、`o_dly_t4_ts`、`o_ptp_tx_data` …（共 9） |
 
 </details>
+
+## 埠
+
+<details><summary>36 個埠</summary>
+
+| 埠 | 方向 | 寬度或型別 |
+|---|---|---|
+| `i_pclk` | 輸入 | 1 |
+| `i_prst` | 輸入 | 1 |
+| `i_hif_clk` | 輸入 | 1 |
+| `i_hif_rst` | 輸入 | 1 |
+| `i_dev_mac_addr` | 輸入 | `[47:0]` |
+| `o_ptp_tx_data` | 輸出 | `[PTP_EGRESS_WIDTH-1:0]` |
+| `o_ptp_tx_vld` | 輸出 | 1 |
+| `o_ptp_tx_len` | 輸出 | `[PTP_TX_WIDTH-1:0]` |
+| `i_is_1588_e2e` | 輸入 | 1 |
+| `i_is_1588_p2p` | 輸入 | 1 |
+| `i_is_gPTP` | 輸入 | 1 |
+| `i_dly_resp_msg_vld` | 輸入 | 1 |
+| `i_pdly_req_msg_vld` | 輸入 | 1 |
+| `i_pdly_resp_msg_vld` | 輸入 | 1 |
+| `i_pdly_resp_follow_up_msg_vld` | 輸入 | 1 |
+| `i_two_step` | 輸入 | 1 |
+| `i_cf_ns` | 輸入 | `[47:0]` |
+| `i_timestamp` | 輸入 | `[79:0]` |
+| `i_ptp_domain` | 輸入 | `[7:0]` |
+| `i_seq_id` | 輸入 | `[15:0]` |
+| `i_src_clkid` | 輸入 | `[63:0]` |
+| `i_src_portid` | 輸入 | `[15:0]` |
+| `i_req_src_portidentity` | 輸入 | `[63:0]` |
+| `i_req_src_portid` | 輸入 | `[15:0]` |
+| `i_dly_req` | 輸入 | 1 |
+| `i_pps` | 輸入 | 1 |
+| `i_sec` | 輸入 | `[47:0]` |
+| `i_nano_sec` | 輸入 | `[31:0]` |
+| `i_tx_ts_vld` | 輸入 | 1 |
+| `o_dly_t1_ts` | 輸出 | `[79:0]` |
+| `o_dly_t2_ts` | 輸出 | `[79:0]` |
+| `o_dly_t3_ts` | 輸出 | `[79:0]` |
+| `o_dly_t4_ts` | 輸出 | `[79:0]` |
+| `o_dly_cf_ns` | 輸出 | `[47:0]` |
+| `o_dly_follow_up_cf_ns` | 輸出 | `[47:0]` |
+| `o_dly_ld` | 輸出 | 1 |
+
+</details>
+
+## 被誰使用
+
+- [`ptp_top`](README.md)：`u_ptp_dly`

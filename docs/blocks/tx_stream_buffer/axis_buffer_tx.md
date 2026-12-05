@@ -1,23 +1,25 @@
 # `axis_buffer_tx`
 
-要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
+位置：[`HOLOLINK_top`](../README.md) › [`tx_stream_buffer`](README.md) › **`axis_buffer_tx`**（`u_axis_tx_buffer`）
 
-顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
+原始碼：[`fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv)（373 行）。分類：緩衝・記憶體。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
 
-原始碼：[`fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv)（373 行）。上層：[`tx_stream_buffer`](README.md)（`u_axis_tx_buffer`）。行為說明見 [tx_stream_buffer](../../modules/tx_stream_buffer.md)。
+## 方塊圖
 
 [![axis_buffer_tx block view](axis_buffer_tx.svg)](axis_buffer_tx.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-| Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
-|---|---|---|---|---|
-| `u_axis_in_gearbox` | `axis_gearbox` |  | [L104](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L104-L108) |  |
-| `axis_buffer_cdc` | `dc_fifo_stub` | if（DUAL_CLOCK == 1） | [L158](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L158-L164) | [dc_fifo_stub](../lib/dc_fifo_stub.md) |
-| `axis_buffer_sc` | `sc_fifo` | if（DUAL_CLOCK == 0） | [L187](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L187-L193) |  |
-| `u_pkt_cnt_sync` | `pulse_sync` |  | [L280](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L280) | [pulse_sync](../lib/pulse_sync.md) |
-| `u_axis_reg` | `axis_reg` |  | [L310](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L310-L313) | [axis_reg](../lib/axis_reg.md) |
-| `u_axis_out_gearbox` | `axis_gearbox` |  | [L333](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L333-L337) |  |
+## Instance
+
+| Instance | Module | 所在區塊 | 原始碼 |
+|---|---|---|---|
+| `u_axis_in_gearbox` | [`axis_gearbox`](../lib/axis_gearbox.md) |  | [L104](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L104-L108) |
+| `axis_buffer_cdc` | [`dc_fifo_stub`](../lib/dc_fifo_stub.md) | if（DUAL_CLOCK == 1） | [L158](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L158-L164) |
+| `axis_buffer_sc` | [`sc_fifo`](../lib/sc_fifo.md) | if（DUAL_CLOCK == 0） | [L187](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L187-L193) |
+| `u_pkt_cnt_sync` | [`pulse_sync`](../lib/pulse_sync.md) |  | [L280](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L280) |
+| `u_axis_reg` | [`axis_reg`](../lib/axis_reg.md) |  | [L310](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L310-L313) |
+| `u_axis_out_gearbox` | [`axis_gearbox`](../lib/axis_gearbox.md) |  | [L333](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L333-L337) |
 
 <details><summary>連線明細</summary>
 
@@ -41,3 +43,40 @@
 | `本層邏輯` | `u_axis_out_gearbox` | reg_axis_* | `reg_axis_tkeep` |
 
 </details>
+
+## 埠
+
+<details><summary>24 個埠</summary>
+
+| 埠 | 方向 | 寬度或型別 |
+|---|---|---|
+| `in_clk` | 輸入 | 1 |
+| `in_rst` | 輸入 | 1 |
+| `out_clk` | 輸入 | 1 |
+| `out_rst` | 輸入 | 1 |
+| `i_axis_rx_tvalid` | 輸入 | 1 |
+| `i_axis_rx_tdata` | 輸入 | `[IN_DWIDTH-1:0]` |
+| `i_axis_rx_tlast` | 輸入 | 1 |
+| `i_axis_rx_tuser` | 輸入 | `[W_USER-1:0]` |
+| `i_axis_rx_tkeep` | 輸入 | `[(IN_DWIDTH/8)-1:0]` |
+| `o_axis_rx_tready` | 輸出 | 1 |
+| `o_axis_tx_tvalid` | 輸出 | 1 |
+| `o_axis_tx_tdata` | 輸出 | `[OUT_DWIDTH-1:0]` |
+| `o_axis_tx_tlast` | 輸出 | 1 |
+| `o_axis_tx_tuser` | 輸出 | `[W_USER-1:0]` |
+| `o_axis_tx_tkeep` | 輸出 | `[(OUT_DWIDTH/8)-1:0]` |
+| `i_axis_tx_tready` | 輸入 | 1 |
+| `o_buffer_afull` | 輸出 | 1 |
+| `o_buffer_aempty` | 輸出 | 1 |
+| `o_buffer_full` | 輸出 | 1 |
+| `o_buffer_empty` | 輸出 | 1 |
+| `o_buffer_wrcnt` | 輸出 | `[FIFO_DEPTH_W-1:0]` |
+| `o_buffer_rdcnt` | 輸出 | `[FIFO_DEPTH_W-1:0]` |
+| `o_buffer_over` | 輸出 | 1 |
+| `o_buffer_under` | 輸出 | 1 |
+
+</details>
+
+## 被誰使用
+
+- [`tx_stream_buffer`](README.md)：`u_axis_tx_buffer`

@@ -1,22 +1,24 @@
 # `ptp_ingress`
 
-要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
+位置：[`HOLOLINK_top`](../README.md) › [`ptp_top`](README.md) › **`ptp_ingress`**（`u_ptp_ingress`）
 
-顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
+原始碼：[`fpga/nv_hsb_ip/ptp/ptp_ingress.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv)（228 行）。分類：時間・同步・reset。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_ingress.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv)（228 行）。上層：[`ptp_top`](README.md)（`u_ptp_ingress`）。行為說明見 [lib](../../modules/lib.md)。
+## 方塊圖
 
 [![ptp_ingress block view](ptp_ingress.svg)](ptp_ingress.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-| Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
-|---|---|---|---|---|
-| `ptp_axis_drop` | `axis_drop` |  | [L92](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv#L92-L96) |  |
-| `u_axis_buffer` | `axis_buffer` |  | [L113](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv#L113-L119) | [axis_buffer](../lib/axis_buffer.md) |
-| `ptp_axis_reg` | `axis_reg` |  | [L142](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv#L142-L145) | [axis_reg](../lib/axis_reg.md) |
-| `axis_to_ptp` | `axis_to_vec` |  | [L156](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv#L156-L159) |  |
-| `assert_input_axis` | `axis_checker` | `ifdef ASSERT_ON`；assertion，不畫 | [L201](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv#L201-L213) |  |
+## Instance
+
+| Instance | Module | 所在區塊 | 原始碼 |
+|---|---|---|---|
+| `ptp_axis_drop` | [`axis_drop`](../lib/axis_drop.md) |  | [L92](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv#L92-L96) |
+| `u_axis_buffer` | [`axis_buffer`](../lib/axis_buffer.md) |  | [L113](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv#L113-L119) |
+| `ptp_axis_reg` | [`axis_reg`](../lib/axis_reg.md) |  | [L142](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv#L142-L145) |
+| `axis_to_ptp` | [`axis_to_vec`](../lib/axis_to_vec.md) |  | [L156](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv#L156-L159) |
+| `assert_input_axis` | [`axis_checker`](../lib/axis_checker.md) | `ifdef ASSERT_ON`；assertion，不畫 | [L201](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv#L201-L213) |
 
 <details><summary>連線明細</summary>
 
@@ -34,3 +36,25 @@
 | `本層邏輯` | `axis_to_ptp` | ptp_done | `ptp_done` |
 
 </details>
+
+## 埠
+
+| 埠 | 方向 | 寬度或型別 |
+|---|---|---|
+| `i_pclk` | 輸入 | 1 |
+| `i_prst` | 輸入 | 1 |
+| `i_hif_clk` | 輸入 | 1 |
+| `i_hif_rst` | 輸入 | 1 |
+| `i_axis_tdata` | 輸入 | `[AXI_DWIDTH-1:0]` |
+| `i_axis_tkeep` | 輸入 | `[KEEP_WIDTH-1:0]` |
+| `i_axis_tvalid` | 輸入 | 1 |
+| `i_axis_tuser` | 輸入 | `[W_USER-1:0]` |
+| `i_axis_tlast` | 輸入 | 1 |
+| `o_axis_tready` | 輸出 | 1 |
+| `o_inp_axis_tuser` | 輸出 | `[W_USER-1:0]` |
+| `o_ptp_ingress_data` | 輸出 | `[7:0]` |
+| `o_ptp_ingress_vld` | 輸出 | 1 |
+
+## 被誰使用
+
+- [`ptp_top`](README.md)：`u_ptp_ingress`

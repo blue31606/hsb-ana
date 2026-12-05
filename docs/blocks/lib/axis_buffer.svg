@@ -26,40 +26,58 @@
 <text x="112.0" y="398.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_buffer_cdc</text>
 <text x="112.0" y="413.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">dc_fifo_stub</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/sc_fifo.md" target="_top">
 <rect x="66.2" y="261.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<path d="M172.2,262.0 H182.2 q3,0 3,3 V272.0 Z" fill="#2f7d73"/>
 <text x="126.2" y="279.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_buffer_sc</text>
 <text x="126.2" y="294.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">sc_fifo</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
 <rect x="1185.3" y="84.0" width="120.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<path d="M1291.3,85.0 H1301.3 q3,0 3,3 V95.0 Z" fill="#b5651d"/>
 <text x="1245.3" y="102.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_pkt_cnt_sync</text>
 <text x="1245.3" y="117.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+</a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/dc_fifo_stub.md" target="_top">
 <rect x="1185.3" y="380.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1.4"/>
 <rect x="1188.3" y="383.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#2f7d73" stroke-width="0.8"/>
 <text x="1245.3" y="398.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">latency_buffer</text>
 <text x="1245.3" y="413.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">dc_fifo_stub</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/reg_cdc.md" target="_top">
 <rect x="1185.3" y="312.0" width="120.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<path d="M1291.3,313.0 H1301.3 q3,0 3,3 V323.0 Z" fill="#b5651d"/>
 <text x="1245.3" y="330.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_latency_cdc</text>
 <text x="1245.3" y="345.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">reg_cdc</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/sc_fifo.md" target="_top">
 <rect x="1185.3" y="490.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<path d="M1291.3,491.0 H1301.3 q3,0 3,3 V501.0 Z" fill="#2f7d73"/>
 <text x="1245.3" y="508.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">latency_buffer</text>
 <text x="1245.3" y="523.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">sc_fifo</text>
+</a>
 <rect x="84.0" y="175.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="144.0" y="193.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_*</text>
 <polygon points="833.7,180.0 937.7,180.0 945.7,196.0 937.7,212.0 833.7,212.0 825.7,196.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="885.7" y="198.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_gearbox.md" target="_top">
 <rect x="429.7" y="167.0" width="160.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<path d="M575.7,168.0 H585.7 q3,0 3,3 V178.0 Z" fill="#3d5f8f"/>
 <text x="509.7" y="185.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_in_gearbox</text>
 <text x="509.7" y="200.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_gearbox</text>
+</a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_reg.md" target="_top">
 <rect x="449.7" y="269.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
 <path d="M555.7,270.0 H565.7 q3,0 3,3 V280.0 Z" fill="#2f7d73"/>
 <text x="509.7" y="287.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_reg</text>
 <text x="509.7" y="302.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_reg</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_gearbox.md" target="_top">
 <rect x="1157.0" y="180.0" width="160.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<path d="M1303.0,181.0 H1313.0 q3,0 3,3 V191.0 Z" fill="#3d5f8f"/>
 <text x="1237.0" y="198.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_out_gearbox</text>
 <text x="1237.0" y="213.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_gearbox</text>
+</a>
 <rect x="1499.6" y="188.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="1559.6" y="206.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_tx_*</text>
 <path d="M945.7,196.0 L1157.0,196.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>

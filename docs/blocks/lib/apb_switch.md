@@ -1,0 +1,95 @@
+# `apb_switch`
+
+位置：[`HOLOLINK_top`](../README.md) › [`apb_intc_top`](apb_intc_top.md) › **`apb_switch`**（`u_apb_switch`）
+
+原始碼：[`fpga/nv_hsb_ip/lib_apb/apb_switch.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_switch.sv)（227 行）。分類：控制・暫存器（APB）。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+
+## 方塊圖
+
+[![apb_switch block view](apb_switch.svg)](apb_switch.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
+## 說明
+
+HSB 內部所有暫存器都掛在 32-bit APB 匯流排上。4 個 master（ECB、`sys_init`、`eeprom_info`、事件序列器）經 `apb_intc_top` 分層解碼到各模組。每個模組的暫存器用 `s_apb_reg` 實作，並由它負責跨到模組自己的時脈。
+
+| 檔案 | 行數 | 功能 | 分析深度 |
+|---|---|---|---|
+| [`apb_pkg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_pkg.sv) | 42 | `apb_m2s` / `apb_s2m` struct | 逐行 |
+| [`apb_intc_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv) | 486 | 解碼樹、watchdog | 逐行 |
+| [`apb_switch.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_switch.sv) | 226 | 多 master 仲裁 + 位址分派 | 逐行 |
+| [`s_apb_reg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv) | 219 | 暫存器區塊 + CDC | 逐行 |
+| [`s_apb_ram.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv) | 184 | APB 可讀寫、模組也可讀寫的 RAM | 逐行 |
+| [`m_apb_reg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/m_apb_reg.sv) | 169 | APB master：依序寫一串 `{addr, data}` | 逐行 |
+| [`apb_ff.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_ff.sv) | 54 | APB 暫存級（時序） | 結構 |
+| [`apb_to_axi4l.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_to_axi4l.sv) | 147 | APB → AXI4-Lite 橋接，給板級使用者模組 | 結構 |
+| [`apb_adapter.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_adapter.sv) | 99 | 周邊資料匯流排轉接 | 結構 |
+| [`s_apb_ram_dyn.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram_dyn.sv) | 114 | 多 bank RAM | 結構（`ram_player`、`s_apb_ila` 使用） |
+| [`s_apb_ila.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ila.sv) | 233 | 簡易邏輯分析儀（訊號擷取到 RAM，經 APB 讀出） | 結構（PYNQ 板級使用） |
+
+### 解碼樹
+
+```mermaid
+flowchart TB
+  M0["m_apb[0] ECB"] & M1["m_apb[1] sys_init"] & M2["m_apb[2] eeprom_info"] & M3["m_apb[3] ctrl_bus_evt"] --> L1
+  L1["apb_switch L1<br/>4 master round-robin<br/>addr[31:28]"]
+  L1 -- "0" --> FF["apb_ff"] --> L2["apb_switch L2<br/>addr[27:24]"]
+  L1 -- "1..REG_INST" --> USR["使用者 APB<br/>o_apb_*"]
+  L2 -- "0" --> RO["apb_switch<br/>addr[23:12]"]
+  L2 -- "1" --> SEN["Sensor RX / TX 樹<br/>addr[23:21] / [20:16] / [15:8]"]
+  L2 -- "2" --> HOST["Host 樹<br/>addr[23:16] / [15:8]"]
+  L2 -- "3" --> PER["apb_switch<br/>addr[23:9]：SPI / I2C / UART"]
+  L2 -- "6" --> BR["Bridge"]
+  RO -- "0" --> GLB["apb_switch addr[11:8]<br/>glb / ptp / evt / ecb"]
+  RO -- "1..3" --> RAM["APB RAM 0..2"]
+```
+
+完整位址表見 [memory-map.md](../system/memory-map.md)。
+
+### `apb_switch`
+
+| 行為 | 說明 |
+|---|---|
+| 位址分派 | `addr[W_OFSET+W_SW-1 : W_OFSET]` 選 slave；**往下傳的位址只保留 `addr[W_OFSET-1:0]`**，所以每個模組看到的都是自己的區域位址 |
+| 超出範圍 | index ≥ `N_SPORT` 時不選任何 slave，靠 watchdog 逾時結束 |
+| 多 master | `rrarb` round-robin；一次 transaction 結束後進 `DELAY` 10 拍才回 `IDLE` |
+| 回應合併 | `MERGE_COMPLETER_SIG = 1` 時把所有 slave 的 `pready` / `prdata` / `pserr` OR 起來（未選中的 slave 輸出 0） |
+
+### Watchdog
+
+[`apb_intc_top.sv#L77–L102`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L77-L102)：任何 transaction 的 `penable` 持續 256 個 APB 時脈沒有完成，`apb_timeout` 拉高；各級 `apb_switch` 收到後回 `pready = 1`、`pserr = 1`、`prdata = 0xBADADD12`。ECB 因此回 `INVALID_ADDR`。
+
+## Instance
+
+| Instance | Module | 所在區塊 | 原始碼 |
+|---|---|---|---|
+| `rrarb_inst` | [`rrarb`](rrarb.md) | else | [L92](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_switch.sv#L92-L95) |
+
+<details><summary>連線明細</summary>
+
+| 從 | 到 | 種類 | 訊號 |
+|---|---|---|---|
+| `rrarb_inst` | `本層邏輯` | apb_midx、apb_midx_grant_onehot | `apb_midx`、`apb_midx_grant_onehot` |
+| `APB（輸入）` | `本層邏輯` | APB | `i_apb_m2s` |
+| `其他（輸入）` | `本層邏輯` | i_apb_timeout | `i_apb_timeout` |
+| `本層邏輯` | `rrarb_inst` | IDLE 等 3 條 | `IDLE`、`apb_midx_req_onehot`、`state` |
+| `本層邏輯` | `APB（輸出）` | APB | `o_apb_m2s` |
+
+</details>
+
+## 埠
+
+| 埠 | 方向 | 寬度或型別 |
+|---|---|---|
+| `i_apb_clk` | 輸入 | 1 |
+| `i_apb_reset` | 輸入 | 1 |
+| `i_apb_m2s` | 輸入 | `apb_m2s` |
+| `o_apb_s2m` | 輸出 | `apb_s2m` |
+| `i_apb_s2m` | 輸入 | `apb_s2m` |
+| `o_apb_m2s` | 輸出 | `apb_m2s` |
+| `i_apb_timeout` | 輸入 | 1 |
+
+## 被誰使用
+
+- [`apb_intc_top`](apb_intc_top.md)：`u_apb_switch`、`u_apb_switch_int`、`u_apb_switch_peri`、`u_apb_switch_roce`、`u_apb_switch_glb`、`u_apb_switch_sensor_txrx`、`u_apb_switch_sensor_rx_ch`、`u_apb_switch_sensor_rx`、`u_apb_switch_sensor_tx_ch`、`u_apb_switch_sensor_tx`、`u_apb_switch_host_ch`、`u_apb_switch_host`

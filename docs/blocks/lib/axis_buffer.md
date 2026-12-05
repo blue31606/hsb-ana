@@ -1,10 +1,10 @@
 # `axis_buffer`
 
-要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
+位置：[`HOLOLINK_top`](../README.md) › **`axis_buffer`**（`u_axis_sif_rx_buffer`）
 
-顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_buffer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv)（535 行）。分類：緩衝・記憶體。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_buffer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv)（535 行）。上層：[`data_gen`](../data_gen/README.md)（`u_axis_buffer`）、[`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md)（`u_axis_buffer`）、[`virtual_port`](../packetizer_top/virtual_port.md)（`axis_buffer`）、[`ptp_ingress`](../ptp_top/ptp_ingress.md)（`u_axis_buffer`）、[`roce_ack`](../rx_parser/roce_ack.md)（`u_axis_out_buffer`）、[`bridge_pkt_proc`](../bridge_pkt_proc/README.md)（`u_axis_hif_rx_buffer`、`u_axis_hif_tx_buffer`、`u_axis_sif_tx_buffer`）、[`rx_ls_parser`](../rx_ls_parser/README.md)（`u_axis_buffer`）、[`rx_parser`](../rx_parser/README.md)（`u_axis_inp_buffer`、`u_axis_out_buffer`）、[`HOLOLINK_top`](../README.md)（`u_axis_sif_rx_buffer`）。行為說明見 [ref_design](../../modules/ref_design.md)。
+## 方塊圖
 
 [![axis_buffer block view](axis_buffer.svg)](axis_buffer.svg)
 
@@ -18,19 +18,40 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## Instance 與連線
+## 說明
 
-| Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
-|---|---|---|---|---|
-| `u_axis_in_gearbox` | `axis_gearbox` |  | [L90](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L90-L94) |  |
-| `axis_buffer_cdc` | `dc_fifo_stub` | if（DUAL_CLOCK == 1） | [L142](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L142-L149) | [dc_fifo_stub](dc_fifo_stub.md) |
-| `axis_buffer_sc` | `sc_fifo` | if（DUAL_CLOCK == 0） | [L172](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L172-L178) |  |
-| `u_pkt_cnt_sync` | `data_sync` | if `g_wait2send`（WAIT2SEND）；if `g_dual_clock`（DUAL_CLOCK == 1） | [L301](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L301-L305) |  |
-| `latency_buffer` | `dc_fifo_stub` | if（LATENCY_CNT > 0）；if（DUAL_CLOCK == 1） | [L390](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L390-L393) | [dc_fifo_stub](dc_fifo_stub.md) |
-| `u_latency_cdc` | `reg_cdc` | if（LATENCY_CNT > 0）；if（DUAL_CLOCK == 1） | [L415](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L415-L418) |  |
-| `latency_buffer` | `sc_fifo` | if（LATENCY_CNT > 0）；if（DUAL_CLOCK == 0） | [L430](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L430-L433) |  |
-| `u_axis_reg` | `axis_reg` |  | [L470](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L470-L473) | [axis_reg](axis_reg.md) |
-| `u_axis_out_gearbox` | `axis_gearbox` |  | [L494](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L494-L499) |  |
+### `axis_buffer`
+
+| 參數 | 說明 |
+|---|---|
+| `IN_DWIDTH` / `OUT_DWIDTH` | 兩端寬度；中間 FIFO 寬度取較大者 |
+| `BUF_DEPTH` | FIFO entry 數（向上取 2 的冪次） |
+| `WAIT2SEND` | 1 = 整包進入後才輸出 |
+| `DUAL_CLOCK` | 1 = `dc_fifo_stub`，0 = `sc_fifo` |
+| `NO_BACKPRESSURE` | 1 = 輸入永遠 `tready` |
+| `ALMOST_FULL_DEPTH` | `o_fifo_afull` 門檻 |
+| `LATENCY_CNT` | > 0 時控制封包間的固定延遲（未分析） |
+
+- FIFO 裡 `tkeep` 存成最高有效 byte 的 index，假設 `tkeep` 是連續低位 1。
+- `WAIT2SEND`：輸入端每寫入一個 `tlast` 計數 + 1，雙時脈時以 Gray code 經 2 級同步器送到輸出端；計數不同代表有完整封包可讀。送出 `tlast` 的那一拍不預讀，所以封包間至少一拍空檔。
+- `NO_BACKPRESSURE = 1`：FIFO 滿時 `sc_fifo` 丟掉 beat（`wr_en = wr & ~full`），但 `WAIT2SEND` 的封包計數 `in_pkt_cnt` 加的是 `fifo_wren && tlast`，`fifo_wren` 不看 `full`。`tlast` 被丟掉時計數永遠比實際多 1，之後 `WAIT2SEND` 的保證失效，直到 reset（R + M，`rx_parser` 中的後果見 [rx_parser 注意事項 5](../rx_parser/README.md#注意事項)）。
+- `NO_BACKPRESSURE = 0` 但 `o_axis_rx_tready` 沒有接出去時（Bridge 的 host RX 緩衝）：almost full 後 `gbx_axis_tready = 0`，上游送來的 beat 不會寫入，`tlast` 也不計數；被截斷的封包永遠不完整，`WAIT2SEND` 永遠不放行（[bridge 注意事項 7](../bridge_pkt_proc/README.md#注意事項)）。
+
+`sensor_tx/axis_buffer_tx.sv` 是它的修改版：拿掉 `WAIT2SEND`、輸入端 `tready` 綁 1、讀出端等下游 `tready` 才預讀，讓輸出 `tvalid` 連續。
+
+## Instance
+
+| Instance | Module | 所在區塊 | 原始碼 |
+|---|---|---|---|
+| `u_axis_in_gearbox` | [`axis_gearbox`](axis_gearbox.md) |  | [L90](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L90-L94) |
+| `axis_buffer_cdc` | [`dc_fifo_stub`](dc_fifo_stub.md) | if（DUAL_CLOCK == 1） | [L142](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L142-L149) |
+| `axis_buffer_sc` | [`sc_fifo`](sc_fifo.md) | if（DUAL_CLOCK == 0） | [L172](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L172-L178) |
+| `u_pkt_cnt_sync` | [`data_sync`](data_sync.md) | if `g_wait2send`（WAIT2SEND）；if `g_dual_clock`（DUAL_CLOCK == 1） | [L301](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L301-L305) |
+| `latency_buffer` | [`dc_fifo_stub`](dc_fifo_stub.md) | if（LATENCY_CNT > 0）；if（DUAL_CLOCK == 1） | [L390](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L390-L393) |
+| `u_latency_cdc` | [`reg_cdc`](reg_cdc.md) | if（LATENCY_CNT > 0）；if（DUAL_CLOCK == 1） | [L415](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L415-L418) |
+| `latency_buffer` | [`sc_fifo`](sc_fifo.md) | if（LATENCY_CNT > 0）；if（DUAL_CLOCK == 0） | [L430](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L430-L433) |
+| `u_axis_reg` | [`axis_reg`](axis_reg.md) |  | [L470](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L470-L473) |
+| `u_axis_out_gearbox` | [`axis_gearbox`](axis_gearbox.md) |  | [L494](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L494-L499) |
 
 <details><summary>連線明細</summary>
 
@@ -69,3 +90,44 @@
 | `u_axis_reg` | `latency_buffer` | rden_latency | `rden_latency` |
 
 </details>
+
+## 埠
+
+<details><summary>20 個埠</summary>
+
+| 埠 | 方向 | 寬度或型別 |
+|---|---|---|
+| `in_clk` | 輸入 | 1 |
+| `in_rst` | 輸入 | 1 |
+| `out_clk` | 輸入 | 1 |
+| `out_rst` | 輸入 | 1 |
+| `i_axis_rx_tvalid` | 輸入 | 1 |
+| `i_axis_rx_tdata` | 輸入 | `[IN_DWIDTH-1:0]` |
+| `i_axis_rx_tlast` | 輸入 | 1 |
+| `i_axis_rx_tuser` | 輸入 | `[IN_W_USER-1:0]` |
+| `i_axis_rx_tkeep` | 輸入 | `[(IN_DWIDTH/8)-1:0]` |
+| `o_axis_rx_tready` | 輸出 | 1 |
+| `o_fifo_aempty` | 輸出 | 1 |
+| `o_fifo_afull` | 輸出 | 1 |
+| `o_fifo_empty` | 輸出 | 1 |
+| `o_fifo_full` | 輸出 | 1 |
+| `o_axis_tx_tvalid` | 輸出 | 1 |
+| `o_axis_tx_tdata` | 輸出 | `[OUT_DWIDTH-1:0]` |
+| `o_axis_tx_tlast` | 輸出 | 1 |
+| `o_axis_tx_tuser` | 輸出 | `[OUT_W_USER-1:0]` |
+| `o_axis_tx_tkeep` | 輸出 | `[(OUT_DWIDTH/8)-1:0]` |
+| `i_axis_tx_tready` | 輸入 | 1 |
+
+</details>
+
+## 被誰使用
+
+- [`data_gen`](../data_gen/README.md)：`u_axis_buffer`
+- [`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md)：`u_axis_buffer`
+- [`virtual_port`](../packetizer_top/virtual_port.md)：`axis_buffer`
+- [`ptp_ingress`](../ptp_top/ptp_ingress.md)：`u_axis_buffer`
+- [`roce_ack`](../rx_parser/roce_ack.md)：`u_axis_out_buffer`
+- [`bridge_pkt_proc`](../bridge_pkt_proc/README.md)：`u_axis_hif_rx_buffer`、`u_axis_hif_tx_buffer`、`u_axis_sif_tx_buffer`
+- [`rx_ls_parser`](../rx_ls_parser/README.md)：`u_axis_buffer`
+- [`rx_parser`](../rx_parser/README.md)：`u_axis_inp_buffer`、`u_axis_out_buffer`
+- [`HOLOLINK_top`](../README.md)：`u_axis_sif_rx_buffer`

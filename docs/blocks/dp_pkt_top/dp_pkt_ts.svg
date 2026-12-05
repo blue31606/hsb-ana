@@ -6,18 +6,24 @@
 <rect width="795" height="256" fill="#ffffff"/>
 <polygon points="369.2,37.0 473.2,37.0 481.2,53.0 473.2,69.0 369.2,69.0 361.2,53.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="421.2" y="55.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/reg_fifo.md" target="_top">
 <rect x="20.0" y="29.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1"/>
+<path d="M126.0,30.0 H136.0 q3,0 3,3 V40.0 Z" fill="#4f7f2f"/>
 <text x="80.0" y="47.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_reg_fifo</text>
 <text x="80.0" y="62.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">reg_fifo</text>
+</a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/priority_arb.md" target="_top">
 <rect x="654.7" y="96.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
 <path d="M760.7,97.0 H770.7 q3,0 3,3 V107.0 Z" fill="#3d5f8f"/>
 <text x="714.7" y="114.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_priority_arb</text>
 <text x="714.7" y="129.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">priority_arb</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/dp_ram.md" target="_top">
 <rect x="654.7" y="24.0" width="80.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<path d="M720.7,25.0 H730.7 q3,0 3,3 V35.0 Z" fill="#2f7d73"/>
 <text x="694.7" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_dp_ram</text>
 <text x="694.7" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">dp_ram</text>
+</a>
 <path d="M481.2,48.0 L654.7,48.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M140.0,53.0 L361.2,53.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M481.2,58.0 L497.2,58.0 L497.2,120.0 L654.7,120.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>

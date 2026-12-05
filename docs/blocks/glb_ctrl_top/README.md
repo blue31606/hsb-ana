@@ -1,18 +1,49 @@
 # `glb_ctrl_top`
 
-要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
+位置：[`HOLOLINK_top`](../README.md) › **`glb_ctrl_top`**（`u_glb_ctrl`）
 
-顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
+原始碼：[`fpga/nv_hsb_ip/glb_ctrl/glb_ctrl_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/glb_ctrl/glb_ctrl_top.sv)（132 行）。分類：控制・暫存器（APB）。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
 
-原始碼：[`fpga/nv_hsb_ip/glb_ctrl/glb_ctrl_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/glb_ctrl/glb_ctrl_top.sv)（132 行）。上層：[`HOLOLINK_top`](../README.md)（`u_glb_ctrl`）。行為說明見 [boot_and_reset](../../modules/boot_and_reset.md)。
+## 方塊圖
 
 [![glb_ctrl_top block view](README.svg)](README.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-| Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
-|---|---|---|---|---|
-| `u_reg_map` | `s_apb_reg` |  | [L80](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/glb_ctrl/glb_ctrl_top.sv#L80-L86) | [s_apb_reg](../lib/s_apb_reg.md) |
+## 說明
+
+### `glb_ctrl_top`
+
+基底 `0x0000_0000`（[all-registers.md](../system/registers.md#區塊總覽)）。
+
+| Offset | 名稱 | 說明 |
+|---|---|---|
+| 0x04 | `hsb_ctrl_0` | `[3]` 軟體系統 reset（`o_sw_sys_rst`） |
+| 0x08 | `hsb_ctrl_1` | `o_sw_sen_rst[31:0] = ~hsb_ctrl_1`（給板級的感測器 reset；極性由板級決定） |
+| 0x0C–0x48 | GPIO | 見 [peripherals.md](../glb_ctrl_top/README.md#gpioglb_ctrl_top) |
+| 0x80 | `hsb_ver` | `{BUILD_REV[15:0], HOLOLINK_REV}` |
+| 0x84 | `hsb_date` | `BUILD_REV[47:16]` |
+| 0x88 | `hsb_stat` | `HOLOLINK_top` 接 0 |
+
+`glb_ctrl_top` 支援 `UUID_VAL` 參數（非 0 時在狀態區多 4 個暫存器放 UUID），但 `HOLOLINK_top` 沒有傳這個參數，所以 UUID 只出現在 BOOTP 封包裡。
+
+### GPIO（`glb_ctrl_top`）
+
+| Offset | 名稱 | 說明 |
+|---|---|---|
+| 0x0C–0x28 | `gpio_o_0..7` | 輸出值（最多 256 個） |
+| 0x2C–0x48 | `gpio_t_0..7` | 方向（`o_gpio_dir`，極性由板級決定） |
+| 0x8C–0xA8 | `gpio_i_0..7` | 輸入值 |
+
+reset 時 `gpio_o` = `GPIO_RESET_VALUE`（`HOLOLINK_def.svh`），`gpio_t` = 0。GPIO 輸入沒有同步器，跨時脈處理由 `s_apb_reg` 的狀態暫存器路徑負責（推斷）。
+
+`glb_ctrl_top` 的其他暫存器見 [boot_and_reset.md](../glb_ctrl_top/README.md#glb_ctrl_top)。
+
+## Instance
+
+| Instance | Module | 所在區塊 | 原始碼 |
+|---|---|---|---|
+| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) |  | [L80](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/glb_ctrl/glb_ctrl_top.sv#L80-L86) |
 
 <details><summary>連線明細</summary>
 
@@ -23,3 +54,25 @@
 | `其他（輸入）` | `u_reg_map` | stat_reg | `stat_reg` |
 
 </details>
+
+## 埠
+
+| 埠 | 方向 | 寬度或型別 |
+|---|---|---|
+| `i_pclk` | 輸入 | 1 |
+| `i_prst` | 輸入 | 1 |
+| `i_aclk` | 輸入 | 1 |
+| `i_arst` | 輸入 | 1 |
+| `i_apb_m2s` | 輸入 | `apb_m2s` |
+| `o_apb_s2m` | 輸出 | `apb_s2m` |
+| `i_hsb_ver` | 輸入 | `[31:0]` |
+| `i_hsb_date` | 輸入 | `[31:0]` |
+| `i_hsb_stat` | 輸入 | `[31:0]` |
+| `o_hsb_ctrl` | 輸出 | `[63:0]` |
+| `i_gpio` | 輸入 | `[N_GPIO-1:0]` |
+| `o_gpio` | 輸出 | `[N_GPIO-1:0]` |
+| `o_gpio_dir` | 輸出 | `[N_GPIO-1:0]` |
+
+## 被誰使用
+
+- [`HOLOLINK_top`](../README.md)：`u_glb_ctrl`

@@ -10,9 +10,12 @@
 <text x="1321.6" y="107.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">crc_tkeep_loop × W_KEEP</text>
 <rect x="378.0" y="130.0" width="144.0" height="90.0" rx="8" fill="#fbfbfb" stroke="#888888" stroke-dasharray="6,4"/>
 <text x="388.0" y="149.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">× 4</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/lfsr_hc.md" target="_top">
 <rect x="1349.7" y="118.0" width="120.0" height="48.0" rx="4" fill="#f0f0f0" stroke="#777777" stroke-width="1"/>
+<path d="M1455.7,119.0 H1465.7 q3,0 3,3 V129.0 Z" fill="#777777"/>
 <text x="1409.7" y="136.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">eth_crc_inst</text>
 <text x="1409.7" y="151.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">lfsr_hc</text>
+</a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_reg.md" target="_top">
 <rect x="390.0" y="160.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
 <path d="M496.0,161.0 H506.0 q3,0 3,3 V171.0 Z" fill="#2f7d73"/>
@@ -23,24 +26,36 @@
 <text x="80.0" y="186.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_*</text>
 <polygon points="1355.2,32.0 1459.2,32.0 1467.2,48.0 1459.2,64.0 1355.2,64.0 1347.2,48.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="1407.2" y="50.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_drop.md" target="_top">
 <rect x="390.0" y="58.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<path d="M496.0,59.0 H506.0 q3,0 3,3 V69.0 Z" fill="#3d5f8f"/>
 <text x="450.0" y="76.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_drop_hdr</text>
 <text x="450.0" y="91.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_drop</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_mask.md" target="_top">
 <rect x="716.5" y="58.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<path d="M822.5,59.0 H832.5 q3,0 3,3 V69.0 Z" fill="#3d5f8f"/>
 <text x="776.5" y="76.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_mask_data</text>
 <text x="776.5" y="91.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_mask</text>
+</a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_reg.md" target="_top">
 <rect x="1018.6" y="58.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
 <path d="M1124.6,59.0 H1134.6 q3,0 3,3 V69.0 Z" fill="#2f7d73"/>
 <text x="1078.6" y="76.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_reg_crc</text>
 <text x="1078.6" y="91.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_reg</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/reg_fifo.md" target="_top">
 <rect x="1681.3" y="24.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1"/>
+<path d="M1787.3,25.0 H1797.3 q3,0 3,3 V35.0 Z" fill="#4f7f2f"/>
 <text x="1741.3" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">crc_buffer</text>
 <text x="1741.3" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">reg_fifo</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_ftr.md" target="_top">
 <rect x="696.5" y="168.0" width="160.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<path d="M842.5,169.0 H852.5 q3,0 3,3 V179.0 Z" fill="#3d5f8f"/>
 <text x="776.5" y="186.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_append_ftr</text>
 <text x="776.5" y="201.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_ftr</text>
+</a>
 <rect x="1681.3" y="176.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="1741.3" y="194.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_tx_*</text>
 <path d="M510.0,82.0 L716.5,82.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>

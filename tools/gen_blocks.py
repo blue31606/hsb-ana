@@ -1,39 +1,29 @@
 #!/usr/bin/env python3
-"""Instance-level block diagrams (docs/blocks/) generated from the RTL.
+"""docs/blocks/: one page per module from HOLOLINK_top down, generated from the RTL.
 
-Walks the instance tree from HOLOLINK_top at the pinned commit. Every module that
-instantiates something gets one Markdown page with a Graphviz diagram whose nodes are
-its instances (instance name + module) and whose edges are inferred from the port
-connections:
+Every module reached from HOLOLINK_top gets a page with the same sections: where it sits
+(the instance path from HOLOLINK_top), what it does, source, block diagram, detail diagrams,
+description, cautions, instances (with the inferred connections), ports, and who uses it.
 
-  - a net driven by an output port of one instance and read by an input port of another
-    is an edge; continuous assigns in the parent (assign a = f(b, ...)) are followed up
-    to 3 steps, logic inside always blocks is not, so a path through a register of the
-    parent itself does not show up as an edge;
-  - nets that reach more than FANOUT instances (times, enables, init_done) are listed
-    under the diagram instead of drawn, unless they are axis or APB; clocks and resets are left out;
-  - the signals of one edge are named by kind: axis (AXI-Stream: *axis*, *_t{valid,data,
-    last,keep,user,ready}), APB (*apb*), otherwise the net names; tready, which runs the
-    other way, is folded into the axis edge it belongs to;
-  - ports of the module itself become the input / output nodes of the page.
+  - Block diagram: modules with instances get a left-to-right diagram of their instances
+    (connections inferred from port directions and net names, following assign only);
+    modules without instances get a symbol (inputs left, outputs right). Both are drawn by
+    tools/blockdraw.py (Eclipse Layout Kernel through node + elkjs).
+  - Names of a module's own logic, modes and links: tools/blocks_notes.py.
+  - Detail diagrams: tools/blocks_detail.py, attached through "details" in blocks_notes.py.
+  - Description and cautions: hand-written tools/blocks_text/modules/<module>.md (a line
+    "## 注意事項" starts the cautions). System pages: tools/blocks_text/system/*.md, written to
+    docs/blocks/system/; tools/blocks_text/timing/*.svg to docs/blocks/timing/. In these texts a
+    link written as (@/path) is relative to docs/blocks/.
+  - docs/blocks/viewer.html: every diagram in one page (drag, zoom, click into modules).
 
-Instances inside a generate for loop, a generate if / else or an `ifdef are marked, and the
-table under each diagram gives the block, the condition and a permalink to the line.
-Assertion checkers (axis_checker, assert_*) are listed but not drawn.
+Pages: docs/blocks/README.md is HOLOLINK_top; each child of HOLOLINK_top gets a directory
+docs/blocks/<module>/ whose README.md is its page; modules below get <module>.md in the directory
+that uses them, or in docs/blocks/lib/ when they come from lib_axis/, lib_apb/, misc/ or are used
+from several directories.
 
-Pages: docs/blocks/README.md is HOLOLINK_top (the top view); each child of HOLOLINK_top
-that has instances of its own gets a directory docs/blocks/<module>/ whose README.md is
-that module, with one more page per module below it; modules under lib_axis/, lib_apb/
-and misc/ go to docs/blocks/lib/. A module used in several places has one page, in the
-directory where it is first reached, and the other places link to it.
-
-Each diagram is an SVG next to its page, laid out left to right with right-angle wiring by
-tools/blockdraw.py (Eclipse Layout Kernel through node + elkjs). Detail diagrams drawn by hand
-in tools/blocks_detail.py (listed under "details" in tools/blocks_notes.py) are drawn the same
-way. The check compares the Markdown, and the SVGs too when node and elkjs are installed
-(otherwise only that every SVG exists).
-
-Usage:  python3 tools/gen_blocks.py <path-to-holoscan-sensor-bridge> [--write]
+Usage:
+  python3 tools/gen_blocks.py <path-to-holoscan-sensor-bridge> [--write]
   --write  rewrite docs/blocks/ and render the SVGs (files that are no longer generated are
            removed); without it, only check that docs/blocks/ is current (exit 1 if not)
 """
@@ -44,7 +34,6 @@ from collections import defaultdict, OrderedDict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from scan_ports import balanced, split_top, strip  # noqa: E402
 from blocks_notes import NOTES, CATEGORIES  # noqa: E402
 from blockdraw import Panel, render_all, available  # noqa: E402
 from blocks_detail import DETAILS  # noqa: E402
@@ -53,6 +42,7 @@ SHA = "41cecaa81ab906a55e7ec22e5e6989f7e602a4c8"
 URL = f"https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/{SHA}/"
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "blocks"
+TEXT = ROOT / "tools" / "blocks_text"     # hand-written text: modules/<name>.md, system/*.md, timing/*.svg
 TOP = "HOLOLINK_top"
 LIB_DIRS = ("lib_axis", "lib_apb", "misc")
 FANOUT = 4          # nets reaching more instances than this are listed, not drawn
@@ -74,6 +64,44 @@ KEYWORDS = set("""assign begin end if else for case endcase default logic wire r
 
 def mask_strings(text):
     return re.sub(r'"[^"\n]*"', lambda m: '"' + " " * (len(m.group(0)) - 2) + '"', text)
+
+
+# SystemVerilog text helpers (from the former tools/scan_ports.py)
+def strip(text):
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    return re.sub(r"//[^\n]*", "", text)
+
+
+def balanced(text, i):
+    """text[i] == '('; return index after the matching ')'."""
+    depth = 0
+    for j in range(i, len(text)):
+        c = text[j]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                return j + 1
+    return len(text)
+
+
+def split_top(s):
+    out, depth, cur = [], 0, ""
+    for c in s:
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        if c == "," and depth == 0:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += c
+    if cur.strip():
+        out.append(cur)
+    return out
+
 
 
 class Module:
@@ -114,18 +142,27 @@ def parse(files):
             if text[i:i + 1] != "(":
                 continue
             pend = balanced(text, i)
-            ports, cur = {}, None
+            ports, widths, cur, cur_w = {}, {}, None, ""
             for tok in split_top(text[i + 1:pend - 1]):
                 d = re.search(r"\b(input|output|inout)\b", tok)
                 if d:
                     cur = d.group(1)
                 names = re.findall(r"([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*$", tok.strip())
+                if d or re.search(r"\b(logic|wire|reg|bit)\b|::", tok):
+                    head = tok.strip()[:tok.strip().rfind(names[0])] if names else tok
+                    cur_w = " ".join(re.sub(r"\s+", "", x) for x in re.findall(r"\[[^\]]*\]", head))
+                    if not cur_w:
+                        rest = re.sub(r"\b(input|output|inout|logic|wire|reg|bit|var|signed|unsigned)\b", " ", head)
+                        t = re.findall(r"[\w:]+", rest)
+                        cur_w = t[-1] if t else ""
                 if names and cur:
                     ports[names[0]] = cur
+                    widths[names[0]] = cur_w
             em = re.search(r"\bendmodule\b", text[pend:])
             end = pend + em.start() if em else len(text)
             if name not in mods:
                 mods[name] = Module(name, f, text, pend, end, ports, text[:m.start()].count("\n") + 1)
+                mods[name].widths = widths
     return mods
 
 
@@ -417,23 +454,24 @@ def rel_src(mod):
 def plan_pages(mods):
     """module name -> page path (relative to docs/blocks), in DFS order from TOP.
 
-    Each child of TOP that has instances gets a directory. Below that, a module reached
-    from one directory only gets a page there; a module under lib_axis/, lib_apb/ or misc/,
-    or one reached from several directories, gets a page in lib/."""
+    Every module reached from TOP gets a page. Each child of TOP gets a directory (its page is
+    the directory's README.md). Below that, a module reached from one directory only gets a page
+    there; a module under lib_axis/, lib_apb/ or misc/, or one reached from several directories,
+    gets a page in lib/."""
     top = mods[TOP]
     owners = defaultdict(set)
 
     def mark(m, owner, seen):
         for inst in m.insts:
             c = inst.mod
-            if c.insts and (c.name, owner) not in seen:
+            if (c.name, owner) not in seen:
                 seen.add((c.name, owner))
                 owners[c.name].add(owner)
                 mark(c, owner, seen)
 
     heads = []
     for inst in top.insts:
-        if inst.mod.insts and inst.mod.name not in heads and not is_lib(inst.mod):
+        if inst.mod.name not in heads and not is_lib(inst.mod):
             heads.append(inst.mod.name)
     for h in heads:
         mark(mods[h], h, set())
@@ -445,7 +483,7 @@ def plan_pages(mods):
     def visit(m, owner):
         for inst in m.insts:
             c = inst.mod
-            if not c.insts or c.name in pages:
+            if c.name in pages:
                 continue
             if is_lib(c) or len(owners[c.name]) > 1:
                 pages[c.name] = Path("lib") / f"{c.name}.md"
@@ -453,13 +491,14 @@ def plan_pages(mods):
                 pages[c.name] = Path(owner) / f"{c.name}.md"
             visit(c, owner)
 
+    for inst in top.insts:
+        c = inst.mod
+        if c.name not in pages:
+            pages[c.name] = Path("lib") / f"{c.name}.md"
     for h in heads:
         visit(mods[h], h)
-    # a module without instances still gets a page when it has detail diagrams
-    used = {i.mod.name for n in pages for i in mods[n].insts}
-    for name, note in NOTES.items():
-        if note.get("details") and name in mods and name not in pages and name in used:
-            pages[name] = Path("lib") / f"{name}.md"
+    for inst in top.insts:
+        visit(inst.mod, "lib")
     return pages
 
 
@@ -473,24 +512,6 @@ def link(from_page, to_page):
             break
         common += 1
     return "/".join([".."] * (up - common) + list(b.parts[common:]))
-
-
-def module_doc(name, docs):
-    if name == TOP:
-        return ROOT / "docs" / "architecture" / "overview.md"
-    for p in docs:
-        if p.stem == name:
-            return p
-    for p, text in docs.items():
-        head = "\n".join(text.split("\n")[:3])
-        if re.search(r"`" + re.escape(name) + r"`", head):
-            return p
-    best, n = None, 2
-    for p, text in docs.items():
-        c = len(re.findall(r"`" + re.escape(name) + r"`", text))
-        if c > n:
-            best, n = p, c
-    return best
 
 
 def ctx_text(ctx):
@@ -707,7 +728,106 @@ def figure(stem, alt):
             "點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。", ""]
 
 
-def render(mod, mods, pages, docs):
+CLOCKISH = re.compile(r"(^|_)(clk|rst|rst_n|reset|resetn|aclk|arst|pclk|prst|presetn|aresetn)$")
+
+
+def symbol_panel(mod):
+    """A module without instances: its ports, inputs on the left and outputs on the right,
+    one box per bus (axis / APB) or signal. Clocks and resets are left to the port table."""
+    p = Panel()
+    cat = category(mod.name)
+    groups = OrderedDict()          # (kind, base) -> port names
+    for name, d in mod.ports.items():
+        if CLOCKISH.search(name.lower()):
+            continue
+        if AXIS_FIELD.search(name):
+            key = ("axis", re.sub(r"^[io]_", "", AXIS_FIELD.sub("", name)))
+        elif APB_FIELD.search(name) or re.search(r"apb", mod.widths.get(name, "")):
+            key = ("apb", re.sub(r"^[io]_|_?(m2s|s2m)$", "", APB_FIELD.sub("", name)))
+        else:
+            key = ("sig", name)
+        groups.setdefault(key, []).append(name)
+    sides = {"input": [], "output": []}
+    seen = {}
+    for (kind, base), names in groups.items():
+        lead = [n for n in names if re.search(r"(tvalid|tdata|m2s|paddr|psel)$", n)] or names
+        side = "input" if mod.ports[lead[0]] == "input" else "output"
+        if kind == "axis":
+            label = AXIS_FIELD.sub("", lead[0])
+        elif kind == "apb":
+            label = "APB" + ("（" + base + "）" if base else "")
+        else:
+            label = base
+        k = (kind, side, label)
+        seen[k] = ["bus" if kind == "axis" else kind, names]
+        sides[side].append(k)
+    rows = max(len(sides["input"]), len(sides["output"]), 1)
+    p.node("m", mod.name, ["~" + CAT_NAME.get(cat, cat)], kind="inst", color=CAT_COLOR[cat], width=200,
+           height=min(rows, 15) * 48 - 8)
+    for side in ("input", "output"):
+        keys = sides[side]
+        if len(keys) > 14:
+            extra = keys[13:]
+            keys = keys[:13]
+            n = sum(len(seen[k][1]) for k in extra)
+            k = ("rest", side, f"其他 {n} 個訊號")
+            seen[k] = ["sig", []]
+            keys.append(k)
+        for i, k in enumerate(keys):
+            kind, names = seen[k]
+            title = k[2] + ("_*" if k[0] == "axis" else "")
+            if k[0] == "sig" and names and mod.widths.get(names[0]):
+                title += "  " + mod.widths[names[0]]
+            nid = f"{side[0]}{i}"
+            p.node(nid, title, kind="port")
+            ek = "bus" if k[0] == "axis" else "apb" if k[0] == "apb" else "pin"
+            if side == "input":
+                p.edge(nid, "m", "", ek, fixed=True)
+            else:
+                p.edge("m", nid, "", ek, fixed=True)
+    p.symbol = ("m", [n for n in p.nodes if n.startswith("i")], [n for n in p.nodes if n.startswith("o")])
+    p.legend = ([("box", CAT_COLOR[cat], cat), ("port", None, "埠（同一個 bus 合成一個）")] +
+                [("line", k, t) for k, t in (("bus", "axis"), ("apb", "APB"), ("pin", "其他訊號"))
+                 if any(e["kind"] == k for e in p.edges)])
+    return [p]
+
+
+CAT_NAME = {}
+
+
+def breadcrumbs(mods, pages):
+    """module -> [(module, instance name)] from TOP (first path found, breadth first)."""
+    path = {TOP: []}
+    queue = [TOP]
+    while queue:
+        m = queue.pop(0)
+        for inst in mods[m].insts:
+            c = inst.mod.name
+            if c not in path and c in pages:
+                path[c] = path[m] + [(m, inst.name)]
+                queue.append(c)
+    return path
+
+
+def fragment(name):
+    """Hand-written text of a module page: (description, cautions)."""
+    f = TEXT / "modules" / f"{name}.md"
+    if not f.exists():
+        return "", ""
+    text = f.read_text().strip("\n")
+    m = re.search(r"^## 注意事項\s*$", text, re.M)
+    if not m:
+        return text, ""
+    return text[:m.start()].strip("\n"), text[m.end():].strip("\n")
+
+
+def relink(text, page):
+    """Links written as @/path (from docs/blocks) become relative to the page."""
+    up = "/".join([".."] * len(page.parent.parts))
+    return re.sub(r"\]\(@/", "](" + (up + "/" if up else ""), text)
+
+
+def render(mod, mods, pages, crumbs):
     page = pages[mod.name]
     drawn, edges, wide, fan = connectivity(mod)
     note = NOTES.get(mod.name, {})
@@ -715,77 +835,87 @@ def render(mod, mods, pages, docs):
     src = rel_src(mod)
     nlines = mod.text.count("\n") + 1
     out = [f"# `{mod.name}`", ""]
-    parents = []
-    for m in mods.values():
-        for inst in m.insts:
-            if inst.mod is mod and m.name in pages:
-                parents.append((m.name, inst.name))
-    head = [f"原始碼：[`{src}`]({URL}{src})（{nlines} 行）。"]
-    if parents:
-        seen = OrderedDict()
-        for pm, iname in parents:
-            seen.setdefault(pm, []).append(iname)
-        head.append("上層：" + "、".join(f"[`{pm}`]({link(page, pages[pm])})（{'、'.join('`' + x + '`' for x in xs)}）"
-                                       for pm, xs in seen.items()) + "。")
-    d = module_doc(mod.name, docs)
-    if d:
-        head.append(f"行為說明見 [{Path(d).stem}]({link(page, Path('..') / d.relative_to(ROOT / 'docs'))})。")
-    out += ["".join(head), ""]
+    trail = [f"[`{m}`]({link(page, pages[m])})" for m, _ in crumbs.get(mod.name, [])]
+    if mod.name != TOP:
+        inst = crumbs[mod.name][-1][1]
+        out += ["位置：" + " › ".join(trail + [f"**`{mod.name}`**（`{inst}`）"]), ""]
     if note.get("intro"):
-        out += [note["intro"], ""]
-    dot = None
-    if drawn:
-        dot = block_panel(mod, drawn, edges, note, labels, pages)
-        out += figure(page.stem, f"{mod.name} block view")
+        out += [relink(note["intro"], page), ""]
+    out += [f"原始碼：[`{src}`]({URL}{src})（{nlines} 行）。分類：{category(mod.name)}。"
+            f"圖的顏色與畫法見[圖的讀法]({link(page, Path('system/reading.md'))})；"
+            f"要自由縮放與點擊換頁，下載 [`viewer.html`]({link(page, Path('viewer.html'))}) 用瀏覽器開啟。", ""]
+    panel = block_panel(mod, drawn, edges, note, labels, pages) if drawn else symbol_panel(mod)
+    out += ["## 方塊圖", ""] + figure(page.stem, f"{mod.name} block view")
+    if not drawn:
+        out += ["沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。", ""]
     for d in note.get("details", []):
-        out += [f"## 細節：{d['title']}", "", d["text"], ""] + figure(d["file"], d["title"])
-    if note.get("details"):
-        out += ["## Instance 與連線", ""]
-    if wide:
-        items = []
-        for n, (a, cnt) in sorted(wide.items()):
-            who = a[1] if isinstance(a, tuple) else a.name
-            items.append(f"`{n}`（{who} → {cnt} 個）")
-        out += ["連到多個 instance、沒有畫出的訊號：" + "、".join(items) + "。", ""]
-    name_of = {id(i): i.name for i in drawn}
-    for a, bs in fan.items():
-        who = a[1] if isinstance(a, tuple) else name_of.get(a, "?")
-        tg = [b[1] + "（埠）" if isinstance(b, tuple) else name_of.get(b, "?") for b in bs]
-        out += [f"APB 由 `{who}` 接到 {len(tg)} 個 instance（不畫）：" + "、".join(f"`{t}`" for t in tg) + "。", ""]
-    out += ["| Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |", "|---|---|---|---|---|"]
-    for inst in mod.insts:
-        sub = f"[{inst.mod.name}]({link(page, pages[inst.mod.name])})" if inst.mod.name in pages else ""
-        tag = "assertion，不畫" if is_assert(inst) else ""
-        where = ctx_text(inst.ctx)
-        if tag:
-            where = (where + "；" if where else "") + tag
-        out.append(f"| `{inst.name}` | `{inst.mod.name}` | {where} | [L{inst.mline}]({URL}{src}#L{inst.mline}{'' if inst.mline == inst.line else f'-L{inst.line}'}) | {sub} |")
-    out.append("")
-    if edges:
-        out += ["<details><summary>連線明細</summary>", "", "| 從 | 到 | 種類 | 訊號 |", "|---|---|---|---|"]
-        name = {id(i): i.name for i in drawn}
-        for (a, b), lst in edges.items():
-            def nm(x, io):
-                if isinstance(x, tuple) and x[0] == "LOGIC":
-                    return labels[x]["label"].split("<br/>")[0]
-                return x[1] + io if isinstance(x, tuple) else name.get(x, "?")
-            na, nb = nm(a, "（輸入）"), nm(b, "（輸出）")
-            nets = sorted({m for k, p, q, m in lst})
-            more = f" …（共 {len(nets)}）" if len(nets) > 8 else ""
-            out.append(f"| `{na}` | `{nb}` | {label_of(lst)} | " + "、".join(f"`{x}`" for x in nets[:8]) + more + " |")
-        out += ["", "</details>", ""]
-    return "\n".join(out), dot
+        out += [f"## 細節：{d['title']}", "", relink(d["text"], page), ""] + figure(d["file"], d["title"])
+    desc, caution = fragment(mod.name)
+    if desc:
+        out += ["## 說明", "", relink(desc, page), ""]
+    if caution:
+        out += ["## 注意事項", "", relink(caution, page), ""]
+    if mod.insts:
+        out += ["## Instance", ""]
+        if wide:
+            items = []
+            for n, (a, cnt) in sorted(wide.items()):
+                who = a[1] if isinstance(a, tuple) else a.name
+                items.append(f"`{n}`（{who} → {cnt} 個）")
+            out += ["連到多個 instance、沒有畫出的訊號：" + "、".join(items) + "。", ""]
+        name_of = {id(i): i.name for i in drawn}
+        for a, bs in fan.items():
+            who = a[1] if isinstance(a, tuple) else name_of.get(a, "?")
+            tg = [b[1] + "（埠）" if isinstance(b, tuple) else name_of.get(b, "?") for b in bs]
+            out += [f"APB 由 `{who}` 接到 {len(tg)} 個 instance（不畫）：" + "、".join(f"`{t}`" for t in tg) + "。", ""]
+        out += ["| Instance | Module | 所在區塊 | 原始碼 |", "|---|---|---|---|"]
+        for inst in mod.insts:
+            sub = f"[`{inst.mod.name}`]({link(page, pages[inst.mod.name])})" if inst.mod.name in pages else f"`{inst.mod.name}`"
+            tag = "assertion，不畫" if is_assert(inst) else ""
+            where = ctx_text(inst.ctx)
+            if tag:
+                where = (where + "；" if where else "") + tag
+            out.append(f"| `{inst.name}` | {sub} | {where} | [L{inst.mline}]({URL}{src}#L{inst.mline}"
+                       f"{'' if inst.mline == inst.line else f'-L{inst.line}'}) |")
+        out.append("")
+        if edges:
+            out += ["<details><summary>連線明細</summary>", "", "| 從 | 到 | 種類 | 訊號 |", "|---|---|---|---|"]
+            name = {id(i): i.name for i in drawn}
+            for (a, b), lst in edges.items():
+                def nm(x, io):
+                    if isinstance(x, tuple) and x[0] == "LOGIC":
+                        return labels[x]["label"].split("<br/>")[0]
+                    return x[1] + io if isinstance(x, tuple) else name.get(x, "?")
+                na, nb = nm(a, "（輸入）"), nm(b, "（輸出）")
+                nets = sorted({m for k, p, q, m in lst})
+                more = f" …（共 {len(nets)}）" if len(nets) > 8 else ""
+                out.append(f"| `{na}` | `{nb}` | {label_of(lst)} | " + "、".join(f"`{x}`" for x in nets[:8]) + more + " |")
+            out += ["", "</details>", ""]
+    rows = [f"| `{n}` | {'輸入' if d == 'input' else '輸出' if d == 'output' else d} | {('`' + mod.widths[n] + '`') if mod.widths.get(n) else '1'} |"
+            for n, d in mod.ports.items()]
+    out += ["## 埠", ""]
+    if len(rows) > 16:
+        out += [f"<details><summary>{len(rows)} 個埠</summary>", ""]
+    out += ["| 埠 | 方向 | 寬度或型別 |", "|---|---|---|"] + rows + [""]
+    if len(rows) > 16:
+        out += ["</details>", ""]
+    users = OrderedDict()
+    for m in mods.values():
+        for i in m.insts:
+            if i.mod is mod and m.name in pages:
+                users.setdefault(m.name, []).append(i.name)
+    if users:
+        out += ["## 被誰使用", ""] + [f"- [`{m}`]({link(page, pages[m])})：" + "、".join(f"`{x}`" for x in xs)
+                                      for m, xs in users.items()] + [""]
+    return "\n".join(out), panel
 
 
-def legend(page):
-    tools = "/".join([".."] * (len(page.parent.parts) + 2)) + "/tools/blocks_notes.py"
-    view = "/".join([".."] * len(page.parent.parts) + ["viewer.html"])
-    top = "/".join([".."] * len(page.parent.parts) + ["README.md"])
-    out = [f"要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`]({view})（單一檔案，含全部的圖），用瀏覽器開啟。", ""]
-    if page != Path("README.md"):
-        return out + [f"顏色、擺放與連線的規則見 [圖的讀法]({top}#圖的讀法)；每張圖下方也有色票圖例。", ""]
-    return out + [
-        "## 圖的讀法", "",
+def reading_page():
+    tools = "../../../tools/blocks_notes.py"
+    return "\n".join([
+        "# 圖的讀法", "",
+        "[← top view](../README.md)", "",
+
         "**擺放**：資料由左往右流。本模組的輸入埠固定在最左欄、輸出埠在最右欄（灰色圓角框）；其餘方塊依資料流分欄，"
         "讓每條線跨過的欄數最少，同一欄由上往下排，盡量和上游方塊對齊。方塊寬度以 40 px 為單位。"
         "沒有 axis / APB 連線的 instance 集中在圖下方另一區。虛線外框是 generate for / if / else 或 `ifdef 區塊，"
@@ -811,10 +941,17 @@ def legend(page):
         "| `#fff3d6` 六角形 | 本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自人工註解 | header FSM、狀態 RAM |",
         "| `#eeeeee` 圓角框 | 本模組的埠 | `i_hif_axis_*` |",
         "",
-        "連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，"
-        "經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。細節圖（各模組頁的「細節」）另有自己的圖例，畫在圖下方。",
+        "沒有子 instance 的模組畫成符號圖：中間是模組，左邊是輸入埠、右邊是輸出埠，同一個 axis bus 或 APB 合成一個框；"
+        "時脈與 reset 只列在頁面的埠表。右上角有三角形的方塊表示它有細節圖。",
         "",
-    ]
+        "連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，"
+        "經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。細節圖另有自己的圖例，畫在圖下方。",
+        "",
+        "**頁面的順序**（每頁都一樣）：位置（從 `HOLOLINK_top` 往下的路徑）→ 用途 → 原始碼 → 方塊圖 → 細節圖 → 說明 → "
+        "注意事項 → Instance（含連線明細）→ 埠 → 被誰使用。說明與注意事項是人工整理的文字，其餘由 "
+        "[`tools/gen_blocks.py`](../../../tools/gen_blocks.py) 從固定 commit 的原始碼產生。",
+        "",
+    ]) + "\n"
 
 
 CAT_EXAMPLE = {
@@ -833,62 +970,49 @@ def build(up):
     mods = parse(files)
     find_instances(mods)
     pages = plan_pages(mods)
-    docs = {p: p.read_text() for p in (ROOT / "docs" / "modules").glob("*.md")}
+    crumbs = breadcrumbs(mods, pages)
     out, figs, meta = {}, {}, {}
     for name, page in pages.items():
-        text, dot = render(mods[name], mods, pages, docs)
-        if dot:
-            figs[page.with_suffix(".svg")] = dot
-            meta[page.with_suffix(".svg")] = (name, None, page)
+        text, panel = render(mods[name], mods, pages, crumbs)
+        figs[page.with_suffix(".svg")] = panel
+        meta[page.with_suffix(".svg")] = (name, None, page)
         for d in NOTES.get(name, {}).get("details", []):
             figs[page.parent / f"{d['file']}.svg"] = DETAILS[d["file"]]()
             meta[page.parent / f"{d['file']}.svg"] = (name, d["title"], page)
-        lines = text.split("\n")
-        if name == TOP:
-            lines = top_intro(pages) + lines[1:]
-        else:
-            lines = lines[:2] + legend(page) + lines[2:]
-        out[page] = "\n".join(lines).rstrip() + "\n"
-    # directory index pages
-    dirs = defaultdict(list)
+        out[page] = text.rstrip() + "\n"
+    # lib index
+    lib = [(n, p) for n, p in pages.items() if p.parts[0] == "lib"]
+    rows = ["# 共用元件（lib）", "", "[← top view](../README.md)", "",
+            "`lib_axis/`、`lib_apb/`、`misc/` 底下的元件，以及被兩個以上頂層模組用到的模組。", "",
+            "| Module | 分類 | 原始碼 |", "|---|---|---|"]
+    for name, page in lib:
+        rows.append(f"| [`{name}`]({page.name}) | {category(name)} | [`{rel_src(mods[name])}`]({URL}{rel_src(mods[name])}) |")
+    desc, _ = fragment("_lib")
+    if desc:
+        rows += ["", "## 說明", "", relink(desc, Path("lib/README.md"))]
+    out[Path("lib/README.md")] = "\n".join(rows) + "\n"
+    # system pages, timing diagrams, reading rules, issue index
+    issues = []
     for name, page in pages.items():
-        if len(page.parts) == 2:
-            dirs[page.parts[0]].append((name, page))
-    lib = dirs.pop("lib", [])
-    if lib:
-        rows = ["# 共用元件", "",
-                "`lib_axis/`、`lib_apb/`、`misc/` 底下、本身還有子 instance 的元件，以及被兩個以上頂層模組用到的模組"
-                "（例如 `roce_icrc`）。只有葉節點的元件不另外建頁。", "",
-                "| Module | 原始碼 |", "|---|---|"]
-        for name, page in lib:
-            rows.append(f"| [`{name}`]({page.name}) | [`{rel_src(mods[name])}`]({URL}{rel_src(mods[name])}) |")
-        out[Path("lib/README.md")] = "\n".join(rows) + "\n"
-    for d, items in dirs.items():
-        readme = Path(d) / "README.md"
-        if readme in out and len(items) > 1:
-            sub = [n for n, p in items if p.name != "README.md"]
-            out[readme] = out[readme].rstrip() + "\n\n## 本目錄的其他頁面\n\n" + \
-                "\n".join(f"- [`{n}`]({n}.md)" for n in sub) + "\n"
+        _, caution = fragment(name)
+        for m in re.finditer(r"^### ([A-Z]{2,3}-\d+)\s*$\n+\*\*(.+?)\*\*｜(.+)$", caution, re.M):
+            issues.append((m.group(1), m.group(2), m.group(3).strip(), name, page))
+    for f in sorted((TEXT / "system").glob("*.md")):
+        text = relink(f.read_text(), Path("system") / f.name)
+        if "<!-- ISSUE_INDEX -->" in text:
+            def key(i):
+                a, n = i[0].split("-")
+                return (a, int(n))
+            rows = ["| ID | 等級 | 模組 | 問題 |", "|---|---|---|---|"]
+            for iid, level, what, name, page in sorted(issues, key=key):
+                rows.append(f"| [{iid}](../{page}#{iid.lower()}) | {level} | `{name}` | {what} |")
+            text = text.replace("<!-- ISSUE_INDEX -->", relink("\n".join(rows), Path("system") / f.name))
+        out[Path("system") / f.name] = text.rstrip() + "\n"
+    out[Path("system/reading.md")] = reading_page()
+    for f in sorted((TEXT / "timing").glob("*.svg")):
+        out[Path("timing") / f.name] = f.read_text()
     n_inst = sum(len(m.insts) for m in mods.values())
     return out, figs, meta, len(mods), n_inst, len(pages)
-
-
-def top_intro(pages):
-    dirs = [n for n, p in pages.items() if p.name == "README.md" and len(p.parts) == 2]
-    return [
-        f"# Block view：`{TOP}`（instance 層級）",
-        "",
-        "這個目錄依 RTL 的 instance 名稱畫出每一層的方塊圖，由 [`tools/gen_blocks.py`](../../tools/gen_blocks.py) "
-        "從固定 commit 的原始碼產生，請勿手動修改。本頁是最上層的 top view；`HOLOLINK_top` 底下每個還有子 instance "
-        "的模組各有一個目錄，往下每一層的模組各一頁，共用元件放在 [lib](lib/README.md)。",
-        "",
-        "目錄：" + "、".join(f"[{d}]({d}/README.md)" for d in dirs) + "、[lib](lib/README.md)。",
-        "",
-    ] + legend(Path("README.md")) + [
-        "Bridge 模式（`BRIDGE_IF_INST`）、測試資料產生器（`SIF_RX_DATA_GEN`）等由 `ifdef 選擇的 instance 都畫在圖上，"
-        "以虛線框表示；實際合成哪些由板級的 `HOLOLINK_def.svh` 決定（見 [boards](../boards.md)）。",
-        "",
-    ]
 
 
 def viewer(svgs, meta):

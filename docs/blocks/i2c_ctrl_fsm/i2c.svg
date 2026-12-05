@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="660" viewBox="0 0 680 660" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<defs>
+<marker id="arr_pin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#777777"/></marker>
+<marker id="arr_pin_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#777777"/></marker>
+</defs>
+<rect width="680" height="660" fill="#ffffff"/>
+<rect x="280.0" y="24.0" width="200.0" height="568.0" rx="4" fill="#ece4f7" stroke="#6b4c9a" stroke-width="1"/>
+<text x="380.0" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">i2c</text>
+<text x="380.0" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">周邊介面</text>
+<rect x="180.0" y="32.0" width="40.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="200.0" y="50.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">ena</text>
+<rect x="20.0" y="80.0" width="200.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="120.0" y="98.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i2c_scl_timeout  [31:0]</text>
+<rect x="100.0" y="128.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="160.0" y="146.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">clk_cnt  [15:0]</text>
+<rect x="140.0" y="176.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="180.0" y="194.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">start</text>
+<rect x="140.0" y="224.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="180.0" y="242.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">stop</text>
+<rect x="140.0" y="272.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="180.0" y="290.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">read</text>
+<rect x="140.0" y="320.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="180.0" y="338.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">write</text>
+<rect x="100.0" y="368.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="160.0" y="386.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">ack_stretch</text>
+<rect x="140.0" y="416.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="180.0" y="434.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">ack_in</text>
+<rect x="140.0" y="464.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="180.0" y="482.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">din  [7:0]</text>
+<rect x="140.0" y="512.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="180.0" y="530.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">scl_i</text>
+<rect x="140.0" y="560.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="180.0" y="578.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">sda_i</text>
+<rect x="540.0" y="32.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="580.0" y="50.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">ack_out</text>
+<rect x="540.0" y="80.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="580.0" y="98.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">cmd_ack</text>
+<rect x="540.0" y="128.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="580.0" y="146.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i2c_busy</text>
+<rect x="540.0" y="176.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="580.0" y="194.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i2c_al</text>
+<rect x="540.0" y="224.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="580.0" y="242.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">idle</text>
+<rect x="540.0" y="272.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="600.0" y="290.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">dout  [7:0]</text>
+<rect x="540.0" y="320.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="580.0" y="338.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">scl_o</text>
+<rect x="540.0" y="368.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="580.0" y="386.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">scl_oen</text>
+<rect x="540.0" y="416.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="580.0" y="434.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">sda_o</text>
+<rect x="540.0" y="464.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="580.0" y="482.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">sda_oen</text>
+<path d="M220.0,48.0 L280.0,48.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M220.0,96.0 L280.0,96.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M220.0,144.0 L280.0,144.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M220.0,192.0 L280.0,192.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M220.0,240.0 L280.0,240.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M220.0,288.0 L280.0,288.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M220.0,336.0 L280.0,336.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M220.0,384.0 L280.0,384.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M220.0,432.0 L280.0,432.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M220.0,480.0 L280.0,480.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M220.0,528.0 L280.0,528.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M220.0,576.0 L280.0,576.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M480.0,48.0 L540.0,48.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M480.0,96.0 L540.0,96.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M480.0,144.0 L540.0,144.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M480.0,192.0 L540.0,192.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M480.0,240.0 L540.0,240.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M480.0,288.0 L540.0,288.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M480.0,336.0 L540.0,336.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M480.0,384.0 L540.0,384.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M480.0,432.0 L540.0,432.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M480.0,480.0 L540.0,480.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<line x1="14" y1="620.0" x2="666.0" y2="620.0" stroke="#dddddd"/>
+<text x="14.0" y="640.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="631" width="34" height="16" rx="3" fill="#ece4f7" stroke="#6b4c9a"/>
+<text x="98.0" y="643.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">周邊介面</text>
+<rect x="159.68" y="631" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="199.7" y="643.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠（同一個 bus 合成一個）</text>
+<path d="M351.55920000000003,639 L383.55920000000003,639" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<text x="391.6" y="643.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
+</svg>

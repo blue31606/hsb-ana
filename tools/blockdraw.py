@@ -43,6 +43,7 @@ EDGE = {    # kind: color, width, dash
     "sig":  ("#9a9a9a", 1.0, "4,3"),
     "warn": ("#cc4444", 1.4, "6,3"),
     "loop": ("#888888", 1.1, None),
+    "pin":  ("#777777", 1.2, None),
 }
 
 
@@ -66,9 +67,9 @@ def text_w(s, fs=FS, bold=False):
 
 
 class Node:
-    def __init__(self, nid, kind, title, lines, table, url, group, col, width, align, color=None):
+    def __init__(self, nid, kind, title, lines, table, url, group, col, width, align, color=None, height=0):
         self.id, self.kind, self.title, self.lines = nid, kind, title, list(lines)
-        self.color = color
+        self.color, self.min_h = color, height
         self.table, self.url, self.group, self.col = table, url, group, col
         self.min_w, self.align = width, align
         self.size()
@@ -92,7 +93,7 @@ class Node:
         self.h = head + len(self.lines) * FS_SMALL * LINE + 2 * PAD_Y
         if self.kind in ("inst", "hier", "logic", "port"):
             self.w = math.ceil(self.w / GRID_W) * GRID_W        # widths in steps of GRID_W
-            self.h = math.ceil(self.h / 8) * 8
+            self.h = math.ceil(max(self.h, self.min_h) / 8) * 8
 
 
 def is_span(r):
@@ -124,12 +125,13 @@ class Panel:
     def __init__(self, title=None, strict=False, spacing=None):
         self.title, self.strict = title, strict
         self.legend = None
+        self.symbol = None      # (centre node, inputs, outputs): drawn by symbol_layout, not ELK
         self.spacing = spacing or {}
         self.nodes, self.groups, self.edges = {}, {}, []
 
     def node(self, nid, title="", lines=(), kind="inst", table=None, url=None, group=None, col=None,
-             width=0, align="center", color=None):
-        self.nodes[nid] = Node(nid, kind, title, lines, table, url, group, col, width, align, color)
+             width=0, align="center", color=None, height=0):
+        self.nodes[nid] = Node(nid, kind, title, lines, table, url, group, col, width, align, color, height)
         return nid
 
     def group(self, gid, title, parent=None):
@@ -489,12 +491,38 @@ def draw_legend(items, x0, y0, maxw, out, defs):
     return y + rowh + 10
 
 
+def symbol_layout(p):
+    """Fixed layout for a module symbol: one row per port, inputs on the left and outputs on the
+    right, every wire a straight horizontal line into the module's side."""
+    centre, ins, outs = p.symbol
+    row, pad = 48, 10
+    m = p.nodes[centre]
+    win = max([p.nodes[n].w for n in ins] or [0])
+    mx = pad + (win + 60 if ins else 0)
+    ox = mx + m.w + 60
+    children = [{"id": centre, "x": mx, "y": pad, "width": m.w, "height": m.h}]
+    edges = []
+    for side, ids in (("in", ins), ("out", outs)):
+        for i, nid in enumerate(ids):
+            n = p.nodes[nid]
+            cy = pad + row / 2 + i * row
+            x = pad + win - n.w if side == "in" else ox
+            children.append({"id": nid, "x": x, "y": cy - n.h / 2, "width": n.w, "height": n.h})
+            e = next(e for e in p.edges if nid in (e["a"], e["b"]) and e.get("id") is None or nid in (e["a"], e["b"]))
+            e["id"] = f"e{len(edges)}"
+            a, b = (x + n.w, mx) if side == "in" else (mx + m.w, ox)
+            edges.append({"id": e["id"], "sections": [{"startPoint": {"x": a, "y": cy}, "endPoint": {"x": b, "y": cy}}]})
+    width = max(c["x"] + c["width"] for c in children) + pad
+    height = max(c["y"] + c["height"] for c in children) + pad
+    return {"id": "root", "x": 0, "y": 0, "width": width, "height": height, "children": children, "edges": edges}
+
+
 def render_all(figs):
     """{name: [Panel, ...]} -> {name: SVG text}, with one layout run for everything."""
     names = sorted(figs)
-    graphs = [p.elk() for n in names for p in figs[n]]
+    graphs = [p.elk() for n in names for p in figs[n] if not p.symbol]
     laid = iter(layout(graphs))
-    return {n: svg(figs[n], [next(laid) for _ in figs[n]]) for n in names}
+    return {n: svg(figs[n], [symbol_layout(p) if p.symbol else next(laid) for p in figs[n]]) for n in names}
 
 
 def svg(panels, laid, title=None):

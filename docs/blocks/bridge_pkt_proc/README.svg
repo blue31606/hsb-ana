@@ -20,18 +20,24 @@
 <text x="819.6" y="326.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_hif_rx_buffer</text>
 <text x="819.6" y="341.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_buffer</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/sc_fifo.md" target="_top">
 <rect x="739.6" y="240.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<path d="M845.6,241.0 H855.6 q3,0 3,3 V251.0 Z" fill="#2f7d73"/>
 <text x="799.6" y="258.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">dest_buffer</text>
 <text x="799.6" y="273.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">sc_fifo</text>
+</a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md" target="_top">
 <rect x="1180.0" y="139.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1.4"/>
 <rect x="1183.0" y="142.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#2f7d73" stroke-width="0.8"/>
 <text x="1260.0" y="157.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_hif_tx_buffer</text>
 <text x="1260.0" y="172.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_buffer</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_mask.md" target="_top">
 <rect x="1117.4" y="316.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<path d="M1223.4,317.0 H1233.4 q3,0 3,3 V327.0 Z" fill="#3d5f8f"/>
 <text x="1177.4" y="334.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_ptp_mask</text>
 <text x="1177.4" y="349.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_mask</text>
+</a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md" target="_top">
 <rect x="1355.3" y="316.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1.4"/>
 <rect x="1358.3" y="319.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#2f7d73" stroke-width="0.8"/>
@@ -64,9 +70,12 @@
 <text x="120.0" y="174.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_rrarb_sensor</text>
 <text x="120.0" y="189.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">rrarb</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/sc_fifo.md" target="_top">
 <rect x="20.0" y="84.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<path d="M166.0,85.0 H176.0 q3,0 3,3 V95.0 Z" fill="#2f7d73"/>
 <text x="100.0" y="102.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">ptp_del_req_buffer</text>
 <text x="100.0" y="117.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">sc_fifo</text>
+</a>
 <rect x="1700.3" y="142.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="1760.3" y="160.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_hif_axis_*</text>
 <rect x="1700.3" y="324.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>

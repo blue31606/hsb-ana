@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Check every source permalink in the docs against the pinned upstream commit.
+"""Check the links in docs/blocks/: every relative link and #anchor resolves, and every source
+permalink matches the pinned upstream commit.
+
+Relative links: the target file exists and, for a Markdown target, the #anchor is one of its
+headings (GitHub's anchor rule).
 
 For each link of the form
   https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/<sha>/<path>#L<a>[-L<b>]
@@ -50,6 +54,46 @@ def idents(text, exclude):
     return out
 
 
+n_rel = 0
+
+
+def anchor(h):
+    h = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", h)
+    return re.sub(r"[^\w\- ]", "", h.strip().lower()).replace(" ", "-")
+
+
+def relative_links():
+    global n_rel
+    base = ROOT / "docs" / "blocks"
+    anchors = {}
+    for md in base.rglob("*.md"):
+        seen, fence = {}, False
+        for line in md.read_text().split("\n"):
+            if line.startswith("```"):
+                fence = not fence
+            m = None if fence else re.match(r"#{1,6} (.+)", line)
+            if m:
+                a = anchor(m.group(1))
+                n = seen.get(a, 0)
+                seen[a] = n + 1
+                anchors.setdefault(md, set()).add(a if n == 0 else f"{a}-{n}")
+    bad = []
+    for md in sorted(base.rglob("*.md")):
+        text = re.sub(r"```.*?```", "", md.read_text(), flags=re.S)
+        for t in re.findall(r"\]\(([^)\s]+)\)", text):
+            if re.match(r"https?://|mailto:", t):
+                continue
+            n_rel += 1
+            path, _, frag = t.partition("#")
+            tgt = (md.parent / path).resolve() if path else md
+            where = str(md.relative_to(ROOT))
+            if not tgt.exists():
+                bad.append((where, t, "target file not found"))
+            elif frag and tgt.suffix == ".md" and frag not in anchors.get(tgt, set()):
+                bad.append((where, t, "anchor not found"))
+    return bad
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
@@ -59,7 +103,7 @@ def main():
     cache = {}
     n_links = n_judged = n_unjudged = 0
     broken, mismatched = [], []
-    for md in sorted(ROOT.rglob("*.md")):
+    for md in sorted((ROOT / "docs" / "blocks").rglob("*.md")):
         rel = md.relative_to(ROOT)
         for ln, line in enumerate(md.read_text().split("\n"), 1):
             prev_end = 0
@@ -106,6 +150,9 @@ def main():
                                        ", ".join(sorted(set(ids)))))
                 elif verbose:
                     print(f"ok   {where} {path}#L{a}: {found[0]}")
+    bad_rel = relative_links()
+    for w, t, why in bad_rel:
+        broken.append((w, t, why))
     reviewed = set(reviewed_list.load("check_links"))
     still = []
     n_rev = 0
@@ -117,6 +164,7 @@ def main():
         else:
             still.append((w, u, ids))
     mismatched = still
+    print(f"relative links checked in docs/blocks: {n_rel}")
     print(f"links: {n_links}; judged by identifier: {n_judged} ({n_rev} reviewed by hand, "
           f"tools/reviewed.txt); no identifier in the leading text: {n_unjudged}")
     for w, u, why in broken:

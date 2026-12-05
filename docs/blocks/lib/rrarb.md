@@ -1,10 +1,16 @@
 # `rrarb`
 
-要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
+位置：[`HOLOLINK_top`](../README.md) › [`routing_table`](../routing_table/README.md) › **`rrarb`**（`u_rrarb_host`）
 
-顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
+原始碼：[`fpga/nv_hsb_ip/misc/rrarb.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/rrarb.sv)（252 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
 
-原始碼：[`fpga/nv_hsb_ip/misc/rrarb.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/rrarb.sv)（252 行）。上層：[`dp_pkt_top`](../dp_pkt_top/README.md)（`axis_sif_arb`）、[`axis_arb`](axis_arb.md)（`axis_arb`）、[`bridge_pkt_proc`](../bridge_pkt_proc/README.md)（`u_rrarb_host`、`u_rrarb_sensor`）、[`routing_table`](../routing_table/README.md)（`u_rrarb_host`、`u_rrarb_sensor`）。行為說明見 [bridge](../../modules/bridge.md)。
+## 方塊圖
+
+[![rrarb block view](rrarb.svg)](rrarb.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
+沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
 ## 細節：grant 規則
 
@@ -14,16 +20,21 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## Instance 與連線
+## 埠
 
-| Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
-|---|---|---|---|---|
+| 埠 | 方向 | 寬度或型別 |
+|---|---|---|
+| `clk` | 輸入 | 1 |
+| `rst` | 輸入 | 1 |
+| `idle` | 輸入 | 1 |
+| `req` | 輸入 | `[WIDTH-1:0]` |
+| `gnt` | 輸出 | `[WIDTH-1:0]` |
+| `gnt_idx` | 輸出 | `[PTR_W-1:0]` |
 
-<details><summary>連線明細</summary>
+## 被誰使用
 
-| 從 | 到 | 種類 | 訊號 |
-|---|---|---|---|
-| `其他（輸入）` | `本層邏輯` | idle、req | `idle`、`req` |
-| `本層邏輯` | `其他（輸出）` | gnt、gnt_idx | `gnt`、`gnt_idx` |
-
-</details>
+- [`dp_pkt_top`](../dp_pkt_top/README.md)：`axis_sif_arb`
+- [`apb_switch`](apb_switch.md)：`rrarb_inst`
+- [`axis_arb`](axis_arb.md)：`axis_arb`
+- [`bridge_pkt_proc`](../bridge_pkt_proc/README.md)：`u_rrarb_host`、`u_rrarb_sensor`
+- [`routing_table`](../routing_table/README.md)：`u_rrarb_host`、`u_rrarb_sensor`

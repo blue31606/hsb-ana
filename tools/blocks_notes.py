@@ -48,7 +48,7 @@ NOTES = {
                      "word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）"
                      "與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。中間封包只讀 "
                      "7 個 word，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊"
-                     "（見 [performance §3](../../performance.md#3-hsb-內部的封包間隔逐拍模型)）。紅色是 preempt："
+                     "（見 [performance §3](@/system/performance.md#3-hsb-內部的封包間隔逐拍模型)）。紅色是 preempt："
                      "有 frame 結束待送時放棄資料封包的計算，讓 metadata 先送。"},
             {"title": "header 怎麼組裝", "file": "dp_pkt_header",
              "text": "FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B）、CoE（46 B）、ImmDt 與 metadata "
@@ -103,7 +103,7 @@ NOTES = {
                      "這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出"
                      "單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。CLEAR 與 VP 的列號延遲 "
                      "`PACK_PIPE_COUNT` 拍，和排序網路的輸出對齊。RAW10 排程的逐拍時序見 "
-                     "[packetizer_raw10](../../timing/packetizer_raw10.svg)。"},
+                     "[packetizer_raw10](@/timing/packetizer_raw10.svg)。"},
         ],
         "modes": {
             "sort_inst_gen": "每個歷史拍一個 × NUM_CYCLES",

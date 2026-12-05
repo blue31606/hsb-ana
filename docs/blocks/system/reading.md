@@ -1,0 +1,34 @@
+# 圖的讀法
+
+[← top view](../README.md)
+
+**擺放**：資料由左往右流。本模組的輸入埠固定在最左欄、輸出埠在最右欄（灰色圓角框）；其餘方塊依資料流分欄，讓每條線跨過的欄數最少，同一欄由上往下排，盡量和上游方塊對齊。方塊寬度以 40 px 為單位。沒有 axis / APB 連線的 instance 集中在圖下方另一區。虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）。
+
+**連線**：只有水平與垂直兩種走向。兩端能對齊時畫成直線；要轉折時，垂直段固定放在兩欄之間通道的左側 16 px 處，同一通道再有別的線就每條往右 10 px，所以同一欄的轉折都排在一起。
+
+| 線 | 意思 |
+|---|---|
+| 黑色粗線 | axis。標籤是 bus 名稱（net 名稱去掉 `tdata`、`tvalid` 等欄位，例如 `tx_axis_*`）；下一行「＋」後面是同一對方塊之間的其他訊號，兩條以內寫名字，更多寫「某訊號 等 N 條」 |
+| 藍線 | APB |
+| 棕線 | 人工註解補上的控制關係（[`tools/blocks_notes.py`](../../../tools/blocks_notes.py)），例如 FSM 讀寫哪個 RAM |
+| 灰色細虛線 | 其他訊號。全部列在每頁的「連線明細」，圖上只在它是兩部分之間唯一的連接時畫一條 |
+
+**顏色**：方塊的顏色代表模組的功能，和層級無關；本身還有子 instance 的模組用雙框表示（點了會到它的頁面）。方框內第一行是 instance 名稱，第二行是 module。
+
+| 顏色 | 代表 | 例 |
+|---|---|---|
+| `#fbe7d3` | 時間・同步・reset | `ptp_top`、`data_sync`、`streaming_cdc`、`reset_gen` |
+| `#ece4f7` | 周邊介面 | `i2c_ctrl_fsm`、`spi_ctrl_fsm`、`uart_ctrl_fsm` |
+| `#e6f3dc` | 控制・暫存器（APB） | `s_apb_reg`、`apb_intc_top`、`glb_ctrl_top`、`sys_init` |
+| `#dcf2ee` | 緩衝・記憶體 | `axis_buffer`、`sc_fifo`、`axis_reg` |
+| `#f0f0f0` | 測試・資料產生 | `data_gen`、`axis_checker` |
+| `#dfeafa` | 封包資料路徑 | `rx_parser`、`packetizer_top`、`dp_pkt_top`、`eth_pkt`，以及其他沒有列在上面的模組 |
+| `#fff3d6` 六角形 | 本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自人工註解 | header FSM、狀態 RAM |
+| `#eeeeee` 圓角框 | 本模組的埠 | `i_hif_axis_*` |
+
+沒有子 instance 的模組畫成符號圖：中間是模組，左邊是輸入埠、右邊是輸出埠，同一個 axis bus 或 APB 合成一個框；時脈與 reset 只列在頁面的埠表。右上角有三角形的方塊表示它有細節圖。
+
+連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。細節圖另有自己的圖例，畫在圖下方。
+
+**頁面的順序**（每頁都一樣）：位置（從 `HOLOLINK_top` 往下的路徑）→ 用途 → 原始碼 → 方塊圖 → 細節圖 → 說明 → 注意事項 → Instance（含連線明細）→ 埠 → 被誰使用。說明與注意事項是人工整理的文字，其餘由 [`tools/gen_blocks.py`](../../../tools/gen_blocks.py) 從固定 commit 的原始碼產生。
+

@@ -1,18 +1,20 @@
 # `ptp_calc`
 
-要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
+位置：[`HOLOLINK_top`](../README.md) › [`ptp_top`](README.md) › **`ptp_calc`**（`u_ptp_calc`）
 
-顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
+原始碼：[`fpga/nv_hsb_ip/ptp/ptp_calc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv)（358 行）。分類：時間・同步・reset。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_calc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv)（358 行）。上層：[`ptp_top`](README.md)（`u_ptp_calc`）。行為說明見 [ptp](../../modules/ptp.md)。
+## 方塊圖
 
 [![ptp_calc block view](ptp_calc.svg)](ptp_calc.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-| Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
-|---|---|---|---|---|
-| `u_moving_avg` | `moving_avg` |  | [L338](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L338-L341) | [moving_avg](../lib/moving_avg.md) |
+## Instance
+
+| Instance | Module | 所在區塊 | 原始碼 |
+|---|---|---|---|
+| `u_moving_avg` | [`moving_avg`](../lib/moving_avg.md) |  | [L338](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L338-L341) |
 
 <details><summary>連線明細</summary>
 
@@ -25,3 +27,38 @@
 | `本層邏輯` | `其他（輸出）` | o_ofm、o_ofm_vld | `o_ofm`、`o_ofm_vld` |
 
 </details>
+
+## 埠
+
+<details><summary>22 個埠</summary>
+
+| 埠 | 方向 | 寬度或型別 |
+|---|---|---|
+| `i_pclk` | 輸入 | 1 |
+| `i_prst` | 輸入 | 1 |
+| `i_cfg_avg_fact` | 輸入 | `[1:0]` |
+| `i_cfg_dly_asymm` | 輸入 | `[31:0]` |
+| `i_ip_dly_asymm` | 輸入 | `[W_DLY-1:0]` |
+| `i_P2P` | 輸入 | 1 |
+| `i_sync_t1_ts` | 輸入 | `[79:0]` |
+| `i_sync_t2_ts` | 輸入 | `[79:0]` |
+| `i_sync_cf_ns` | 輸入 | `[47:0]` |
+| `i_follow_up_cf_ns` | 輸入 | `[47:0]` |
+| `i_sync_ld` | 輸入 | 1 |
+| `o_ofm` | 輸出 | `[W_OFM-1:0]` |
+| `o_ofm_vld` | 輸出 | 1 |
+| `i_dly_t1_ts` | 輸入 | `[79:0]` |
+| `i_dly_t2_ts` | 輸入 | `[79:0]` |
+| `i_dly_t3_ts` | 輸入 | `[79:0]` |
+| `i_dly_t4_ts` | 輸入 | `[79:0]` |
+| `i_dly_cf_ns` | 輸入 | `[47:0]` |
+| `i_dly_follow_up_cf_ns` | 輸入 | `[47:0]` |
+| `i_dly_ld` | 輸入 | 1 |
+| `o_mean_dly` | 輸出 | `[W_DLY-1:0]` |
+| `o_mean_dly_vld` | 輸出 | 1 |
+
+</details>
+
+## 被誰使用
+
+- [`ptp_top`](README.md)：`u_ptp_calc`

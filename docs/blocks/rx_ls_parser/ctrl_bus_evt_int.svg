@@ -20,36 +20,54 @@
 <text x="180.0" y="253.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
 <polygon points="1206.2,211.0 1310.2,211.0 1318.2,227.0 1310.2,243.0 1206.2,243.0 1198.2,227.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="1258.2" y="229.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
 <rect x="788.1" y="275.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<path d="M934.1,276.0 H944.1 q3,0 3,3 V286.0 Z" fill="#b5651d"/>
 <text x="868.1" y="293.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">data_glitch_filter</text>
 <text x="868.1" y="308.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+</a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_reg.md" target="_top">
 <rect x="389.2" y="283.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
 <rect x="392.2" y="286.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
 <text x="449.2" y="301.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_reg_map</text>
 <text x="449.2" y="316.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">s_apb_reg</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
 <rect x="768.1" y="131.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<path d="M954.1,132.0 H964.1 q3,0 3,3 V142.0 Z" fill="#b5651d"/>
 <text x="868.1" y="149.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">fsm_timeout_sync_inst</text>
 <text x="868.1" y="164.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
 <rect x="768.1" y="347.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<path d="M914.1,348.0 H924.1 q3,0 3,3 V358.0 Z" fill="#b5651d"/>
 <text x="848.1" y="365.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">timeout_sync_inst</text>
 <text x="848.1" y="380.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
 <rect x="20.0" y="291.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<path d="M206.0,292.0 H216.0 q3,0 3,3 V302.0 Z" fill="#b5651d"/>
 <text x="120.0" y="309.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">evt_vec_timeout_sync_inst</text>
 <text x="120.0" y="324.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+</a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/ctrl_bus_evt_fsm.md" target="_top">
 <rect x="369.2" y="123.0" width="160.0" height="48.0" rx="4" fill="#ece4f7" stroke="#6b4c9a" stroke-width="1.4"/>
 <rect x="372.2" y="126.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#6b4c9a" stroke-width="0.8"/>
 <text x="449.2" y="141.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ctrl_bus_evt_fsm</text>
 <text x="449.2" y="156.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">ctrl_bus_evt_fsm</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/sc_fifo.md" target="_top">
 <rect x="848.1" y="203.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<path d="M954.1,204.0 H964.1 q3,0 3,3 V214.0 Z" fill="#2f7d73"/>
 <text x="908.1" y="221.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ctrl_evt_fifo</text>
 <text x="908.1" y="236.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">sc_fifo</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/vec_to_axis.md" target="_top">
 <rect x="848.1" y="59.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<path d="M954.1,60.0 H964.1 q3,0 3,3 V70.0 Z" fill="#3d5f8f"/>
 <text x="908.1" y="77.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">int_to_axis</text>
 <text x="908.1" y="92.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">vec_to_axis</text>
+</a>
 <rect x="1487.7" y="28.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="1527.7" y="46.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
 <rect x="1487.7" y="84.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
@@ -104,14 +122,16 @@
 <text x="643.2" y="446.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
 <rect x="726.7056" y="434" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="729.7056" y="437" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
 <text x="766.7" y="446.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance（可點）</text>
-<polygon points="947.172,434 971.172,434 976.172,442 971.172,450 947.172,450 942.172,442" fill="#fff3d6" stroke="#b07a00"/>
-<text x="982.2" y="446.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
-<rect x="1133.1776" y="434" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="1173.2" y="446.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
-<path d="M1245.7776,442 L1277.7776,442" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="1285.8" y="446.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
-<path d="M1600.8016,442 L1632.8016,442" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<text x="1640.8" y="446.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
-<path d="M58,464 L90,464" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<text x="98.0" y="468.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
+<rect x="942.172" y="434" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/><path d="M964.172,435 H972.172 q3,0 3,3 V443 Z" fill="#555555"/>
+<text x="982.2" y="446.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">右上角三角：有細節頁（可點）</text>
+<polygon points="1158.0520000000001,434 1182.0520000000001,434 1187.0520000000001,442 1182.0520000000001,450 1158.0520000000001,450 1153.0520000000001,442" fill="#fff3d6" stroke="#b07a00"/>
+<text x="1193.1" y="446.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="1344.0576" y="434" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="1384.1" y="446.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M58,464 L90,464" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="98.0" y="468.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
+<path d="M413.02400000000006,464 L445.02400000000006,464" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<text x="453.0" y="468.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
+<path d="M492.64560000000006,464 L524.6456000000001,464" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="532.6" y="468.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
 </svg>

@@ -62,9 +62,12 @@
 <text x="1595.0" y="516.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ptp_top</text>
 <text x="1595.0" y="531.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">ptp_top</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/eeprom_info/README.md" target="_top">
 <rect x="1837.5" y="168.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1"/>
+<path d="M1943.5,169.0 H1953.5 q3,0 3,3 V179.0 Z" fill="#4f7f2f"/>
 <text x="1897.5" y="186.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_eeprom_info</text>
 <text x="1897.5" y="201.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">eeprom_info</text>
+</a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/eth_pkt/README.md" target="_top">
 <rect x="2333.8" y="581.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1.4"/>
 <rect x="2336.8" y="584.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
@@ -156,30 +159,42 @@
 <text x="1234.5" y="414.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_rx_ls_parser</text>
 <text x="1234.5" y="429.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">rx_ls_parser</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
 <rect x="2663.3" y="324.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<path d="M2809.3,325.0 H2819.3 q3,0 3,3 V335.0 Z" fill="#b5651d"/>
 <text x="2743.3" y="342.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_init_done_sync</text>
 <text x="2743.3" y="357.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_intc_top.md" target="_top">
 <rect x="2260.3" y="232.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
 <rect x="2263.3" y="235.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
 <text x="2320.3" y="250.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_intc</text>
 <text x="2320.3" y="265.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_intc_top</text>
+</a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/glb_ctrl_top/README.md" target="_top">
 <rect x="1857.9" y="252.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
 <rect x="1860.9" y="255.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
 <text x="1917.9" y="270.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_glb_ctrl</text>
 <text x="1917.9" y="285.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">glb_ctrl_top</text>
 </a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
 <rect x="2260.3" y="160.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<path d="M2446.3,161.0 H2456.3 q3,0 3,3 V171.0 Z" fill="#b5651d"/>
 <text x="2360.3" y="178.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_eeprom_ip_addr_vld_sync</text>
 <text x="2360.3" y="193.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/streaming_cdc.md" target="_top">
 <rect x="430.8" y="480.0" width="120.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
 <rect x="433.8" y="483.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#b5651d" stroke-width="0.8"/>
 <text x="490.8" y="498.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ptp_hif_cdc</text>
 <text x="490.8" y="513.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">streaming_cdc</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/streaming_cdc.md" target="_top">
 <rect x="1857.9" y="324.0" width="120.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
 <rect x="1860.9" y="327.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#b5651d" stroke-width="0.8"/>
 <text x="1917.9" y="342.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ptp_apb_cdc</text>
 <text x="1917.9" y="357.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">streaming_cdc</text>
+</a>
 <rect x="2663.3" y="589.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="2723.3" y="607.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_hif_axis_*</text>
 <rect x="2663.3" y="911.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
@@ -311,14 +326,16 @@
 <text x="777.6" y="1467.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
 <rect x="861.1456000000001" y="1455" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="864.1456000000001" y="1458" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
 <text x="901.1" y="1467.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance（可點）</text>
-<polygon points="1081.612,1455 1105.612,1455 1110.612,1463 1105.612,1471 1081.612,1471 1076.612,1463" fill="#fff3d6" stroke="#b07a00"/>
-<text x="1116.6" y="1467.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
-<rect x="1267.6176" y="1455" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="1307.6" y="1467.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
-<path d="M1380.2176,1463 L1412.2176,1463" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="1420.2" y="1467.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
-<path d="M1735.2416,1463 L1767.2416,1463" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<text x="1775.2" y="1467.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
-<path d="M1814.8632,1463 L1846.8632,1463" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<text x="1854.9" y="1467.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
+<rect x="1076.612" y="1455" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/><path d="M1098.612,1456 H1106.612 q3,0 3,3 V1464 Z" fill="#555555"/>
+<text x="1116.6" y="1467.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">右上角三角：有細節頁（可點）</text>
+<polygon points="1292.4920000000002,1455 1316.4920000000002,1455 1321.4920000000002,1463 1316.4920000000002,1471 1292.4920000000002,1471 1287.4920000000002,1463" fill="#fff3d6" stroke="#b07a00"/>
+<text x="1327.5" y="1467.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="1478.4976000000001" y="1455" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="1518.5" y="1467.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M1591.0976,1463 L1623.0976,1463" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="1631.1" y="1467.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
+<path d="M1946.1216000000002,1463 L1978.1216000000002,1463" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<text x="1986.1" y="1467.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
+<path d="M2025.7432000000001,1463 L2057.7432,1463" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="2065.7" y="1467.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
 </svg>

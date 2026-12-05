@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="564" viewBox="0 0 720 564" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<defs>
+<marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
+<marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
+<marker id="arr_pin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#777777"/></marker>
+<marker id="arr_pin_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#777777"/></marker>
+</defs>
+<rect width="720" height="564" fill="#ffffff"/>
+<rect x="240.0" y="24.0" width="200.0" height="472.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="340.0" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">ptp_sync</text>
+<text x="340.0" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">時間・同步・reset</text>
+<rect x="60.0" y="32.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="120.0" y="50.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_sec  [47:0]</text>
+<rect x="20.0" y="80.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="100.0" y="98.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_nano_sec  [31:0]</text>
+<rect x="60.0" y="128.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="120.0" y="146.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_sync_msg_vld</text>
+<rect x="20.0" y="176.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="100.0" y="194.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_follow_up_msg_vld</text>
+<rect x="60.0" y="224.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="120.0" y="242.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_flag  [15:0]</text>
+<rect x="60.0" y="272.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="120.0" y="290.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_cf_ns  [47:0]</text>
+<rect x="20.0" y="320.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="100.0" y="338.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_timestamp  [79:0]</text>
+<rect x="60.0" y="368.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="120.0" y="386.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_seq_id  [15:0]</text>
+<rect x="60.0" y="416.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="120.0" y="434.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_src_por_*</text>
+<rect x="20.0" y="464.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="100.0" y="482.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_src_clkid  [63:0]</text>
+<rect x="500.0" y="32.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="540.0" y="50.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_dly_req</text>
+<rect x="500.0" y="80.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="580.0" y="98.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_sync_t1_ts  [79:0]</text>
+<rect x="500.0" y="128.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="580.0" y="146.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_sync_t2_ts  [79:0]</text>
+<rect x="500.0" y="176.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="580.0" y="194.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_sync_cf_ns  [47:0]</text>
+<rect x="500.0" y="224.0" width="200.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="600.0" y="242.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_follow_up_cf_ns  [47:0]</text>
+<rect x="500.0" y="272.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="540.0" y="290.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_sync_ld</text>
+<path d="M180.0,48.0 L240.0,48.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M180.0,96.0 L240.0,96.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M180.0,144.0 L240.0,144.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M180.0,192.0 L240.0,192.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M180.0,240.0 L240.0,240.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M180.0,288.0 L240.0,288.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M180.0,336.0 L240.0,336.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M180.0,384.0 L240.0,384.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M180.0,432.0 L240.0,432.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M180.0,480.0 L240.0,480.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M440.0,48.0 L500.0,48.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M440.0,96.0 L500.0,96.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M440.0,144.0 L500.0,144.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M440.0,192.0 L500.0,192.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M440.0,240.0 L500.0,240.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<path d="M440.0,288.0 L500.0,288.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<line x1="14" y1="524.0" x2="706.0" y2="524.0" stroke="#dddddd"/>
+<text x="14.0" y="544.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="535" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>
+<text x="98.0" y="547.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">時間・同步・reset</text>
+<rect x="211.004" y="535" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="251.0" y="547.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠（同一個 bus 合成一個）</text>
+<path d="M402.8832,543 L434.8832,543" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="442.9" y="547.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<path d="M482.068,543 L514.068,543" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<text x="522.1" y="547.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
+</svg>

@@ -1,0 +1,36 @@
+# `lfsr_hc`
+
+位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](../rx_ls_parser/README.md) › [`roce_icrc`](roce_icrc.md) › **`lfsr_hc`**（`eth_crc_inst`）
+
+原始碼：[`fpga/nv_hsb_ip/roce/lfsr_hc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv)（426 行）。分類：測試・資料產生。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+
+## 方塊圖
+
+[![lfsr_hc block view](lfsr_hc.svg)](lfsr_hc.svg)
+
+點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
+沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
+
+## 說明
+
+### `lfsr_hc`
+
+由 `gen_lfsr.py` 產生的平行 CRC-32（多項式 `0x04C11DB7`）。模組邊界把狀態與資料的位元順序反轉（[lfsr_hc.sv#L416–L423](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L416-L423)）。
+
+只產生了 `DATA_WIDTH` = 8、16、32、64、128、256、288、416、512、544、1024 的方程式；**其他寬度直接輸出輸入狀態（CRC 不變）**（[lfsr_hc.sv#L408–L411](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L408-L411)）。`roce_icrc` 會為每個 byte 數各實例化一個 `lfsr_hc`（64-bit 時 8、16、…、64），其中沒有方程式的寬度（例如 24、40）就是空殼。但上表需要的寬度（64-bit：32、64；512-bit：32、288、416、512）都有方程式：288 = 36 byte、416 = 52 byte 就是為 32 byte frame 與 ACK 準備的。
+
+`dp_pkt` 的 frame CRC 也用 `lfsr_hc`（`DATA_WIDTH = W_DATA`，整拍計算）。
+
+## 埠
+
+| 埠 | 方向 | 寬度或型別 |
+|---|---|---|
+| `data_in` | 輸入 | `[DATA_WIDTH-1:0]` |
+| `state_in` | 輸入 | `[31:0]` |
+| `state_out` | 輸出 | `[31:0]` |
+
+## 被誰使用
+
+- [`dp_pkt`](../dp_pkt_top/dp_pkt.md)：`frame_crc_inst`
+- [`roce_icrc`](roce_icrc.md)：`eth_crc_inst`

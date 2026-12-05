@@ -1,18 +1,34 @@
 # `dp_pkt`
 
-要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
+位置：[`HOLOLINK_top`](../README.md) › [`dp_pkt_top`](README.md) › **`dp_pkt`**（`dp_data_inst`）
 
-顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
+原始碼：[`fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv)（262 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
 
-原始碼：[`fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv)（262 行）。上層：[`dp_pkt_top`](README.md)（`dp_data_inst`）。行為說明見 [dp_pkt_top](../../modules/dp_pkt_top.md)。
+## 方塊圖
 
 [![dp_pkt block view](dp_pkt.svg)](dp_pkt.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-| Instance | Module | 所在區塊 | 原始碼 | 方塊圖 |
-|---|---|---|---|---|
-| `frame_crc_inst` | `lfsr_hc` |  | [L218](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv#L218-L220) |  |
+## 注意事項
+
+### DP-9
+
+**低**｜不檢查 VP `tvalid`，VP 中途斷流時把無效資料當 payload
+
+- 觸發條件：違反 VP 契約（正常情況下 `virtual_port` 的閘控避免）
+- 確認方法：R
+- 建議修正：加 assertion；payload 讀取時 `tvalid` 為 0 就設錯誤旗標
+
+### NT-6
+
+**註**｜`ROCE_WR_IMM` 死碼；檔頭的設定 RAM 註解過時；`dp_pkt_1722B` 暫存器沒有使用；`dp_pkt_len` reset 值只用低 8 bit
+
+## Instance
+
+| Instance | Module | 所在區塊 | 原始碼 |
+|---|---|---|---|
+| `frame_crc_inst` | [`lfsr_hc`](../lib/lfsr_hc.md) |  | [L218](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv#L218-L220) |
 
 <details><summary>連線明細</summary>
 
@@ -28,3 +44,41 @@
 | `本層邏輯` | `o_*（輸出）` | o_* | `o_tlast` |
 
 </details>
+
+## 埠
+
+<details><summary>25 個埠</summary>
+
+| 埠 | 方向 | 寬度或型別 |
+|---|---|---|
+| `i_pclk` | 輸入 | 1 |
+| `i_prst` | 輸入 | 1 |
+| `i_pkt_len` | 輸入 | `[W_CNT-1:0]` |
+| `i_pkt_len_en` | 輸入 | 1 |
+| `i_gnt_idx` | 輸入 | `[W_INPT-1:0]` |
+| `o_tlast` | 輸出 | `[N_INPT-1:0]` |
+| `i_tlast_done` | 輸入 | 1 |
+| `o_unsync` | 輸出 | 1 |
+| `o_unsync_cnt` | 輸出 | `[W_CNT-1:0]` |
+| `i_crc` | 輸入 | `[31:0]` |
+| `o_crc` | 輸出 | `[31:0]` |
+| `o_crc_idx` | 輸出 | `[$clog2(N_INPT):0]` |
+| `o_crc_valid` | 輸出 | 1 |
+| `i_axis_tvalid` | 輸入 | `[N_INPT-1:0]` |
+| `i_axis_tlast` | 輸入 | `[N_INPT-1:0]` |
+| `i_axis_tdata` | 輸入 | `[W_DATA-1:0]` |
+| `i_axis_tkeep` | 輸入 | `[W_KEEP-1:0]` |
+| `i_axis_tuser` | 輸入 | `[N_INPT-1:0]` |
+| `o_axis_tready` | 輸出 | `[N_INPT-1:0]` |
+| `o_axis_tvalid` | 輸出 | 1 |
+| `o_axis_tlast` | 輸出 | 1 |
+| `o_axis_tdata` | 輸出 | `[W_DATA-1:0]` |
+| `o_axis_tkeep` | 輸出 | `[W_KEEP-1:0]` |
+| `i_axis_tready` | 輸入 | 1 |
+| `o_hif_not_busy_soon` | 輸出 | 1 |
+
+</details>
+
+## 被誰使用
+
+- [`dp_pkt_top`](README.md)：`dp_data_inst`
