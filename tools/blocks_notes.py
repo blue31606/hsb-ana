@@ -222,13 +222,24 @@ LOGIC_DESC = {
                                  "以及把各 SIF TX 的 pause 請求合併成每個 host 埠一個。",
     ("dp_pkt_top", "fsm"): "detail:fsm",
     ("dp_pkt_top", "stitch"): "detail:header",
-    ("dp_pkt_top", "sts"): "每個 VP 一筆的狀態：PSN、下一個寫入位址（`vaddr`）、`buf_ptr`、frame 編號與旗標。header FSM 在 "
-                           "LOAD_STS 讀出，在 STORE 寫回（見 [header FSM](dp_pkt_top-fsm.md)）。",
-    ("dp_pkt_top", "crcram"): "每個 VP 一筆的 frame CRC 中間值。`dp_pkt` 每送一包就更新 CRC；header FSM 在 LOAD_STS 把上一包算好的 CRC "
-                              "寫回，frame 結束時由 metadata 帶給 host。",
-    ("dp_pkt_top", "ethram"): "每個 VP 的 Ethernet / IPv4 / UDP 標頭快取：dest MAC、IP、UDP 埠、預先算好的 IPv4 checksum 與 VLAN。"
-                              "header FSM 在 `fsm_cnt` 17 寫入；中間封包只讀前 7 個設定 word，其餘欄位直接用這份快取"
-                              "（見 [header FSM](dp_pkt_top-fsm.md) 與 [header 組裝](dp_pkt_top-header.md)）。",
+    ("dp_pkt_top", "sts"): "每個 VP 一筆、89 bit 的**狀態 RAM**（分散式 RAM，`sts_ram[N_INPT]`，[L305–L330](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L305-L330)），記住這個 VP 送到哪裡了。"
+                           "header FSM 在 IDLE 選出 VP 後，下一拍以 VP 編號讀出（`sts_ram_rden`）；在 STORE 把算好的下一個狀態寫回（`sts_ram_wren`）。"
+                           "欄位見下表（讀出 `sts_ram_data` [L405–L413](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L405-L413)、寫回 `sts_ram_wrdata` [L415–L423](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L415-L423)）。"
+                           "幾個關鍵：`vaddr` 以 128 byte page 為單位，是這個 VP 下一包要寫進 host buffer 的位置；"
+                           "新 frame（bit 3 = 0）時 FSM 不用 `vaddr`，改從設定 RAM 算 buffer 起點；frame 結束送 metadata（imm 封包）時 `buf_ptr` 換到下一個 buffer、`frame_num` 加一。"
+                           "reset 清 0，所以每個 VP 的第一包一定是新 frame。",
+    ("dp_pkt_top", "crcram"): "每個 VP 一筆 32 bit 的 **frame CRC 中間值**（`crc_ram[N_INPT]`，[L332–L353](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L332-L353)）。"
+                              "CRC 涵蓋整個 frame 的 payload，但 frame 被切成很多個封包、而且不同 VP 的封包交錯送出，所以每個 VP 的進度要存起來。"
+                              "流程：header FSM 啟動一個封包時，`dp_pkt` 以 `crc_idx`（這個 VP）讀出存著的 CRC 當起始值——新 frame 時改用全 1"
+                              "（`crc_in = is_new ? '1 : crc_ram_data`，[L1041](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1041)）；封包送完時 `dp_pkt` 回報 `crc_valid`，"
+                              "把算到這一包為止的 CRC（`crc_out`）寫回同一格（[L816](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L816)、[L920](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L920)）。"
+                              "frame 最後送 metadata 時讀出最終值，與暫存器 `dp_pkt_crc_xor` 做 XOR 成 `frame_crc`（[L1015](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1015)），放進 metadata 讓 host 檢查資料完整。",
+    ("dp_pkt_top", "ethram"): "每個 VP 一筆的 **Ethernet / IPv4 / UDP 標頭快取**（`eth_ram[N_INPT]`，[L355–L378](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L355-L378)），欄位見下表（[L530–L540](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L530-L540)）。"
+                              "目的 MAC、IP、UDP 埠與 VLAN 是設定 RAM 的內容，IPv4 header checksum 則要經過 7 級加法樹才算得出來（[L1188](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1188)）；"
+                              "每一包都重讀、重算會拉長封包之間的空檔。所以 header FSM 只在 frame 第一包把整段設定讀完、算好 checksum，"
+                              "在 CALC 狀態的 `fsm_cnt` = 17 那拍寫進 Eth RAM（[L921](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L921)）；同一個 frame 的中間封包只讀前 7 個設定 word，"
+                              "MAC / IP / UDP / checksum / VLAN 直接從這裡讀出（FSM 不在 IDLE 時持續讀，[L926](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L926)）。"
+                              "例外：單包模式（`md_disable`）送 imm 封包時保留舊的 checksum，避免重算。",
     ("packetizer_top", "fsm"): "detail:prog",
     ("packetizer_top", "rx"): "接收 SIF 的 beat：偵測 frame 的第一拍（SOF）、追蹤 `pkt_active` 與 `last_buf`（已進入 VP 的 frame 結尾數），"
                               "VP FIFO 快滿時拉低 `pack_tready` 停止讀入。",
@@ -324,27 +335,65 @@ LOGIC_DESC.update({
 # Layout of the APB RAMs (s_apb_ram instances): (module, instance) -> (intro, [(offset, content, bits, note)]).
 # Offsets are bytes from the RAM's base; a string offset is a range written out.
 RAM_MAPS = {
-    ("dp_pkt_top", "u_config_ram"): (
-        "每個虛擬埠（VP）一段 `0x40` byte（16 word），VP `n` 的位址 = 基底 + `n × 0x40`；下表是 VP 0。"
-        "最多 32 個 VP（`R_CTRL = 512` word）。欄位位置以 host 軟體 `data_channel.hpp` 為準，header FSM 每個封包讀一次。",
-        [
-            (0x00, "`DP_QP`", "[23:0]<br/>[24]<br/>[31:25]", "目的 QP（CoE 時 [5:0] 是 channel）<br/>1722B 模式<br/>line 長度 log2"),
+    ("dp_pkt_top", "u_config_ram"): [
+        ("兩種配置", "每個虛擬埠（VP）一段 16 word（`0x40` byte），VP `n` 的位址 = 基底 + `n × 0x40`，最多 32 個 VP（`R_CTRL = 512` word）；"
+         "下表都是 VP 0。同一段 16 word 有**兩種配置**，由參數 `BUFFER_4K_REG` 決定"
+         "（[dp_pkt_top.sv#L269–L297](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L269-L297)）：\n\n"
+         "- **4K 模式**（`BUFFER_4K_REG = 1`，**`HOLOLINK_top` 用的就是這個**，[HOLOLINK_top.sv#L1561](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1561)）："
+         "host buffer 是一個等間距的環——第 `n` 個 buffer 的起點 = `PAGE_LSB/MSB` + `n × PAGE_INC`，`n` 從 `MAX_BUFF` 的起始指標數到結束指標再繞回；"
+         "指標 12 bit，所以最多 4096（4K）個 buffer。\n"
+         "- **非 4K 模式**（`BUFFER_4K_REG = 0`，RTL 的預設值；RTL 註解 L221–L236 寫的是這個配置）：最多 4 個 buffer，各自一個起點位址（word 2–5），"
+         "用 `roce_buf_mask` 的 4 個 bit 選哪些啟用，依序輪流。\n\n"
+         "位址單位：buffer 起點、間距與狀態 RAM 的 `vaddr` 都以 **page = 128 byte**（`NUM_PAD_BITS = 7`）為單位；"
+         "送出的 RETH 位址 = `vaddr << 7`，再接上 `PAGE_MSB[31:1]` 當 VA[63:33]。host 軟體（`data_channel.hpp`）以 4K 模式的配置寫入。", None),
+        ("4K 模式（HOLOLINK_top 使用）", "", [
+            (0x00, "`DP_QP`", "[23:0]<br/>[24]<br/>[31:25]", "目的 QP（CoE 時 [5:0] 是 channel）<br/>1722B 模式（`sensor_is_1722b`）<br/>`threshold_idx`：line 長度的 log2（byte），決定何時標 line end"),
             (0x04, "`DP_RKEY`", "[31:0]", "RETH 的 R_Key"),
-            (0x08, "`DP_PAGE_LSB`", "[31:7]", "buffer 起點（以 page 為單位）"),
-            (0x0C, "`DP_PAGE_MSB`", "[0]<br/>[31:1]", "起點 page 的 bit 25<br/>虛擬位址 VA[63:33]"),
-            (0x10, "`DP_PAGE_INC`", "[31:0]", "相鄰 buffer 的間距（page）"),
+            (0x08, "`DP_PAGE_LSB`", "[31:7]", "buffer 0 起點的 byte 位址 [31:7]（= page 編號的低 25 bit）"),
+            (0x0C, "`DP_PAGE_MSB`", "[0]<br/>[31:1]", "起點 page 編號的 bit 25<br/>RETH 位址的 VA[63:33]（固定高位）"),
+            (0x10, "`DP_PAGE_INC`", "[25:0]", "相鄰 buffer 的間距（page）；1722B 時不用"),
             (0x14, "`DP_MAX_BUFF`", "[27:16]<br/>[11:0]", "起始 buffer 指標<br/>結束 buffer 指標（到了繞回起始）"),
-            (0x18, "`DP_BUFFER_LENGTH`", "[31:0]", "一個 frame 的 byte 數"),
+            (0x18, "`DP_BUFFER_LENGTH`", "[31:0]", "一個 frame 的 byte 數（也用來判斷 frame 最後一包）"),
             (0x1C, "（未用）", "", ""),
             (0x20, "`DP_HOST_MAC_LOW`", "[31:0]", "host MAC [31:0]"),
             (0x24, "`DP_HOST_MAC_HIGH`", "[15:0]", "host MAC [47:32]"),
             (0x28, "`DP_HOST_IP`", "[31:0]", "host IPv4 位址"),
-            (0x2C, "`DP_HOST_UDP_PORT`", "[15:0]<br/>[16]", "host UDP 埠<br/>`md_disable`：不附 metadata"),
+            (0x2C, "`DP_HOST_UDP_PORT`", "[15:0]<br/>[16]", "host UDP 埠<br/>`md_disable`：不送 metadata 封包（單包模式）"),
             (0x30, "（未用）", "", ""),
-            (0x34, "`DP_VLAN`", "[15:0]<br/>[16]", "VLAN TCI<br/>插入 VLAN tag"),
+            (0x34, "`DP_VLAN`", "[16:0]", "直接當 `tuser` 送往 `eth_pkt`：[15:0] VLAN TCI、[16] 插入 VLAN tag"),
             (0x38, "（未用）", "", ""),
             (0x3C, "`PSN`", "[23:0]", "目前 PSN；header FSM 每送一包回寫（host 可讀，寫入會被覆蓋）"),
         ]),
+        ("非 4K 模式（BUFFER_4K_REG = 0）", "", [
+            (0x00, "`roce_dest_qp`", "[23:0]<br/>[24]<br/>[31:25]", "目的 QP<br/>1722B 模式<br/>`threshold_idx`（line 長度 log2）"),
+            (0x04, "`roce_rkey`", "[31:0]", "RETH 的 R_Key"),
+            (0x08, "`roce_buf_start[0]`", "[25:0]", "buffer 0 起點（page）"),
+            (0x0C, "`roce_buf_start[1]`", "[25:0]", "buffer 1 起點（page）"),
+            (0x10, "`roce_buf_start[2]`", "[25:0]", "buffer 2 起點（page）"),
+            (0x14, "`roce_buf_start[3]`", "[25:0]", "buffer 3 起點（page）；FSM 依目前 `buf_ptr[1:0]` 只讀其中一個"),
+            (0x18, "`roce_buf_len`", "[31:0]", "一個 frame 的 byte 數"),
+            (0x1C, "`roce_buf_mask`", "[3:0]", "4 個 buffer 的致能；送完一個 frame 換到下一個致能的 buffer"),
+            (0x20, "`host_mac_lo`", "[31:0]", "host MAC [31:0]"),
+            (0x24, "`host_mac_hi`", "[15:0]", "host MAC [47:32]"),
+            (0x28, "`host_ip_addr`", "[31:0]", "host IPv4 位址"),
+            (0x2C, "`host_udp_port`", "[15:0]<br/>[16]", "host UDP 埠<br/>`md_disable`"),
+            (0x30, "`roce_buf_fixed_msb`", "[31:1]", "RETH 位址的 VA[63:33]"),
+            (0x34, "VLAN", "[15:4]<br/>[3]<br/>[2:0]", "VLAN ID<br/>插入 VLAN<br/>PCP（重排成 `tuser = {[3], [2:0], 0, [15:4]}`）"),
+            (0x38, "（保留）", "", ""),
+            (0x3C, "`PSN`", "[23:0]", "目前 PSN（FSM 回寫）"),
+        ]),
+        ("FSM 讀取順序", "header FSM 從 `cfg_ram_addr[3:0]` = 0 開始逐拍加一，經上面的對照轉成實際的 word。RAM 讀出晚一拍，所以第 k 步收到的是第 k−1 步位址的資料。"
+         "一個 frame 的第一包讀完全部，中間封包只讀前 7 步（buffer 與長度相關的設定），MAC / IP / UDP / VLAN 改用 Eth RAM 的快取。", [
+            ("步 0→1", "`DP_BUFFER_LENGTH`（0x18）", "4K／非 4K 相同", "→ `roce_buf_len`"),
+            ("步 1→2", "4K：`DP_PAGE_INC`（0x10）<br/>非 4K：`roce_dest_qp`（0x00）", "", "→ `roce_buf_inc`<br/>→ `roce_dest_qp`・1722B・threshold"),
+            ("步 2→3", "4K：`DP_PAGE_LSB`（0x08）<br/>非 4K：`fixed_msb`（0x30）", "", "→ `roce_buf_start[24:0]`<br/>→ `roce_buf_fixed_msb`"),
+            ("步 3→4", "4K：`DP_PAGE_MSB`（0x0C）<br/>非 4K：`buf_start[buf_ptr]`（0x08–0x14）", "", "→ `roce_buf_start[25]`・`fixed_msb`<br/>→ `roce_buf_start`"),
+            ("步 4→5", "4K：`DP_QP`（0x00）<br/>非 4K：`roce_rkey`（0x04）", "", "→ QP・1722B・threshold<br/>→ `rkey`"),
+            ("步 5→6", "4K：`DP_RKEY`（0x04）<br/>非 4K：`roce_buf_mask`（0x1C）", "", "→ `rkey`<br/>→ `roce_buf_mask`"),
+            ("步 6→7", "4K：`DP_MAX_BUFF`（0x14）<br/>非 4K：`host_mac_lo`（0x20）", "", "→ 起始 / 結束指標<br/>→ MAC [31:0]"),
+            ("步 7–B", "其餘：IP、UDP、MAC、VLAN", "", "只在 frame 第一包讀"),
+        ]),
+    ],
     ("ctrl_bus_evt_fsm", "u_config_ram"): (
         "前 32 word 是每個事件的程式起點，其餘放程式本體（`R_CTRL = 1024` word）。"
         "程式格式與各指令的行為見 [`ctrl_bus_evt_int`](@/rx_ls_parser/ctrl_bus_evt_int.md) 的序列器說明。",
@@ -366,4 +415,42 @@ RAM_MAPS = {
             (0x0, "SIF TX 0（以及 2）", "[23:0]<br/>[28:24]", "host 端 QP（ACK / NAK 的目的 QP）<br/>RNR NAK 的 RNR timer"),
             (0x4, "SIF TX 1（以及 3）", "[23:0]<br/>[28:24]", "同上"),
         ]),
+}
+
+
+# Field tables for logic blocks that are memories or have a fixed layout: (module, id) -> [(title, rows)];
+# the first row of each table is its header. Shown on the logic page and as its figure.
+LOGIC_TABLES = {
+    ("dp_pkt_top", "sts"): [("狀態 RAM 每筆欄位（89 bit）", [
+        ["*位元", "名稱", "讀出時的意義", "STORE 寫回的值"],
+        ["[0]", "已執行過", "0 = 這個 VP 第一次執行（is_first_run）", "1"],
+        ["[1]", "is_last", "下一包是 frame 的最後一包", "nxt_pkt_is_last"],
+        ["[2]", "pkt_is_done", "上一個 frame 已送完", "(is_last && 非 imm) || 單包模式"],
+        ["[3]", "!is_new", "0 = 下一包是新 frame 的開始", "!pkt_is_imm（送完 metadata 後歸 0）"],
+        ["[15:4]", "buf_ptr", "目前使用的 host buffer 編號", "imm 封包時換成 buf_ptr_nxt"],
+        ["[16]", "line_end", "下一包結束在一個 line 的邊界", "nxt_pkt_le"],
+        ["[40:17]", "psn", "下一包的 PSN", "psn + 1（1722B 的 imm 封包歸 0）"],
+        ["[72:41]", "vaddr", "下一包的寫入位置（page = 128 B）", "roce_nxt_vaddr（本包位置 + 長度，進位到 page）"],
+        ["[88:73]", "frame_num", "frame 編號", "imm 封包時加一"],
+    ])],
+    ("dp_pkt_top", "crcram"): [("CRC RAM 每筆欄位與存取時機", [
+        ["*項目", "內容"],
+        ["欄位", "[31:0] 這個 VP 目前 frame 的 CRC 中間值"],
+        ["讀", "header FSM 不在 IDLE 時，位址 = crc_idx（啟動中的 VP）"],
+        ["使用", "新 frame：起始值全 1；否則用讀出值接續計算"],
+        ["寫", "dp_pkt 送完一包（crc_valid）時寫回 crc_out"],
+        ["frame 結束", "讀出值 XOR dp_pkt_crc_xor → frame_crc，放進 metadata"],
+    ])],
+    ("dp_pkt_top", "ethram"): [("Eth RAM 每筆欄位", [
+        ["*位元", "名稱", "來源（frame 第一包）"],
+        ["[47:0]", "目的 MAC", "設定 RAM DP_HOST_MAC_LOW / HIGH"],
+        ["[79:48]", "目的 IP", "設定 RAM DP_HOST_IP"],
+        ["[95:80]", "目的 UDP 埠", "設定 RAM DP_HOST_UDP_PORT[15:0]"],
+        ["[111:96]", "IPv4 header checksum", "7 級加法樹算出（單包模式的 imm 封包保留舊值）"],
+        ["[112+W_USER-1:112]", "tuser（VLAN）", "設定 RAM DP_VLAN"],
+    ]), ("存取時機", [
+        ["*動作", "時機"],
+        ["寫", "CALC 狀態且 fsm_cnt = 17（只有讀完整段設定的 frame 第一包會到這裡）"],
+        ["讀", "FSM 不在 IDLE 時持續讀，位址 = 這次選中的 VP"],
+    ])],
 }

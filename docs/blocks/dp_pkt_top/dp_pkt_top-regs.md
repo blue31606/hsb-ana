@@ -30,26 +30,71 @@
 
 APB 可讀寫的 RAM：512 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀出（APB 存取時優先）。基底 `0x00001000`（Data Plane 設定 RAM（APB RAM 0））。
 
-**位址對照表**：每個虛擬埠（VP）一段 `0x40` byte（16 word），VP `n` 的位址 = 基底 + `n × 0x40`；下表是 VP 0。最多 32 個 VP（`R_CTRL = 512` word）。欄位位置以 host 軟體 `data_channel.hpp` 為準，header FSM 每個封包讀一次。
+### 兩種配置
+
+每個虛擬埠（VP）一段 16 word（`0x40` byte），VP `n` 的位址 = 基底 + `n × 0x40`，最多 32 個 VP（`R_CTRL = 512` word）；下表都是 VP 0。同一段 16 word 有**兩種配置**，由參數 `BUFFER_4K_REG` 決定（[dp_pkt_top.sv#L269–L297](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L269-L297)）：
+
+- **4K 模式**（`BUFFER_4K_REG = 1`，**`HOLOLINK_top` 用的就是這個**，[HOLOLINK_top.sv#L1561](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1561)）：host buffer 是一個等間距的環——第 `n` 個 buffer 的起點 = `PAGE_LSB/MSB` + `n × PAGE_INC`，`n` 從 `MAX_BUFF` 的起始指標數到結束指標再繞回；指標 12 bit，所以最多 4096（4K）個 buffer。
+- **非 4K 模式**（`BUFFER_4K_REG = 0`，RTL 的預設值；RTL 註解 L221–L236 寫的是這個配置）：最多 4 個 buffer，各自一個起點位址（word 2–5），用 `roce_buf_mask` 的 4 個 bit 選哪些啟用，依序輪流。
+
+位址單位：buffer 起點、間距與狀態 RAM 的 `vaddr` 都以 **page = 128 byte**（`NUM_PAD_BITS = 7`）為單位；送出的 RETH 位址 = `vaddr << 7`，再接上 `PAGE_MSB[31:1]` 當 VA[63:33]。host 軟體（`data_channel.hpp`）以 4K 模式的配置寫入。
+
+### 4K 模式（HOLOLINK_top 使用）
 
 | 位址 | 偏移 | 內容 | 位元 | 說明 |
 |---|---|---|---|---|
-| `0x00001000` | `0x000` | `DP_QP` | [23:0]<br/>[24]<br/>[31:25] | 目的 QP（CoE 時 [5:0] 是 channel）<br/>1722B 模式<br/>line 長度 log2 |
+| `0x00001000` | `0x000` | `DP_QP` | [23:0]<br/>[24]<br/>[31:25] | 目的 QP（CoE 時 [5:0] 是 channel）<br/>1722B 模式（`sensor_is_1722b`）<br/>`threshold_idx`：line 長度的 log2（byte），決定何時標 line end |
 | `0x00001004` | `0x004` | `DP_RKEY` | [31:0] | RETH 的 R_Key |
-| `0x00001008` | `0x008` | `DP_PAGE_LSB` | [31:7] | buffer 起點（以 page 為單位） |
-| `0x0000100C` | `0x00C` | `DP_PAGE_MSB` | [0]<br/>[31:1] | 起點 page 的 bit 25<br/>虛擬位址 VA[63:33] |
-| `0x00001010` | `0x010` | `DP_PAGE_INC` | [31:0] | 相鄰 buffer 的間距（page） |
+| `0x00001008` | `0x008` | `DP_PAGE_LSB` | [31:7] | buffer 0 起點的 byte 位址 [31:7]（= page 編號的低 25 bit） |
+| `0x0000100C` | `0x00C` | `DP_PAGE_MSB` | [0]<br/>[31:1] | 起點 page 編號的 bit 25<br/>RETH 位址的 VA[63:33]（固定高位） |
+| `0x00001010` | `0x010` | `DP_PAGE_INC` | [25:0] | 相鄰 buffer 的間距（page）；1722B 時不用 |
 | `0x00001014` | `0x014` | `DP_MAX_BUFF` | [27:16]<br/>[11:0] | 起始 buffer 指標<br/>結束 buffer 指標（到了繞回起始） |
-| `0x00001018` | `0x018` | `DP_BUFFER_LENGTH` | [31:0] | 一個 frame 的 byte 數 |
+| `0x00001018` | `0x018` | `DP_BUFFER_LENGTH` | [31:0] | 一個 frame 的 byte 數（也用來判斷 frame 最後一包） |
 | `0x0000101C` | `0x01C` | （未用） |  |  |
 | `0x00001020` | `0x020` | `DP_HOST_MAC_LOW` | [31:0] | host MAC [31:0] |
 | `0x00001024` | `0x024` | `DP_HOST_MAC_HIGH` | [15:0] | host MAC [47:32] |
 | `0x00001028` | `0x028` | `DP_HOST_IP` | [31:0] | host IPv4 位址 |
-| `0x0000102C` | `0x02C` | `DP_HOST_UDP_PORT` | [15:0]<br/>[16] | host UDP 埠<br/>`md_disable`：不附 metadata |
+| `0x0000102C` | `0x02C` | `DP_HOST_UDP_PORT` | [15:0]<br/>[16] | host UDP 埠<br/>`md_disable`：不送 metadata 封包（單包模式） |
 | `0x00001030` | `0x030` | （未用） |  |  |
-| `0x00001034` | `0x034` | `DP_VLAN` | [15:0]<br/>[16] | VLAN TCI<br/>插入 VLAN tag |
+| `0x00001034` | `0x034` | `DP_VLAN` | [16:0] | 直接當 `tuser` 送往 `eth_pkt`：[15:0] VLAN TCI、[16] 插入 VLAN tag |
 | `0x00001038` | `0x038` | （未用） |  |  |
 | `0x0000103C` | `0x03C` | `PSN` | [23:0] | 目前 PSN；header FSM 每送一包回寫（host 可讀，寫入會被覆蓋） |
+
+### 非 4K 模式（BUFFER_4K_REG = 0）
+
+| 位址 | 偏移 | 內容 | 位元 | 說明 |
+|---|---|---|---|---|
+| `0x00001000` | `0x000` | `roce_dest_qp` | [23:0]<br/>[24]<br/>[31:25] | 目的 QP<br/>1722B 模式<br/>`threshold_idx`（line 長度 log2） |
+| `0x00001004` | `0x004` | `roce_rkey` | [31:0] | RETH 的 R_Key |
+| `0x00001008` | `0x008` | `roce_buf_start[0]` | [25:0] | buffer 0 起點（page） |
+| `0x0000100C` | `0x00C` | `roce_buf_start[1]` | [25:0] | buffer 1 起點（page） |
+| `0x00001010` | `0x010` | `roce_buf_start[2]` | [25:0] | buffer 2 起點（page） |
+| `0x00001014` | `0x014` | `roce_buf_start[3]` | [25:0] | buffer 3 起點（page）；FSM 依目前 `buf_ptr[1:0]` 只讀其中一個 |
+| `0x00001018` | `0x018` | `roce_buf_len` | [31:0] | 一個 frame 的 byte 數 |
+| `0x0000101C` | `0x01C` | `roce_buf_mask` | [3:0] | 4 個 buffer 的致能；送完一個 frame 換到下一個致能的 buffer |
+| `0x00001020` | `0x020` | `host_mac_lo` | [31:0] | host MAC [31:0] |
+| `0x00001024` | `0x024` | `host_mac_hi` | [15:0] | host MAC [47:32] |
+| `0x00001028` | `0x028` | `host_ip_addr` | [31:0] | host IPv4 位址 |
+| `0x0000102C` | `0x02C` | `host_udp_port` | [15:0]<br/>[16] | host UDP 埠<br/>`md_disable` |
+| `0x00001030` | `0x030` | `roce_buf_fixed_msb` | [31:1] | RETH 位址的 VA[63:33] |
+| `0x00001034` | `0x034` | VLAN | [15:4]<br/>[3]<br/>[2:0] | VLAN ID<br/>插入 VLAN<br/>PCP（重排成 `tuser = {[3], [2:0], 0, [15:4]}`） |
+| `0x00001038` | `0x038` | （保留） |  |  |
+| `0x0000103C` | `0x03C` | `PSN` | [23:0] | 目前 PSN（FSM 回寫） |
+
+### FSM 讀取順序
+
+header FSM 從 `cfg_ram_addr[3:0]` = 0 開始逐拍加一，經上面的對照轉成實際的 word。RAM 讀出晚一拍，所以第 k 步收到的是第 k−1 步位址的資料。一個 frame 的第一包讀完全部，中間封包只讀前 7 步（buffer 與長度相關的設定），MAC / IP / UDP / VLAN 改用 Eth RAM 的快取。
+
+| 位址 | 偏移 | 內容 | 位元 | 說明 |
+|---|---|---|---|---|
+| `步 0→1` |  | `DP_BUFFER_LENGTH`（0x18） | 4K／非 4K 相同 | → `roce_buf_len` |
+| `步 1→2` |  | 4K：`DP_PAGE_INC`（0x10）<br/>非 4K：`roce_dest_qp`（0x00） |  | → `roce_buf_inc`<br/>→ `roce_dest_qp`・1722B・threshold |
+| `步 2→3` |  | 4K：`DP_PAGE_LSB`（0x08）<br/>非 4K：`fixed_msb`（0x30） |  | → `roce_buf_start[24:0]`<br/>→ `roce_buf_fixed_msb` |
+| `步 3→4` |  | 4K：`DP_PAGE_MSB`（0x0C）<br/>非 4K：`buf_start[buf_ptr]`（0x08–0x14） |  | → `roce_buf_start[25]`・`fixed_msb`<br/>→ `roce_buf_start` |
+| `步 4→5` |  | 4K：`DP_QP`（0x00）<br/>非 4K：`roce_rkey`（0x04） |  | → QP・1722B・threshold<br/>→ `rkey` |
+| `步 5→6` |  | 4K：`DP_RKEY`（0x04）<br/>非 4K：`roce_buf_mask`（0x1C） |  | → `rkey`<br/>→ `roce_buf_mask` |
+| `步 6→7` |  | 4K：`DP_MAX_BUFF`（0x14）<br/>非 4K：`host_mac_lo`（0x20） |  | → 起始 / 結束指標<br/>→ MAC [31:0] |
+| `步 7–B` |  | 其餘：IP、UDP、MAC、VLAN |  | 只在 frame 第一包讀 |
 
 使用端的接線：
 

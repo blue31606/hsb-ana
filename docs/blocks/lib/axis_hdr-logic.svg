@@ -1,26 +1,145 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="201" height="184" viewBox="0 0 201 184" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="585" height="685" viewBox="0 0 585 685" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 </defs>
-<rect width="201" height="184" fill="#ffffff"/>
-<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：進出訊號</text>
-<line x1="14" y1="35.0" x2="187.4" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="52.0" width="161.4" height="42.4" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="52.0" width="161.4" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="52.0" x2="181.4" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">方向</text>
-<text x="59.8" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">對象</text>
-<line x1="53.8" y1="52.0" x2="53.8" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="148.3" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">訊號</text>
-<line x1="142.3" y1="52.0" x2="142.3" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="72.7" x2="181.4" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">←</text>
-<text x="59.8" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">其他（輸入埠）</text>
-<line x1="53.8" y1="72.7" x2="53.8" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="148.3" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">i_hdr</text>
-<line x1="142.3" y1="72.7" x2="142.3" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="52.0" width="161.4" height="42.4" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="122.4" x2="187.4" y2="122.4" stroke="#dddddd"/>
-<text x="14.0" y="142.4" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="155.4" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="167.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect width="585" height="685" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：說明</text>
+<line x1="14" y1="35.0" x2="570.6" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="52.0" width="544.6" height="187.3" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="52.0" width="544.6" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="52.0" x2="564.6" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">這段邏輯做什麼</text>
+<line x1="38.2" y1="52.0" x2="38.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="72.7" x2="564.6" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<text x="44.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">在封包前面插入 header 的控制。</text>
+<line x1="38.2" y1="72.7" x2="38.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="93.4" x2="564.6" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2</text>
+<text x="44.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">封包第一拍（i_axis_rx_tvalid &amp;&amp; !is_packet）時把 i_hdr 鎖進 hdr，並把 is_packet 設起來直到該包的 </text>
+<line x1="38.2" y1="93.4" x2="38.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="114.1" x2="564.6" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">tlast 被接受；r_axis_tuser 在 FSM 啟動時取第一拍的 tuser。</text>
+<line x1="38.2" y1="114.1" x2="38.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="134.8" x2="564.6" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">3</text>
+<text x="44.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">append_state 在下游 ready 時前進，cnt 計算目前送到 header 的第幾拍（回 IDLE 時清 0）</text>
+<line x1="38.2" y1="134.8" x2="38.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="155.5" x2="564.6" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">。</text>
+<line x1="38.2" y1="155.5" x2="38.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="176.2" x2="564.6" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">4</text>
+<text x="44.2" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">因為 header 讓資料往後錯位，原封包的 tlast 可能落在多出來的一拍：在非 HDR / IDLE 狀態看到輸入 </text>
+<line x1="38.2" y1="176.2" x2="38.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="196.9" x2="564.6" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">tlast 就設 tlast_flag，並把錯位後的最後一拍 tkeep（tkeep_final 的上半）存在 r_tkeep，</text>
+<line x1="38.2" y1="196.9" x2="38.2" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="217.6" x2="564.6" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">供多出的尾拍使用。</text>
+<line x1="38.2" y1="217.6" x2="38.2" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="52.0" width="544.6" height="187.3" rx="4" fill="none" stroke="#666666"/>
+<text x="14.0" y="281.3" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：程式段落與它產生的訊號</text>
+<line x1="14" y1="288.3" x2="570.6" y2="288.3" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="305.3" width="470.3" height="311.5" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="305.3" width="470.3" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="305.3" x2="490.3" y2="305.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="319.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">行</text>
+<text x="100.7" y="319.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">種類</text>
+<line x1="94.7" y1="305.3" x2="94.7" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="319.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">指定的訊號</text>
+<line x1="176.1" y1="305.3" x2="176.1" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="326.0" x2="490.3" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L72–L76</text>
+<text x="100.7" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="94.7" y1="326.0" x2="94.7" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">r_axis_tdata</text>
+<line x1="176.1" y1="326.0" x2="176.1" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="346.7" x2="490.3" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L78</text>
+<text x="100.7" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="346.7" x2="94.7" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">tkeep_final</text>
+<line x1="176.1" y1="346.7" x2="176.1" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="367.4" x2="490.3" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L103–L108</text>
+<text x="100.7" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="367.4" x2="94.7" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hdr_axis_tdata</text>
+<line x1="176.1" y1="367.4" x2="176.1" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="388.1" x2="490.3" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L111–L117</text>
+<text x="100.7" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="388.1" x2="94.7" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hdr_axis_tdata</text>
+<line x1="176.1" y1="388.1" x2="176.1" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="408.8" x2="490.3" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L120–L124</text>
+<text x="100.7" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="408.8" x2="94.7" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hdr_axis_tdata</text>
+<line x1="176.1" y1="408.8" x2="176.1" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="429.5" x2="490.3" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L128</text>
+<text x="100.7" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="429.5" x2="94.7" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">start_fsm</text>
+<line x1="176.1" y1="429.5" x2="176.1" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="450.2" x2="490.3" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L134–L179</text>
+<text x="100.7" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_comb</text>
+<line x1="94.7" y1="450.2" x2="94.7" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">append_state_nxt</text>
+<line x1="176.1" y1="450.2" x2="176.1" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="470.9" x2="490.3" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L182–L226</text>
+<text x="100.7" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="94.7" y1="470.9" x2="94.7" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hdr、cnt、append_state、tlast_flag、r_tkeep …（共 8）</text>
+<line x1="176.1" y1="470.9" x2="176.1" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="491.6" x2="490.3" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L228</text>
+<text x="100.7" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="491.6" x2="94.7" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hdr_bypass</text>
+<line x1="176.1" y1="491.6" x2="176.1" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="512.3" x2="490.3" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="526.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L231</text>
+<text x="100.7" y="526.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="512.3" x2="94.7" y2="533.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="526.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hdr_axis_tvalid</text>
+<line x1="176.1" y1="512.3" x2="176.1" y2="533.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="533.0" x2="490.3" y2="533.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="547.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L232</text>
+<text x="100.7" y="547.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="533.0" x2="94.7" y2="553.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="547.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hdr_axis_tuser</text>
+<line x1="176.1" y1="533.0" x2="176.1" y2="553.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="553.7" x2="490.3" y2="553.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="567.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L233</text>
+<text x="100.7" y="567.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="553.7" x2="94.7" y2="574.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="567.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hdr_axis_tlast</text>
+<line x1="176.1" y1="553.7" x2="176.1" y2="574.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="574.4" x2="490.3" y2="574.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="588.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L234–L237</text>
+<text x="100.7" y="588.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="574.4" x2="94.7" y2="595.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="588.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hdr_axis_tkeep</text>
+<line x1="176.1" y1="574.4" x2="176.1" y2="595.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="595.1" x2="490.3" y2="595.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="609.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L239–L243</text>
+<text x="100.7" y="609.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="595.1" x2="94.7" y2="615.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="182.1" y="609.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_rx_tready</text>
+<line x1="176.1" y1="595.1" x2="176.1" y2="615.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="305.3" width="470.3" height="311.5" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="644.8" x2="570.6" y2="644.8" stroke="#dddddd"/>
+<text x="14.0" y="664.8" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="655.8" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="667.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
 </svg>

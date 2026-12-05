@@ -1,26 +1,83 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="266" height="184" viewBox="0 0 266 184" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="544" height="436" viewBox="0 0 544 436" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 </defs>
-<rect width="266" height="184" fill="#ffffff"/>
-<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：進出訊號</text>
-<line x1="14" y1="35.0" x2="251.6" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="52.0" width="225.6" height="42.4" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="52.0" width="225.6" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="52.0" x2="245.6" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">方向</text>
-<text x="59.8" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">對象</text>
-<line x1="53.8" y1="52.0" x2="53.8" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="171.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">訊號</text>
-<line x1="165.2" y1="52.0" x2="165.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="72.7" x2="245.6" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→</text>
-<text x="59.8" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_*（輸出埠）</text>
-<line x1="53.8" y1="72.7" x2="53.8" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="171.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tuser</text>
-<line x1="165.2" y1="72.7" x2="165.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="52.0" width="225.6" height="42.4" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="122.4" x2="251.6" y2="122.4" stroke="#dddddd"/>
-<text x="14.0" y="142.4" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="155.4" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="167.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect width="544" height="436" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：說明</text>
+<line x1="14" y1="35.0" x2="530.0" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="52.0" width="504.0" height="83.8" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="52.0" width="504.0" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="52.0" x2="524.0" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">這段邏輯做什麼</text>
+<line x1="38.2" y1="52.0" x2="38.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="72.7" x2="524.0" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<text x="44.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">PTP 送出路徑的輸出接線：把內部 ptp_tx_axis_* 直接接到 o_axis_*（tuser 固定 0），下游的 </text>
+<line x1="38.2" y1="72.7" x2="38.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="93.4" x2="524.0" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">tready 回接給內部，o_ptp_egress_busy 取自封包產生器的 busy。</text>
+<line x1="38.2" y1="93.4" x2="38.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="114.1" x2="524.0" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2</text>
+<text x="44.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">實際組封包的邏輯在 vec_to_axis 子模組裡。</text>
+<line x1="38.2" y1="114.1" x2="38.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="52.0" width="504.0" height="83.8" rx="4" fill="none" stroke="#666666"/>
+<text x="14.0" y="177.8" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：程式段落與它產生的訊號</text>
+<line x1="14" y1="184.8" x2="530.0" y2="184.8" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="201.8" width="192.4" height="166.6" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="201.8" width="192.4" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="201.8" x2="212.4" y2="201.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="215.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">行</text>
+<text x="57.7" y="215.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">種類</text>
+<line x1="51.7" y1="201.8" x2="51.7" y2="222.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="102.6" y="215.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">指定的訊號</text>
+<line x1="96.6" y1="201.8" x2="96.6" y2="222.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="222.5" x2="212.4" y2="222.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="236.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L76</text>
+<text x="57.7" y="236.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="51.7" y1="222.5" x2="51.7" y2="243.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="102.6" y="236.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tvalid</text>
+<line x1="96.6" y1="222.5" x2="96.6" y2="243.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="243.2" x2="212.4" y2="243.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="257.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L77</text>
+<text x="57.7" y="257.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="51.7" y1="243.2" x2="51.7" y2="263.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="102.6" y="257.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tdata</text>
+<line x1="96.6" y1="243.2" x2="96.6" y2="263.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="263.9" x2="212.4" y2="263.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="278.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L78</text>
+<text x="57.7" y="278.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="51.7" y1="263.9" x2="51.7" y2="284.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="102.6" y="278.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tlast</text>
+<line x1="96.6" y1="263.9" x2="96.6" y2="284.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="284.6" x2="212.4" y2="284.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="298.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L79</text>
+<text x="57.7" y="298.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="51.7" y1="284.6" x2="51.7" y2="305.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="102.6" y="298.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tuser</text>
+<line x1="96.6" y1="284.6" x2="96.6" y2="305.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="305.3" x2="212.4" y2="305.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="319.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L80</text>
+<text x="57.7" y="319.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="51.7" y1="305.3" x2="51.7" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="102.6" y="319.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tkeep</text>
+<line x1="96.6" y1="305.3" x2="96.6" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="326.0" x2="212.4" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L83</text>
+<text x="57.7" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="51.7" y1="326.0" x2="51.7" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="102.6" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_tx_axis_tready</text>
+<line x1="96.6" y1="326.0" x2="96.6" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="346.7" x2="212.4" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L84</text>
+<text x="57.7" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="51.7" y1="346.7" x2="51.7" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="102.6" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_ptp_egress_busy</text>
+<line x1="96.6" y1="346.7" x2="96.6" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="201.8" width="192.4" height="166.6" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="396.4" x2="530.0" y2="396.4" stroke="#dddddd"/>
+<text x="14.0" y="416.4" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="407.4" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="419.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
 </svg>

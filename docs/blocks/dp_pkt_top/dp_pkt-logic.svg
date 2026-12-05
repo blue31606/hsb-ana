@@ -1,62 +1,215 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="287" viewBox="0 0 620 287" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="634" height="933" viewBox="0 0 634 933" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 </defs>
-<rect width="620" height="287" fill="#ffffff"/>
-<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：進出訊號</text>
-<line x1="14" y1="35.0" x2="605.6" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="52.0" width="579.6" height="166.6" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="52.0" width="579.6" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="52.0" x2="599.6" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">方向</text>
-<text x="59.8" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">對象</text>
-<line x1="53.8" y1="52.0" x2="53.8" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="171.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">訊號</text>
-<line x1="165.2" y1="52.0" x2="165.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="72.7" x2="599.6" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">←</text>
-<text x="59.8" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">frame_crc_inst</text>
-<line x1="53.8" y1="72.7" x2="53.8" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="171.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">crc_out</text>
-<line x1="165.2" y1="72.7" x2="165.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="93.4" x2="599.6" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">←</text>
-<text x="59.8" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">i_axis_*（輸入埠）</text>
-<line x1="53.8" y1="93.4" x2="53.8" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="171.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">i_axis_tlast</text>
-<line x1="165.2" y1="93.4" x2="165.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="114.1" x2="599.6" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">←</text>
-<text x="59.8" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">其他（輸入埠）</text>
-<line x1="53.8" y1="114.1" x2="53.8" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="171.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">i_crc、i_gnt_idx、i_pkt_len、i_pkt_len_en、i_tlast_done</text>
-<line x1="165.2" y1="114.1" x2="165.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="134.8" x2="599.6" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→</text>
-<text x="59.8" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">frame_crc_inst</text>
-<line x1="53.8" y1="134.8" x2="53.8" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="171.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">crc_axis_tdata、crc_in</text>
-<line x1="165.2" y1="134.8" x2="165.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="155.5" x2="599.6" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→</text>
-<text x="59.8" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_*（輸出埠）</text>
-<line x1="53.8" y1="155.5" x2="53.8" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="171.2" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tkeep、o_axis_tlast、o_axis_tvalid</text>
-<line x1="165.2" y1="155.5" x2="165.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="176.2" x2="599.6" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→</text>
-<text x="59.8" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">其他（輸出埠）</text>
-<line x1="53.8" y1="176.2" x2="53.8" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="171.2" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_crc、o_crc_idx、o_crc_valid、o_hif_not_busy_soon、o_unsync、o_unsync_cnt</text>
-<line x1="165.2" y1="176.2" x2="165.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="196.9" x2="599.6" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→</text>
-<text x="59.8" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_*（輸出埠）</text>
-<line x1="53.8" y1="196.9" x2="53.8" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="171.2" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_tlast</text>
-<line x1="165.2" y1="196.9" x2="165.2" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="52.0" width="579.6" height="166.6" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="246.6" x2="605.6" y2="246.6" stroke="#dddddd"/>
-<text x="14.0" y="266.6" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="257.6" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="269.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect width="634" height="933" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：說明</text>
+<line x1="14" y1="35.0" x2="619.6" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="52.0" width="593.6" height="208.0" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="52.0" width="593.6" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="52.0" x2="613.6" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">這段邏輯做什麼</text>
+<line x1="38.2" y1="52.0" x2="38.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="72.7" x2="613.6" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<text x="44.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">dp_pkt 的封包長度控制與 CRC 接力。</text>
+<line x1="38.2" y1="72.7" x2="38.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="93.4" x2="613.6" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2</text>
+<text x="44.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">(1) 每次 i_pkt_len_en（header FSM 決定好要送哪個 VP、送多長）時鎖存授權輸入 gnt_idx </text>
+<line x1="38.2" y1="93.4" x2="38.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="114.1" x2="613.6" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">與 pkt_len，pkt_active 拉起，開始從該輸入搬資料；pkt_cnt 每拍加一，數到 pkt_len 就結束這個封包。</text>
+<line x1="38.2" y1="114.1" x2="38.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="134.8" x2="613.6" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">3</text>
+<text x="44.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">(2) 來源資料比預定長度早結束（輸入 tlast 先到）時，剩下的拍數用 padding 補滿（pkt_pad，</text>
+<line x1="38.2" y1="134.8" x2="38.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="155.5" x2="613.6" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">不再對上游 ready），並記下 sif_tlast 給上層、unsync 與補了幾拍（unsync_cnt），表示這個 </text>
+<line x1="38.2" y1="155.5" x2="38.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="176.2" x2="613.6" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">frame 與封包邊界沒對齊。</text>
+<line x1="38.2" y1="176.2" x2="38.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="196.9" x2="613.6" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">4</text>
+<text x="44.2" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">(3) CRC 是跨封包接力計算的：開始一個封包時先載入上次存下的該 VP CRC（i_crc，crc_ld 延遲兩拍等索引就緒）</text>
+<line x1="38.2" y1="196.9" x2="38.2" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="217.6" x2="613.6" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">，之後每個非 padding 的有效 beat 用 frame_crc_inst 前進；o_crc / o_crc_idx / o_crc_valid </text>
+<line x1="38.2" y1="217.6" x2="38.2" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="238.3" x2="613.6" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">把結果寫回該 VP 的狀態，供下一個封包接續。</text>
+<line x1="38.2" y1="238.3" x2="38.2" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="52.0" width="593.6" height="208.0" rx="4" fill="none" stroke="#666666"/>
+<text x="14.0" y="302.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：程式段落與它產生的訊號</text>
+<line x1="14" y1="309.0" x2="619.6" y2="309.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="326.0" width="496.6" height="539.2" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="326.0" width="496.6" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="326.0" x2="516.6" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="340.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">行</text>
+<text x="100.7" y="340.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">種類</text>
+<line x1="94.7" y1="326.0" x2="94.7" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="340.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">指定的訊號</text>
+<line x1="160.8" y1="326.0" x2="160.8" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="346.7" x2="516.6" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L94–L105</text>
+<text x="100.7" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="94.7" y1="346.7" x2="94.7" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">near_pkt_end</text>
+<line x1="160.8" y1="346.7" x2="160.8" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="367.4" x2="516.6" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L107–L117</text>
+<text x="100.7" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="94.7" y1="367.4" x2="94.7" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hif_not_busy_soon</text>
+<line x1="160.8" y1="367.4" x2="160.8" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="388.1" x2="516.6" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L120–L132</text>
+<text x="100.7" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="94.7" y1="388.1" x2="94.7" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gnt_onehot</text>
+<line x1="160.8" y1="388.1" x2="160.8" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="408.8" x2="516.6" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L134–L184</text>
+<text x="100.7" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="94.7" y1="408.8" x2="94.7" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">pkt_active、pkt_tready、gnt_idx、pkt_pad、pkt_cnt …（共 10）</text>
+<line x1="160.8" y1="408.8" x2="160.8" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="429.5" x2="516.6" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L188</text>
+<text x="100.7" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="429.5" x2="94.7" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">last_cycle_pad</text>
+<line x1="160.8" y1="429.5" x2="160.8" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="450.2" x2="516.6" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L190</text>
+<text x="100.7" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="450.2" x2="94.7" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">last_cycle_pad</text>
+<line x1="160.8" y1="450.2" x2="160.8" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="470.9" x2="516.6" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L194</text>
+<text x="100.7" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="470.9" x2="94.7" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_hif_not_busy_soon</text>
+<line x1="160.8" y1="470.9" x2="160.8" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="491.6" x2="516.6" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L196</text>
+<text x="100.7" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="491.6" x2="94.7" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">pkt_last</text>
+<line x1="160.8" y1="491.6" x2="160.8" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="512.3" x2="516.6" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="526.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L197</text>
+<text x="100.7" y="526.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="512.3" x2="94.7" y2="533.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="526.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">arb_axis_tvalid</text>
+<line x1="160.8" y1="512.3" x2="160.8" y2="533.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="533.0" x2="516.6" y2="533.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="547.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L198</text>
+<text x="100.7" y="547.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="533.0" x2="94.7" y2="553.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="547.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">arb_axis_tlast</text>
+<line x1="160.8" y1="533.0" x2="160.8" y2="553.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="553.7" x2="516.6" y2="553.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="567.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L199</text>
+<text x="100.7" y="567.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="553.7" x2="94.7" y2="574.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="567.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">arb_axis_tdata</text>
+<line x1="160.8" y1="553.7" x2="160.8" y2="574.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="574.4" x2="516.6" y2="574.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="588.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L200</text>
+<text x="100.7" y="588.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="574.4" x2="94.7" y2="595.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="588.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">arb_axis_tkeep</text>
+<line x1="160.8" y1="574.4" x2="160.8" y2="595.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="595.1" x2="516.6" y2="595.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="609.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L202</text>
+<text x="100.7" y="609.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="595.1" x2="94.7" y2="615.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="609.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_tlast</text>
+<line x1="160.8" y1="595.1" x2="160.8" y2="615.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="615.8" x2="516.6" y2="615.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="629.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L203</text>
+<text x="100.7" y="629.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="615.8" x2="94.7" y2="636.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="629.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_unsync_cnt</text>
+<line x1="160.8" y1="615.8" x2="160.8" y2="636.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="636.5" x2="516.6" y2="636.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="650.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L204</text>
+<text x="100.7" y="650.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="636.5" x2="94.7" y2="657.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="650.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_unsync</text>
+<line x1="160.8" y1="636.5" x2="160.8" y2="657.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="657.2" x2="516.6" y2="657.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="671.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L226–L228</text>
+<text x="100.7" y="671.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="94.7" y1="657.2" x2="94.7" y2="677.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="671.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">crc_axis_tdata</text>
+<line x1="160.8" y1="657.2" x2="160.8" y2="677.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="677.9" x2="516.6" y2="677.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="692.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L230–L245</text>
+<text x="100.7" y="692.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="94.7" y1="677.9" x2="94.7" y2="698.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="692.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">crc_in、crc_val、crc_ld、crc_valid</text>
+<line x1="160.8" y1="677.9" x2="160.8" y2="698.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="698.6" x2="516.6" y2="698.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="712.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L247</text>
+<text x="100.7" y="712.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="698.6" x2="94.7" y2="719.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="712.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_crc</text>
+<line x1="160.8" y1="698.6" x2="160.8" y2="719.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="719.3" x2="516.6" y2="719.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="733.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L248</text>
+<text x="100.7" y="733.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="719.3" x2="94.7" y2="740.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="733.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_crc_idx</text>
+<line x1="160.8" y1="719.3" x2="160.8" y2="740.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="740.0" x2="516.6" y2="740.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="754.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L249</text>
+<text x="100.7" y="754.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="740.0" x2="94.7" y2="760.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="754.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_crc_valid</text>
+<line x1="160.8" y1="740.0" x2="160.8" y2="760.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="760.7" x2="516.6" y2="760.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="774.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L254</text>
+<text x="100.7" y="774.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="760.7" x2="94.7" y2="781.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="774.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tvalid</text>
+<line x1="160.8" y1="760.7" x2="160.8" y2="781.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="781.4" x2="516.6" y2="781.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="795.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L255</text>
+<text x="100.7" y="795.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="781.4" x2="94.7" y2="802.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="795.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tdata</text>
+<line x1="160.8" y1="781.4" x2="160.8" y2="802.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="802.1" x2="516.6" y2="802.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="816.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L256</text>
+<text x="100.7" y="816.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="802.1" x2="94.7" y2="822.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="816.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tlast</text>
+<line x1="160.8" y1="802.1" x2="160.8" y2="822.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="822.8" x2="516.6" y2="822.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="836.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L257</text>
+<text x="100.7" y="836.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="822.8" x2="94.7" y2="843.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="836.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tkeep</text>
+<line x1="160.8" y1="822.8" x2="160.8" y2="843.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="843.5" x2="516.6" y2="843.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="857.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L259</text>
+<text x="100.7" y="857.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="843.5" x2="94.7" y2="864.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="857.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tready</text>
+<line x1="160.8" y1="843.5" x2="160.8" y2="864.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="326.0" width="496.6" height="539.2" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="893.2" x2="619.6" y2="893.2" stroke="#dddddd"/>
+<text x="14.0" y="913.2" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="904.2" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="916.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
 </svg>

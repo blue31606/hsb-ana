@@ -1,32 +1,115 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="688" height="183" viewBox="0 0 688 183" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="636" height="581" viewBox="0 0 636 581" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 </defs>
-<rect width="688" height="183" fill="#ffffff"/>
-<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：進出訊號</text>
-<line x1="14" y1="35.0" x2="673.5" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="52.0" width="647.5" height="63.1" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="52.0" width="647.5" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="52.0" x2="667.5" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">方向</text>
-<text x="59.8" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">對象</text>
-<line x1="53.8" y1="52.0" x2="53.8" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="188.9" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">訊號</text>
-<line x1="182.9" y1="52.0" x2="182.9" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="72.7" x2="667.5" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">←</text>
-<text x="59.8" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">i_axis_rx_*（輸入埠）</text>
-<line x1="53.8" y1="72.7" x2="53.8" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="188.9" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">i_axis_rx_tdata、i_axis_rx_tkeep、i_axis_rx_tlast、i_axis_rx_tuser、i_axis_rx_tvalid</text>
-<line x1="182.9" y1="72.7" x2="182.9" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="93.4" x2="667.5" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→</text>
-<text x="59.8" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tx_*（輸出埠）</text>
-<line x1="53.8" y1="93.4" x2="53.8" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="188.9" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tx_tdata、o_axis_tx_tkeep、o_axis_tx_tlast、o_axis_tx_tuser、o_axis_tx_tvalid</text>
-<line x1="182.9" y1="93.4" x2="182.9" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="52.0" width="647.5" height="63.1" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="143.1" x2="673.5" y2="143.1" stroke="#dddddd"/>
-<text x="14.0" y="163.1" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="154.1" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="166.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect width="636" height="581" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：說明</text>
+<line x1="14" y1="35.0" x2="622.0" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="52.0" width="583.6" height="187.3" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="52.0" width="583.6" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="52.0" x2="603.6" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">這段邏輯做什麼</text>
+<line x1="38.2" y1="52.0" x2="38.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="72.7" x2="603.6" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<text x="44.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">把每個封包最後 DROP_BYTES 個 byte（例如 FCS）去掉。</text>
+<line x1="38.2" y1="72.7" x2="38.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="93.4" x2="603.6" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2</text>
+<text x="44.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">資料先經 DROP_CYCLES 級管線延遲（reg_axis_*），等到看到輸入的 tlast 時就知道尾端在哪：</text>
+<line x1="38.2" y1="93.4" x2="38.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="114.1" x2="603.6" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">用輸入 tkeep 右移 DROP_MOD 算出新的最後一拍 tkeep（tkeep_calc），並由 tlast_seen 的移位樣式決定輸出 </text>
+<line x1="38.2" y1="114.1" x2="38.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="134.8" x2="603.6" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">tlast 提早落在哪一拍。</text>
+<line x1="38.2" y1="134.8" x2="38.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="155.5" x2="603.6" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">3</text>
+<text x="44.2" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">若要去掉的 byte 剛好佔滿一整拍（drop_full_cycle），那一拍的 tvalid 被拿掉，tlast 移到前一拍並改用 </text>
+<line x1="38.2" y1="155.5" x2="38.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="176.2" x2="603.6" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">tkeep_remaining。</text>
+<line x1="38.2" y1="176.2" x2="38.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="196.9" x2="603.6" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">4</text>
+<text x="44.2" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">前一包的 tlast 還在管線裡時又來新包的 tlast，就先記成 tlast_pending / tkeep_pending，</text>
+<line x1="38.2" y1="196.9" x2="38.2" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="217.6" x2="603.6" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">等前一包離開再處理，所以背對背的短封包也正確。</text>
+<line x1="38.2" y1="217.6" x2="38.2" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="52.0" width="583.6" height="187.3" rx="4" fill="none" stroke="#666666"/>
+<text x="14.0" y="281.3" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：程式段落與它產生的訊號</text>
+<line x1="14" y1="288.3" x2="622.0" y2="288.3" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="305.3" width="596.0" height="208.0" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="305.3" width="596.0" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="305.3" x2="616.0" y2="305.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="319.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">行</text>
+<text x="100.7" y="319.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">種類</text>
+<line x1="94.7" y1="305.3" x2="94.7" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="319.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">指定的訊號</text>
+<line x1="160.8" y1="305.3" x2="160.8" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="326.0" x2="616.0" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L53–L79</text>
+<text x="100.7" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="94.7" y1="326.0" x2="94.7" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">reg_axis_tvalid、reg_axis_tdata、reg_axis_tlast、reg_axis_tuser、reg_axis_tkeep</text>
+<line x1="160.8" y1="326.0" x2="160.8" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="346.7" x2="616.0" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L98–L153</text>
+<text x="100.7" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="94.7" y1="346.7" x2="94.7" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">tlast_seen、tkeep_calc、tkeep_remaining、tlast_pending、tkeep_pending</text>
+<line x1="160.8" y1="346.7" x2="160.8" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="367.4" x2="616.0" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L155</text>
+<text x="100.7" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="367.4" x2="94.7" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">drop_full_cycle</text>
+<line x1="160.8" y1="367.4" x2="160.8" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="388.1" x2="616.0" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L156</text>
+<text x="100.7" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="388.1" x2="94.7" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">cycle_is_valid</text>
+<line x1="160.8" y1="388.1" x2="160.8" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="408.8" x2="616.0" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L163</text>
+<text x="100.7" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="408.8" x2="94.7" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tx_tvalid</text>
+<line x1="160.8" y1="408.8" x2="160.8" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="429.5" x2="616.0" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L164</text>
+<text x="100.7" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="429.5" x2="94.7" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tx_tdata</text>
+<line x1="160.8" y1="429.5" x2="160.8" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="450.2" x2="616.0" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L165</text>
+<text x="100.7" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="450.2" x2="94.7" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tx_tlast</text>
+<line x1="160.8" y1="450.2" x2="160.8" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="470.9" x2="616.0" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L166</text>
+<text x="100.7" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="470.9" x2="94.7" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tx_tuser</text>
+<line x1="160.8" y1="470.9" x2="160.8" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="491.6" x2="616.0" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L167–L169</text>
+<text x="100.7" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="491.6" x2="94.7" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_axis_tx_tkeep</text>
+<line x1="160.8" y1="491.6" x2="160.8" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="305.3" width="596.0" height="208.0" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="541.3" x2="622.0" y2="541.3" stroke="#dddddd"/>
+<text x="14.0" y="561.3" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="552.3" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="564.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
 </svg>

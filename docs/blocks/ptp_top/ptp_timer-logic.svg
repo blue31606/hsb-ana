@@ -1,32 +1,167 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="550" height="183" viewBox="0 0 550 183" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="588" height="747" viewBox="0 0 588 747" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 </defs>
-<rect width="550" height="183" fill="#ffffff"/>
-<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：進出訊號</text>
-<line x1="14" y1="35.0" x2="535.5" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="52.0" width="509.5" height="63.1" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="52.0" width="509.5" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="52.0" x2="529.5" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">方向</text>
-<text x="59.8" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">對象</text>
-<line x1="53.8" y1="52.0" x2="53.8" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="148.3" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">訊號</text>
-<line x1="142.3" y1="52.0" x2="142.3" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="72.7" x2="529.5" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">←</text>
-<text x="59.8" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">其他（輸入埠）</text>
-<line x1="53.8" y1="72.7" x2="53.8" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="148.3" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">i_fa_adj、i_fa_adj_vld、i_sync_ts、i_sync_ts_vld</text>
-<line x1="142.3" y1="72.7" x2="142.3" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="93.4" x2="529.5" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→</text>
-<text x="59.8" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">其他（輸出埠）</text>
-<line x1="53.8" y1="93.4" x2="53.8" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="148.3" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_dly_asymm_ns、o_frac_nano_sec、o_inc、o_nano_sec、o_pps、o_sec</text>
-<line x1="142.3" y1="93.4" x2="142.3" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="52.0" width="509.5" height="63.1" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="143.1" x2="535.5" y2="143.1" stroke="#dddddd"/>
-<text x="14.0" y="163.1" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="154.1" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="166.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect width="588" height="747" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：說明</text>
+<line x1="14" y1="35.0" x2="574.5" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="52.0" width="548.5" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="52.0" width="548.5" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="52.0" x2="568.5" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">這段邏輯做什麼</text>
+<line x1="38.2" y1="52.0" x2="38.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="72.7" x2="568.5" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<text x="44.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">PTP 本地時鐘：{sec, nano_sec}，奈秒帶 W_FRAC_NS 位小數。</text>
+<line x1="38.2" y1="72.7" x2="38.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="93.4" x2="568.5" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2</text>
+<text x="44.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">每拍加上增量 inc（標稱值加 DPLL 的頻率調整 i_fa_adj），所以頻率可以微調。</text>
+<line x1="38.2" y1="93.4" x2="38.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="114.1" x2="568.5" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">3</text>
+<text x="44.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">為了時序，提前一拍算好「加兩次增量」的 nano_sec_2inc_r，並比較是否超過 10^9（nano_sec_gt_bil）</text>
+<line x1="38.2" y1="114.1" x2="38.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="134.8" x2="568.5" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">：超過時秒數加一、奈秒減 10^9（小數保留），同時輸出一拍 o_pps。</text>
+<line x1="38.2" y1="134.8" x2="38.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="155.5" x2="568.5" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">4</text>
+<text x="44.2" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">i_sync_ts_vld 時直接把時間設成 i_sync_ts（粗同步：秒與奈秒，小數清 0）。</text>
+<line x1="38.2" y1="155.5" x2="38.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="176.2" x2="568.5" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">5</text>
+<text x="44.2" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_dly_asymm_ns 是累積的非對稱延遲修正取整數奈秒部分。</text>
+<line x1="38.2" y1="176.2" x2="38.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="52.0" width="548.5" height="145.9" rx="4" fill="none" stroke="#666666"/>
+<text x="14.0" y="239.9" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：程式段落與它產生的訊號</text>
+<line x1="14" y1="246.9" x2="574.5" y2="246.9" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="263.9" width="533.1" height="415.0" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="263.9" width="533.1" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="263.9" x2="553.1" y2="263.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="278.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">行</text>
+<text x="100.7" y="278.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">種類</text>
+<line x1="94.7" y1="263.9" x2="94.7" y2="284.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="278.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">指定的訊號</text>
+<line x1="160.8" y1="263.9" x2="160.8" y2="284.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="284.6" x2="553.1" y2="284.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="298.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L70</text>
+<text x="100.7" y="298.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="284.6" x2="94.7" y2="305.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="298.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">sec_inc</text>
+<line x1="160.8" y1="284.6" x2="160.8" y2="305.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="305.3" x2="553.1" y2="305.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="319.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L75–L84</text>
+<text x="100.7" y="319.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="94.7" y1="305.3" x2="94.7" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="319.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">fa_adj、fa_adj_vld</text>
+<line x1="160.8" y1="305.3" x2="160.8" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="326.0" x2="553.1" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L86–L95</text>
+<text x="100.7" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="94.7" y1="326.0" x2="94.7" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">inc</text>
+<line x1="160.8" y1="326.0" x2="160.8" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="346.7" x2="553.1" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L131</text>
+<text x="100.7" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="346.7" x2="94.7" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">dly_asymm_ptp</text>
+<line x1="160.8" y1="346.7" x2="160.8" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="367.4" x2="553.1" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L132</text>
+<text x="100.7" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="367.4" x2="94.7" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">dly_asymm_hif</text>
+<line x1="160.8" y1="367.4" x2="160.8" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="388.1" x2="553.1" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L133</text>
+<text x="100.7" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="388.1" x2="94.7" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">dly_asymm_tot</text>
+<line x1="160.8" y1="388.1" x2="160.8" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="408.8" x2="553.1" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L135</text>
+<text x="100.7" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="408.8" x2="94.7" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_dly_asymm_ns</text>
+<line x1="160.8" y1="408.8" x2="160.8" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="429.5" x2="553.1" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L146</text>
+<text x="100.7" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="429.5" x2="94.7" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">nano_sec_inc</text>
+<line x1="160.8" y1="429.5" x2="160.8" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="450.2" x2="553.1" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L147</text>
+<text x="100.7" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="450.2" x2="94.7" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">nano_sec_2inc</text>
+<line x1="160.8" y1="450.2" x2="160.8" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="470.9" x2="553.1" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L148</text>
+<text x="100.7" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="470.9" x2="94.7" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">nano_sec_2inc</text>
+<line x1="160.8" y1="470.9" x2="160.8" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="491.6" x2="553.1" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L155</text>
+<text x="100.7" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="491.6" x2="94.7" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">nano_sec_gt_bil_lsb</text>
+<line x1="160.8" y1="491.6" x2="160.8" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="512.3" x2="553.1" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="526.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L156</text>
+<text x="100.7" y="526.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="512.3" x2="94.7" y2="533.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="526.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">nano_sec_gt_bil</text>
+<line x1="160.8" y1="512.3" x2="160.8" y2="533.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="533.0" x2="553.1" y2="533.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="547.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L159</text>
+<text x="100.7" y="547.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="533.0" x2="94.7" y2="553.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="547.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">nano_sec_sub_bil</text>
+<line x1="160.8" y1="533.0" x2="160.8" y2="553.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="553.7" x2="553.1" y2="553.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="567.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L161–L198</text>
+<text x="100.7" y="567.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="94.7" y1="553.7" x2="94.7" y2="574.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="567.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">pps、sec、nano_sec、nano_sec_2inc_r、nano_sec_gt_bil_msb …（共 6）</text>
+<line x1="160.8" y1="553.7" x2="160.8" y2="574.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="574.4" x2="553.1" y2="574.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="588.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L200</text>
+<text x="100.7" y="588.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="574.4" x2="94.7" y2="595.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="588.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_pps</text>
+<line x1="160.8" y1="574.4" x2="160.8" y2="595.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="595.1" x2="553.1" y2="595.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="609.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L201</text>
+<text x="100.7" y="609.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="595.1" x2="94.7" y2="615.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="609.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_sec</text>
+<line x1="160.8" y1="595.1" x2="160.8" y2="615.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="615.8" x2="553.1" y2="615.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="629.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L202</text>
+<text x="100.7" y="629.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="615.8" x2="94.7" y2="636.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="629.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_nano_sec</text>
+<line x1="160.8" y1="615.8" x2="160.8" y2="636.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="636.5" x2="553.1" y2="636.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="650.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L203</text>
+<text x="100.7" y="650.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="636.5" x2="94.7" y2="657.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="650.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_frac_nano_sec</text>
+<line x1="160.8" y1="636.5" x2="160.8" y2="657.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="657.2" x2="553.1" y2="657.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="671.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L204</text>
+<text x="100.7" y="671.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="94.7" y1="657.2" x2="94.7" y2="677.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="166.8" y="671.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_inc</text>
+<line x1="160.8" y1="657.2" x2="160.8" y2="677.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="263.9" width="533.1" height="415.0" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="706.9" x2="574.5" y2="706.9" stroke="#dddddd"/>
+<text x="14.0" y="726.9" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="717.9" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="729.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
 </svg>

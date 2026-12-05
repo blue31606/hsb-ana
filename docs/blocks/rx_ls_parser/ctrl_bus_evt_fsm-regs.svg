@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="695" height="328" viewBox="0 0 695 328" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="745" height="328" viewBox="0 0 745 328" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 </defs>
-<rect width="695" height="328" fill="#ffffff"/>
-<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">u_config_ram（s_apb_ram）</text>
-<line x1="14" y1="35.0" x2="681.2" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="52.0" width="655.2" height="208.0" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="52.0" width="655.2" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="52.0" x2="675.2" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect width="745" height="328" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">u_config_ram：位址對照表</text>
+<line x1="14" y1="35.0" x2="731.4" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="52.0" width="705.4" height="208.0" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="52.0" width="705.4" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="52.0" x2="725.4" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位址</text>
 <text x="175.7" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">內容</text>
 <line x1="169.7" y1="52.0" x2="169.7" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
@@ -14,15 +14,15 @@
 <line x1="279.5" y1="52.0" x2="279.5" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="344.4" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">說明</text>
 <line x1="338.4" y1="52.0" x2="338.4" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="72.7" x2="675.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="72.7" x2="725.4" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00002000</text>
 <text x="175.7" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">事件 0 的程式起點</text>
 <line x1="169.7" y1="72.7" x2="169.7" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="285.5" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
 <line x1="279.5" y1="72.7" x2="279.5" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="344.4" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">程式第一個 word 的 byte 位址（FSM 用 &gt;&gt; 2 當 word index…</text>
+<text x="344.4" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">程式第一個 word 的 byte 位址（FSM 用 &gt;&gt; 2 當 word index）</text>
 <line x1="338.4" y1="72.7" x2="338.4" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="93.4" x2="675.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="93.4" x2="725.4" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00002004</text>
 <text x="175.7" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">事件 1 的程式起點</text>
 <line x1="169.7" y1="93.4" x2="169.7" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
@@ -30,7 +30,7 @@
 <line x1="279.5" y1="93.4" x2="279.5" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="344.4" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">同上</text>
 <line x1="338.4" y1="93.4" x2="338.4" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="114.1" x2="675.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="114.1" x2="725.4" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">…</text>
 <text x="175.7" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">…</text>
 <line x1="169.7" y1="114.1" x2="169.7" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
@@ -38,7 +38,7 @@
 <line x1="279.5" y1="114.1" x2="279.5" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="344.4" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <line x1="338.4" y1="114.1" x2="338.4" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="134.8" x2="675.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="134.8" x2="725.4" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000207C</text>
 <text x="175.7" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">事件 31 的程式起點</text>
 <line x1="169.7" y1="134.8" x2="169.7" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
@@ -46,7 +46,7 @@
 <line x1="279.5" y1="134.8" x2="279.5" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="344.4" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">同上</text>
 <line x1="338.4" y1="134.8" x2="338.4" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="155.5" x2="675.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="155.5" x2="725.4" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00002080–0x00002FFC</text>
 <text x="175.7" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">程式本體</text>
 <line x1="169.7" y1="155.5" x2="169.7" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
@@ -54,15 +54,15 @@
 <line x1="279.5" y1="155.5" x2="279.5" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="344.4" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">自由配置，從起點開始依序排列</text>
 <line x1="338.4" y1="155.5" x2="338.4" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="176.2" x2="675.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="176.2" x2="725.4" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">程式：第 1 word</text>
 <text x="175.7" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">cmd word</text>
 <line x1="169.7" y1="176.2" x2="169.7" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="285.5" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[2k+1:2k]</text>
 <line x1="279.5" y1="176.2" x2="279.5" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="344.4" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">第 k 條指令的 opcode：00 POLL、01 WRITE、10 READ、11 …</text>
+<text x="344.4" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">第 k 條指令的 opcode：00 POLL、01 WRITE、10 READ、11 NOP（實際…</text>
 <line x1="338.4" y1="176.2" x2="338.4" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="196.9" x2="675.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="196.9" x2="725.4" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">程式：每條指令</text>
 <text x="175.7" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">APB 位址</text>
 <line x1="169.7" y1="196.9" x2="169.7" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
@@ -70,7 +70,7 @@
 <line x1="279.5" y1="196.9" x2="279.5" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="344.4" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0xFFFF_FFFF 表示程式結束</text>
 <line x1="338.4" y1="196.9" x2="338.4" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="217.6" x2="675.2" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="217.6" x2="725.4" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="26.0" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <text x="175.7" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">資料</text>
 <line x1="169.7" y1="217.6" x2="169.7" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
@@ -78,7 +78,7 @@
 <line x1="279.5" y1="217.6" x2="279.5" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="344.4" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">WRITE 的寫入值；POLL 的比對值；READ 時這格被寫回讀到的值</text>
 <line x1="338.4" y1="217.6" x2="338.4" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="238.3" x2="675.2" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="238.3" x2="725.4" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="26.0" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <text x="175.7" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">遮罩（只有 POLL）</text>
 <line x1="169.7" y1="238.3" x2="169.7" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
@@ -86,8 +86,8 @@
 <line x1="279.5" y1="238.3" x2="279.5" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="344.4" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">POLL 重複讀，直到 讀值 &amp; 遮罩 == 比對值</text>
 <line x1="338.4" y1="238.3" x2="338.4" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="52.0" width="655.2" height="208.0" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="288.0" x2="681.2" y2="288.0" stroke="#dddddd"/>
+<rect x="20.0" y="52.0" width="705.4" height="208.0" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="288.0" x2="731.4" y2="288.0" stroke="#dddddd"/>
 <text x="14.0" y="308.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="299" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
 <text x="98.0" y="311.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>

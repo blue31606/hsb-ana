@@ -34,7 +34,7 @@ from collections import defaultdict, OrderedDict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blocks_notes import RAM_MAPS, NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
+from blocks_notes import RAM_MAPS, LOGIC_TABLES, NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
 from blockdraw import Panel, render_all, available  # noqa: E402
 from blocks_detail import DETAILS, PACK  # noqa: E402
 
@@ -1177,7 +1177,17 @@ def sub_pages(mod, mods, pages, crumbs):
             if cut:
                 out_lines += [f"（只列前 {300 if alone else 120} 行，其餘見原始檔。）", ""]
             out_lines += ["行號連結：" + "、".join(f"[L{a}]({URL}{src}#L{a}-L{z})" for a, z, _ in body[:40]), ""]
-        out_lines.append(("TABLE", rows_t))
+        summ = []
+        for a, z, kw in body:
+            text = " ".join(lines[a - 1:z])
+            tg = []
+            for m in re.finditer(r"(?:^|[;\s(])(?:assign\s+)?([A-Za-z_]\w*)(?:\s*\[[^\]]*\])*(?:\.\w+)?\s*(?:<=|=)(?!=)", text):
+                n = m.group(1)
+                if n not in tg and n not in ("i", "j", "k", "m", "p", "int", "genvar") and n not in KEYWORDS:
+                    tg.append(n)
+            what = "always_ff" if kw == "always_ff" else "always_comb" if kw == "always_comb" else kw
+            summ.append([f"L{a}" + (f"–L{z}" if z > a else ""), what, "、".join(tg[:5]) + (f" …（共 {len(tg)}）" if len(tg) > 5 else "")])
+        out_lines.append(("TABLE", rows_t, summ))
         return out_lines
 
     def relations(lid):
@@ -1217,15 +1227,54 @@ def sub_pages(mod, mods, pages, crumbs):
             continue
         title = b["label"].split("<br/>")[0]
         sig = signals(b["id"])
-        rows_t = next((l[1] for l in sig if isinstance(l, tuple)), [])
+        tup = next((l for l in sig if isinstance(l, tuple)), ("TABLE", [], []))
         sig = [l for l in sig if not isinstance(l, tuple)]
         what = "・".join(b["label"].split("<br/>")[1:])
+        tables = LOGIC_TABLES.get((name, b["id"] if b["id"] != "logic" else "default"), [])
+        tmd = []
+        for ttl, rows in tables:
+            hdr = [c.lstrip("*") for c in rows[0]]
+            tmd += [f"## {ttl}", "", "| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)] + \
+                   ["| " + " | ".join(f"`{c}`" if (j == 0 and c.startswith("[")) else c for j, c in enumerate(r)) + " |" for r in rows[1:]] + [""]
         md = [f"# `{name}`：{title}", "", "位置：" + " › ".join(trail + [f"**{title}**"]), "",
               "本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）" + (f"：{what}" if what else "。"), ""] + \
-             ([relink(desc, lp), ""] if desc else []) + figure(lp.stem, title) + sig + relations(b["id"])
-        p = Panel(f"{title}：進出訊號", spacing=PACK)
-        p.node("t", "", table=[["*方向", "對象", "訊號"]] + rows_t, kind="table")
-        out[lp] = ("\n".join(md).rstrip() + "\n", ("fig", [p], title))
+             ([relink(desc, lp), ""] if desc else []) + figure(lp.stem, title) + tmd + sig + relations(b["id"])
+        figs_l = []
+        if desc:                                    # the explanation itself, so the viewer shows what it does
+            plain = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", desc).replace("`", "").replace("**", "")
+            plain = re.sub(r"（L\d+[^）]*）", "", plain)
+            plain = re.sub(r"[，、]\s*L\d+(–L\d+)?(?=）)", "", plain)
+            plain = re.sub(r"\s*L\d+(–L\d+)?\s*(、\s*)?(?=[）、])", "", plain).replace("（）", "").replace("（，", "（")
+            rows = [["*", "這段邏輯做什麼"]]
+            for k, sent in enumerate(x for x in re.split(r"(?<=。)", plain) if x.strip()):
+                sent = sent.strip()
+                chunks, cur, wsum = [], "", 0
+                for ch in sent:
+                    cur += ch
+                    wsum += 2 if ord(ch) > 0x2E80 else 1
+                    if wsum >= 84 and ch in "，、；：）) ":
+                        chunks.append(cur); cur, wsum = "", 0
+                if cur:
+                    chunks.append(cur)
+                for c, chunk in enumerate(chunks):
+                    rows.append([str(k + 1) if c == 0 else "", chunk])
+            p = Panel(f"{title}：說明", spacing=PACK)
+            p.node("t", "", table=rows, kind="table")
+            figs_l.append(p)
+        for ttl, rows in tables:
+            p = Panel(ttl, spacing=PACK)
+            p.node("t", "", table=rows, kind="table")
+            figs_l.append(p)
+        if not tables and tup[2]:
+            p = Panel(f"{title}：程式段落與它產生的訊號", spacing=PACK)
+            p.node("t", "", table=[["*行", "種類", "指定的訊號"]] + tup[2], kind="table")
+            figs_l.append(p)
+        if not figs_l and tup[1]:
+            p = Panel(f"{title}：進出訊號", spacing=PACK)
+            p.node("t", "", table=[["*方向", "對象", "訊號"]] + tup[1], kind="table")
+            figs_l.append(p)
+        p = figs_l
+        out[lp] = ("\n".join(md).rstrip() + "\n", ("fig", p, title))
     rp = regs_path(name, pages)
     if rp:
         blocks, regs = REGS.get(name, ([], []))
@@ -1304,28 +1353,42 @@ def sub_pages(mod, mods, pages, crumbs):
                            (f"基底 `0x{base:08X}`（{bname}）。" if base is not None else ""), ""]
                 trows = None
                 if layout:
-                    intro, rows_l = layout
-                    md += ["**位址對照表**：" + relink(intro, rp), "", "| 位址 | 偏移 | 內容 | 位元 | 說明 |", "|---|---|---|---|---|"]
-                    trows = [["*位址", "內容", "位元", "說明"]]
-                    for off, what, bits, desc in rows_l:
-                        rng = re.fullmatch(r"0x([0-9A-Fa-f]+)–0x([0-9A-Fa-f]+)", off) if isinstance(off, str) else None
-                        if rng and base is not None:
-                            addr = f"0x{base + int(rng.group(1), 16):08X}–0x{base + int(rng.group(2), 16):08X}"
-                        else:
-                            addr = (f"0x{base + off:08X}" if isinstance(off, int) else off) if base is not None else (f"+0x{off:X}" if isinstance(off, int) else off)
-                        o = f"0x{off:03X}" if isinstance(off, int) else off
-                        md.append(f"| `{addr}` | `{o}` | {what} | {bits} | {relink(desc, rp)} |")
-                        for k, (bt, dd) in enumerate(zip((bits or "").split("<br/>"), (desc or "").split("<br/>"))):
-                            dd = re.sub(r"[`*]", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", dd))
-                            trows.append([addr if k == 0 else "", what.replace("`", "") if k == 0 else "", bt,
-                                          dd[:44] + ("…" if len(dd) > 44 else "")])
-                    md.append("")
+                    sections = layout if isinstance(layout, list) else [("位址對照表", layout[0], layout[1])]
+                    trows, extra = None, []
+                    for title, intro, rows_l in sections:
+                        md += [f"### {title}", ""] + ([relink(intro, rp), ""] if intro else [])
+                        if not rows_l:
+                            continue
+                        md += ["| 位址 | 偏移 | 內容 | 位元 | 說明 |", "|---|---|---|---|---|"]
+                        tr = [["*位址", "內容", "位元", "說明"]]
+                        for off, what, bits, desc in rows_l:
+                            rng = re.fullmatch(r"0x([0-9A-Fa-f]+)–0x([0-9A-Fa-f]+)", off) if isinstance(off, str) else None
+                            if rng and base is not None:
+                                addr = f"0x{base + int(rng.group(1), 16):08X}–0x{base + int(rng.group(2), 16):08X}"
+                            elif isinstance(off, int):
+                                addr = f"0x{base + off:08X}" if base is not None else f"+0x{off:X}"
+                            else:
+                                addr = off
+                            o = f"`0x{off:03X}`" if isinstance(off, int) else ""
+                            md.append(f"| {('`' + addr + '`') if addr else ''} | {o} | {relink(what, rp)} | {bits} | {relink(desc, rp)} |")
+                            for k, (bt, dd, ww) in enumerate(zip((bits or "").split("<br/>") + [""] * 3, (desc or "").split("<br/>"),
+                                                                 (what or "").split("<br/>") + [""] * 3)):
+                                strip = lambda x: re.sub(r"[`*]", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", x))
+                                dd = strip(dd)
+                                tr.append([addr if k == 0 else "", strip(ww), bt, dd[:50] + ("…" if len(dd) > 50 else "")])
+                        md.append("")
+                        p2 = Panel(f"{iname}：{title}", spacing=PACK)
+                        p2.node("t", "", table=tr, kind="table")
+                        extra.append(p2)
+                    panels.extend(extra)
+                    trows = "done"
                 md += ["使用端的接線：", "", "| 埠 | 接到 |", "|---|---|"] + [f"| `{k}` | `{esc(v)}` |" for k, v in conns] + [""]
                 if trows is None:
                     trows = [["*埠", "接到"]] + [[k, v[:48]] for k, v in conns]
-            p = Panel(f"{iname}（{tname}）", spacing=PACK)
-            p.node("t", "", table=trows, kind="table")
-            panels.append(p)
+            if trows != "done":
+                p = Panel(f"{iname}（{tname}）", spacing=PACK)
+                p.node("t", "", table=trows, kind="table")
+                panels.append(p)
         if blocks:
             md += ["## 在暫存器總表中的位置", "",
                    f"取自[暫存器總表]({link(rp, Path('system/registers.md'))})。多實例的區塊列實例 0 的位址。", "",

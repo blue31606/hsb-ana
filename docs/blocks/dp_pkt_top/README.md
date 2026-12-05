@@ -18,9 +18,9 @@ Data Plane 封包器。上半是全系統共用的一份：`axis_sif_arb`（rrar
 |---|---|
 | [header FSM](dp_pkt_top-fsm.md) | 一個 FSM 服務所有 VP 與 host 埠。 |
 | [header 組裝](dp_pkt_top-header.md) | FSM 讀設定、狀態、Eth RAM 與位址計算的結果… |
-| [狀態 RAM（sts_ram）](dp_pkt_top-sts.md) | 每個 VP 一筆的狀態：PSN、下一個寫入位址（`vaddr`）、`buf_ptr`、frame 編號與旗標。 |
-| [CRC RAM（crc_ram）](dp_pkt_top-crcram.md) | 每個 VP 一筆的 frame CRC 中間值。 |
-| [Eth RAM（eth_ram）](dp_pkt_top-ethram.md) | 每個 VP 的 Ethernet / IPv4 / UDP 標頭快取… |
+| [狀態 RAM（sts_ram）](dp_pkt_top-sts.md) | 每個 VP 一筆、89 bit 的**狀態 RAM**（分散式 RAM… |
+| [CRC RAM（crc_ram）](dp_pkt_top-crcram.md) | 每個 VP 一筆 32 bit 的 **frame CRC 中間值**（`crc_ram[N_INPT]`，L332–L353）。 |
+| [Eth RAM（eth_ram）](dp_pkt_top-ethram.md) | 每個 VP 一筆的 **Ethernet / IPv4 / UDP 標頭快取**（`eth_ram[N_INPT]`… |
 | [暫存器](dp_pkt_top-regs.md) | `u_reg_map`、`u_config_ram` 的位址與用途；總表 20 個暫存器 |
 
 ## 說明

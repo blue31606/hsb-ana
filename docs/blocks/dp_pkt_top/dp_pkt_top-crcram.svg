@@ -1,20 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="142" height="164" viewBox="0 0 142 164" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="573" height="498" viewBox="0 0 573 498" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 </defs>
-<rect width="142" height="164" fill="#ffffff"/>
-<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">CRC RAM（crc_ram）：進出訊號</text>
-<line x1="14" y1="35.0" x2="127.5" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="52.0" width="101.5" height="21.7" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="52.0" width="101.5" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="52.0" x2="121.5" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">方向</text>
-<text x="59.8" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">對象</text>
-<line x1="53.8" y1="52.0" x2="53.8" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="93.7" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">訊號</text>
-<line x1="87.7" y1="52.0" x2="87.7" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="52.0" width="101.5" height="21.7" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="101.7" x2="127.5" y2="101.7" stroke="#dddddd"/>
-<text x="14.0" y="121.7" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="134.7" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="146.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect width="573" height="498" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">CRC RAM（crc_ram）：說明</text>
+<line x1="14" y1="35.0" x2="559.4" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="52.0" width="533.4" height="187.3" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="52.0" width="533.4" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="52.0" x2="553.4" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">這段邏輯做什麼</text>
+<line x1="38.2" y1="52.0" x2="38.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="72.7" x2="553.4" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<text x="44.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">每個 VP 一筆 32 bit 的 frame CRC 中間值（crc_ram[N_INPT]）。</text>
+<line x1="38.2" y1="72.7" x2="38.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="93.4" x2="553.4" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2</text>
+<text x="44.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">CRC 涵蓋整個 frame 的 payload，但 frame 被切成很多個封包、而且不同 VP 的封包交錯送出，</text>
+<line x1="38.2" y1="93.4" x2="38.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="114.1" x2="553.4" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">所以每個 VP 的進度要存起來。</text>
+<line x1="38.2" y1="114.1" x2="38.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="134.8" x2="553.4" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">3</text>
+<text x="44.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">流程：header FSM 啟動一個封包時，dp_pkt 以 crc_idx（這個 VP）讀出存著的 CRC 當起始值——新 </text>
+<line x1="38.2" y1="134.8" x2="38.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="155.5" x2="553.4" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">frame 時改用全 1（crc_in = is_new ? &#x27;1 : crc_ram_data）；封包送完時 dp_pkt 回報 crc_valid，</text>
+<line x1="38.2" y1="155.5" x2="38.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="176.2" x2="553.4" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">把算到這一包為止的 CRC（crc_out）寫回同一格。</text>
+<line x1="38.2" y1="176.2" x2="38.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="196.9" x2="553.4" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">4</text>
+<text x="44.2" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">frame 最後送 metadata 時讀出最終值，與暫存器 dp_pkt_crc_xor 做 XOR 成 frame_crc，放進 </text>
+<line x1="38.2" y1="196.9" x2="38.2" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="217.6" x2="553.4" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">metadata 讓 host 檢查資料完整。</text>
+<line x1="38.2" y1="217.6" x2="38.2" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="52.0" width="533.4" height="187.3" rx="4" fill="none" stroke="#666666"/>
+<text x="14.0" y="281.3" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">CRC RAM 每筆欄位與存取時機</text>
+<line x1="14" y1="288.3" x2="559.4" y2="288.3" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="305.3" width="387.6" height="125.2" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="305.3" width="387.6" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="305.3" x2="407.6" y2="305.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="319.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">項目</text>
+<text x="96.3" y="319.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">內容</text>
+<line x1="90.3" y1="305.3" x2="90.3" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="326.0" x2="407.6" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">欄位</text>
+<text x="96.3" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0] 這個 VP 目前 frame 的 CRC 中間值</text>
+<line x1="90.3" y1="326.0" x2="90.3" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="346.7" x2="407.6" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">讀</text>
+<text x="96.3" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">header FSM 不在 IDLE 時，位址 = crc_idx（啟動中的 VP）</text>
+<line x1="90.3" y1="346.7" x2="90.3" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="367.4" x2="407.6" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">使用</text>
+<text x="96.3" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">新 frame：起始值全 1；否則用讀出值接續計算</text>
+<line x1="90.3" y1="367.4" x2="90.3" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="388.1" x2="407.6" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">寫</text>
+<text x="96.3" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">dp_pkt 送完一包（crc_valid）時寫回 crc_out</text>
+<line x1="90.3" y1="388.1" x2="90.3" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="408.8" x2="407.6" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">frame 結束</text>
+<text x="96.3" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">讀出值 XOR dp_pkt_crc_xor → frame_crc，放進 metadata</text>
+<line x1="90.3" y1="408.8" x2="90.3" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="305.3" width="387.6" height="125.2" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="458.5" x2="559.4" y2="458.5" stroke="#dddddd"/>
+<text x="14.0" y="478.5" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="469.5" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="481.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
 </svg>

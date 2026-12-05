@@ -1,38 +1,129 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="395" height="204" viewBox="0 0 395 204" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="617" height="623" viewBox="0 0 617 623" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 </defs>
-<rect width="395" height="204" fill="#ffffff"/>
-<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：進出訊號</text>
-<line x1="14" y1="35.0" x2="380.9" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="52.0" width="354.9" height="83.8" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="52.0" width="354.9" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="52.0" x2="374.9" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">方向</text>
-<text x="59.8" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">對象</text>
-<line x1="53.8" y1="52.0" x2="53.8" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="148.3" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">訊號</text>
-<line x1="142.3" y1="52.0" x2="142.3" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="72.7" x2="374.9" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">←</text>
-<text x="59.8" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">其他（輸入埠）</text>
-<line x1="53.8" y1="72.7" x2="53.8" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="148.3" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">i_addr、i_data、i_init、i_init_en、i_wren</text>
-<line x1="142.3" y1="72.7" x2="142.3" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="93.4" x2="374.9" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→</text>
-<text x="59.8" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">其他（輸出埠）</text>
-<line x1="53.8" y1="93.4" x2="53.8" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="148.3" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_addr、o_data、o_done、o_err、o_ready</text>
-<line x1="142.3" y1="93.4" x2="142.3" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="114.1" x2="374.9" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→</text>
-<text x="59.8" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">APB（輸出埠）</text>
-<line x1="53.8" y1="114.1" x2="53.8" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="148.3" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_apb_m2s</text>
-<line x1="142.3" y1="114.1" x2="142.3" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="52.0" width="354.9" height="83.8" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="163.8" x2="380.9" y2="163.8" stroke="#dddddd"/>
-<text x="14.0" y="183.8" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="174.8" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="186.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect width="617" height="623" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：說明</text>
+<line x1="14" y1="35.0" x2="603.1" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="52.0" width="577.1" height="166.6" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="52.0" width="577.1" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="52.0" x2="597.1" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">這段邏輯做什麼</text>
+<line x1="38.2" y1="52.0" x2="38.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="72.7" x2="597.1" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<text x="44.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">APB 主端序列器：啟動後依序發出 N_REG 筆 APB 存取（位址 / 資料 / 讀寫取自 i_addr、i_data、</text>
+<line x1="38.2" y1="72.7" x2="38.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="93.4" x2="597.1" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">i_wren 陣列）。</text>
+<line x1="38.2" y1="93.4" x2="38.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="114.1" x2="597.1" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2</text>
+<text x="44.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">啟動條件 init_en：上電後倒數 N_DELAY 拍自動觸發（i_init_en 為 0 時），或 i_init 上升沿手動觸發。</text>
+<line x1="38.2" y1="114.1" x2="38.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="134.8" x2="597.1" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">3</text>
+<text x="44.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態機 IDLE → SEQ_START（拉 psel，下一拍 penable，等 pready）→ 記下這筆的位址與讀回值（reg_addr </text>
+<line x1="38.2" y1="134.8" x2="38.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="155.5" x2="597.1" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="44.2" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">/ reg_rdbk）→ SEQ_WAIT 等 N_DELAY 拍 → 下一筆；最後一筆完成時回 IDLE 並拉 o_done。</text>
+<line x1="38.2" y1="155.5" x2="38.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="176.2" x2="597.1" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">4</text>
+<text x="44.2" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_err 記錄回應中的 pserr。</text>
+<line x1="38.2" y1="176.2" x2="38.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="196.9" x2="597.1" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">5</text>
+<text x="44.2" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">用在 sys_init 開機時寫一串初始暫存器。</text>
+<line x1="38.2" y1="196.9" x2="38.2" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="52.0" width="577.1" height="166.6" rx="4" fill="none" stroke="#666666"/>
+<text x="14.0" y="260.6" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">本層邏輯：程式段落與它產生的訊號</text>
+<line x1="14" y1="267.6" x2="603.1" y2="267.6" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="284.6" width="442.1" height="270.1" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="284.6" width="442.1" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="284.6" x2="462.1" y2="284.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="298.7" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">行</text>
+<text x="94.5" y="298.7" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">種類</text>
+<line x1="88.5" y1="284.6" x2="88.5" y2="305.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="160.6" y="298.7" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">指定的訊號</text>
+<line x1="154.6" y1="284.6" x2="154.6" y2="305.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="305.3" x2="462.1" y2="305.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="319.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L48–L59</text>
+<text x="94.5" y="319.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="88.5" y1="305.3" x2="88.5" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="160.6" y="319.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">init_delay、init_q、init_en</text>
+<line x1="154.6" y1="305.3" x2="154.6" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="326.0" x2="462.1" y2="326.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L77–L156</text>
+<text x="94.5" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">always_ff</text>
+<line x1="88.5" y1="326.0" x2="88.5" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="160.6" y="340.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">state、reg_addr、reg_rdbk、reg_seq、cntr …（共 13）</text>
+<line x1="154.6" y1="326.0" x2="154.6" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="346.7" x2="462.1" y2="346.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L158</text>
+<text x="94.5" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="88.5" y1="346.7" x2="88.5" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="160.6" y="360.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_done</text>
+<line x1="154.6" y1="346.7" x2="154.6" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="367.4" x2="462.1" y2="367.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L159</text>
+<text x="94.5" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="88.5" y1="367.4" x2="88.5" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="160.6" y="381.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_data</text>
+<line x1="154.6" y1="367.4" x2="154.6" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="388.1" x2="462.1" y2="388.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L160</text>
+<text x="94.5" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="88.5" y1="388.1" x2="88.5" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="160.6" y="402.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_addr</text>
+<line x1="154.6" y1="388.1" x2="154.6" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="408.8" x2="462.1" y2="408.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L161</text>
+<text x="94.5" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="88.5" y1="408.8" x2="88.5" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="160.6" y="422.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_ready</text>
+<line x1="154.6" y1="408.8" x2="154.6" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="429.5" x2="462.1" y2="429.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L162</text>
+<text x="94.5" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="88.5" y1="429.5" x2="88.5" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="160.6" y="443.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_err</text>
+<line x1="154.6" y1="429.5" x2="154.6" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="450.2" x2="462.1" y2="450.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L163</text>
+<text x="94.5" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="88.5" y1="450.2" x2="88.5" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="160.6" y="464.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_apb_m2s</text>
+<line x1="154.6" y1="450.2" x2="154.6" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="470.9" x2="462.1" y2="470.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L164</text>
+<text x="94.5" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="88.5" y1="470.9" x2="88.5" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="160.6" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_apb_m2s</text>
+<line x1="154.6" y1="470.9" x2="154.6" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="491.6" x2="462.1" y2="491.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L165</text>
+<text x="94.5" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="88.5" y1="491.6" x2="88.5" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="160.6" y="505.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_apb_m2s</text>
+<line x1="154.6" y1="491.6" x2="154.6" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="512.3" x2="462.1" y2="512.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="526.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L166</text>
+<text x="94.5" y="526.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="88.5" y1="512.3" x2="88.5" y2="533.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="160.6" y="526.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_apb_m2s</text>
+<line x1="154.6" y1="512.3" x2="154.6" y2="533.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="533.0" x2="462.1" y2="533.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="547.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">L167</text>
+<text x="94.5" y="547.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">assign</text>
+<line x1="88.5" y1="533.0" x2="88.5" y2="553.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="160.6" y="547.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_apb_m2s</text>
+<line x1="154.6" y1="533.0" x2="154.6" y2="553.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="284.6" width="442.1" height="270.1" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="582.7" x2="603.1" y2="582.7" stroke="#dddddd"/>
+<text x="14.0" y="602.7" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="593.7" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="605.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
 </svg>
