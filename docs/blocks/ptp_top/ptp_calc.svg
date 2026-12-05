@@ -1,18 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="455" height="96" viewBox="0 0 455 96" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="511" height="184" viewBox="0 0 511 184" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
-<rect width="455" height="96" fill="#ffffff"/>
-<polygon points="28.0,31.4 98.9,31.4 106.9,45.8 98.9,60.1 28.0,60.1 20.0,45.8" fill="#fff3d6" stroke="#b07a00"/>
-<text x="63.5" y="50.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<rect width="511" height="184" fill="#ffffff"/>
+<polygon points="28.0,32.0 132.0,32.0 140.0,48.0 132.0,64.0 28.0,64.0 20.0,48.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="80.0" y="50.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/moving_avg.md" target="_top">
-<rect x="329.6" y="24.0" width="105.0" height="43.5" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="332.6" y="27.0" width="99.0" height="37.5" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<text x="382.1" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_moving_avg</text>
-<text x="382.1" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">moving_avg</text>
+<rect x="370.6" y="24.0" width="120.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
+<rect x="373.6" y="27.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#b5651d" stroke-width="0.8"/>
+<text x="430.6" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_moving_avg</text>
+<text x="430.6" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">moving_avg</text>
 </a>
-<path d="M106.9,45.8 L329.6,45.8" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="152.9" y="26.1" width="130.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="155.9" y="37.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">mean_dly, mean_dly_vld</text>
+<path d="M140.0,48.0 L370.6,48.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="188.0" y="28.0" width="134.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="191.0" y="39.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">mean_dly、mean_dly_vld</text>
+<line x1="14" y1="100.0" x2="496.6" y2="100.0" stroke="#dddddd"/>
+<text x="14.0" y="120.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="111" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>
+<text x="98.0" y="123.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">時間・同步・reset</text>
+<rect x="211.004" y="111" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="214.004" y="114" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="251.0" y="123.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance（可點）</text>
+<polygon points="63,133 87,133 92,141 87,149 63,149 58,141" fill="#fff3d6" stroke="#b07a00"/>
+<text x="98.0" y="145.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="249.00560000000002" y="133" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="289.0" y="145.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M58,163 L90,163" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="98.0" y="167.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
 </svg>

@@ -1,20 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="621" height="96" viewBox="0 0 621 96" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="924" height="172" viewBox="0 0 924 172" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 </defs>
-<rect width="621" height="96" fill="#ffffff"/>
-<rect x="20.0" y="31.4" width="44.5" height="28.8" rx="14.4" fill="#eeeeee" stroke="#888888"/>
-<text x="42.2" y="50.0" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">其他</text>
-<polygon points="213.5,31.4 284.4,31.4 292.4,45.8 284.4,60.1 213.5,60.1 205.5,45.8" fill="#fff3d6" stroke="#b07a00"/>
-<text x="249.0" y="50.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
-<rect x="433.4" y="24.0" width="168.0" height="43.5" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="517.4" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ptp_egress_data_cdc</text>
-<text x="517.4" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">reg_cdc</text>
-<path d="M292.4,45.8 L433.4,45.8" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M64.5,45.8 L205.5,45.8" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="338.4" y="26.1" width="49.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="341.4" y="37.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis +10</text>
-<rect x="110.5" y="26.1" width="49.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="113.5" y="37.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis +17</text>
+<rect width="924" height="172" fill="#ffffff"/>
+<rect x="20.0" y="42.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="60.0" y="60.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">其他</text>
+<polygon points="369.4,42.0 473.4,42.0 481.4,58.0 473.4,74.0 369.4,74.0 361.4,58.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="421.4" y="60.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<rect x="704.0" y="34.0" width="200.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
+<text x="804.0" y="52.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_ptp_egress_data_cdc</text>
+<text x="804.0" y="67.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">reg_cdc</text>
+<path d="M481.4,58.0 L704.0,58.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,58.0 L361.4,58.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="529.4" y="24.0" width="126.6" height="31.4" fill="#ffffff" fill-opacity="0.85"/>
+<text x="532.4" y="35.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">req_src_por_*</text>
+<text x="532.4" y="50.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">＋controlField 等 10 條</text>
+<rect x="148.0" y="24.0" width="165.4" height="31.4" fill="#ffffff" fill-opacity="0.85"/>
+<text x="151.0" y="35.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_req_src_por_*、i_src_por_*</text>
+<text x="151.0" y="50.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">＋i_cf_ns 等 17 條</text>
+<line x1="14" y1="110.0" x2="910.0" y2="110.0" stroke="#dddddd"/>
+<text x="14.0" y="130.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="121" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>
+<text x="98.0" y="133.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">時間・同步・reset</text>
+<rect x="211.004" y="121" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="214.004" y="124" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="251.0" y="133.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance（可點）</text>
+<polygon points="431.4703999999999,121 455.4703999999999,121 460.4703999999999,129 455.4703999999999,137 431.4703999999999,137 426.4703999999999,129" fill="#fff3d6" stroke="#b07a00"/>
+<text x="466.5" y="133.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="617.4759999999999" y="121" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="657.5" y="133.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M58,151 L90,151" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="98.0" y="155.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
 </svg>

@@ -9,6 +9,7 @@ before layout and draws the SVG afterwards.
 Used by gen_blocks.py (generated block views) and blocks_detail.py (hand-written details).
 """
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -20,6 +21,8 @@ FS = 12            # body text
 FS_SMALL = 10.5    # edge labels, table cells
 LINE = 1.4
 PAD_X, PAD_Y = 9, 6
+GRID_W = 40       # block widths are multiples of this
+TURN_GAP, TURN_STEP = 16, 10   # a vertical run sits TURN_GAP + k × TURN_STEP right of its channel's left side
 NODE_PATHS = ["/opt/npm-tools/node_modules", "/usr/lib/node_modules", "/usr/local/lib/node_modules"]
 
 STYLE = {   # kind: fill, stroke, title fill
@@ -63,8 +66,9 @@ def text_w(s, fs=FS, bold=False):
 
 
 class Node:
-    def __init__(self, nid, kind, title, lines, table, url, group, col, width, align):
+    def __init__(self, nid, kind, title, lines, table, url, group, col, width, align, color=None):
         self.id, self.kind, self.title, self.lines = nid, kind, title, list(lines)
+        self.color = color
         self.table, self.url, self.group, self.col = table, url, group, col
         self.min_w, self.align = width, align
         self.size()
@@ -86,6 +90,9 @@ class Node:
         head = FS * LINE + 2 * PAD_Y if (n_title and STYLE[self.kind][2]) else FS * LINE * n_title
         self.head = head
         self.h = head + len(self.lines) * FS_SMALL * LINE + 2 * PAD_Y
+        if self.kind in ("inst", "hier", "logic", "port"):
+            self.w = math.ceil(self.w / GRID_W) * GRID_W        # widths in steps of GRID_W
+            self.h = math.ceil(self.h / 8) * 8
 
 
 def is_span(r):
@@ -116,12 +123,13 @@ class Panel:
 
     def __init__(self, title=None, strict=False, spacing=None):
         self.title, self.strict = title, strict
+        self.legend = None
         self.spacing = spacing or {}
         self.nodes, self.groups, self.edges = {}, {}, []
 
     def node(self, nid, title="", lines=(), kind="inst", table=None, url=None, group=None, col=None,
-             width=0, align="center"):
-        self.nodes[nid] = Node(nid, kind, title, lines, table, url, group, col, width, align)
+             width=0, align="center", color=None):
+        self.nodes[nid] = Node(nid, kind, title, lines, table, url, group, col, width, align, color)
         return nid
 
     def group(self, gid, title, parent=None):
@@ -137,13 +145,13 @@ class Panel:
         opts = {
             "elk.algorithm": "layered", "elk.direction": "RIGHT", "elk.edgeRouting": "ORTHOGONAL",
             "elk.hierarchyHandling": "INCLUDE_CHILDREN",
-            "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
-            "elk.layered.nodePlacement.bk.fixedAlignment": "BALANCED",
+            "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
+            "elk.layered.nodePlacement.favorStraightEdges": "true",
             "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
             "elk.layered.crossingMinimization.forceNodeModelOrder": "true" if self.strict else "false",
-            "elk.spacing.nodeNode": "22", "elk.layered.spacing.nodeNodeBetweenLayers": "46",
-            "elk.layered.spacing.edgeNodeBetweenLayers": "16", "elk.layered.spacing.edgeEdgeBetweenLayers": "9",
-            "elk.spacing.edgeEdge": "9", "elk.spacing.edgeNode": "14", "elk.spacing.edgeLabel": "2",
+            "elk.spacing.nodeNode": "24", "elk.layered.spacing.nodeNodeBetweenLayers": "48",
+            "elk.layered.spacing.edgeNodeBetweenLayers": "16", "elk.layered.spacing.edgeEdgeBetweenLayers": "10",
+            "elk.spacing.edgeEdge": "10", "elk.spacing.edgeNode": "14", "elk.spacing.edgeLabel": "2",
             "elk.edgeLabels.placement": "CENTER", "elk.layered.edgeLabels.sideSelection": "ALWAYS_UP",
             "elk.padding": "[top=10,left=10,bottom=10,right=10]",
             "elk.separateConnectedComponents": "false",
@@ -240,6 +248,8 @@ def line_color(s):
 
 def draw_node(n, x, y, out):
     fill, stroke, head = STYLE[n.kind]
+    if n.color:
+        fill, stroke = n.color
     w, h = n.w, n.h
     if n.url:
         out.append(f'<a href="{escape(n.url)}" target="_top">')
@@ -306,13 +316,14 @@ def draw_table(n, x, y, out):
 
 
 def draw_panel(p, g, ox, oy, out, defs):
-    nodes, origin = {}, {"root": (ox, oy)}
+    nodes, origin, groups_abs = {}, {"root": (ox, oy)}, []
 
     def walk(c, ax, ay, depth):
         for ch in c.get("children", []):
             x, y = ax + ch["x"], ay + ch["y"]
             if ch["id"].startswith("g:"):
                 origin[ch["id"]] = (x, y)
+                groups_abs.append((x, y, x + ch["width"], y + ch["height"]))
                 out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{ch["width"]:.1f}" height="{ch["height"]:.1f}" rx="8" '
                            f'fill="{"#fbfbfb" if depth % 2 == 0 else "#f3f3f3"}" stroke="#888888" stroke-dasharray="6,4"/>')
                 lab = ch["labels"][0]
@@ -324,25 +335,152 @@ def draw_panel(p, g, ox, oy, out, defs):
     for nid, (x, y) in nodes.items():
         draw_node(p.nodes[nid], x, y, out)
     emap = {e["id"]: e for e in p.edges}
-    labels = []
+    rects = {nid: (x, y, x + p.nodes[nid].w, y + p.nodes[nid].h) for nid, (x, y) in nodes.items()}
+    paths = {}
     for je in g.get("edges", []):
-        e = emap[je["id"]]
-        ox, oy = origin[je.get("container", "root")]
+        gx, gy = origin[je.get("container", "root")]
+        pts = []
+        for sct in je.get("sections", []):
+            seq = [sct["startPoint"]] + sct.get("bendPoints", []) + [sct["endPoint"]]
+            pts += [[gx + q["x"], gy + q["y"]] for q in seq]
+        labs = [(gx + l["x"], gy + l["y"], l["width"], l["height"], l["text"]) for l in je.get("labels", [])]
+        paths[je["id"]] = [pts, labs, False]
+    tidy(p, paths, rects, groups_abs)
+    labels = []
+    for eid, (pts, labs, moved) in paths.items():
+        e = emap[eid]
         color, width, dash = EDGE[e["kind"]]
         mk = f"arr_{e['kind']}"
         defs.add((mk, color))
-        for s in je.get("sections", []):
-            pts = [s["startPoint"]] + s.get("bendPoints", []) + [s["endPoint"]]
-            d = "M" + " L".join(f"{ox+q['x']:.1f},{oy+q['y']:.1f}" for q in pts)
-            da = f' stroke-dasharray="{dash}"' if dash else ""
-            ms = f' marker-start="url(#{mk}_s)"' if e["both"] else ""
-            out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}"{da} marker-end="url(#{mk})"{ms}/>')
-        for lab in je.get("labels", []):
-            labels.append((ox + lab["x"], oy + lab["y"], lab["width"], lab["height"], lab["text"], color))
+        d = "M" + " L".join(f"{q[0]:.1f},{q[1]:.1f}" for q in pts)
+        da = f' stroke-dasharray="{dash}"' if dash else ""
+        ms = f' marker-start="url(#{mk}_s)"' if e["both"] else ""
+        out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}"{da} marker-end="url(#{mk})"{ms}/>')
+        for lx, ly, lw, lh, text in labs:
+            if moved:     # the edge was straightened: its label follows the new line
+                ly = pts[0][1] - lh - 1
+                lx = min(max(lx, pts[0][0] + 6), pts[-1][0] - lw - 6)
+            labels.append((lx, ly, lw, lh, text, color))
     for x, y, w, h, text, color in labels:
         out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="#ffffff" fill-opacity="0.85"/>')
         for i, s in enumerate(text.split("\n")):
             out.append(t(x + 3, y + (i + 1) * FS_SMALL * LINE - 3, s, FS_SMALL, color="#333333" if color == "#333333" else color))
+
+
+def crosses(x0, x1, y, rects, skip):
+    lo, hi = min(x0, x1), max(x0, x1)
+    return any(r[0] < hi and r[2] > lo and r[1] < y < r[3] for k, r in rects.items() if k not in skip)
+
+
+def tidy(p, paths, rects, groups):
+    """Make the wiring follow one rule: straight where the two ends can line up, otherwise every
+    vertical run sits at a fixed place in its channel (TURN_GAP from the channel's left side, then
+    one TURN_STEP per run), so all turns in a column of the drawing line up."""
+    emap = {e["id"]: e for e in p.edges}
+    ends = {}
+    for eid, (pts, _, _) in paths.items():
+        if pts:
+            ends.setdefault((emap[eid]["a"], "s"), []).append(pts[0][1])
+            ends.setdefault((emap[eid]["b"], "t"), []).append(pts[-1][1])
+    # 1. a short jog between two ends that can meet: move one end along its side
+    for eid, rec in paths.items():
+        pts = rec[0]
+        e = emap[eid]
+        if len(pts) != 4 or abs(pts[0][1] - pts[-1][1]) > 28 or e["out"] != "EAST" or e["into"] != "WEST":
+            continue
+        for node, side, keep, move in ((e["b"], "t", 0, -1), (e["a"], "s", -1, 0)):
+            y = pts[keep][1]
+            r = rects[node]
+            others = [v for v in ends[(node, side)] if abs(v - pts[move][1]) > .5]
+            if r[1] + 6 <= y <= r[3] - 6 and all(abs(v - y) > 10 for v in others) \
+                    and not crosses(pts[0][0], pts[-1][0], y, rects, {e["a"], e["b"]}):
+                ends[(node, side)] = others + [y]
+                rec[0] = [[pts[0][0], y], [pts[-1][0], y]]
+                rec[2] = True
+                break
+    # 2. vertical runs: one place per channel (labels are obstacles too, so a run never moves past one)
+    obst = list(rects.values()) + [(lx, ly, lx + lw, ly + lh) for _, labs, _ in paths.values()
+                                   for lx, ly, lw, lh, _ in labs]
+    chans = {}
+    for eid, rec in paths.items():
+        pts = rec[0]
+        for i in range(1, len(pts) - 2):
+            a, b = pts[i], pts[i + 1]
+            if abs(a[0] - b[0]) < .5 and abs(a[1] - b[1]) > .5:
+                x = a[0]
+                left = max([r[2] for r in obst if r[2] <= x + .5] +
+                           [gr[2] for gr in groups if gr[2] <= x + .5] +
+                           [gr[0] for gr in groups if gr[0] < x < gr[2]] + [-1e9])
+                right = min([r[0] for r in obst if r[0] >= x - .5] +
+                            [gr[0] for gr in groups if gr[0] >= x - .5] +
+                            [gr[2] for gr in groups if gr[0] < x < gr[2]] + [1e9])
+                chans.setdefault((round(left, 1), round(right, 1)), []).append((x, eid, i))
+    for (left, right), segs in chans.items():
+        if left < -1e8:
+            continue
+        xs = sorted({round(x, 1) for x, _, _ in segs})
+        rank = {x: k for k, x in enumerate(xs)}
+        if left + TURN_GAP + (len(xs) - 1) * TURN_STEP > right - 10:
+            continue
+        for x, eid, i in segs:
+            nx = left + TURN_GAP + rank[round(x, 1)] * TURN_STEP
+            pts = paths[eid][0]
+            pts[i][0] = pts[i + 1][0] = nx
+
+
+KIND_TEXT = [
+    ("state", "狀態或模式（橘色標題列）"), ("table", "表格：欄位、位址、逐拍內容（藍色標題列）"),
+    ("hier", "模組（還有子 instance）"), ("inst", "功能方塊"), ("logic", "本層邏輯"),
+    ("good", "動作的結果"), ("warn", "注意事項、例外"), ("note", "說明、資料來源"), ("port", "輸入／輸出"),
+]
+LINE_KIND_TEXT = [("bus", "資料"), ("ctrl", "控制、設定、查表"), ("loop", "狀態轉移、流程順序"),
+                  ("warn", "例外路徑"), ("apb", "APB"), ("sig", "其他訊號")]
+
+
+def auto_legend(panels):
+    kinds = {n.kind for p in panels for n in p.nodes.values()}
+    lines = {e["kind"] for p in panels for e in p.edges}
+    items = []
+    for k, text in KIND_TEXT:
+        if k in kinds:
+            f, st, head = STYLE[k]
+            if k == "hier":
+                items.append(("hier", None, text))
+            elif k in ("logic", "port"):
+                items.append((k, None, text))
+            else:
+                items.append(("box", (head or f, st), text))
+    return items + [("line", k, text) for k, text in LINE_KIND_TEXT if k in lines]
+
+
+def draw_legend(items, x0, y0, maxw, out, defs):
+    """A row of swatches under the drawing: what each colour, shape and line means."""
+    out.append(f'<line x1="{x0}" y1="{y0:.1f}" x2="{x0+maxw:.1f}" y2="{y0:.1f}" stroke="#dddddd"/>')
+    out.append(t(x0, y0 + 20, "圖例", FS, "bold", color="#444444"))
+    x, y, rowh = x0 + 44, y0 + 8, 22
+    for kind, val, text in items:
+        w = 34 + 6 + text_w(text, FS_SMALL) + 18
+        if x + w > x0 + maxw:
+            x, y = x0 + 44, y + rowh
+        sx, sy = x, y + 3
+        if kind == "box":
+            out.append(f'<rect x="{sx}" y="{sy}" width="34" height="16" rx="3" fill="{val[0]}" stroke="{val[1]}"/>')
+        elif kind == "hier":
+            out.append(f'<rect x="{sx}" y="{sy}" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/>'
+                       f'<rect x="{sx+3}" y="{sy+3}" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>')
+        elif kind == "logic":
+            f, st, _ = STYLE["logic"]
+            out.append(f'<polygon points="{sx+5},{sy} {sx+29},{sy} {sx+34},{sy+8} {sx+29},{sy+16} {sx+5},{sy+16} {sx},{sy+8}" fill="{f}" stroke="{st}"/>')
+        elif kind == "port":
+            out.append(f'<rect x="{sx}" y="{sy}" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>')
+        elif kind == "line":
+            color, width, dash = EDGE[val]
+            defs.add((f"arr_{val}", color))
+            da = f' stroke-dasharray="{dash}"' if dash else ""
+            out.append(f'<path d="M{sx},{sy+8} L{sx+32},{sy+8}" stroke="{color}" stroke-width="{width}"{da} marker-end="url(#arr_{val})"/>')
+        out.append(t(sx + 40, sy + 12, text, FS_SMALL, color="#333333"))
+        x += w
+    return y + rowh + 10
 
 
 def render_all(figs):
@@ -368,6 +506,11 @@ def svg(panels, laid, title=None):
             y += 28
         draw_panel(p, g, 10, y, body, defs)
         y += g["height"] + 18
+    legend = panels[-1].legend if panels else None
+    if legend is None:
+        legend = auto_legend(panels)
+    if legend:
+        y = draw_legend(legend, 14, y, width - 28, body, defs)
     height = y
     head = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.0f}" height="{height:.0f}" '
             f'viewBox="0 0 {width:.0f} {height:.0f}" font-family="{escape(FONT)}">',

@@ -1,46 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="867" height="226" viewBox="0 0 867 226" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1094" height="306" viewBox="0 0 1094 306" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 <marker id="arr_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
-<rect width="867" height="226" fill="#ffffff"/>
-<rect x="20.0" y="129.6" width="50.8" height="28.8" rx="14.4" fill="#eeeeee" stroke="#888888"/>
-<text x="45.4" y="148.2" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">din_*</text>
-<polygon points="198.0,122.2 299.9,122.2 307.9,144.0 299.9,165.8 198.0,165.8 190.0,144.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="248.9" y="140.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">寫入選擇</text>
-<text x="248.9" y="156.1" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">select・commit</text>
-<polygon points="465.7,24.0 647.7,24.0 655.7,45.8 647.7,67.5 465.7,67.5 457.7,45.8" fill="#fff3d6" stroke="#b07a00"/>
-<text x="556.7" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">輸出閘控</text>
-<text x="556.7" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">almost empty・tlast_buffered</text>
+<rect width="1094" height="306" fill="#ffffff"/>
+<rect x="20.0" y="112.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="60.0" y="130.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">din_*</text>
+<polygon points="237.1,104.0 341.1,104.0 349.1,128.0 341.1,152.0 237.1,152.0 229.1,128.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="289.1" y="122.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">寫入選擇</text>
+<text x="289.1" y="137.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">select・commit</text>
+<polygon points="654.7,24.0 838.7,24.0 846.7,48.0 838.7,72.0 654.7,72.0 646.7,48.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="746.7" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">輸出閘控</text>
+<text x="746.7" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">almost empty・tlast_buffered</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/pulse_sync.md" target="_top">
-<rect x="457.7" y="155.0" width="130.7" height="43.5" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="460.7" y="158.0" width="124.7" height="37.5" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<text x="523.1" y="173.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_in_is_last_sync</text>
-<text x="523.1" y="188.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">pulse_sync</text>
+<rect x="646.7" y="168.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1.4"/>
+<rect x="649.7" y="171.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#b5651d" stroke-width="0.8"/>
+<text x="726.7" y="186.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_in_is_last_sync</text>
+<text x="726.7" y="201.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">pulse_sync</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md" target="_top">
-<rect x="509.8" y="89.5" width="93.7" height="43.5" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="512.8" y="92.5" width="87.7" height="37.5" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<text x="556.7" y="108.1" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_buffer</text>
-<text x="556.7" y="123.3" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_buffer</text>
+<rect x="686.7" y="96.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1.4"/>
+<rect x="689.7" y="99.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#2f7d73" stroke-width="0.8"/>
+<text x="746.7" y="114.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_buffer</text>
+<text x="746.7" y="129.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_buffer</text>
 </a>
-<rect x="774.9" y="64.1" width="72.2" height="28.8" rx="14.4" fill="#eeeeee" stroke="#888888"/>
-<text x="811.0" y="82.7" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
-<path d="M655.7,45.8 L744.9,45.8 L744.9,73.7 L774.9,73.7" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M307.9,136.8 L323.9,136.8 L323.9,111.2 L509.8,111.2" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M603.5,111.2 L744.9,111.2 L744.9,83.3 L774.9,83.3" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M70.8,144.0 L190.0,144.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M307.9,151.2 L323.9,151.2 L323.9,176.8 L457.7,176.8" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="701.7" y="26.0" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="704.7" y="37.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="369.2" y="91.5" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="372.2" y="103.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="701.7" y="91.5" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="704.7" y="103.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="116.8" y="124.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="119.8" y="136.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="353.9" y="157.1" width="57.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="356.9" y="168.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">in_is_last</text>
+<rect x="993.5" y="99.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1033.5" y="117.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
+<path d="M846.7,48.0 L961.5,48.0 L961.5,110.0 L993.5,110.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M349.1,120.0 L686.7,120.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M806.7,120.0 L993.5,120.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,128.0 L229.1,128.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M349.1,136.0 L365.1,136.0 L365.1,192.0 L646.7,192.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="894.7" y="28.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="897.7" y="39.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="397.1" y="100.0" width="201.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="400.1" y="111.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_r_*、vp_wr_data_* 等 3 組</text>
+<rect x="894.7" y="100.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="897.7" y="111.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="148.0" y="108.0" width="33.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="151.0" y="119.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
+<rect x="469.0" y="172.0" width="57.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="472.0" y="183.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">in_is_last</text>
+<line x1="14" y1="244.0" x2="1079.5" y2="244.0" stroke="#dddddd"/>
+<text x="14.0" y="264.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="255" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>
+<text x="98.0" y="267.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">時間・同步・reset</text>
+<rect x="211.004" y="255" width="34" height="16" rx="3" fill="#dcf2ee" stroke="#2f7d73"/>
+<text x="251.0" y="267.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">緩衝・記憶體</text>
+<rect x="334.524" y="255" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="337.524" y="258" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="374.5" y="267.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance（可點）</text>
+<polygon points="554.9903999999999,255 578.9903999999999,255 583.9903999999999,263 578.9903999999999,271 554.9903999999999,271 549.9903999999999,263" fill="#fff3d6" stroke="#b07a00"/>
+<text x="590.0" y="267.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="740.9959999999999" y="255" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="781.0" y="267.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M58,285 L90,285" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="98.0" y="289.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
+<path d="M413.02400000000006,285 L445.02400000000006,285" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="453.0" y="289.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
 </svg>

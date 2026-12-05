@@ -1,30 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="790" height="138" viewBox="0 0 790 138" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="987" height="204" viewBox="0 0 987 204" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 </defs>
-<rect width="790" height="138" fill="#ffffff"/>
-<rect x="416.7" y="24.0" width="156.8" height="85.5" rx="8" fill="#fbfbfb" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="426.7" y="43.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">gen_vp × VP_COUNT</text>
+<rect width="987" height="204" fill="#ffffff"/>
+<rect x="578.5" y="24.0" width="156.8" height="90.0" rx="8" fill="#fbfbfb" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="588.5" y="43.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">gen_vp × VP_COUNT</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/virtual_port.md" target="_top">
-<rect x="453.1" y="54.0" width="84.0" height="43.5" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="456.1" y="57.0" width="78.0" height="37.5" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<text x="495.1" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_vp</text>
-<text x="495.1" y="87.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">virtual_port</text>
+<rect x="596.9" y="54.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="599.9" y="57.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<text x="656.9" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_vp</text>
+<text x="656.9" y="87.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">virtual_port</text>
 </a>
-<rect x="20.0" y="61.3" width="50.8" height="28.8" rx="14.4" fill="#eeeeee" stroke="#888888"/>
-<text x="45.4" y="79.9" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">din_*</text>
-<polygon points="198.0,61.3 268.9,61.3 276.9,75.8 268.9,90.1 198.0,90.1 190.0,75.8" fill="#fff3d6" stroke="#b07a00"/>
-<text x="233.5" y="79.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
-<rect x="697.7" y="61.3" width="72.2" height="28.8" rx="14.4" fill="#eeeeee" stroke="#888888"/>
-<text x="733.8" y="79.9" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
-<path d="M276.9,75.8 L453.1,75.8" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M537.1,75.8 L697.7,75.8" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M70.8,75.8 L190.0,75.8" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="322.9" y="56.0" width="42.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="325.9" y="67.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis +3</text>
-<rect x="624.5" y="56.0" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="627.5" y="67.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="116.8" y="56.0" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="119.8" y="67.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="20.0" y="62.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="60.0" y="80.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">din_*</text>
+<polygon points="237.1,62.0 341.1,62.0 349.1,78.0 341.1,94.0 237.1,94.0 229.1,78.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="289.1" y="80.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<rect x="887.1" y="62.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="927.1" y="80.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
+<path d="M349.1,78.0 L596.9,78.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M716.9,78.0 L887.1,78.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,78.0 L229.1,78.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="397.1" y="44.0" width="128.4" height="31.4" fill="#ffffff" fill-opacity="0.85"/>
+<text x="400.1" y="55.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_pipe_*</text>
+<text x="400.1" y="70.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">＋din_valid_pipe 等 3 條</text>
+<rect x="788.3" y="58.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="791.3" y="69.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="148.0" y="58.0" width="33.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="151.0" y="69.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
+<line x1="14" y1="142.0" x2="973.1" y2="142.0" stroke="#dddddd"/>
+<text x="14.0" y="162.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="153" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>
+<text x="98.0" y="165.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
+<rect x="181.51999999999998" y="153" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="184.51999999999998" y="156" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="221.5" y="165.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance（可點）</text>
+<polygon points="401.98639999999995,153 425.98639999999995,153 430.98639999999995,161 425.98639999999995,169 401.98639999999995,169 396.98639999999995,161" fill="#fff3d6" stroke="#b07a00"/>
+<text x="437.0" y="165.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="587.992" y="153" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="628.0" y="165.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M58,183 L90,183" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="98.0" y="187.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
 </svg>

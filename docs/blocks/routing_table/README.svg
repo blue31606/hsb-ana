@@ -1,42 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1005" height="226" viewBox="0 0 1005 226" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1228" height="306" viewBox="0 0 1228 306" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 <marker id="arr_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
-<rect width="1005" height="226" fill="#ffffff"/>
-<rect x="213.5" y="59.5" width="150.5" height="85.5" rx="8" fill="#fbfbfb" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="223.5" y="78.5" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">× N_INPT</text>
-<rect x="225.5" y="89.5" width="126.5" height="43.5" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="288.7" y="108.1" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_to_destmac</text>
-<text x="288.7" y="123.3" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_to_vec</text>
-<rect x="20.0" y="96.8" width="69.3" height="28.8" rx="14.4" fill="#eeeeee" stroke="#888888"/>
-<text x="54.7" y="115.4" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*</text>
-<polygon points="577.4,96.8 648.3,96.8 656.3,111.2 648.3,125.6 577.4,125.6 569.4,111.2" fill="#fff3d6" stroke="#b07a00"/>
-<text x="612.9" y="115.4" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
-<rect x="867.2" y="155.0" width="103.7" height="43.5" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="919.1" y="173.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_rrarb_host</text>
-<text x="919.1" y="188.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">rrarb</text>
-<rect x="867.2" y="89.5" width="118.0" height="43.5" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="926.2" y="108.1" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_rrarb_sensor</text>
-<text x="926.2" y="123.3" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">rrarb</text>
-<rect x="867.2" y="24.0" width="97.9" height="43.5" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="916.2" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">routing_cam</text>
-<text x="916.2" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">cam</text>
-<path d="M89.3,111.2 L225.5,111.2" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M656.3,104.0 L672.3,104.0 L672.3,45.8 L867.2,45.8" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M656.3,111.2 L867.2,111.2" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M352.0,111.2 L569.4,111.2" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M656.3,118.4 L672.3,118.4 L672.3,176.8 L867.2,176.8" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="135.3" y="91.5" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="138.3" y="103.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="737.5" y="26.1" width="48.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="740.5" y="37.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">4 條訊號</text>
-<rect x="702.3" y="91.5" width="118.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="705.3" y="103.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">mac_valid, rrarb_idle</text>
-<rect x="415.0" y="91.5" width="108.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="418.0" y="103.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">hdr_data, hdr_valid</text>
-<rect x="731.6" y="157.1" width="60.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="734.6" y="168.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rrarb_idle</text>
+<rect width="1228" height="306" fill="#ffffff"/>
+<rect x="352.2" y="66.0" width="184.0" height="90.0" rx="8" fill="#fbfbfb" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="362.2" y="85.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">× N_INPT</text>
+<rect x="364.2" y="96.0" width="160.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<text x="444.2" y="114.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_to_destmac</text>
+<text x="444.2" y="129.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_to_vec</text>
+<rect x="20.0" y="104.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="60.0" y="122.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*</text>
+<polygon points="757.6,104.0 861.6,104.0 869.6,120.0 861.6,136.0 757.6,136.0 749.6,120.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="809.6" y="122.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<rect x="1088.4" y="168.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<text x="1148.4" y="186.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_rrarb_host</text>
+<text x="1148.4" y="201.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">rrarb</text>
+<rect x="1088.4" y="96.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<text x="1148.4" y="114.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_rrarb_sensor</text>
+<text x="1148.4" y="129.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">rrarb</text>
+<rect x="1088.4" y="24.0" width="120.0" height="48.0" rx="4" fill="#ece4f7" stroke="#6b4c9a" stroke-width="1"/>
+<text x="1148.4" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">routing_cam</text>
+<text x="1148.4" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">cam</text>
+<path d="M100.0,120.0 L364.2,120.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M869.6,112.0 L885.6,112.0 L885.6,48.0 L1088.4,48.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M869.6,120.0 L1088.4,120.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M524.2,120.0 L749.6,120.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M869.6,128.0 L885.6,128.0 L885.6,192.0 L1088.4,192.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="148.0" y="100.0" width="151.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="151.0" y="111.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis_handshake_*、i_axis_*</text>
+<rect x="935.6" y="28.0" width="86.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="938.6" y="39.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">cam_del 等 4 條</text>
+<rect x="917.6" y="100.0" width="122.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="920.6" y="111.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">mac_valid、rrarb_idle</text>
+<rect x="589.2" y="100.0" width="112.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="592.2" y="111.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">hdr_data、hdr_valid</text>
+<rect x="948.9" y="172.0" width="60.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="951.9" y="183.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rrarb_idle</text>
+<line x1="14" y1="244.0" x2="1214.4" y2="244.0" stroke="#dddddd"/>
+<text x="14.0" y="264.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="255" width="34" height="16" rx="3" fill="#ece4f7" stroke="#6b4c9a"/>
+<text x="98.0" y="267.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">周邊介面</text>
+<rect x="159.68" y="255" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>
+<text x="199.7" y="267.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
+<rect x="283.2" y="255" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="286.2" y="258" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="323.2" y="267.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance（可點）</text>
+<polygon points="503.66639999999995,255 527.6664,255 532.6664,263 527.6664,271 503.66639999999995,271 498.66639999999995,263" fill="#fff3d6" stroke="#b07a00"/>
+<text x="538.7" y="267.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="689.672" y="255" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="729.7" y="267.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M802.272,263 L834.272,263" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="842.3" y="267.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
+<path d="M58,285 L90,285" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="98.0" y="289.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
 </svg>

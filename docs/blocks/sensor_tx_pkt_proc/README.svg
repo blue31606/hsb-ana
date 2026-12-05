@@ -1,34 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="999" height="138" viewBox="0 0 999 138" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1190" height="182" viewBox="0 0 1190 182" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 </defs>
-<rect width="999" height="138" fill="#ffffff"/>
-<rect x="213.5" y="24.0" width="337.1" height="85.5" rx="8" fill="#fbfbfb" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="223.5" y="43.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">每個 host 埠 × NUM_HOST</text>
-<rect x="225.5" y="54.0" width="108.0" height="43.5" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="279.5" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">stx_axis_drop</text>
-<text x="279.5" y="87.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_drop</text>
-<rect x="400.7" y="54.0" width="137.9" height="43.5" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="469.6" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">stx_axis_drop_tail</text>
-<text x="469.6" y="87.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_drop_tail</text>
-<rect x="20.0" y="61.3" width="69.3" height="28.8" rx="14.4" fill="#eeeeee" stroke="#888888"/>
-<text x="54.7" y="79.9" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*</text>
-<polygon points="682.8,54.0 779.5,54.0 787.5,75.8 779.5,97.5 682.8,97.5 674.8,75.8" fill="#fff3d6" stroke="#b07a00"/>
-<text x="731.2" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">demux</text>
-<text x="731.2" y="87.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">QP[8:1] == i + 1</text>
-<rect x="906.7" y="61.3" width="72.2" height="28.8" rx="14.4" fill="#eeeeee" stroke="#888888"/>
-<text x="942.8" y="79.9" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
-<path d="M787.5,75.8 L906.7,75.8" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M333.5,75.8 L400.7,75.8" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M538.6,75.8 L674.8,75.8" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M89.3,75.8 L225.5,75.8" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="833.5" y="56.0" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="836.5" y="67.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="353.5" y="78.8" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="356.5" y="90.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="601.6" y="56.0" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="604.6" y="67.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="135.3" y="56.0" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="138.3" y="67.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect width="1190" height="182" fill="#ffffff"/>
+<rect x="249.4" y="24.0" width="406.6" height="90.0" rx="8" fill="#fbfbfb" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="259.4" y="43.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">每個 host 埠 × NUM_HOST</text>
+<rect x="261.4" y="54.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<text x="321.4" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">stx_axis_drop</text>
+<text x="321.4" y="87.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_drop</text>
+<rect x="484.0" y="54.0" width="160.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<text x="564.0" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">stx_axis_drop_tail</text>
+<text x="564.0" y="87.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_drop_tail</text>
+<rect x="20.0" y="62.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="60.0" y="80.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*</text>
+<polygon points="831.1,54.0 935.1,54.0 943.1,78.0 935.1,102.0 831.1,102.0 823.1,78.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="883.1" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">demux</text>
+<text x="883.1" y="87.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">QP[8:1] == i + 1</text>
+<rect x="1089.9" y="62.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1129.9" y="80.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
+<path d="M943.1,78.0 L1089.9,78.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M381.4,78.0 L484.0,78.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M644.0,78.0 L823.1,78.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,78.0 L261.4,78.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="991.1" y="58.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="994.1" y="69.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="401.4" y="81.0" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="404.4" y="92.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">drp_axis_*</text>
+<rect x="709.0" y="58.0" width="66.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="712.0" y="69.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">raw_axis_*</text>
+<rect x="148.0" y="58.0" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="151.0" y="69.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_*</text>
+<line x1="14" y1="142.0" x2="1175.9" y2="142.0" stroke="#dddddd"/>
+<text x="14.0" y="162.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="153" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>
+<text x="98.0" y="165.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
+<rect x="181.51999999999998" y="153" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="184.51999999999998" y="156" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="221.5" y="165.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance（可點）</text>
+<polygon points="401.98639999999995,153 425.98639999999995,153 430.98639999999995,161 425.98639999999995,169 401.98639999999995,169 396.98639999999995,161" fill="#fff3d6" stroke="#b07a00"/>
+<text x="437.0" y="165.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="587.992" y="153" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="628.0" y="165.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M700.592,161 L732.592,161" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="740.6" y="165.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
 </svg>

@@ -2,7 +2,7 @@
 
 要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
 
-圖例：資料由左往右流，左邊是本模組的輸入埠、右邊是輸出埠（灰色圓角框），線只有水平與垂直兩種走向。藍色雙框是本身還有子 instance 的模組，白框是葉節點，方框內第一行是 instance 名稱、第二行是 module；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解。黑色粗線是 axis（標籤的 +N 是同一對 instance 之間另外的 N 條訊號），藍線是 APB，棕線是人工註解補上的控制關係；其他訊號都列在下方「連線明細」，圖上只在它是兩個區塊之間唯一的關係時畫成灰色細虛線（同一組只畫一條）。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
 
 原始碼：[`fpga/nv_hsb_ip/packetizer/packetizer_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv)（601 行）。上層：[`HOLOLINK_top`](../README.md)（`packetizer_top_inst`）。行為說明見 [packetizer](../../modules/packetizer.md)。
 
@@ -26,28 +26,28 @@
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
-| `u_reg_map` | `packetizer_static_inst` | duplicate, static_pattern_select | `duplicate`、`static_pattern_select` |
-| `u_reg_map` | `packetizer_inst` | duplicate, wr_data | `duplicate`、`wr_data` |
+| `u_reg_map` | `packetizer_static_inst` | duplicate、static_pattern_select | `duplicate`、`static_pattern_select` |
+| `u_reg_map` | `packetizer_inst` | duplicate、wr_data | `duplicate`、`wr_data` |
 | `u_reg_map` | `bypass_vp` | dvalid_vp | `dvalid_vp` |
 | `APB（輸入）` | `u_reg_map` | APB | `i_apb_m2s` |
-| `i_axis_*（輸入）` | `輸入接收・SOF 偵測・背壓` | axis | `i_axis_tdata`、`i_axis_tlast`、`i_axis_tuser` |
+| `i_axis_*（輸入）` | `輸入接收・SOF 偵測・背壓` | i_axis_* | `i_axis_tdata`、`i_axis_tlast`、`i_axis_tuser` |
 | `i_axis_*（輸入）` | `u_sof_sync` | sif_sof | `sif_sof` |
-| `packetizer_static_inst` | `o_axis_*（輸出）` | axis | `o_axis_tdata`、`o_axis_tkeep`、`o_axis_tlast`、`o_axis_tuser`、`o_axis_tvalid` |
-| `packetizer_inst` | `o_axis_*（輸出）` | axis | `o_axis_tdata`、`o_axis_tkeep`、`o_axis_tlast`、`o_axis_tuser`、`o_axis_tvalid` |
-| `bypass_vp` | `o_axis_*（輸出）` | axis | `o_axis_tdata`、`o_axis_tkeep`、`o_axis_tlast`、`o_axis_tuser`、`o_axis_tvalid` |
+| `packetizer_static_inst` | `o_axis_*（輸出）` | o_axis_* | `o_axis_tdata`、`o_axis_tkeep`、`o_axis_tlast`、`o_axis_tuser`、`o_axis_tvalid` |
+| `packetizer_inst` | `o_axis_*（輸出）` | o_axis_* | `o_axis_tdata`、`o_axis_tkeep`、`o_axis_tlast`、`o_axis_tuser`、`o_axis_tvalid` |
+| `bypass_vp` | `o_axis_*（輸出）` | o_axis_* | `o_axis_tdata`、`o_axis_tkeep`、`o_axis_tlast`、`o_axis_tuser`、`o_axis_tvalid` |
 | `packetizer_static_inst` | `u_eof_sync` | out_is_last | `out_is_last` |
 | `packetizer_inst` | `u_eof_sync` | out_is_last | `out_is_last` |
 | `bypass_vp` | `u_eof_sync` | out_is_last | `out_is_last` |
 | `u_eof_sync` | `輸入接收・SOF 偵測・背壓` | out_is_last_sync | `out_is_last_sync` |
 | `u_sof_sync` | `其他（輸出）` | o_sof | `o_sof` |
-| `packetizer_static_inst` | `排程 FSM` | 4 條訊號 | `static_pattern_latency`、`static_pattern_ld_arr`、`static_pattern_max_addr`、`static_pattern_supported` |
-| `packetizer_static_inst` | `輸入接收・SOF 偵測・背壓` | w_vp_almost_full, w_vp_is_empty | `w_vp_almost_full`、`w_vp_is_empty` |
-| `packetizer_inst` | `輸入接收・SOF 偵測・背壓` | w_vp_almost_full, w_vp_is_empty | `w_vp_almost_full`、`w_vp_is_empty` |
-| `bypass_vp` | `輸入接收・SOF 偵測・背壓` | w_vp_almost_full, w_vp_is_empty | `w_vp_almost_full`、`w_vp_is_empty` |
+| `packetizer_static_inst` | `排程 FSM` | static_pattern_latency 等 4 條 | `static_pattern_latency`、`static_pattern_ld_arr`、`static_pattern_max_addr`、`static_pattern_supported` |
+| `packetizer_static_inst` | `輸入接收・SOF 偵測・背壓` | w_vp_almost_full、w_vp_is_empty | `w_vp_almost_full`、`w_vp_is_empty` |
+| `packetizer_inst` | `輸入接收・SOF 偵測・背壓` | w_vp_almost_full、w_vp_is_empty | `w_vp_almost_full`、`w_vp_is_empty` |
+| `bypass_vp` | `輸入接收・SOF 偵測・背壓` | w_vp_almost_full、w_vp_is_empty | `w_vp_almost_full`、`w_vp_is_empty` |
 | `u_wr_en_sync` | `packetizer_inst` | wr_en_fall | `wr_en_fall` |
-| `排程 FSM` | `packetizer_static_inst` | axis +5 | `PACK_IDLE`、`pack_din`、`pack_dvalid`、`pack_stall`、`pack_tlast`、`pack_tuser`、`pack_wait`、`ram_rd_addr` …（共 9） |
-| `排程 FSM` | `packetizer_inst` | axis +5 | `PACK_IDLE`、`pack_din`、`pack_dvalid`、`pack_stall`、`pack_tlast`、`pack_tuser`、`pack_wait`、`ram_addr` …（共 9） |
-| `排程 FSM` | `bypass_vp` | axis +2 | `pack_din`、`pack_dvalid`、`pack_tlast` |
+| `排程 FSM` | `packetizer_static_inst` | PACK_IDLE_*、pack_* 等 3 組<br/>＋pack_din 等 5 條 | `PACK_IDLE`、`pack_din`、`pack_dvalid`、`pack_stall`、`pack_tlast`、`pack_tuser`、`pack_wait`、`ram_rd_addr` …（共 9） |
+| `排程 FSM` | `packetizer_inst` | PACK_IDLE_*、pack_* 等 3 組<br/>＋pack_din 等 5 條 | `PACK_IDLE`、`pack_din`、`pack_dvalid`、`pack_stall`、`pack_tlast`、`pack_tuser`、`pack_wait`、`ram_addr` …（共 9） |
+| `排程 FSM` | `bypass_vp` | pack_*<br/>＋pack_din、pack_dvalid | `pack_din`、`pack_dvalid`、`pack_tlast` |
 | `排程 FSM` | `u_reg_map` | stat_reg | `stat_reg` |
 | `排程 FSM` | `u_wr_en_sync` | wr_en_r | `wr_en_r` |
 

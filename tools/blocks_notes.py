@@ -168,3 +168,20 @@ NOTES = {
         "modes": {"gen_stx_pre_proc": "每個 host 埠 × NUM_HOST"},
     },
 }
+
+
+# Colour of a block by what the module does (first matching rule wins). The double frame, not
+# the colour, says that a module has instances of its own.
+CATEGORIES = [
+    ("時間・同步・reset", "#fbe7d3", "#b5651d",
+     r"^(ptp_\w+|dpll|moving_avg|\w*sync\w*|\w*cdc\w*|reset_\w+|edge_to_pulse|i2s_clk_gen)$"),
+    ("周邊介面", "#ece4f7", "#6b4c9a",
+     r"^(i2c\w*|spi\w*|uart\w*|i2s_\w+|imu|cam|ctrl_bus_evt_\w+|delayed_io_ctrl_fsm)$"),
+    ("控制・暫存器（APB）", "#e6f3dc", "#4f7f2f",
+     r"^(\w*apb\w*|glb_ctrl_top|sys_init|eeprom_info|ecb_rdwr_ctrl|reg_fifo)$"),
+    ("緩衝・記憶體", "#dcf2ee", "#2f7d73",
+     r"^(axis_buffer\w*|sc_fifo|dc_fifo_\w+|dp_ram|axis_reg)$"),
+    ("測試・資料產生", "#f0f0f0", "#777777",
+     r"^(data_gen|lfsr_hc|prbs_lfsr_hc|axis_checker)$"),
+    ("封包資料路徑", "#dfeafa", "#3d5f8f", r".*"),
+]

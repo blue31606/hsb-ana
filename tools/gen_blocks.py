@@ -45,7 +45,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scan_ports import balanced, split_top, strip  # noqa: E402
-from blocks_notes import NOTES  # noqa: E402
+from blocks_notes import NOTES, CATEGORIES  # noqa: E402
 from blockdraw import Panel, render_all, available  # noqa: E402
 from blocks_detail import DETAILS  # noqa: E402
 
@@ -506,18 +506,34 @@ def esc(s):
     return s.replace('"', "#quot;").replace("|", "#124;").replace("<", "#lt;").replace(">", "#gt;")
 
 
-def label_of(lst):
-    kinds = [k for k, *_ in lst]
-    if "axis" in kinds:
-        other = len({m for k, p, q, m in lst if k != "axis"})
-        return "axis" + (f" +{other}" if other else "")
-    if "APB" in kinds:
-        other = len({m for k, p, q, m in lst if k != "APB"})
-        return "APB" + (f" +{other}" if other else "")
+AXIS_FIELD = re.compile(r"_?t(data|keep|last|valid|user|ready|dest|id|strb)$")
+APB_FIELD = re.compile(r"_?(m2s|s2m|p(addr|wdata|rdata|sel|enable|write|ready|slverr|prot|strb))$")
+
+
+def bus_names(nets, field):
+    names = sorted({field.sub("", m) or m for m in nets})
+    return "、".join(n + "_*" for n in names[:2]) + (f" 等 {len(names)} 組" if len(names) > 2 else "")
+
+
+def extras(nets):
+    nets = sorted(nets)
+    if not nets:
+        return ""
+    return "＋" + ("、".join(nets) if len(nets) <= 2 else f"{nets[0]} 等 {len(nets)} 條")
+
+
+def label_of(lst, sep="<br/>"):
+    """Edge label: the bus by name (the common part of its nets), then other signals by name."""
+    for kind, field in (("axis", AXIS_FIELD), ("APB", APB_FIELD)):
+        bus = {m for k, p, q, m in lst if k == kind}
+        if bus:
+            other = {m for k, p, q, m in lst if k != kind}
+            name = bus_names(bus, field) if kind == "axis" else "APB"
+            return name + (sep + extras(other) if other else "")
     nets = sorted({m for k, p, q, m in lst})
     if len(nets) <= 2:
-        return ", ".join(nets)
-    return f"{len(nets)} 條訊號"
+        return "、".join(nets)
+    return f"{nets[0]} 等 {len(nets)} 條"
 
 
 def loop_bound(cond):
@@ -592,7 +608,7 @@ def block_panel(mod, drawn, edges, note, labels, pages):
             continue
         if kinds == {"sig"}:
             if not any(isinstance(x, tuple) and x[0] in ("IN", "OUT") and x[1] == "其他" for x in (a, b)):
-                sigs.append((-len({m for *_, m in lst}), nid[a], nid[b], label_of(lst)))
+                sigs.append((-len({m for *_, m in lst}), nid[a], nid[b], label_of(lst, "\n")))
             continue
         kind = "bus" if "axis" in kinds else "apb"
         wires.append((nid[a], nid[b], label_of(lst).replace("<br/>", "\n"), kind, False))
@@ -621,7 +637,7 @@ def block_panel(mod, drawn, edges, note, labels, pages):
     rest = Panel("沒有 axis / APB 連線的 instance 與本層邏輯（訊號見下方「連線明細」）",
                  spacing={"elk.algorithm": "rectpacking", "elk.hierarchyHandling": "SEPARATE_CHILDREN",
                           "elk.aspectRatio": "6", "elk.spacing.nodeNode": "16"})
-    groups = {}
+    groups, cats_used = {}, set()
 
     def group_for(p, path):
         parent = None
@@ -648,13 +664,35 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         path = tuple((c["kind"], c["label"], c.get("cond", "")) for c in inst.ctx)
         hier = bool(inst.mod.insts)
         url = REPO + str(pages[inst.mod.name]) if hier and inst.mod.name in pages else None
-        p.node(k, inst.name, ["~" + inst.mod.name], kind="hier" if hier else "inst", url=url, group=group_for(p, path))
+        cat = category(inst.mod.name)
+        cats_used.add(cat)
+        p.node(k, inst.name, ["~" + inst.mod.name], kind="hier" if hier else "inst", url=url, group=group_for(p, path),
+               color=CAT_COLOR[cat])
     for k in io:
         if k[0] == "OUT" and nid[k] in wired:
             main.node(nid[k], k[1], kind="port")
     for a, b, lab, kind, both in wires:
         main.edge(a, b, lab, kind, both=both, priority=10 if kind == "bus" else None)
-    return [p for p in (main, rest) if p.nodes]
+    panels = [p for p in (main, rest) if p.nodes]
+    kinds_used = {w[3] for w in wires}
+    panels[-1].legend = (
+        [("box", CAT_COLOR[c], c) for c, *_ in CATEGORIES if c in cats_used] +
+        [("hier", None, "雙框：還有子 instance（可點）")] +
+        ([("logic", None, "本層 always / assign 邏輯")] if used else []) +
+        [("port", None, "本模組的埠")] +
+        [("line", k, LINE_TEXT[k]) for k in ("bus", "apb", "ctrl", "sig") if k in kinds_used])
+    return panels
+
+
+CAT_COLOR = {c: (fill, stroke) for c, fill, stroke, _ in CATEGORIES}
+LINE_TEXT = {"bus": "axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）", "apb": "APB",
+             "ctrl": "人工註解的控制關係", "sig": "其他訊號（只在它是兩部分間唯一的連接時畫）"}
+
+
+def category(module):
+    for c, _f, _s, rx in CATEGORIES:
+        if re.match(rx, module):
+            return c
 
 
 def figure(stem, alt):
@@ -735,19 +773,51 @@ def render(mod, mods, pages, docs):
 def legend(page):
     tools = "/".join([".."] * (len(page.parent.parts) + 2)) + "/tools/blocks_notes.py"
     view = "/".join([".."] * len(page.parent.parts) + ["viewer.html"])
-    return [
-        f"要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`]({view})（單一檔案，含全部的圖），用瀏覽器開啟。",
+    top = "/".join([".."] * len(page.parent.parts) + ["README.md"])
+    out = [f"要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`]({view})（單一檔案，含全部的圖），用瀏覽器開啟。", ""]
+    if page != Path("README.md"):
+        return out + [f"顏色、擺放與連線的規則見 [圖的讀法]({top}#圖的讀法)；每張圖下方也有色票圖例。", ""]
+    return out + [
+        "## 圖的讀法", "",
+        "**擺放**：資料由左往右流。本模組的輸入埠固定在最左欄、輸出埠在最右欄（灰色圓角框）；其餘方塊依資料流分欄，"
+        "讓每條線跨過的欄數最少，同一欄由上往下排，盡量和上游方塊對齊。方塊寬度以 40 px 為單位。"
+        "沒有 axis / APB 連線的 instance 集中在圖下方另一區。虛線外框是 generate for / if / else 或 `ifdef 區塊，"
+        "標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）。",
         "",
-        "圖例：資料由左往右流，左邊是本模組的輸入埠、右邊是輸出埠（灰色圓角框），線只有水平與垂直兩種走向。"
-        "藍色雙框是本身還有子 instance 的模組，白框是葉節點，方框內第一行是 instance 名稱、第二行是 module；"
-        "虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；"
-        "黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 "
-        f"[`tools/blocks_notes.py`]({tools}) 的人工註解。"
-        "黑色粗線是 axis（標籤的 +N 是同一對 instance 之間另外的 N 條訊號），藍線是 APB，棕線是人工註解補上的控制關係；"
-        "其他訊號都列在下方「連線明細」，圖上只在它是兩個區塊之間唯一的關係時畫成灰色細虛線（同一組只畫一條）。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連"
-        "（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。",
+        "**連線**：只有水平與垂直兩種走向。兩端能對齊時畫成直線；要轉折時，垂直段固定放在兩欄之間通道的左側 16 px 處，"
+        "同一通道再有別的線就每條往右 10 px，所以同一欄的轉折都排在一起。",
+        "",
+        "| 線 | 意思 |",
+        "|---|---|",
+        "| 黑色粗線 | axis。標籤是 bus 名稱（net 名稱去掉 `tdata`、`tvalid` 等欄位，例如 `tx_axis_*`）；"
+        "下一行「＋」後面是同一對方塊之間的其他訊號，兩條以內寫名字，更多寫「某訊號 等 N 條」 |",
+        "| 藍線 | APB |",
+        f"| 棕線 | 人工註解補上的控制關係（[`tools/blocks_notes.py`]({tools})），例如 FSM 讀寫哪個 RAM |",
+        "| 灰色細虛線 | 其他訊號。全部列在每頁的「連線明細」，圖上只在它是兩部分之間唯一的連接時畫一條 |",
+        "",
+        "**顏色**：方塊的顏色代表模組的功能，和層級無關；本身還有子 instance 的模組用雙框表示（點了會到它的頁面）。"
+        "方框內第一行是 instance 名稱，第二行是 module。",
+        "",
+        "| 顏色 | 代表 | 例 |",
+        "|---|---|---|",
+    ] + [f"| `{fill}` | {c} | {CAT_EXAMPLE[c]} |" for c, fill, _s, _r in CATEGORIES] + [
+        "| `#fff3d6` 六角形 | 本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自人工註解 | header FSM、狀態 RAM |",
+        "| `#eeeeee` 圓角框 | 本模組的埠 | `i_hif_axis_*` |",
+        "",
+        "連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，"
+        "經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。細節圖（各模組頁的「細節」）另有自己的圖例，畫在圖下方。",
         "",
     ]
+
+
+CAT_EXAMPLE = {
+    "時間・同步・reset": "`ptp_top`、`data_sync`、`streaming_cdc`、`reset_gen`",
+    "周邊介面": "`i2c_ctrl_fsm`、`spi_ctrl_fsm`、`uart_ctrl_fsm`",
+    "控制・暫存器（APB）": "`s_apb_reg`、`apb_intc_top`、`glb_ctrl_top`、`sys_init`",
+    "緩衝・記憶體": "`axis_buffer`、`sc_fifo`、`axis_reg`",
+    "測試・資料產生": "`data_gen`、`axis_checker`",
+    "封包資料路徑": "`rx_parser`、`packetizer_top`、`dp_pkt_top`、`eth_pkt`，以及其他沒有列在上面的模組",
+}
 
 
 def build(up):

@@ -2,7 +2,7 @@
 
 要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
 
-圖例：資料由左往右流，左邊是本模組的輸入埠、右邊是輸出埠（灰色圓角框），線只有水平與垂直兩種走向。藍色雙框是本身還有子 instance 的模組，白框是葉節點，方框內第一行是 instance 名稱、第二行是 module；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解。黑色粗線是 axis（標籤的 +N 是同一對 instance 之間另外的 N 條訊號），藍線是 APB，棕線是人工註解補上的控制關係；其他訊號都列在下方「連線明細」，圖上只在它是兩個區塊之間唯一的關係時畫成灰色細虛線（同一組只畫一條）。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
 
 原始碼：[`fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv)（644 行）。上層：[`HOLOLINK_top`](../README.md)（`u_rx_ls_parser`）。行為說明見 [rx_ls_parser](../../modules/rx_ls_parser.md)。
 
@@ -26,35 +26,35 @@
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
-| `u_roce_icrc` | `u_axis_buffer` | axis | `crc_axis_tdata`、`crc_axis_tkeep`、`crc_axis_tlast`、`crc_axis_tuser`、`crc_axis_tvalid` |
-| `ecb_rdwr_ctrl_inst` | `u_axis_hdr` | axis +1 | `hdr_crc`、`header_be` |
+| `u_roce_icrc` | `u_axis_buffer` | crc_axis_* | `crc_axis_tdata`、`crc_axis_tkeep`、`crc_axis_tlast`、`crc_axis_tuser`、`crc_axis_tvalid` |
+| `ecb_rdwr_ctrl_inst` | `u_axis_hdr` | hdr_crc_*<br/>＋header_be | `hdr_crc`、`header_be` |
 | `u_bootp` | `u_axis_hdr` | header_be | `header_be` |
 | `u_evt_int` | `u_axis_hdr` | header_be | `header_be` |
-| `u_axis_hdr` | `u_roce_icrc` | axis +1 | `hdr_axis_tdata`、`hdr_axis_tkeep`、`hdr_axis_tlast`、`hdr_axis_tuser`、`hdr_axis_tvalid`、`hdr_out_crc` |
-| `ecb_rdwr_ctrl_inst` | `本層邏輯` | host_ip_addr, pld_len | `host_ip_addr`、`pld_len` |
-| `u_bootp` | `本層邏輯` | host_ip_addr, pld_len | `host_ip_addr`、`pld_len` |
-| `u_evt_int` | `本層邏輯` | host_ip_addr, pld_len | `host_ip_addr`、`pld_len` |
+| `u_axis_hdr` | `u_roce_icrc` | hdr_axis_*<br/>＋hdr_out_crc | `hdr_axis_tdata`、`hdr_axis_tkeep`、`hdr_axis_tlast`、`hdr_axis_tuser`、`hdr_axis_tvalid`、`hdr_out_crc` |
+| `ecb_rdwr_ctrl_inst` | `本層邏輯` | host_ip_addr、pld_len | `host_ip_addr`、`pld_len` |
+| `u_bootp` | `本層邏輯` | host_ip_addr、pld_len | `host_ip_addr`、`pld_len` |
+| `u_evt_int` | `本層邏輯` | host_ip_addr、pld_len | `host_ip_addr`、`pld_len` |
 | `APB（輸入）` | `ecb_rdwr_ctrl_inst` | APB | `i_apb_m2s_ecb` |
 | `APB（輸入）` | `u_evt_int` | APB | `i_apb_m2s_evt`、`i_apb_m2s_ram` |
-| `i_axis_*（輸入）` | `u_inp_axis_arb` | axis | `i_axis_tdata`、`i_axis_tkeep`、`i_axis_tlast`、`i_axis_tuser`、`i_axis_tvalid` |
-| `其他（輸入）` | `u_bootp` | 10 條訊號 | `i_backward_compat_rev`、`i_dev_mac_addr`、`i_eeprom_ip_addr`、`i_eeprom_ip_addr_vld`、`i_enum_data`、`i_hsb_stat`、`i_init_done`、`i_pkt_inc` …（共 10） |
+| `i_axis_*（輸入）` | `u_inp_axis_arb` | i_axis_* | `i_axis_tdata`、`i_axis_tkeep`、`i_axis_tlast`、`i_axis_tuser`、`i_axis_tvalid` |
+| `其他（輸入）` | `u_bootp` | i_backward_compat_rev 等 10 條 | `i_backward_compat_rev`、`i_dev_mac_addr`、`i_eeprom_ip_addr`、`i_eeprom_ip_addr_vld`、`i_enum_data`、`i_hsb_stat`、`i_init_done`、`i_pkt_inc` …（共 10） |
 | `其他（輸入）` | `u_axis_hdr` | header_be | `header_be` |
 | `其他（輸入）` | `u_arp_ping_pkt_proc` | i_dev_mac_addr | `i_dev_mac_addr` |
-| `其他（輸入）` | `u_evt_int` | i_evt_vec, i_ptp_hif | `i_evt_vec`、`i_ptp_hif` |
-| `u_inp_axis_arb` | `u_arp_ping_pkt_proc` | axis | `lsi_axis_tdata`、`lsi_axis_tkeep`、`lsi_axis_tlast`、`lsi_axis_tuser`、`lsi_axis_tvalid`、`lsi_axis_vlan` |
-| `u_inp_axis_arb` | `ecb_rdwr_ctrl_inst` | axis | `lsi_axis_tdata`、`lsi_axis_tkeep`、`lsi_axis_tlast`、`lsi_axis_tuser`、`lsi_axis_tvalid`、`lsi_axis_vlan` |
-| `u_inp_axis_arb` | `u_bootp` | axis | `lsi_axis_tdata`、`lsi_axis_tkeep`、`lsi_axis_tlast`、`lsi_axis_tuser`、`lsi_axis_tvalid` |
-| `u_arp_ping_pkt_proc` | `u_out_axis_arb` | axis | `lso_axis_tdata`、`lso_axis_tkeep`、`lso_axis_tlast`、`lso_axis_tuser`、`lso_axis_tvalid` |
-| `ecb_rdwr_ctrl_inst` | `u_out_axis_arb` | axis | `lso_axis_tdata`、`lso_axis_tkeep`、`lso_axis_tlast`、`lso_axis_tuser`、`lso_axis_tvalid` |
-| `u_bootp` | `u_out_axis_arb` | axis | `lso_axis_tdata`、`lso_axis_tkeep`、`lso_axis_tlast`、`lso_axis_tuser`、`lso_axis_tvalid` |
-| `u_evt_int` | `u_out_axis_arb` | axis | `lso_axis_tdata`、`lso_axis_tkeep`、`lso_axis_tlast`、`lso_axis_tuser`、`lso_axis_tvalid` |
+| `其他（輸入）` | `u_evt_int` | i_evt_vec、i_ptp_hif | `i_evt_vec`、`i_ptp_hif` |
+| `u_inp_axis_arb` | `u_arp_ping_pkt_proc` | lsi_axis_*、lsi_axis_vlan_* | `lsi_axis_tdata`、`lsi_axis_tkeep`、`lsi_axis_tlast`、`lsi_axis_tuser`、`lsi_axis_tvalid`、`lsi_axis_vlan` |
+| `u_inp_axis_arb` | `ecb_rdwr_ctrl_inst` | lsi_axis_*、lsi_axis_vlan_* | `lsi_axis_tdata`、`lsi_axis_tkeep`、`lsi_axis_tlast`、`lsi_axis_tuser`、`lsi_axis_tvalid`、`lsi_axis_vlan` |
+| `u_inp_axis_arb` | `u_bootp` | lsi_axis_* | `lsi_axis_tdata`、`lsi_axis_tkeep`、`lsi_axis_tlast`、`lsi_axis_tuser`、`lsi_axis_tvalid` |
+| `u_arp_ping_pkt_proc` | `u_out_axis_arb` | lso_axis_* | `lso_axis_tdata`、`lso_axis_tkeep`、`lso_axis_tlast`、`lso_axis_tuser`、`lso_axis_tvalid` |
+| `ecb_rdwr_ctrl_inst` | `u_out_axis_arb` | lso_axis_* | `lso_axis_tdata`、`lso_axis_tkeep`、`lso_axis_tlast`、`lso_axis_tuser`、`lso_axis_tvalid` |
+| `u_bootp` | `u_out_axis_arb` | lso_axis_* | `lso_axis_tdata`、`lso_axis_tkeep`、`lso_axis_tlast`、`lso_axis_tuser`、`lso_axis_tvalid` |
+| `u_evt_int` | `u_out_axis_arb` | lso_axis_* | `lso_axis_tdata`、`lso_axis_tkeep`、`lso_axis_tlast`、`lso_axis_tuser`、`lso_axis_tvalid` |
 | `ecb_rdwr_ctrl_inst` | `APB（輸出）` | APB | `o_apb_m2s_ecb` |
 | `u_evt_int` | `APB（輸出）` | APB | `o_apb_m2s_evt` |
-| `u_axis_buffer` | `o_axis_*（輸出）` | axis | `o_axis_tdata`、`o_axis_tkeep`、`o_axis_tlast`、`o_axis_tuser` |
+| `u_axis_buffer` | `o_axis_*（輸出）` | o_axis_* | `o_axis_tdata`、`o_axis_tkeep`、`o_axis_tlast`、`o_axis_tuser` |
 | `u_bootp` | `其他（輸出）` | o_dev_ip_addr | `o_dev_ip_addr` |
-| `u_out_axis_arb` | `u_axis_hdr` | axis +1 | `hdr_crc`、`hdr_en`、`out_axis_tdata`、`out_axis_tkeep`、`out_axis_tlast`、`out_axis_tuser`、`w_out_axis_tvalid` |
-| `u_axis_buffer` | `本層邏輯` | axis | `wout_axis_thost_idx`、`wout_axis_tvalid` |
-| `本層邏輯` | `o_axis_*（輸出）` | axis | `o_axis_tvalid` |
+| `u_out_axis_arb` | `u_axis_hdr` | hdr_crc_*、out_axis_* 等 3 組<br/>＋hdr_en | `hdr_crc`、`hdr_en`、`out_axis_tdata`、`out_axis_tkeep`、`out_axis_tlast`、`out_axis_tuser`、`w_out_axis_tvalid` |
+| `u_axis_buffer` | `本層邏輯` | wout_axis_*、wout_axis_thost_idx_* | `wout_axis_thost_idx`、`wout_axis_tvalid` |
+| `本層邏輯` | `o_axis_*（輸出）` | o_axis_* | `o_axis_tvalid` |
 
 </details>
 

@@ -144,7 +144,7 @@ def dp_pkt_fsm():
     for o in ("o1", "o2", "o3"):
         cm.edge("commit", o, "", "loop")
 
-    cnt = Panel("3. fsm_cnt → 讀哪個設定 word（RAM 讀取延遲 1 拍）與 target / max", strict=True)
+    cnt = Panel("3. fsm_cnt → 讀哪個設定 word（RAM 讀取延遲 1 拍）與 target / max", spacing=PACK)
     cnt.node("t1", "", table=[
         ["*fsm_cnt", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B"],
         ["word", "6", "4", "2", "3", "0", "1", "5", "A", "B", "8", "9", "D"],

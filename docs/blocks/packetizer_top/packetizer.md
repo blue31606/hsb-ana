@@ -2,7 +2,7 @@
 
 要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
 
-圖例：資料由左往右流，左邊是本模組的輸入埠、右邊是輸出埠（灰色圓角框），線只有水平與垂直兩種走向。藍色雙框是本身還有子 instance 的模組，白框是葉節點，方框內第一行是 instance 名稱、第二行是 module；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解。黑色粗線是 axis（標籤的 +N 是同一對 instance 之間另外的 N 條訊號），藍線是 APB，棕線是人工註解補上的控制關係；其他訊號都列在下方「連線明細」，圖上只在它是兩個區塊之間唯一的關係時畫成灰色細虛線（同一組只畫一條）。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
 
 原始碼：[`fpga/nv_hsb_ip/packetizer/packetizer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv)（280 行）。上層：[`packetizer_top`](README.md)（`packetizer_inst`）。行為說明見 [packetizer](../../modules/packetizer.md)。
 
@@ -31,15 +31,15 @@ programmable 模式（`PACKETIZER_ENABLE = 1`）的資料路徑。輸入先存�
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
-| `其他（輸入）` | `輸入歷史 din_pipe` | 4 條訊號 | `din`、`din_stall`、`din_valid`、`din_wait` |
-| `其他（輸入）` | `設定 RAM` | 3 條訊號 | `ram_addr`、`ram_wr`、`ram_wr_data` |
-| `din_*（輸入）` | `輸入歷史 din_pipe` | axis | `din_tlast`、`din_tuser` |
+| `其他（輸入）` | `輸入歷史 din_pipe` | din 等 4 條 | `din`、`din_stall`、`din_valid`、`din_wait` |
+| `其他（輸入）` | `設定 RAM` | ram_addr 等 3 條 | `ram_addr`、`ram_wr`、`ram_wr_data` |
+| `din_*（輸入）` | `輸入歷史 din_pipe` | din_* | `din_tlast`、`din_tuser` |
 | `其他（輸入）` | `vp_inst` | vp_ctrl | `vp_ctrl` |
-| `vp_inst` | `o_axis_*（輸出）` | axis | `o_axis_tdata`、`o_axis_tkeep`、`o_axis_tlast`、`o_axis_tuser`、`o_axis_tvalid` |
+| `vp_inst` | `o_axis_*（輸出）` | o_axis_* | `o_axis_tdata`、`o_axis_tkeep`、`o_axis_tlast`、`o_axis_tuser`、`o_axis_tvalid` |
 | `sort_inst` | `vp_inst` | sort_dout | `sort_dout` |
-| `vp_inst` | `其他（輸出）` | vp_almost_full, vp_is_empty | `vp_almost_full`、`vp_is_empty` |
-| `輸入歷史 din_pipe` | `vp_inst` | axis +1 | `din_tlast_pipe`、`din_valid_pipe` |
-| `輸入歷史 din_pipe` | `sort_inst` | sort_din, tuser_pipe | `sort_din`、`tuser_pipe` |
+| `vp_inst` | `其他（輸出）` | vp_almost_full、vp_is_empty | `vp_almost_full`、`vp_is_empty` |
+| `輸入歷史 din_pipe` | `vp_inst` | din_tlast_pipe_*<br/>＋din_valid_pipe | `din_tlast_pipe`、`din_valid_pipe` |
+| `輸入歷史 din_pipe` | `sort_inst` | sort_din、tuser_pipe | `sort_din`、`tuser_pipe` |
 | `設定 RAM` | `sort_inst` | sort_sel | `sort_sel` |
 
 </details>

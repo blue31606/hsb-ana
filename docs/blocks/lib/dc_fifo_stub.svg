@@ -1,13 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="142" height="124" viewBox="0 0 142 124" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="234" viewBox="0 0 160 234" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 </defs>
-<rect width="142" height="124" fill="#ffffff"/>
+<rect width="160" height="234" fill="#ffffff"/>
 <text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">沒有 axis / APB 連線的 instance 與本層邏輯（訊號見下方「連線明細」）</text>
-<line x1="14" y1="35.0" x2="127.6" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<line x1="14" y1="35.0" x2="146.0" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/dc_fifo_generic.md" target="_top">
-<rect x="20.0" y="52.0" width="101.6" height="43.5" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="23.0" y="55.0" width="95.6" height="37.5" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<text x="70.8" y="70.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_dc_fifo</text>
-<text x="70.8" y="85.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">dc_fifo_generic</text>
+<rect x="20.0" y="52.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1.4"/>
+<rect x="23.0" y="55.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#2f7d73" stroke-width="0.8"/>
+<text x="80.0" y="70.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_dc_fifo</text>
+<text x="80.0" y="85.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">dc_fifo_generic</text>
 </a>
+<line x1="14" y1="128.0" x2="146.0" y2="128.0" stroke="#dddddd"/>
+<text x="14.0" y="148.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="161" width="34" height="16" rx="3" fill="#dcf2ee" stroke="#2f7d73"/>
+<text x="98.0" y="173.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">緩衝・記憶體</text>
+<rect x="58" y="183" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="61" y="186" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="98.0" y="195.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance（可點）</text>
+<rect x="58" y="205" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="98.0" y="217.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
 </svg>

@@ -2,7 +2,7 @@
 
 要自由拖曳、縮放、在模組之間點來點去：下載 [`viewer.html`](../viewer.html)（單一檔案，含全部的圖），用瀏覽器開啟。
 
-圖例：資料由左往右流，左邊是本模組的輸入埠、右邊是輸出埠（灰色圓角框），線只有水平與垂直兩種走向。藍色雙框是本身還有子 instance 的模組，白框是葉節點，方框內第一行是 instance 名稱、第二行是 module；虛線外框是 generate for / if / else 或 `ifdef 區塊，標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）；黃色六角形是本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自 [`tools/blocks_notes.py`](../../../tools/blocks_notes.py) 的人工註解。黑色粗線是 axis（標籤的 +N 是同一對 instance 之間另外的 N 條訊號），藍線是 APB，棕線是人工註解補上的控制關係；其他訊號都列在下方「連線明細」，圖上只在它是兩個區塊之間唯一的關係時畫成灰色細虛線（同一組只畫一條）。連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。
+顏色、擺放與連線的規則見 [圖的讀法](../README.md#圖的讀法)；每張圖下方也有色票圖例。
 
 原始碼：[`fpga/nv_hsb_ip/rx_parser/rx_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv)（866 行）。上層：[`HOLOLINK_top`](../README.md)（`rx_parser`）。行為說明見 [rx_parser](../../modules/rx_parser.md)。
 
@@ -34,45 +34,45 @@
 | `u_roce_ack` | `讀出控制・分流` | ack_empty | `ack_empty` |
 | `u_roce_ack` | `u_vlan_remove` | buf_axis_tvalid | `buf_axis_tvalid` |
 | `u_roce_ack` | `u_axis_out_buffer` | buf_rmv_axis_tvalid | `buf_rmv_axis_tvalid` |
-| `u_axis_inp_buffer` | `u_vlan_remove` | axis | `buf_axis_tdata`、`buf_axis_tkeep`、`buf_axis_tlast`、`buf_axis_tvalid` |
-| `u_axis_inp_buffer` | `u_axis_out_buffer` | axis | `buf_rmv_axis_tdata`、`buf_rmv_axis_tkeep`、`buf_rmv_axis_tlast`、`buf_rmv_axis_tvalid` |
-| `u_axis_inp_buffer` | `o_btx_axis_*（輸出）` | axis | `o_btx_axis_tdata`、`o_btx_axis_tkeep`、`o_btx_axis_tlast`、`o_btx_axis_tvalid` |
-| `u_axis_inp_buffer` | `o_ptp_axis_*（輸出）` | axis | `o_ptp_axis_tdata`、`o_ptp_axis_tkeep`、`o_ptp_axis_tlast`、`o_ptp_axis_tvalid` |
-| `u_axis_inp_buffer` | `o_stx_axis_*（輸出）` | axis | `o_stx_axis_tdata`、`o_stx_axis_tkeep`、`o_stx_axis_tlast`、`o_stx_axis_tvalid` |
+| `u_axis_inp_buffer` | `u_vlan_remove` | buf_axis_* | `buf_axis_tdata`、`buf_axis_tkeep`、`buf_axis_tlast`、`buf_axis_tvalid` |
+| `u_axis_inp_buffer` | `u_axis_out_buffer` | buf_rmv_axis_* | `buf_rmv_axis_tdata`、`buf_rmv_axis_tkeep`、`buf_rmv_axis_tlast`、`buf_rmv_axis_tvalid` |
+| `u_axis_inp_buffer` | `o_btx_axis_*（輸出）` | o_btx_axis_* | `o_btx_axis_tdata`、`o_btx_axis_tkeep`、`o_btx_axis_tlast`、`o_btx_axis_tvalid` |
+| `u_axis_inp_buffer` | `o_ptp_axis_*（輸出）` | o_ptp_axis_* | `o_ptp_axis_tdata`、`o_ptp_axis_tkeep`、`o_ptp_axis_tlast`、`o_ptp_axis_tvalid` |
+| `u_axis_inp_buffer` | `o_stx_axis_*（輸出）` | o_stx_axis_* | `o_stx_axis_tdata`、`o_stx_axis_tkeep`、`o_stx_axis_tlast`、`o_stx_axis_tvalid` |
 | `u_axis_out_buffer` | `fcs_buffer` | buf_rls_afull | `buf_rls_afull` |
-| `u_vlan_remove` | `u_axis_out_buffer` | axis | `buf_rmv_axis_tdata`、`buf_rmv_axis_tkeep`、`buf_rmv_axis_tlast`、`buf_rmv_axis_tuser`、`buf_rmv_axis_tvalid`、`is_ls` |
-| `u_vlan_remove` | `o_btx_axis_*（輸出）` | axis | `o_btx_axis_tdata`、`o_btx_axis_tkeep`、`o_btx_axis_tlast`、`o_btx_axis_tuser`、`o_btx_axis_tvalid` |
-| `u_vlan_remove` | `o_ptp_axis_*（輸出）` | axis | `o_ptp_axis_tdata`、`o_ptp_axis_tkeep`、`o_ptp_axis_tlast`、`o_ptp_axis_tuser`、`o_ptp_axis_tvalid` |
-| `u_vlan_remove` | `o_stx_axis_*（輸出）` | axis | `o_stx_axis_tdata`、`o_stx_axis_tkeep`、`o_stx_axis_tlast`、`o_stx_axis_tvalid` |
+| `u_vlan_remove` | `u_axis_out_buffer` | buf_rmv_axis_*、is_ls_* | `buf_rmv_axis_tdata`、`buf_rmv_axis_tkeep`、`buf_rmv_axis_tlast`、`buf_rmv_axis_tuser`、`buf_rmv_axis_tvalid`、`is_ls` |
+| `u_vlan_remove` | `o_btx_axis_*（輸出）` | o_btx_axis_* | `o_btx_axis_tdata`、`o_btx_axis_tkeep`、`o_btx_axis_tlast`、`o_btx_axis_tuser`、`o_btx_axis_tvalid` |
+| `u_vlan_remove` | `o_ptp_axis_*（輸出）` | o_ptp_axis_* | `o_ptp_axis_tdata`、`o_ptp_axis_tkeep`、`o_ptp_axis_tlast`、`o_ptp_axis_tuser`、`o_ptp_axis_tvalid` |
+| `u_vlan_remove` | `o_stx_axis_*（輸出）` | o_stx_axis_* | `o_stx_axis_tdata`、`o_stx_axis_tkeep`、`o_stx_axis_tlast`、`o_stx_axis_tvalid` |
 | `u_vlan_remove` | `其他（輸出）` | o_dest_info | `o_dest_info` |
 | `u_reg_map` | `u_roce_ack` | cfg_ack_ctrl | `cfg_ack_ctrl` |
 | `fcs_buffer` | `讀出控制・分流` | fcs_empty | `fcs_empty` |
 | `fcs_buffer` | `u_vlan_remove` | buf_axis_tvalid | `buf_axis_tvalid` |
-| `fcs_buffer` | `u_axis_out_buffer` | buf_rmv_axis_tvalid, ls_afull_iserr | `buf_rmv_axis_tvalid`、`ls_afull_iserr` |
-| `axis_to_hdr` | `u_roce_ack` | 5 條訊號 | `bth_hdr_i`、`eth_hdr_i`、`hdr_valid`、`ip_hdr_i`、`udp_hdr_i` |
+| `fcs_buffer` | `u_axis_out_buffer` | buf_rmv_axis_tvalid、ls_afull_iserr | `buf_rmv_axis_tvalid`、`ls_afull_iserr` |
+| `axis_to_hdr` | `u_roce_ack` | bth_hdr_i 等 5 條 | `bth_hdr_i`、`eth_hdr_i`、`hdr_valid`、`ip_hdr_i`、`udp_hdr_i` |
 | `hdr_buffer` | `讀出控制・分流` | hdr_empty | `hdr_empty` |
 | `APB（輸入）` | `u_reg_map` | APB | `i_apb_m2s` |
 | `APB（輸入）` | `u_roce_ack` | APB | `i_apb_m2s_qp_ram` |
-| `i_axis_rx_*（輸入）` | `axis_to_hdr` | axis | `i_axis_rx_tdata`、`i_axis_rx_tkeep`、`i_axis_rx_tlast`、`i_axis_rx_tuser`、`i_axis_rx_tvalid` |
-| `i_axis_rx_*（輸入）` | `u_axis_inp_buffer` | axis | `i_axis_rx_tdata`、`i_axis_rx_tkeep`、`i_axis_rx_tlast`、`i_axis_rx_tuser`、`i_axis_rx_tvalid` |
-| `i_axis_rx_*（輸入）` | `fcs_buffer` | axis +1 | `fcs_err_data`、`i_axis_rx_tlast`、`i_axis_rx_tvalid` |
-| `其他（輸入）` | `欄位抽取・分類・IPv4 checksum` | i_dev_ip_addr, i_dev_mac_addr | `i_dev_ip_addr`、`i_dev_mac_addr` |
+| `i_axis_rx_*（輸入）` | `axis_to_hdr` | i_axis_rx_* | `i_axis_rx_tdata`、`i_axis_rx_tkeep`、`i_axis_rx_tlast`、`i_axis_rx_tuser`、`i_axis_rx_tvalid` |
+| `i_axis_rx_*（輸入）` | `u_axis_inp_buffer` | i_axis_rx_* | `i_axis_rx_tdata`、`i_axis_rx_tkeep`、`i_axis_rx_tlast`、`i_axis_rx_tuser`、`i_axis_rx_tvalid` |
+| `i_axis_rx_*（輸入）` | `fcs_buffer` | i_axis_rx_*<br/>＋fcs_err_data | `fcs_err_data`、`i_axis_rx_tlast`、`i_axis_rx_tvalid` |
+| `其他（輸入）` | `欄位抽取・分類・IPv4 checksum` | i_dev_ip_addr、i_dev_mac_addr | `i_dev_ip_addr`、`i_dev_mac_addr` |
 | `其他（輸入）` | `u_roce_ack` | i_stx_ready | `i_stx_ready` |
 | `ipv4_buffer` | `讀出控制・分流` | ipv4_empty | `ipv4_empty` |
 | `ipv4_buffer` | `u_vlan_remove` | buf_axis_tvalid | `buf_axis_tvalid` |
 | `ipv4_buffer` | `u_axis_out_buffer` | buf_rmv_axis_tvalid | `buf_rmv_axis_tvalid` |
-| `u_roce_ack` | `o_ack_axis_*（輸出）` | axis | `o_ack_axis_tdata`、`o_ack_axis_tkeep`、`o_ack_axis_tlast`、`o_ack_axis_tuser`、`o_ack_axis_tvalid` |
-| `u_ls_axis_reg` | `o_ls_axis_*（輸出）` | axis | `o_ls_axis_tdata`、`o_ls_axis_tkeep`、`o_ls_axis_tlast`、`o_ls_axis_tuser`、`o_ls_axis_tvalid` |
-| `u_axis_out_buffer` | `u_ls_axis_reg` | axis | `rls_axis_tdata`、`rls_axis_tkeep`、`rls_axis_tlast`、`rls_axis_tuser`、`rls_axis_tvalid` |
-| `讀出控制・分流` | `u_roce_ack` | 3 條訊號 | `ack_pkt_done`、`ack_pkt_is_err`、`hdr_rden` |
-| `欄位抽取・分類・IPv4 checksum` | `u_roce_ack` | axis +1 | `is_stx`、`r_is_vlan`、`r_vlan_tci` |
-| `欄位抽取・分類・IPv4 checksum` | `hdr_buffer` | hdr_din, proc_pipeline | `hdr_din`、`proc_pipeline` |
+| `u_roce_ack` | `o_ack_axis_*（輸出）` | o_ack_axis_* | `o_ack_axis_tdata`、`o_ack_axis_tkeep`、`o_ack_axis_tlast`、`o_ack_axis_tuser`、`o_ack_axis_tvalid` |
+| `u_ls_axis_reg` | `o_ls_axis_*（輸出）` | o_ls_axis_* | `o_ls_axis_tdata`、`o_ls_axis_tkeep`、`o_ls_axis_tlast`、`o_ls_axis_tuser`、`o_ls_axis_tvalid` |
+| `u_axis_out_buffer` | `u_ls_axis_reg` | rls_axis_* | `rls_axis_tdata`、`rls_axis_tkeep`、`rls_axis_tlast`、`rls_axis_tuser`、`rls_axis_tvalid` |
+| `讀出控制・分流` | `u_roce_ack` | ack_pkt_done 等 3 條 | `ack_pkt_done`、`ack_pkt_is_err`、`hdr_rden` |
+| `欄位抽取・分類・IPv4 checksum` | `u_roce_ack` | r_is_vlan_*、r_vlan_tci_*<br/>＋is_stx | `is_stx`、`r_is_vlan`、`r_vlan_tci` |
+| `欄位抽取・分類・IPv4 checksum` | `hdr_buffer` | hdr_din、proc_pipeline | `hdr_din`、`proc_pipeline` |
 | `讀出控制・分流` | `hdr_buffer` | hdr_rden | `hdr_rden` |
 | `讀出控制・分流` | `ipv4_buffer` | hdr_rden | `hdr_rden` |
-| `欄位抽取・分類・IPv4 checksum` | `ipv4_buffer` | parser_ipv4_chksum_iserr, proc_pipeline | `parser_ipv4_chksum_iserr`、`proc_pipeline` |
+| `欄位抽取・分類・IPv4 checksum` | `ipv4_buffer` | parser_ipv4_chksum_iserr、proc_pipeline | `parser_ipv4_chksum_iserr`、`proc_pipeline` |
 | `讀出控制・分流` | `fcs_buffer` | hdr_rden | `hdr_rden` |
 | `欄位抽取・分類・IPv4 checksum` | `其他（輸出）` | o_ptp_sync_msg | `o_ptp_sync_msg` |
-| `讀出控制・分流` | `o_stx_axis_*（輸出）` | axis | `o_stx_axis_tuser` |
+| `讀出控制・分流` | `o_stx_axis_*（輸出）` | o_stx_axis_* | `o_stx_axis_tuser` |
 | `暫存器・統計` | `u_reg_map` | stat_reg | `stat_reg` |
 
 </details>
