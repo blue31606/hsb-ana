@@ -42,8 +42,8 @@
 <text x="988.2" y="285.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
 <path d="M469.5,163.0 L665.4,163.0 L665.4,178.0 L681.4,178.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M469.5,153.0 L645.4,153.0 L645.4,89.0 L681.4,89.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M469.5,173.0 L655.4,173.0 L655.4,257.0 L665.4,257.0 L665.4,278.0 L681.4,278.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M469.5,278.0 L645.4,278.0 L645.4,194.0 L651.4,194.0 A4,4 0 0 1 659.4,194.0 L665.4,194.0 L665.4,188.0 L681.4,188.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M469.5,173.0 L655.4,173.0 L655.4,278.0 L681.4,278.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M469.5,278.0 L645.4,278.0 L645.4,188.0 L651.4,188.0 A4,4 0 0 1 659.4,188.0 L681.4,188.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M469.5,288.0 L681.4,288.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M801.4,283.0 L948.2,283.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M140.0,70.0 L323.5,70.0 L323.5,148.0 L349.5,148.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>

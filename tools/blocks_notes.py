@@ -454,3 +454,198 @@ LOGIC_TABLES = {
         ["讀", "FSM 不在 IDLE 時持續讀，位址 = 這次選中的 VP"],
     ])],
 }
+
+
+# More on each detail page, shown under its figure: (module, slug) -> markdown.
+_U = "https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/"
+DETAIL_MORE = {
+    ("dp_pkt_top", "fsm"): f"""## 各狀態做什麼
+
+`roce_state`（[dp_pkt_top.sv#L776–L915]({_U}dp_pkt/dp_pkt_top.sv#L776-L915)）。`fsm_cnt` 是讀設定 RAM 的步數，也是 CALC 內的時間軸。
+
+| 狀態 | 做什麼 | 往下一個狀態 |
+|---|---|---|
+| IDLE | `axis_sif_arb`（rrarb）有選出的 VP（`sif_req`）時，記下 VP 編號 `sif_gnt_idx` 與 host 埠 `hif_gnt_idx`，送出狀態 RAM 讀取。同時累積各 VP 提早結束的 frame（`sif_eof`）。 | 有請求 → LOAD_STS |
+| LOAD_STS | 等設定 RAM 第一筆讀出。決定這次送什麼：這個 VP 已有 frame 結束待處理（`sif_eof`）就送 **metadata**（`pkt_is_imm`，RDMA WRITE with Immediate），否則送資料；`pkt_len` = 暫存器 `dp_pkt_len`（page）換算成拍數。上一包的 CRC 已算好且 host 埠不忙時寫回 CRC RAM。 | 讀到資料 → GRANT |
+| GRANT | `hdr_type = {{imm, 1722B}}`；決定這次要讀多少步（`fsm_cnt_max`：新 frame、最後一包或 metadata 讀 18 步，否則 7 步）與 commit 點（`fsm_cnt_target`，見下）；`dma_len` = metadata 128 byte，否則封包長度。 | → CALC |
+| CALC | 每讀到一筆設定 `fsm_cnt` 加一，並跑位址計算管線（buffer 起點 + `PAGE_INC × buf_ptr`、`vaddr`、下一包位址、line end）。`fsm_cnt` = 15 把新的 PSN 寫回設定 RAM 的 `0x3C`；= 17 寫 Eth RAM。到 commit 點且條件成立時 **commit**：啟動 `dp_pkt` 搬 payload（`pkt_len_en`）與 `dp_pkt_hdr` 產生 header（`hdr_trigger`）。 | `fsm_cnt` 到 max 且已 commit → STORE |
+| STORE | `fsm_cnt` ≥ 9 時把下一個狀態寫回狀態 RAM，更新 `sif_eof`（送完 metadata 清掉；資料包是 frame 最後一包時設起，下一輪就送 metadata）。 | → HDR_WAIT |
+| HDR_WAIT | 等唯一的 header 產生器（`hdr_formation`）空下來。 | 不忙 → IDLE |
+
+## commit 點（`fsm_cnt_target`）
+
+| 情況 | commit 點 | 意義 |
+|---|---|---|
+| 這個 VP 第一次執行 | 18 | 所有設定讀完才送 |
+| 單包模式（`md_disable`）且連續同一個 VP | 2 | 幾乎立刻送，背對背 |
+| 新 frame、最後一包、metadata | 18 | header 要用到完整設定（MAC / IP / checksum） |
+| 其他（frame 中間的資料包） | `DUMP_CLK_CYCLES`（4K 模式 7、非 4K 5） | 只需要位址相關的設定，其餘用 Eth RAM 快取 |
+
+到 commit 點時若 host 埠還在送上一包（`pkt_len_en_stall`），或 VP 的資料還沒到（`commit_wait`），`fsm_cnt` 停住等（`fsm_cnt_hold`）；條件成立的那拍才真正 commit：
+`pkt_commit = commit_pending && host 埠不忙 && 沒有 preempt && (metadata || VP 有資料)`（[L960–L961]({_U}dp_pkt/dp_pkt_top.sv#L960-L961)）。
+因為 commit 可以等到上一包快送完才發生，header 的計算和上一包的傳送是重疊的。
+
+## preempt（紅色路徑）
+
+在 LOAD_STS / GRANT / CALC 處理**資料包**時，若同一個 host 埠上另一個 VP 的 frame 已經結束（`sif_eof` / `sif_wtlast`），或到 commit 點發現這個 VP 已沒有資料（`pkt_no_data_abort`），且 `hif_preempt` 允許，就放棄這次計算直接回 IDLE（[L952–L958]({_U}dp_pkt/dp_pkt_top.sv#L952-L958)）。
+目的是讓 frame 結尾的 metadata 儘早送出，不被其他 VP 的資料包擋住。被放棄的 VP 狀態沒有寫回，下次重新計算，所以不會漏包或重送。
+""",
+    ("dp_pkt_top", "header"): f"""## RoCE header（70 byte，`hdr_roce`）
+
+[dp_pkt_top.sv#L1155–L1170]({_U}dp_pkt/dp_pkt_top.sv#L1155-L1170)。依 byte 順序：
+
+| 層 | 欄位 | 值 |
+|---|---|---|
+| Ethernet（14） | 目的 MAC / 來源 MAC / EtherType | host MAC（Eth RAM）／裝置 MAC／`0x0800` |
+| IPv4（20） | version・IHL・DSCP・ECN | 4・5・0・0 |
+| | total length | `dma_len + 60`（WRITE with IMM 時 `+ 64`） |
+| | ID・flags・offset・TTL・protocol | 0・DF（`2`）・0・64・UDP（17） |
+| | header checksum | Eth RAM 的快取值（見下） |
+| | 來源 / 目的 IP | 裝置 IP／host IP |
+| UDP（8） | 來源埠 / 目的埠 | 暫存器 `dp_pkt_dev_udp_port`／設定 RAM 的 host UDP 埠 |
+| | length・checksum | `dma_len + 40`（IMM `+ 44`）・0（不使用） |
+| BTH（12） | opcode | `0x2A` RDMA WRITE Only；metadata 或單包模式的最後一包用 `0x2B` WRITE Only with Immediate |
+| | flags・P_Key・dest QP・PSN | 0・`0xFFFF`・設定 RAM 的 QP・狀態 RAM 的 PSN |
+| RETH（16） | VA | `vaddr << 7`（page → byte），VA[63:33] 取設定 RAM 的 `PAGE_MSB[31:1]` |
+| | R_Key・DMA length | 設定 RAM 的 R_Key・`dma_len`（metadata 固定 128） |
+
+**ImmDt（4 byte）**：4K 模式 `{{PSN[19:0], buf_ptr[11:0]}}`，非 4K 模式 `{{PSN[23:0], 6'h0, buf_ptr[1:0]}}`（[L1309]({_U}dp_pkt/dp_pkt_top.sv#L1309)）——host 由此知道哪個 buffer 已經填滿。
+
+**metadata 內容**（`wr_imm_data`，[L1310]({_U}dp_pkt/dp_pkt_top.sv#L1310)）：旗標（bit 0 `unsync`：frame 與封包邊界沒對齊、補了 padding；bit 1 `bpw_only`）、PSN、`frame_crc`（整個 frame 的 CRC XOR `dp_pkt_crc_xor`）、frame 開始的 PTP 時間（`sof_ptp`）、這個 frame 的 buffer 位址、`frame_num`、目前 PTP 時間。
+
+**IPv4 checksum 只算一次**：checksum 用 5 級加法樹算（[L1172–L1188]({_U}dp_pkt/dp_pkt_top.sv#L1172-L1188)），把來源 / 目的 IP 和 payload 長度與固定欄位的和（常數 `0xC52D`）加總。它只在讀完整段設定的封包（frame 第一包、最後一包、metadata）時算，存進 Eth RAM；frame 中間的資料包直接沿用。這成立的前提是資料包長度固定——`dp_pkt` 每包一律送 `dp_pkt_len` 拍，資料不足時補 0。
+
+## CoE header（46 byte，`hdr_coe`，1722B 模式）
+
+[L1256–L1269]({_U}dp_pkt/dp_pkt_top.sv#L1256-L1269)。不經 IP / UDP，直接是 Ethernet 封包：
+
+| 欄位 | 值 |
+|---|---|
+| 目的 / 來源 MAC | host MAC／裝置 MAC |
+| EtherType・subtype・sv | `0x22F0`・`0x82`・1 |
+| stream ID | 固定 `0x0000_0000_AAAA_AAAA` |
+| ACF 訊息型別・感測器 ID | `0x0C`・VP 編號 |
+| 時間戳 | 目前 PTP 時間 64 bit |
+| sequence number・channel | PSN[7:0]・設定 RAM QP[5:0] |
+| flags[3:0] | 1 = frame 開始（新 frame）、2 = frame 結束（metadata / 單包最後一包） |
+| flags[7:4] | 1 = 這包結束在 line 邊界 |
+| frame 編號・byte offset | `frame_num[1:0]`・位址[27:0] |
+
+RTL 中 VLAN 與 line type 欄位被註解掉，VLAN 改由 `eth_pkt` 依 `tuser` 插入。
+""",
+    ("packetizer", "prog"): f"""## 控制暫存器 `pack_ctrl`（0x0100_000C）
+
+[packetizer_top.sv#L128–L138]({_U}packetizer/packetizer_top.sv#L128-L138)：
+
+| 位元 | 欄位 | 意義 |
+|---|---|---|
+| [15:0] | `ld_arr` | 每一列是否讀入新的輸入拍（bit k = 第 k 列） |
+| [16] | `pad_enable` | frame 結尾補齊 |
+| [17] | `duplicate` | 每一拍同時寫到所有 VP |
+| [23:20] | `max_addr` | 排程的最後一列（0–15），到了繞回 0 |
+| [27:24] | `latency` | 開始輸出前先累積幾拍歷史（實際只能到 8，見 PK 系列注意事項） |
+| [28] | 致能 | 0 = bypass（資料原樣通過） |
+
+## 設定 RAM 的寫法
+
+`pack_ram_addr`（0x04）[15:4] 選 RAM、[3:0] 選列；寫 `pack_ram_data`（0x08）一次寫入一個 RAM 的一列 32 bit。三組 RAM 依序排成 CLEAR、SORT、VP，每個 32 bit × 16 列。
+順序：先寫 `pack_ctrl`，再逐列寫 RAM——每次寫 RAM 都會重新載入 `ld_arr` 的移位暫存器，所以串流進行中改 RAM 會打亂排程。
+
+## 每一列發生什麼
+
+1. 排程 FSM 在列 `r`：若 `ld_arr[r]` = 1，讀進一拍新的輸入，歷史管線往前推一格；否則這一列不讀（輸入端 stall）。
+2. SORT RAM 第 `r` 列：每個歷史拍內的位元怎麼重新排列（例如 RAW10 解包）。
+3. CLEAR RAM 第 `r` 列（延遲 `PACK_PIPE_COUNT` 拍對齊）：每個輸出單位要從哪一個歷史拍取。
+4. VP RAM 第 `r` 列：這一拍的結果屬於哪個 VP（`select`），是否 commit 寫入。
+5. 列號加一，到 `max_addr` 繞回 0。一個 line 結束時，若 `latency` ≠ 0 進 WAIT2，不讀輸入、把歷史排空。
+""",
+    ("eth_pkt", "vlan"): f"""## 插入的位置與內容
+
+Ethernet 封包的 byte 0–5 是目的 MAC、6–11 是來源 MAC；VLAN tag 插在 byte 12，內容是 `81 00`（TPID）加上 2 byte TCI（PCP[15:13]・DEI[12]・VLAN ID[11:0]）。原本 byte 12 起的 EtherType 與後面所有資料往後移 4 byte。
+
+要不要插、TCI 是什麼，由每個來源送進 `eth_pkt` 的 `tuser` 決定（`{{插入, TCI}}`）。Data Plane（`dp_pkt_top`）的 `tuser` 取自設定 RAM 的 `DP_VLAN`：4K 模式下 [15:0] TCI、[16] 插入。
+
+## 逐拍行為（`axis_insert`，`BIT_OFFSET` = 96）
+
+- 封包第一拍：鎖住 `tuser[16]`（這個封包要不要插）。不插就整包原樣通過。
+- 64 bit 介面：byte 12 落在第 2 拍（byte 8–15），這一拍輸出 `原 byte 8–11 + 81 00 TCI`，之後每拍都是「上一拍高 4 byte + 本拍低 4 byte」。
+- 512 bit 介面：插入點在第一拍內，第一拍就是「原 0–11 + tag + 原 12–59」，之後每拍接上一拍溢出的 4 byte。
+- 最後一拍：原資料的有效 byte 數加 4 若超過一拍寬度，多送一拍（`tkeep` 只有溢出的那幾個 byte）。
+""",
+    ("axis_reg", "skid"): """## 逐拍：下游突然不 ready 時
+
+| 拍 | 上游送 | 下游 ready | `r`（輸出） | `sr`（skid） | 對上游的 ready |
+|---|---|---|---|---|---|
+| 0 | A | 1 | A | — | 1 |
+| 1 | B | **0** | A（沒被取走，保持） | **B（接住）** | 1 → 下一拍變 0 |
+| 2 | C（上游看到 ready = 0，保持 C） | 0 | A | B | 0 |
+| 3 | C | 1 | **B**（從 skid 補） | — | 1 |
+| 4 | D | 1 | C | — | 1 |
+
+重點：第 1 拍下游剛掉 ready 時，上游已經在同一拍送出了 B——如果沒有 skid，B 就會遺失，除非把下游 ready 組合地直接接回上游。skid 讓 ready 晚一拍才降，代價是多一格暫存。
+
+`SKID = 0`：只有 `r` 一格，`o_axis_rx_tready = !r_valid || 下游 ready`，ready 是組合路徑，時序較差但少一組暫存器。
+""",
+    ("rrarb", "grant"): """## 舉例（4 個請求者，round-robin）
+
+| 拍 | req | 上一拍 gnt | idle | 這拍 gnt | 原因 | ptr 之後 |
+|---|---|---|---|---|---|---|
+| 0 | 0110 | 0000 | 1 | 0010（1） | 從 ptr = 0 開始找，第一個是 1 | 2 |
+| 1 | 0110 | 0010 | 0 | 0010 | 持有者 1 還在請求 → 鎖住 | 2 |
+| 2 | 0100 | 0010 | 0 | 0000 | 持有者放手，但不是 idle → 先不給 | 2 |
+| 3 | 0101 | 0000 | 1 | 0100（2） | idle，從 ptr = 2 找 | 3 |
+| 4 | 0001 | 0100 | 1 | 0001（0） | 2 放手且 idle，從 3 找，繞回 0 | 1 |
+
+`idle` 通常接「目前沒有封包在傳」（`axis_arb` 的 `!pkt_active`），所以授權以封包為單位輪流。`STICKY_EN` 時 idle 為 0 就一直鎖住。請求數多時分組搜尋（每組 `GROUP_SIZE` 個）以縮短組合路徑，結果與攤平搜尋相同。
+""",
+    ("priority_arb", "grant"): """## 與 rrarb 的差別
+
+鎖定規則相同（持有者還在請求就不換；不 idle 就不給新的）。差別只在挑新的那一刻：priority_arb 一律挑 **index 最小** 的請求，沒有指標。
+結果是 index 小的來源永遠優先，大的可能被餓死——適合優先權本來就有高低的地方，例如 `dp_pkt_ts` 的時間戳寫入、`ctrl_bus_evt_fsm` 的事件服務順序（事件 0 最優先）。
+""",
+    ("axis_arb", "arb"): """## 資料路徑
+
+1. 每一路輸入可選一級 `axis_reg`（`REG[i]`），切斷時序。
+2. 仲裁器（`ARB_TYPE` 選 rrarb 或 priority_arb）的 `req` = 各路 `tvalid`，`idle` = `!pkt_active`：`pkt_active` 在授權的那一路送第一拍時設起，看到它的 `tlast` 清掉，所以封包中途不換人。
+3. 授權的那一路經多工器接到輸出 `axis_reg`，同時把它的 index 放在 `o_axis_idx`，下游可據此知道封包來源（例如 `rx_ls_parser` 依此選 host IP）。
+4. 只有被授權那一路的 `tready` 會拉起，其他路被反壓。
+""",
+    ("axis_buffer", "path"): """## 寬度轉換與 FIFO
+
+輸入 → `u_axis_in_gearbox`（`IN_WIDTH` → `CENTER_WIDTH`，放寬）→ FIFO（同時脈或跨時脈，深度 `BUF_DEPTH`）→ `u_axis_out_gearbox`（`CENTER_WIDTH` → `OUT_WIDTH`，縮窄）→ 輸出。中間存 `{tlast, tuser, tkcnt, tdata}`，`tkeep` 壓成「最後有效 byte 的索引」以省寬度。
+
+## WAIT2SEND
+
+- 寫入端每寫完一包（含 `tlast` 的那拍）封包計數加一，以 Gray code 經 `u_pkt_cnt_sync` 跨到讀出端。
+- 讀出端比較「已寫入封包數」與「已讀出封包數」，不同才表示 FIFO 裡有完整封包可讀（`packet_available`）。
+- 所以輸出一定是整包連續送出，不會在封包中間因為 FIFO 空而斷流——下游（例如 MAC）若不能容忍封包內空拍，就要開 `WAIT2SEND`。
+- 代價：每包的延遲至少是整包寫完的時間（store-and-forward）。
+
+## 固定延遲（`LATENCY_CNT`）
+
+讀出端在 FIFO 空或剛送完一包時進入等待，計數到 `LATENCY_CNT` 拍才讀；之後的封包用 `latency_buffer` 記下的偏移接續，使封包之間維持固定間隔。
+""",
+    ("virtual_port", "flow"): """## 寫入端（packetizer 時脈）
+
+`HOLOLINK_top` 使用 `DYNAMIC_VP = 0`：packetizer 每拍輸出一個寬向量和 `ctrl = {select, commit}`；`commit && din_valid` 時取 `din[select × VP_SIZE +: VP_SIZE]` 這一段寫進跨時脈 FIFO。FIFO 不對寫入端背壓（`NO_BACKPRESSURE`），上游要看 `almost_full`（約 7/8）停止讀取。
+
+## 讀出端（host 時脈）的閘控
+
+`tvalid` 只有在下列任一條件成立時才放行：
+
+| 條件 | 意義 |
+|---|---|
+| FIFO 不是 almost empty | 至少有約一包的資料，取一包不會中途斷流 |
+| 下游已經在取（ready） | 封包進行中，繼續送 |
+| FIFO 裡已有 frame 結尾（`tlast_buffered`） | frame 最後一包可能不滿一包，不必等 |
+
+這是因為 `dp_pkt` 在一個封包期間**不看 `tvalid`**，每拍都把資料當成有效；VP 必須保證一旦開始就能連續供應整包。
+""",
+    ("axis_remove", "vlan"): """## 判斷與移除
+
+- `rx_parser` 從 header 判斷 byte 12–13 是否為 `0x8100`（`is_vlan`，[rx_parser.sv#L246](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L246)）；`axis_remove` 的致能是 `buf_is_vlan && !buf_is_btx`——bridge 轉送的封包（btx）保留 VLAN 原樣轉出，其餘移除 byte 12–15。`o_removed_data` 在 `rx_parser` 沒有接，VLAN TCI 由 `rx_parser` 另外從 header 取出（`r_vlan_tci`）。
+- 移除後 byte 16 起的資料往前移 4 byte：第一拍（64 bit 介面是第 2 拍）輸出「移除點之前 + 移除點之後」，之後每拍都是「本拍低位 + 上拍高位」。
+- 原封包最後一拍的有效 byte 數若 ≤ 4，這些 byte 已併入前一拍，輸出少一拍；`tkeep` 跟著重算。
+- 不是 VLAN 封包時整包原樣通過，`o_removed_data` 為 0。
+""",
+}

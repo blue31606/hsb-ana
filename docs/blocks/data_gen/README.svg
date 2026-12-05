@@ -34,7 +34,7 @@
 </a>
 <rect x="917.5" y="142.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="957.5" y="160.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
-<path d="M423.6,84.0 L624.7,84.0 L624.7,132.0 L634.7,132.0 L634.7,153.0 L650.7,153.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M423.6,84.0 L624.7,84.0 L624.7,153.0 L650.7,153.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M770.7,158.0 L917.5,158.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,163.0 L223.6,163.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
 <path d="M423.6,163.0 L650.7,163.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>

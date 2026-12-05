@@ -634,6 +634,73 @@ def tidy(p, paths, rects, groups):
             nx = right - TURN_GAP - (len(xs) - 1 - rank[round(x, 1)]) * TURN_STEP
             pts = paths[eid][0]
             pts[i][0] = pts[i + 1][0] = nx
+    # 3. staircases: two vertical runs in the same direction joined by a short horizontal step
+    #    become one vertical run, when the merged wire passes no box and lies on no other wire
+    def clean(pts):
+        out = []
+        for q in pts:
+            if out and abs(out[-1][0] - q[0]) < .5 and abs(out[-1][1] - q[1]) < .5:
+                continue
+            out.append(q)
+            while len(out) >= 3:
+                a, b2, c = out[-3], out[-2], out[-1]
+                if (abs(a[0] - b2[0]) < .5 and abs(b2[0] - c[0]) < .5) or (abs(a[1] - b2[1]) < .5 and abs(b2[1] - c[1]) < .5):
+                    out.pop(-2)
+                else:
+                    break
+        return out
+
+    def seg_ok(a, b2, eid, skip):
+        if abs(a[1] - b2[1]) < .5:                              # horizontal
+            lo, hi = sorted((a[0], b2[0]))
+            if any(r[0] < hi and r[2] > lo and r[1] - 2 < a[1] < r[3] + 2 for k, r in rects.items() if k not in skip):
+                return False
+        else:
+            lo, hi = sorted((a[1], b2[1]))
+            if any(r[1] < hi and r[3] > lo and r[0] - 2 < a[0] < r[2] + 2 for k, r in rects.items() if k not in skip):
+                return False
+        for oid, (op, _, _) in paths.items():
+            if oid == eid:
+                continue
+            for c, d in zip(op, op[1:]):
+                if abs(a[1] - b2[1]) < .5 and abs(c[1] - d[1]) < .5 and abs(c[1] - a[1]) < 6:
+                    if min(c[0], d[0]) < max(a[0], b2[0]) and max(c[0], d[0]) > min(a[0], b2[0]):
+                        return False
+                if abs(a[0] - b2[0]) < .5 and abs(c[0] - d[0]) < .5 and abs(c[0] - a[0]) < 6:
+                    if min(c[1], d[1]) < max(a[1], b2[1]) and max(c[1], d[1]) > min(a[1], b2[1]):
+                        return False
+        return True
+    for eid, rec in paths.items():
+        e = emap[eid]
+        skip = {e["a"], e["b"]}
+        changed = True
+        while changed:
+            changed = False
+            pts = clean(rec[0])
+            rec[0] = pts
+            for i in range(1, len(pts) - 3):
+                p0, p1, p2, p3 = pts[i], pts[i + 1], pts[i + 2], pts[i + 3]
+                if not (abs(p0[0] - p1[0]) < .5 and abs(p1[1] - p2[1]) < .5 and abs(p2[0] - p3[0]) < .5):
+                    continue
+                if (p1[1] - p0[1]) * (p3[1] - p2[1]) <= 0:
+                    continue
+                # A: first vertical runs all the way, then the horizontal at the lower level
+                nxt = pts[i + 4] if i + 4 < len(pts) else None
+                if nxt is not None and abs(nxt[1] - p3[1]) < .5:
+                    q = [p0[0], p3[1]]
+                    if seg_ok(p0, q, eid, skip) and seg_ok(q, nxt, eid, skip):
+                        rec[0] = pts[:i + 1] + [q] + pts[i + 4:]
+                        changed = True
+                        break
+                # B: the horizontal before goes on to the second vertical
+                prv = pts[i - 1]
+                if abs(prv[1] - p0[1]) < .5:
+                    q = [p3[0], p0[1]]
+                    if seg_ok(prv, q, eid, skip) and seg_ok(q, p3, eid, skip):
+                        rec[0] = pts[:i] + [q] + pts[i + 3:]
+                        changed = True
+                        break
+        rec[0] = clean(rec[0])
 
 
 KIND_TEXT = [

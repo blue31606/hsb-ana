@@ -85,7 +85,7 @@
 <path d="M1851.6,70.0 L1990.4,70.0 L1990.4,250.0 L2006.4,250.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1859.6,258.0 L2006.4,258.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,373.0 L811.7,373.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M100.0,109.0 L305.5,109.0 L305.5,161.0 L315.5,161.0 L315.5,182.0 L331.5,182.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,109.0 L305.5,109.0 L305.5,182.0 L331.5,182.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1091.7,366.0 L1435.6,366.0 L1435.6,345.0 L1451.6,345.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M1851.6,335.0 L1980.4,335.0 L1980.4,300.0 L1419.6,300.0 A4,4 0 0 0 1411.6,300.0 L315.5,300.0 L315.5,202.0 L331.5,202.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M1091.7,187.0 L1425.6,187.0 L1425.6,158.0 L1451.6,158.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>

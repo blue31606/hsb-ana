@@ -33,7 +33,7 @@
 <text x="712.4" y="165.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
 <path d="M481.2,163.0 L672.4,163.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
 <path d="M100.0,70.0 L672.4,70.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M481.2,153.0 L646.4,153.0 L646.4,132.0 L656.4,132.0 L656.4,80.0 L672.4,80.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M481.2,153.0 L646.4,153.0 L646.4,80.0 L672.4,80.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M481.2,173.0 L646.4,173.0 L646.4,251.0 L672.4,251.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M140.0,163.0 L361.2,163.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <rect x="489.2" y="145.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>

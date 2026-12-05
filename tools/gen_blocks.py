@@ -34,7 +34,7 @@ from collections import defaultdict, OrderedDict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blocks_notes import RAM_MAPS, LOGIC_TABLES, NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
+from blocks_notes import RAM_MAPS, LOGIC_TABLES, DETAIL_MORE, NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
 from blockdraw import Panel, render_all, available  # noqa: E402
 from blocks_detail import DETAILS, PACK  # noqa: E402
 
@@ -1205,6 +1205,9 @@ def sub_pages(mod, mods, pages, crumbs):
         path = detail_path(name, d, pages)
         md = [f"# `{name}`：{d['title']}", "", "位置：" + " › ".join(trail + [f"**{d['title']}**"]), "",
               relink(d["text"], path), ""] + figure(path.stem, d["title"])
+        more = DETAIL_MORE.get((name, d["slug"]))
+        if more:
+            md += [relink(more.strip(), path), ""]
         for k, b in labels.items():
             if logic_desc(name, b["id"]) == f"detail:{d['slug']}" and any(k in e for e in edges):
                 sig = [l for l in signals(b["id"]) if not isinstance(l, tuple)]
@@ -1301,7 +1304,7 @@ def sub_pages(mod, mods, pages, crumbs):
                         continue
                     idx = word[word.index("[") + 1:-1]
                     pkgname = re.match(r"\s*([A-Za-z_]\w*)", idx)
-                    nm = pkgname.group(1) if pkgname and pkgname.group(1) in PKG else ""
+                    nm = pkgname.group(1) if pkgname else ""
                     flds = []
                     for ln, st in uses:
                         for bits, sig in fields_of(st, word):
@@ -1393,7 +1396,24 @@ def sub_pages(mod, mods, pages, crumbs):
             md += ["## 在暫存器總表中的位置", "",
                    f"取自[暫存器總表]({link(rp, Path('system/registers.md'))})。多實例的區塊列實例 0 的位址。", "",
                    "| 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |", "|---|---|---|---|---:|"] + [relink(l, rp) for l in blocks] + [""]
-        if panels:
+        if panels:                    # one sheet: every table side by side, control and status words apart
+            tables = []
+            for pp in panels:
+                rows = pp.nodes["t"].table
+                if pp.title.endswith("（s_apb_reg）") and len(rows) > 12:
+                    parts, cur = {"RW": [], "RO": []}, "RW"
+                    for r in rows[1:]:
+                        cur = r[2] if r[2] in parts else cur
+                        parts[cur].append(r)
+                    for ty, label in (("RW", "控制字（RW）"), ("RO", "狀態字（RO）")):
+                        if parts[ty]:
+                            tables.append((f"{pp.title}：{label}", [rows[0]] + parts[ty]))
+                else:
+                    tables.append((pp.title, rows))
+            sheet = Panel(f"{name} 暫存器位址對照", spacing=dict(PACK, **{"elk.aspectRatio": "1.8", "elk.spacing.nodeNode": "28"}))
+            for k, (ttl, rows) in enumerate(tables):
+                sheet.node(f"t{k}", ttl.replace("`", ""), table=rows, kind="table")
+            panels = [sheet]
             md[4:4] = figure(rp.stem, "暫存器")
         out[rp] = ("\n".join(md).rstrip() + "\n", ("fig", panels, "暫存器") if panels else None)
     return out

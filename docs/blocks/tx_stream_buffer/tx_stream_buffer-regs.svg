@@ -1,102 +1,94 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="537" height="390" viewBox="0 0 537 390" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="504" height="481" viewBox="0 0 504 481" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 </defs>
-<rect width="537" height="390" fill="#ffffff"/>
-<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">u_sensor_tx_data_regs（s_apb_reg）</text>
-<line x1="14" y1="35.0" x2="522.7" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="52.0" width="496.7" height="270.1" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="52.0" width="496.7" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="52.0" x2="516.7" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位址</text>
-<text x="100.9" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">名稱</text>
-<line x1="94.9" y1="52.0" x2="94.9" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="250.7" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">類型</text>
-<line x1="244.7" y1="52.0" x2="244.7" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="284.5" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位元</text>
-<line x1="278.5" y1="52.0" x2="278.5" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="325.7" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">欄位 / 訊號</text>
-<line x1="319.7" y1="52.0" x2="319.7" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="72.7" x2="516.7" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200000</text>
-<text x="100.9" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl</text>
+<rect width="504" height="481" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">tx_stream_buffer 暫存器位址對照</text>
+<line x1="14" y1="35.0" x2="489.9" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="52.0" width="463.9" height="228.7" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<path d="M20.0,72.7 V56.0 q0,-4 4,-4 H479.9 q4,0 4,4 V72.7 Z" fill="#dbe6f6" stroke="#666666"/>
+<text x="252.0" y="66.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_sensor_tx_data_regs（s_apb_reg）：控制字（RW）</text>
+<rect x="20.0" y="72.7" width="463.9" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="72.7" x2="483.9" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="86.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位址</text>
+<text x="100.9" y="86.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">名稱</text>
 <line x1="94.9" y1="72.7" x2="94.9" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="250.7" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<text x="250.7" y="86.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">類型</text>
 <line x1="244.7" y1="72.7" x2="244.7" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="284.5" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[0]</text>
+<text x="284.5" y="86.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位元</text>
 <line x1="278.5" y1="72.7" x2="278.5" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="325.7" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ tx_data_output_ena</text>
+<text x="325.7" y="86.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">欄位 / 訊號</text>
 <line x1="319.7" y1="72.7" x2="319.7" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="93.4" x2="516.7" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
-<text x="100.9" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<line x1="20.0" y1="93.4" x2="483.9" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200000</text>
+<text x="100.9" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl</text>
 <line x1="94.9" y1="93.4" x2="94.9" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="250.7" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="250.7" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="244.7" y1="93.4" x2="244.7" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="284.5" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[1]</text>
+<text x="284.5" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[0]</text>
 <line x1="278.5" y1="93.4" x2="278.5" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="325.7" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ pause_ena</text>
+<text x="325.7" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ tx_data_output_ena</text>
 <line x1="319.7" y1="93.4" x2="319.7" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="114.1" x2="516.7" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="114.1" x2="483.9" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <text x="100.9" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <line x1="94.9" y1="114.1" x2="94.9" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="250.7" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <line x1="244.7" y1="114.1" x2="244.7" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="284.5" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[2]</text>
+<text x="284.5" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[1]</text>
 <line x1="278.5" y1="114.1" x2="278.5" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="325.7" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ prog_thresh_ena</text>
+<text x="325.7" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ pause_ena</text>
 <line x1="319.7" y1="114.1" x2="319.7" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="134.8" x2="516.7" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200004</text>
-<text x="100.9" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">sw_almost_full_thresh</text>
+<line x1="20.0" y1="134.8" x2="483.9" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="100.9" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <line x1="94.9" y1="134.8" x2="94.9" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="250.7" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<text x="250.7" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <line x1="244.7" y1="134.8" x2="244.7" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="284.5" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<text x="284.5" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[2]</text>
 <line x1="278.5" y1="134.8" x2="278.5" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="325.7" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ sw_almost_full_thresh</text>
+<text x="325.7" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ prog_thresh_ena</text>
 <line x1="319.7" y1="134.8" x2="319.7" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="155.5" x2="516.7" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200008</text>
-<text x="100.9" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">sw_almost_empty_thresh</text>
+<line x1="20.0" y1="155.5" x2="483.9" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200004</text>
+<text x="100.9" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">sw_almost_full_thresh</text>
 <line x1="94.9" y1="155.5" x2="94.9" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="250.7" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="244.7" y1="155.5" x2="244.7" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="284.5" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
 <line x1="278.5" y1="155.5" x2="278.5" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="325.7" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ sw_almost_empty_thresh</text>
+<text x="325.7" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ sw_almost_full_thresh</text>
 <line x1="319.7" y1="155.5" x2="319.7" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="176.2" x2="516.7" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0120000C</text>
-<text x="100.9" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">host_pause_mapping</text>
+<line x1="20.0" y1="176.2" x2="483.9" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200008</text>
+<text x="100.9" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">sw_almost_empty_thresh</text>
 <line x1="94.9" y1="176.2" x2="94.9" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="250.7" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="244.7" y1="176.2" x2="244.7" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="284.5" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
 <line x1="278.5" y1="176.2" x2="278.5" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="325.7" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ host_pause_mapping</text>
+<text x="325.7" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ sw_almost_empty_thresh</text>
 <line x1="319.7" y1="176.2" x2="319.7" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="196.9" x2="516.7" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200010</text>
-<text x="100.9" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">pause_quanta</text>
+<line x1="20.0" y1="196.9" x2="483.9" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0120000C</text>
+<text x="100.9" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">host_pause_mapping</text>
 <line x1="94.9" y1="196.9" x2="94.9" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="250.7" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="244.7" y1="196.9" x2="244.7" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="284.5" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[15:0]</text>
+<text x="284.5" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
 <line x1="278.5" y1="196.9" x2="278.5" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="325.7" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ o_pause_quanta</text>
+<text x="325.7" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ host_pause_mapping</text>
 <line x1="319.7" y1="196.9" x2="319.7" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="217.6" x2="516.7" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
-<text x="100.9" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<line x1="20.0" y1="217.6" x2="483.9" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200010</text>
+<text x="100.9" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">pause_quanta</text>
 <line x1="94.9" y1="217.6" x2="94.9" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="250.7" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="250.7" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="244.7" y1="217.6" x2="244.7" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="284.5" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[15:0]</text>
 <line x1="278.5" y1="217.6" x2="278.5" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="325.7" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ quanta_reg</text>
+<text x="325.7" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ o_pause_quanta</text>
 <line x1="319.7" y1="217.6" x2="319.7" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="238.3" x2="516.7" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="238.3" x2="483.9" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="26.0" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <text x="100.9" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <line x1="94.9" y1="238.3" x2="94.9" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
@@ -104,41 +96,66 @@
 <line x1="244.7" y1="238.3" x2="244.7" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="284.5" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[15:0]</text>
 <line x1="278.5" y1="238.3" x2="278.5" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="325.7" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← quanta_reg) begin</text>
+<text x="325.7" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ quanta_reg</text>
 <line x1="319.7" y1="238.3" x2="319.7" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="259.0" x2="516.7" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200080</text>
-<text x="100.9" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">high_watermark</text>
+<line x1="20.0" y1="259.0" x2="483.9" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="100.9" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <line x1="94.9" y1="259.0" x2="94.9" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="250.7" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<text x="250.7" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <line x1="244.7" y1="259.0" x2="244.7" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="284.5" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<text x="284.5" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[15:0]</text>
 <line x1="278.5" y1="259.0" x2="278.5" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="325.7" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← high_watermark</text>
+<text x="325.7" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← quanta_reg) begin</text>
 <line x1="319.7" y1="259.0" x2="319.7" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="279.7" x2="516.7" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200084</text>
-<text x="100.9" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">low_watermark</text>
-<line x1="94.9" y1="279.7" x2="94.9" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="250.7" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
-<line x1="244.7" y1="279.7" x2="244.7" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="284.5" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
-<line x1="278.5" y1="279.7" x2="278.5" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="325.7" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← low_watermark</text>
-<line x1="319.7" y1="279.7" x2="319.7" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="300.4" x2="516.7" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200088</text>
-<text x="100.9" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">status</text>
-<line x1="94.9" y1="300.4" x2="94.9" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="250.7" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
-<line x1="244.7" y1="300.4" x2="244.7" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="284.5" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
-<line x1="278.5" y1="300.4" x2="278.5" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="325.7" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← {saw_overflow, saw_underflow}</text>
-<line x1="319.7" y1="300.4" x2="319.7" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="52.0" width="496.7" height="270.1" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="350.1" x2="522.7" y2="350.1" stroke="#dddddd"/>
-<text x="14.0" y="370.1" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="361.1" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="373.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect x="20.0" y="52.0" width="463.9" height="228.7" rx="4" fill="none" stroke="#666666"/>
+<rect x="20.0" y="308.7" width="445.0" height="104.5" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<path d="M20.0,329.4 V312.7 q0,-4 4,-4 H461.0 q4,0 4,4 V329.4 Z" fill="#dbe6f6" stroke="#666666"/>
+<text x="242.5" y="323.4" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_sensor_tx_data_regs（s_apb_reg）：狀態字（RO）</text>
+<rect x="20.0" y="329.4" width="445.0" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="329.4" x2="465.0" y2="329.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="343.5" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位址</text>
+<text x="99.9" y="343.5" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">名稱</text>
+<line x1="93.9" y1="329.4" x2="93.9" y2="350.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="199.1" y="343.5" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">類型</text>
+<line x1="193.1" y1="329.4" x2="193.1" y2="350.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="232.9" y="343.5" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位元</text>
+<line x1="226.9" y1="329.4" x2="226.9" y2="350.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="274.1" y="343.5" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">欄位 / 訊號</text>
+<line x1="268.1" y1="329.4" x2="268.1" y2="350.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="350.1" x2="465.0" y2="350.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="364.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200080</text>
+<text x="99.9" y="364.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">high_watermark</text>
+<line x1="93.9" y1="350.1" x2="93.9" y2="370.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="199.1" y="364.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="193.1" y1="350.1" x2="193.1" y2="370.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="232.9" y="364.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="226.9" y1="350.1" x2="226.9" y2="370.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="274.1" y="364.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← high_watermark</text>
+<line x1="268.1" y1="350.1" x2="268.1" y2="370.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="370.8" x2="465.0" y2="370.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="384.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200084</text>
+<text x="99.9" y="384.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">low_watermark</text>
+<line x1="93.9" y1="370.8" x2="93.9" y2="391.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="199.1" y="384.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="193.1" y1="370.8" x2="193.1" y2="391.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="232.9" y="384.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="226.9" y1="370.8" x2="226.9" y2="391.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="274.1" y="384.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← low_watermark</text>
+<line x1="268.1" y1="370.8" x2="268.1" y2="391.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="391.5" x2="465.0" y2="391.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="405.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x01200088</text>
+<text x="99.9" y="405.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">status</text>
+<line x1="93.9" y1="391.5" x2="93.9" y2="412.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="199.1" y="405.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="193.1" y1="391.5" x2="193.1" y2="412.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="232.9" y="405.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="226.9" y1="391.5" x2="226.9" y2="412.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="274.1" y="405.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← {saw_overflow, saw_underflow}</text>
+<line x1="268.1" y1="391.5" x2="268.1" y2="412.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="308.7" width="445.0" height="104.5" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="441.2" x2="489.9" y2="441.2" stroke="#dddddd"/>
+<text x="14.0" y="461.2" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="452.2" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="464.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
 </svg>

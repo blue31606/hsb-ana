@@ -1,214 +1,231 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="593" height="535" viewBox="0 0 593 535" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="590" height="626" viewBox="0 0 590 626" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 </defs>
-<rect width="593" height="535" fill="#ffffff"/>
-<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">u_reg_map（s_apb_reg）</text>
-<line x1="14" y1="35.0" x2="579.0" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="52.0" width="553.0" height="415.0" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="52.0" width="553.0" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="52.0" x2="573.0" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位址</text>
-<text x="100.9" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">名稱</text>
-<line x1="94.9" y1="52.0" x2="94.9" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="212.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">類型</text>
-<line x1="206.2" y1="52.0" x2="206.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位元</text>
-<line x1="240.0" y1="52.0" x2="240.0" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">欄位 / 訊號</text>
-<line x1="281.2" y1="52.0" x2="281.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="72.7" x2="573.0" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000100</text>
-<text x="100.9" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_scratch</text>
+<rect width="590" height="626" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">ptp_top 暫存器位址對照</text>
+<line x1="14" y1="35.0" x2="576.3" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="52.0" width="363.8" height="249.4" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<path d="M20.0,72.7 V56.0 q0,-4 4,-4 H379.8 q4,0 4,4 V72.7 Z" fill="#dbe6f6" stroke="#666666"/>
+<text x="201.9" y="66.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_reg_map（s_apb_reg）：控制字（RW）</text>
+<rect x="20.0" y="72.7" width="363.8" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="72.7" x2="383.8" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="86.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位址</text>
+<text x="100.9" y="86.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">名稱</text>
 <line x1="94.9" y1="72.7" x2="94.9" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="212.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<text x="212.2" y="86.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">類型</text>
 <line x1="206.2" y1="72.7" x2="206.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="246.0" y="86.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位元</text>
 <line x1="240.0" y1="72.7" x2="240.0" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">（RTL 沒有用到）</text>
+<text x="287.2" y="86.8" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">欄位 / 訊號</text>
 <line x1="281.2" y1="72.7" x2="281.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="93.4" x2="573.0" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000104</text>
-<text x="100.9" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl</text>
+<line x1="20.0" y1="93.4" x2="383.8" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000100</text>
+<text x="100.9" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_scratch</text>
 <line x1="94.9" y1="93.4" x2="94.9" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="212.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="206.2" y1="93.4" x2="206.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[0]</text>
+<text x="246.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <line x1="240.0" y1="93.4" x2="240.0" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ dpll_cfg1_en</text>
+<text x="287.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">（RTL 沒有用到）</text>
 <line x1="281.2" y1="93.4" x2="281.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="114.1" x2="573.0" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
-<text x="100.9" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<line x1="20.0" y1="114.1" x2="383.8" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000104</text>
+<text x="100.9" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl</text>
 <line x1="94.9" y1="114.1" x2="94.9" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="212.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="212.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="206.2" y1="114.1" x2="206.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[1]</text>
+<text x="246.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[0]</text>
 <line x1="240.0" y1="114.1" x2="240.0" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ dpll_cfg2_en</text>
+<text x="287.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ dpll_cfg1_en</text>
 <line x1="281.2" y1="114.1" x2="281.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="134.8" x2="573.0" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000108</text>
-<text x="100.9" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_profile</text>
+<line x1="20.0" y1="134.8" x2="383.8" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<text x="100.9" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <line x1="94.9" y1="134.8" x2="94.9" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="212.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<text x="212.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
 <line x1="206.2" y1="134.8" x2="206.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[1:0]</text>
+<text x="246.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[1]</text>
 <line x1="240.0" y1="134.8" x2="240.0" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ ptp_profile</text>
+<text x="287.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ dpll_cfg2_en</text>
 <line x1="281.2" y1="134.8" x2="281.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="155.5" x2="573.0" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000010C</text>
-<text x="100.9" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_dly</text>
+<line x1="20.0" y1="155.5" x2="383.8" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000108</text>
+<text x="100.9" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_profile</text>
 <line x1="94.9" y1="155.5" x2="94.9" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="212.2" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="206.2" y1="155.5" x2="206.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<text x="246.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[1:0]</text>
 <line x1="240.0" y1="155.5" x2="240.0" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ dly_asymm</text>
+<text x="287.2" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ ptp_profile</text>
 <line x1="281.2" y1="155.5" x2="281.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="176.2" x2="573.0" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000110</text>
-<text x="100.9" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_dpll_cfg1</text>
+<line x1="20.0" y1="176.2" x2="383.8" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000010C</text>
+<text x="100.9" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_dly</text>
 <line x1="94.9" y1="176.2" x2="94.9" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="212.2" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="206.2" y1="176.2" x2="206.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="246.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
 <line x1="240.0" y1="176.2" x2="240.0" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ dpll_cfg1</text>
+<text x="287.2" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ dly_asymm</text>
 <line x1="281.2" y1="176.2" x2="281.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="196.9" x2="573.0" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000114</text>
-<text x="100.9" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_dpll_cfg2</text>
+<line x1="20.0" y1="196.9" x2="383.8" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000110</text>
+<text x="100.9" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_dpll_cfg1</text>
 <line x1="94.9" y1="196.9" x2="94.9" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="212.2" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="206.2" y1="196.9" x2="206.2" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="246.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
 <line x1="240.0" y1="196.9" x2="240.0" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ dpll_cfg2</text>
+<text x="287.2" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ dpll_cfg1</text>
 <line x1="281.2" y1="196.9" x2="281.2" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="217.6" x2="573.0" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000118</text>
-<text x="100.9" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_avg_fact</text>
+<line x1="20.0" y1="217.6" x2="383.8" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000114</text>
+<text x="100.9" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_dpll_cfg2</text>
 <line x1="94.9" y1="217.6" x2="94.9" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="212.2" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="206.2" y1="217.6" x2="206.2" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[1:0]</text>
+<text x="246.0" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
 <line x1="240.0" y1="217.6" x2="240.0" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ avg_fact</text>
+<text x="287.2" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ dpll_cfg2</text>
 <line x1="281.2" y1="217.6" x2="281.2" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="238.3" x2="573.0" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000011C</text>
-<text x="100.9" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_domain</text>
+<line x1="20.0" y1="238.3" x2="383.8" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000118</text>
+<text x="100.9" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_avg_fact</text>
 <line x1="94.9" y1="238.3" x2="94.9" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="212.2" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="206.2" y1="238.3" x2="206.2" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[7:0]</text>
+<text x="246.0" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[1:0]</text>
 <line x1="240.0" y1="238.3" x2="240.0" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ ptp_domain</text>
+<text x="287.2" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ avg_fact</text>
 <line x1="281.2" y1="238.3" x2="281.2" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="259.0" x2="573.0" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000120</text>
-<text x="100.9" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_pcp</text>
+<line x1="20.0" y1="259.0" x2="383.8" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000011C</text>
+<text x="100.9" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_domain</text>
 <line x1="94.9" y1="259.0" x2="94.9" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
 <text x="212.2" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="206.2" y1="259.0" x2="206.2" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[2:0]</text>
+<text x="246.0" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[7:0]</text>
 <line x1="240.0" y1="259.0" x2="240.0" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ ptp_pcp</text>
+<text x="287.2" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ ptp_domain</text>
 <line x1="281.2" y1="259.0" x2="281.2" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="279.7" x2="573.0" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000180</text>
-<text x="100.9" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_sync_ts_0</text>
+<line x1="20.0" y1="279.7" x2="383.8" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000120</text>
+<text x="100.9" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ctrl_pcp</text>
 <line x1="94.9" y1="279.7" x2="94.9" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="212.2" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<text x="212.2" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
 <line x1="206.2" y1="279.7" x2="206.2" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<text x="246.0" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[2:0]</text>
 <line x1="240.0" y1="279.7" x2="240.0" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← sync_t1_ts[31:0]</text>
+<text x="287.2" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ ptp_pcp</text>
 <line x1="281.2" y1="279.7" x2="281.2" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="300.4" x2="573.0" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000184</text>
-<text x="100.9" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_sync_cf_0</text>
-<line x1="94.9" y1="300.4" x2="94.9" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="212.2" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
-<line x1="206.2" y1="300.4" x2="206.2" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
-<line x1="240.0" y1="300.4" x2="240.0" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← sync_cf_ns[31:0]</text>
-<line x1="281.2" y1="300.4" x2="281.2" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="321.1" x2="573.0" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000188</text>
-<text x="100.9" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_sync_stat</text>
-<line x1="94.9" y1="321.1" x2="94.9" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="212.2" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
-<line x1="206.2" y1="321.1" x2="206.2" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
-<line x1="240.0" y1="321.1" x2="240.0" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← {28&#x27;d0,first_dly_rx_dpll_en,first_sync_rx_dp…</text>
-<line x1="281.2" y1="321.1" x2="281.2" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="341.8" x2="573.0" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000018C</text>
-<text x="100.9" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ofm</text>
-<line x1="94.9" y1="341.8" x2="94.9" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="212.2" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
-<line x1="206.2" y1="341.8" x2="206.2" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
-<line x1="240.0" y1="341.8" x2="240.0" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← { {32-W_OFM{ofm[W_OFM-1]}}, ofm[W_OFM-1:0]}</text>
-<line x1="281.2" y1="341.8" x2="281.2" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="362.5" x2="573.0" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000190</text>
-<text x="100.9" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_mean_dly</text>
-<line x1="94.9" y1="362.5" x2="94.9" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="212.2" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
-<line x1="206.2" y1="362.5" x2="206.2" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
-<line x1="240.0" y1="362.5" x2="240.0" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← { {32-W_DLY{mean_dly[W_DLY-1]}}, mean_dly[W_…</text>
-<line x1="281.2" y1="362.5" x2="281.2" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="383.2" x2="573.0" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000194</text>
-<text x="100.9" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_inc</text>
-<line x1="94.9" y1="383.2" x2="94.9" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="212.2" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
-<line x1="206.2" y1="383.2" x2="206.2" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
-<line x1="240.0" y1="383.2" x2="240.0" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← inc[31:0]</text>
-<line x1="281.2" y1="383.2" x2="281.2" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="403.9" x2="573.0" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000198</text>
-<text x="100.9" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_fa_adj</text>
-<line x1="94.9" y1="403.9" x2="94.9" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="212.2" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
-<line x1="206.2" y1="403.9" x2="206.2" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
-<line x1="240.0" y1="403.9" x2="240.0" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← { {32-W_FA{fa_adj[W_FA-1]}}, fa_adj[W_FA-1:0…</text>
-<line x1="281.2" y1="403.9" x2="281.2" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="424.6" x2="573.0" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000019C</text>
-<text x="100.9" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_dly_cf_0</text>
-<line x1="94.9" y1="424.6" x2="94.9" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="212.2" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
-<line x1="206.2" y1="424.6" x2="206.2" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
-<line x1="240.0" y1="424.6" x2="240.0" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← dly_cf_ns[31:0]</text>
-<line x1="281.2" y1="424.6" x2="281.2" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="445.3" x2="573.0" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x000001A0</text>
-<text x="100.9" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ip_dly_asymm</text>
-<line x1="94.9" y1="445.3" x2="94.9" y2="466.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="212.2" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
-<line x1="206.2" y1="445.3" x2="206.2" y2="466.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="246.0" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
-<line x1="240.0" y1="445.3" x2="240.0" y2="466.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="287.2" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← ip_dly_asymm</text>
-<line x1="281.2" y1="445.3" x2="281.2" y2="466.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="52.0" width="553.0" height="415.0" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="495.0" x2="579.0" y2="495.0" stroke="#dddddd"/>
-<text x="14.0" y="515.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="506" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="518.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect x="20.0" y="52.0" width="363.8" height="249.4" rx="4" fill="none" stroke="#666666"/>
+<rect x="20.0" y="329.4" width="550.3" height="228.7" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<path d="M20.0,350.1 V333.4 q0,-4 4,-4 H566.3 q4,0 4,4 V350.1 Z" fill="#dbe6f6" stroke="#666666"/>
+<text x="295.2" y="344.1" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_reg_map（s_apb_reg）：狀態字（RO）</text>
+<rect x="20.0" y="350.1" width="550.3" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="350.1" x2="570.3" y2="350.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="364.2" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位址</text>
+<text x="100.9" y="364.2" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">名稱</text>
+<line x1="94.9" y1="350.1" x2="94.9" y2="370.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="209.4" y="364.2" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">類型</text>
+<line x1="203.4" y1="350.1" x2="203.4" y2="370.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="243.3" y="364.2" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位元</text>
+<line x1="237.3" y1="350.1" x2="237.3" y2="370.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="284.4" y="364.2" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">欄位 / 訊號</text>
+<line x1="278.4" y1="350.1" x2="278.4" y2="370.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="370.8" x2="570.3" y2="370.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="384.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000180</text>
+<text x="100.9" y="384.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_sync_ts_0</text>
+<line x1="94.9" y1="370.8" x2="94.9" y2="391.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="209.4" y="384.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="203.4" y1="370.8" x2="203.4" y2="391.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="243.3" y="384.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="237.3" y1="370.8" x2="237.3" y2="391.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="284.4" y="384.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← sync_t1_ts[31:0]</text>
+<line x1="278.4" y1="370.8" x2="278.4" y2="391.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="391.5" x2="570.3" y2="391.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="405.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000184</text>
+<text x="100.9" y="405.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_sync_cf_0</text>
+<line x1="94.9" y1="391.5" x2="94.9" y2="412.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="209.4" y="405.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="203.4" y1="391.5" x2="203.4" y2="412.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="243.3" y="405.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="237.3" y1="391.5" x2="237.3" y2="412.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="284.4" y="405.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← sync_cf_ns[31:0]</text>
+<line x1="278.4" y1="391.5" x2="278.4" y2="412.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="412.2" x2="570.3" y2="412.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="426.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000188</text>
+<text x="100.9" y="426.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_sync_stat</text>
+<line x1="94.9" y1="412.2" x2="94.9" y2="432.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="209.4" y="426.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="203.4" y1="412.2" x2="203.4" y2="432.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="243.3" y="426.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="237.3" y1="412.2" x2="237.3" y2="432.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="284.4" y="426.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← {28&#x27;d0,first_dly_rx_dpll_en,first_sync_rx_dp…</text>
+<line x1="278.4" y1="412.2" x2="278.4" y2="432.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="432.9" x2="570.3" y2="432.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="447.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000018C</text>
+<text x="100.9" y="447.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ofm</text>
+<line x1="94.9" y1="432.9" x2="94.9" y2="453.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="209.4" y="447.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="203.4" y1="432.9" x2="203.4" y2="453.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="243.3" y="447.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="237.3" y1="432.9" x2="237.3" y2="453.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="284.4" y="447.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← { {32-W_OFM{ofm[W_OFM-1]}}, ofm[W_OFM-1:0]}</text>
+<line x1="278.4" y1="432.9" x2="278.4" y2="453.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="453.6" x2="570.3" y2="453.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="467.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000190</text>
+<text x="100.9" y="467.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_mean_dly</text>
+<line x1="94.9" y1="453.6" x2="94.9" y2="474.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="209.4" y="467.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="203.4" y1="453.6" x2="203.4" y2="474.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="243.3" y="467.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="237.3" y1="453.6" x2="237.3" y2="474.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="284.4" y="467.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← { {32-W_DLY{mean_dly[W_DLY-1]}}, mean_dly[W_…</text>
+<line x1="278.4" y1="453.6" x2="278.4" y2="474.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="474.3" x2="570.3" y2="474.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="488.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000194</text>
+<text x="100.9" y="488.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_inc</text>
+<line x1="94.9" y1="474.3" x2="94.9" y2="495.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="209.4" y="488.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="203.4" y1="474.3" x2="203.4" y2="495.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="243.3" y="488.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="237.3" y1="474.3" x2="237.3" y2="495.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="284.4" y="488.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← inc[31:0]</text>
+<line x1="278.4" y1="474.3" x2="278.4" y2="495.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="495.0" x2="570.3" y2="495.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="509.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000198</text>
+<text x="100.9" y="509.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_fa_adj</text>
+<line x1="94.9" y1="495.0" x2="94.9" y2="515.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="209.4" y="509.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="203.4" y1="495.0" x2="203.4" y2="515.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="243.3" y="509.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="237.3" y1="495.0" x2="237.3" y2="515.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="284.4" y="509.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← { {32-W_FA{fa_adj[W_FA-1]}}, fa_adj[W_FA-1:0…</text>
+<line x1="278.4" y1="495.0" x2="278.4" y2="515.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="515.7" x2="570.3" y2="515.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="529.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000019C</text>
+<text x="100.9" y="529.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_dly_cf_0</text>
+<line x1="94.9" y1="515.7" x2="94.9" y2="536.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="209.4" y="529.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="203.4" y1="515.7" x2="203.4" y2="536.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="243.3" y="529.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="237.3" y1="515.7" x2="237.3" y2="536.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="284.4" y="529.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← dly_cf_ns[31:0]</text>
+<line x1="278.4" y1="515.7" x2="278.4" y2="536.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="536.4" x2="570.3" y2="536.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="550.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x000001A0</text>
+<text x="100.9" y="550.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ptp_ip_dly_asymm</text>
+<line x1="94.9" y1="536.4" x2="94.9" y2="557.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="209.4" y="550.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="203.4" y1="536.4" x2="203.4" y2="557.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="243.3" y="550.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="237.3" y1="536.4" x2="237.3" y2="557.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="284.4" y="550.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← ip_dly_asymm</text>
+<line x1="278.4" y1="536.4" x2="278.4" y2="557.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="329.4" width="550.3" height="228.7" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="586.1" x2="576.3" y2="586.1" stroke="#dddddd"/>
+<text x="14.0" y="606.1" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="597.0999999999999" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="609.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
 </svg>

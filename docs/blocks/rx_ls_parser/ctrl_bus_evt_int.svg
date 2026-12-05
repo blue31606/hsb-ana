@@ -70,11 +70,11 @@
 <rect x="1482.7" y="142.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="1542.7" y="160.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_int_axis_tx_*</text>
 <path d="M529.2,191.0 L752.1,191.0 L752.1,70.0 L1482.7,70.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M968.1,112.0 L1152.2,112.0 L1152.2,258.0 L1182.2,258.0 L1182.2,357.0 L1198.2,357.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M968.1,112.0 L1152.2,112.0 L1152.2,357.0 L1168.2,357.0 A4,4 0 0 1 1176.2,357.0 L1198.2,357.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M968.1,102.0 L1162.2,102.0 L1162.2,158.0 L1482.7,158.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,304.0 L353.2,304.0 L353.2,377.0 L369.2,377.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
 <path d="M100.0,294.0 L343.2,294.0 L343.2,196.0 L369.2,196.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M968.1,289.0 L1172.2,289.0 L1172.2,367.0 L1198.2,367.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M968.1,289.0 L1148.2,289.0 A4,4 0 0 1 1156.2,289.0 L1172.2,289.0 L1172.2,367.0 L1198.2,367.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M529.2,201.0 L768.1,201.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M1318.2,367.0 L1482.7,367.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M968.1,377.0 L1198.2,377.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>

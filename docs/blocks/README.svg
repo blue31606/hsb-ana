@@ -218,29 +218,29 @@
 <text x="2419.8" y="996.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_sif_axis_*</text>
 <path d="M879.3,885.0 L1184.9,885.0 L1184.9,614.0 L1190.9,614.0 A4,4 0 0 1 1198.9,614.0 L1863.8,614.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M879.3,895.0 L1194.9,895.0 L1194.9,810.0 L1240.9,810.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M879.3,875.0 L1174.9,875.0 L1174.9,365.0 L1204.9,365.0 L1204.9,344.0 L1240.9,344.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M879.3,875.0 L1174.9,875.0 L1174.9,344.0 L1240.9,344.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M879.3,915.0 L1174.9,915.0 L1174.9,999.0 L1240.9,999.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M879.3,905.0 L1240.9,905.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M2191.8,619.0 L2359.8,619.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M879.3,541.0 L1170.9,541.0 A4,4 0 0 1 1178.9,541.0 L1184.9,541.0 L1184.9,522.0 L1240.9,522.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M879.3,551.0 L1170.9,551.0 A4,4 0 0 1 1178.9,551.0 L1194.9,551.0 L1194.9,779.0 L1204.9,779.0 L1204.9,800.0 L1240.9,800.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1560.9,800.0 L1807.8,800.0 L1807.8,668.0 L1827.8,668.0 L1827.8,624.0 L1863.8,624.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M879.3,551.0 L1170.9,551.0 A4,4 0 0 1 1178.9,551.0 L1194.9,551.0 L1194.9,800.0 L1240.9,800.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1560.9,800.0 L1807.8,800.0 L1807.8,624.0 L1863.8,624.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1560.9,810.0 L1813.8,810.0 A4,4 0 0 1 1821.8,810.0 L2343.8,810.0 L2343.8,989.0 L2359.8,989.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M348.0,429.0 L551.3,429.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1560.9,329.0 L1837.8,329.0 L1837.8,594.0 L1863.8,594.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1560.9,319.0 L1817.8,319.0 L1817.8,204.0 L1827.8,204.0 L1827.8,183.0 L1863.8,183.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M1560.9,319.0 L1817.8,319.0 L1817.8,183.0 L1863.8,183.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
 <path d="M879.3,434.0 L1170.9,434.0 A4,4 0 0 1 1178.9,434.0 L1240.9,434.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1560.9,434.0 L1827.8,434.0 L1827.8,604.0 L1863.8,604.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1560.9,999.0 L1803.8,999.0 A4,4 0 0 1 1811.8,999.0 L1863.8,999.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1560.9,999.0 L1833.8,999.0 A4,4 0 0 1 1841.8,999.0 L1863.8,999.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M2191.8,999.0 L2359.8,999.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1568.9,699.0 L1803.8,699.0 A4,4 0 0 1 1811.8,699.0 L1837.8,699.0 L1837.8,634.0 L1863.8,634.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1568.9,699.0 L1803.8,699.0 A4,4 0 0 1 1811.8,699.0 L1813.8,699.0 A4,4 0 0 1 1821.8,699.0 L1837.8,699.0 L1837.8,634.0 L1863.8,634.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1560.9,142.0 L1827.8,142.0 L1827.8,163.0 L1863.8,163.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M1560.9,910.0 L1807.8,910.0 L1807.8,1030.0 L1837.8,1030.0 L1837.8,1089.0 L1863.8,1089.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1560.9,900.0 L1817.8,900.0 L1817.8,730.0 L1847.8,730.0 L1847.8,644.0 L1863.8,644.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1560.9,910.0 L1837.8,910.0 L1837.8,1089.0 L1863.8,1089.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1560.9,900.0 L1817.8,900.0 L1817.8,644.0 L1833.8,644.0 A4,4 0 0 1 1841.8,644.0 L1863.8,644.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1560.9,225.0 L1807.8,225.0 L1807.8,173.0 L1863.8,173.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
 <path d="M140.0,895.0 L551.3,895.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M140.0,546.0 L551.3,546.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M140.0,536.0 L525.3,536.0 L525.3,460.0 L535.3,460.0 L535.3,439.0 L551.3,439.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M140.0,536.0 L525.3,536.0 L525.3,439.0 L551.3,439.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1560.9,1087.0 L1827.8,1087.0 L1827.8,1099.0 L1863.8,1099.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M871.3,158.0 L1214.9,158.0 L1214.9,314.0 L1240.9,314.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M2183.8,1099.0 L2359.8,1099.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>

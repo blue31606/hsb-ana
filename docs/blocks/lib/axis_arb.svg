@@ -49,15 +49,15 @@
 <text x="859.0" y="339.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
 <rect x="819.0" y="233.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="859.0" y="251.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">其他</text>
-<path d="M372.4,237.0 L495.0,237.0 L495.0,218.0 L505.0,218.0 L505.0,164.0 L531.0,164.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M372.4,257.0 L495.0,257.0 L495.0,280.0 L501.0,280.0 A4,4 0 0 1 509.0,280.0 L515.0,280.0 L515.0,380.0 L531.0,380.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M372.4,237.0 L495.0,237.0 L495.0,164.0 L531.0,164.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M372.4,257.0 L495.0,257.0 L495.0,380.0 L531.0,380.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M372.4,247.0 L531.0,247.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M651.0,259.0 L803.0,259.0 L803.0,337.0 L819.0,337.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M651.0,249.0 L819.0,249.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,247.0 L244.4,247.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,244.0 L218.4,244.0 L218.4,154.0 L531.0,154.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,260.0 L218.4,260.0 L218.4,390.0 L531.0,390.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M100.0,257.0 L228.4,257.0 L228.4,359.0 L505.0,359.0 L505.0,259.0 L531.0,259.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,257.0 L228.4,257.0 L228.4,359.0 L491.0,359.0 A4,4 0 0 1 499.0,359.0 L505.0,359.0 L505.0,259.0 L531.0,259.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M364.4,70.0 L505.0,70.0 L505.0,144.0 L531.0,144.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <rect x="380.4" y="219.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="383.4" y="231.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_*</text>

@@ -46,7 +46,7 @@
 <path d="M588.0,96.0 L836.4,96.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M996.4,96.0 L1235.7,96.0 L1235.7,123.0 L1482.0,123.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1722.0,128.0 L1845.2,128.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M588.0,106.0 L770.4,106.0 L770.4,127.0 L780.4,127.0 L780.4,226.0 L796.4,226.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M588.0,106.0 L770.4,106.0 L770.4,226.0 L796.4,226.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M1036.4,226.0 L1466.0,226.0 L1466.0,133.0 L1482.0,133.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M916.4,140.0 L916.4,154.0 L1342.9,154.0 L1342.9,168.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <rect x="596.0" y="78.3" width="112.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>

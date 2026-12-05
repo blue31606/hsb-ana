@@ -93,17 +93,17 @@
 <text x="1653.1" y="429.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_sif_axis_*</text>
 <path d="M578.9,251.0 L789.2,251.0 L789.2,297.0 L835.2,297.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M578.9,241.0 L799.2,241.0 L799.2,256.0 L1577.1,256.0 L1577.1,297.0 L1593.1,297.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M586.9,417.0 L789.2,417.0 L789.2,369.0 L819.2,369.0 L819.2,317.0 L835.2,317.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M586.9,417.0 L789.2,417.0 L789.2,317.0 L805.2,317.0 A4,4 0 0 1 813.2,317.0 L835.2,317.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M586.9,427.0 L835.2,427.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1043.2,307.0 L1593.1,307.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1043.2,427.0 L1217.1,427.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1425.1,427.0 L1593.1,427.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,70.0 L835.2,70.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
 <path d="M140.0,422.0 L418.9,422.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M140.0,334.0 L809.2,334.0 L809.2,307.0 L835.2,307.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M140.0,334.0 L785.2,334.0 A4,4 0 0 1 793.2,334.0 L809.2,334.0 L809.2,307.0 L835.2,307.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M180.0,246.0 L418.9,246.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M180.0,158.0 L402.9,158.0 L402.9,231.0 L418.9,231.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M578.9,221.0 L789.2,221.0 L789.2,200.0 L809.2,200.0 L809.2,80.0 L835.2,80.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M578.9,221.0 L789.2,221.0 L789.2,80.0 L835.2,80.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M578.9,231.0 L809.2,231.0 L809.2,214.0 L835.2,214.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M1035.2,75.0 L1217.1,75.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <rect x="586.9" y="253.0" width="87.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>

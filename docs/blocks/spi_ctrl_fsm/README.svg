@@ -29,7 +29,7 @@
 <text x="594.8" y="167.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">spi</text>
 </a>
 <path d="M100.0,163.0 L223.6,163.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M343.6,88.0 L508.8,88.0 L508.8,132.0 L518.8,132.0 L518.8,153.0 L534.8,153.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M343.6,88.0 L508.8,88.0 L508.8,153.0 L534.8,153.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M343.6,163.0 L534.8,163.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M343.6,78.0 L534.8,78.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <rect x="108.0" y="145.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>

@@ -17,7 +17,7 @@
 | `0x06000000` | `0x00` | `broadcast_ports` | RW | `0x00000000` | [j] | `ctrl_reg[0]` → [`will_rec[i][NUM_SENSOR+j]`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L461) | [NUM_HOST-1:0] 廣播 / PTP 埠 |
 | `0x06000004` | `0x04` | `host0_fwd_mask` | RW | `0x00000000` |  | （RTL 沒有用到） | index 2h+1：host h 可轉送的 host 埠 |
 | `0x06000008` | `0x08` | `host0_sub_mask` | RW | `0x00000000` |  | （RTL 沒有用到） | index 2h+2：host h 訂閱的 SIF 埠 |
-| `0x06000080` | `0x80` | `stat_reg[bridge_stat-stat_ofst]` | RO |  | [31:0] | `stat_reg[bridge_stat-stat_ofst]` ← [`'{default:0}`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L110) |  |
+| `0x06000080` | `0x80` | `bridge_stat` | RO |  | [31:0] | `stat_reg[bridge_stat-stat_ofst]` ← [`'{default:0}`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L110) |  |
 
 `N_CTRL` = 5（RTL 用到 3 個）、`N_STAT` = 1（RTL 用到 1 個）。表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
 

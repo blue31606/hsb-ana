@@ -74,13 +74,13 @@
 </a>
 <rect x="1654.2" y="236.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="1714.2" y="254.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_tx_*</text>
-<path d="M1009.9,331.0 L1183.7,331.0 L1183.7,310.0 L1193.7,310.0 L1193.7,257.0 L1209.7,257.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1009.9,331.0 L1183.7,331.0 L1183.7,257.0 L1209.7,257.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M696.0,346.0 L889.9,346.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M696.0,257.0 L863.9,257.0 L863.9,315.0 L873.9,315.0 L873.9,336.0 L889.9,336.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M696.0,257.0 L863.9,257.0 L863.9,336.0 L889.9,336.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M696.0,247.0 L1209.7,247.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1489.7,252.0 L1654.2,252.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M140.0,346.0 L416.0,346.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M180.0,168.0 L390.0,168.0 L390.0,226.0 L400.0,226.0 L400.0,247.0 L416.0,247.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M180.0,168.0 L390.0,168.0 L390.0,247.0 L416.0,247.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M180.0,257.0 L416.0,257.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M180.0,148.0 L390.0,148.0 L390.0,70.0 L416.0,70.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M180.0,158.0 L416.0,158.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>

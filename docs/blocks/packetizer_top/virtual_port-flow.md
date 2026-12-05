@@ -8,6 +8,22 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+## 寫入端（packetizer 時脈）
+
+`HOLOLINK_top` 使用 `DYNAMIC_VP = 0`：packetizer 每拍輸出一個寬向量和 `ctrl = {select, commit}`；`commit && din_valid` 時取 `din[select × VP_SIZE +: VP_SIZE]` 這一段寫進跨時脈 FIFO。FIFO 不對寫入端背壓（`NO_BACKPRESSURE`），上游要看 `almost_full`（約 7/8）停止讀取。
+
+## 讀出端（host 時脈）的閘控
+
+`tvalid` 只有在下列任一條件成立時才放行：
+
+| 條件 | 意義 |
+|---|---|
+| FIFO 不是 almost empty | 至少有約一包的資料，取一包不會中途斷流 |
+| 下游已經在取（ready） | 封包進行中，繼續送 |
+| FIFO 裡已有 frame 結尾（`tlast_buffered`） | frame 最後一包可能不滿一包，不必等 |
+
+這是因為 `dp_pkt` 在一個封包期間**不看 `tvalid`**，每拍都把資料當成有效；VP 必須保證一旦開始就能連續供應整包。
+
 ## 寫入選擇
 
 ### 訊號
