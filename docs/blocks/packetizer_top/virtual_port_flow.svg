@@ -16,13 +16,16 @@
 <text x="428.0" y="93.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">選段</text>
 <text x="428.0" y="108.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">commit &amp;&amp; din_valid → wr_en</text>
 <text x="428.0" y="123.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">vp_wr_data = din[select × VP_SIZE +: VP_SIZE]</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md" target="_top">
 <rect x="836.4" y="52.0" width="160.0" height="88.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
 <rect x="839.4" y="55.0" width="154.0" height="82.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<path d="M982.4,53.0 H992.4 q3,0 3,3 V63.0 Z" fill="#3d5f8f"/>
 <text x="916.4" y="70.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_buffer</text>
 <text x="916.4" y="85.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">VP_SIZE → DOUT_WIDTH</text>
 <text x="916.4" y="100.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">雙時脈：SIF → HIF</text>
 <text x="916.4" y="115.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">NO_BACKPRESSURE = 1</text>
 <text x="916.4" y="129.9" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">深度 ≈ 2 包、afull 7/8</text>
+</a>
 <polygon points="1490.0,94.0 1714.0,94.0 1722.0,138.0 1714.0,182.0 1490.0,182.0 1482.0,138.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="1602.0" y="112.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">輸出閘控</text>
 <text x="1491.0" y="127.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">tvalid 只在下列任一成立時放行：</text>
@@ -43,13 +46,13 @@
 <path d="M588.0,96.0 L836.4,96.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M996.4,123.0 L1482.0,123.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1722.0,138.0 L1845.2,138.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M588.0,118.0 L604.0,118.0 L604.0,127.0 L764.4,127.0 L764.4,226.0 L796.4,226.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M588.0,127.0 L764.4,127.0 L764.4,226.0 L796.4,226.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M1036.4,226.0 L1450.0,226.0 L1450.0,153.0 L1482.0,153.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M916.4,140.0 L916.4,154.0 L1342.9,154.0 L1342.9,168.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <rect x="636.0" y="76.0" width="112.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="639.0" y="87.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">wr_en・vp_wr_data</text>
-<rect x="1084.4" y="105.3" width="119.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1087.4" y="117.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">w_axis_tvalid・tdata</text>
+<rect x="1084.4" y="103.0" width="119.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1087.4" y="114.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">w_axis_tvalid・tdata</text>
 <rect x="1770.0" y="118.0" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="1773.0" y="129.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
 <rect x="663.0" y="107.0" width="58.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>

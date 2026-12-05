@@ -15,6 +15,7 @@
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_arb.md" target="_top">
 <rect x="244.4" y="197.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1.4"/>
 <rect x="247.4" y="200.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<path d="M350.4,198.0 H360.4 q3,0 3,3 V208.0 Z" fill="#3d5f8f"/>
 <text x="304.4" y="215.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_inp_axis_arb</text>
 <text x="304.4" y="230.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_arb</text>
 </a>
@@ -31,20 +32,21 @@
 <text x="687.9" y="158.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">ecb_rdwr_ctrl</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/bootp.md" target="_top">
-<rect x="647.9" y="269.0" width="80.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="650.9" y="272.0" width="74.0" height="42.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<rect x="607.9" y="269.0" width="160.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="610.9" y="272.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
 <text x="687.9" y="287.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_bootp</text>
 <text x="687.9" y="302.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">bootp</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/ctrl_bus_evt_int.md" target="_top">
-<rect x="634.6" y="53.0" width="120.0" height="48.0" rx="4" fill="#ece4f7" stroke="#6b4c9a" stroke-width="1.4"/>
-<rect x="637.6" y="56.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#6b4c9a" stroke-width="0.8"/>
-<text x="694.6" y="71.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_evt_int</text>
-<text x="694.6" y="86.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">ctrl_bus_evt_int</text>
+<rect x="607.9" y="53.0" width="160.0" height="48.0" rx="4" fill="#ece4f7" stroke="#6b4c9a" stroke-width="1.4"/>
+<rect x="610.9" y="56.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#6b4c9a" stroke-width="0.8"/>
+<text x="687.9" y="71.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_evt_int</text>
+<text x="687.9" y="86.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">ctrl_bus_evt_int</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_arb.md" target="_top">
 <rect x="928.1" y="192.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1.4"/>
 <rect x="931.1" y="195.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<path d="M1034.1,193.0 H1044.1 q3,0 3,3 V203.0 Z" fill="#3d5f8f"/>
 <text x="988.1" y="210.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_out_axis_arb</text>
 <text x="988.1" y="225.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_arb</text>
 </a>
@@ -63,6 +65,7 @@
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md" target="_top">
 <rect x="1885.6" y="108.0" width="120.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1.4"/>
 <rect x="1888.6" y="111.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#2f7d73" stroke-width="0.8"/>
+<path d="M1991.6,109.0 H2001.6 q3,0 3,3 V119.0 Z" fill="#2f7d73"/>
 <text x="1945.6" y="126.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_buffer</text>
 <text x="1945.6" y="141.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_buffer</text>
 </a>
@@ -73,21 +76,21 @@
 <path d="M2427.0,124.0 L2573.8,124.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M364.4,221.0 L607.9,221.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M364.4,209.0 L380.4,209.0 L380.4,157.0 L607.9,157.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M364.4,233.0 L380.4,233.0 L380.4,293.0 L647.9,293.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M364.4,233.0 L380.4,233.0 L380.4,293.0 L607.9,293.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M767.9,221.0 L928.1,221.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M767.9,161.0 L783.9,161.0 L783.9,190.0 L896.1,190.0 L896.1,211.0 L928.1,211.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M767.9,149.0 L793.9,149.0 L793.9,124.0 L1309.2,124.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M767.9,137.0 L783.9,137.0 L783.9,75.0 L2573.8,75.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M727.9,293.0 L896.1,293.0 L896.1,230.0 L928.1,230.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M754.6,85.0 L803.9,85.0 L803.9,159.0 L906.1,159.0 L906.1,202.0 L928.1,202.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M754.6,69.0 L783.9,69.0 L783.9,44.0 L2541.8,44.0 L2541.8,65.0 L2573.8,65.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M767.9,293.0 L896.1,293.0 L896.1,230.0 L928.1,230.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M767.9,85.0 L803.9,85.0 L803.9,159.0 L906.1,159.0 L906.1,202.0 L928.1,202.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M767.9,69.0 L783.9,69.0 L783.9,44.0 L2541.8,44.0 L2541.8,65.0 L2573.8,65.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
 <path d="M1048.1,216.0 L1277.2,216.0 L1277.2,140.0 L1309.2,140.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1429.2,132.0 L1607.0,132.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1727.0,132.0 L1885.6,132.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M2005.6,124.0 L2307.0,124.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M2005.6,140.0 L2021.6,140.0 L2021.6,184.0 L2541.8,184.0 L2541.8,134.0 L2573.8,134.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,122.0 L575.9,122.0 L575.9,141.0 L607.9,141.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M100.0,112.0 L116.0,112.0 L116.0,91.0 L575.9,91.0 L575.9,77.0 L634.6,77.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M100.0,112.0 L116.0,112.0 L116.0,91.0 L607.9,91.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
 <path d="M100.0,221.0 L244.4,221.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <rect x="2475.0" y="104.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="2478.0" y="115.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
@@ -141,13 +144,15 @@
 <rect x="450.1816" y="356" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>
 <text x="490.2" y="368.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
 <rect x="573.7016" y="356" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="576.7016" y="359" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
-<text x="613.7" y="368.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance（可點）</text>
-<polygon points="794.1679999999999,356 818.1679999999999,356 823.1679999999999,364 818.1679999999999,372 794.1679999999999,372 789.1679999999999,364" fill="#fff3d6" stroke="#b07a00"/>
-<text x="829.2" y="368.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
-<rect x="980.1735999999999" y="356" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="1020.2" y="368.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
-<path d="M1092.7735999999998,364 L1124.7735999999998,364" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="1132.8" y="368.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
-<path d="M1447.7975999999999,364 L1479.7975999999999,364" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<text x="1487.8" y="368.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
+<text x="613.7" y="368.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance</text>
+<rect x="745.4879999999999" y="356" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/><path d="M767.4879999999999,357 H775.4879999999999 q3,0 3,3 V365 Z" fill="#555555"/>
+<text x="785.5" y="368.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">右上角三角：有細節頁（可點）</text>
+<polygon points="961.3679999999999,356 985.3679999999999,356 990.3679999999999,364 985.3679999999999,372 961.3679999999999,372 956.3679999999999,364" fill="#fff3d6" stroke="#b07a00"/>
+<text x="996.4" y="368.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="1147.3736" y="356" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="1187.4" y="368.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M1259.9735999999998,364 L1291.9735999999998,364" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="1300.0" y="368.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis（標籤是 bus 名稱，＋後面是同一對方塊間的其他訊號）</text>
+<path d="M1614.9976,364 L1646.9976,364" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<text x="1655.0" y="368.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
 </svg>

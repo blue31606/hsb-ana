@@ -10,7 +10,7 @@
 <line x1="14" y1="35.0" x2="2492.2" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="102.0" width="163.5" height="99.6" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
 <path d="M20.0,130.8 V106.0 q0,-4 4,-4 H179.5 q4,0 4,4 V130.8 Z" fill="#ffe8b0" stroke="#9a6a00"/>
-<text x="101.7" y="120.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">ROCE_IDLE</text>
+<text x="101.8" y="120.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">ROCE_IDLE</text>
 <text x="29.0" y="145.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">rrarb 只在這裡給 grant</text>
 <text x="29.0" y="160.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">有 sif_req：鎖定 VP 與 host</text>
 <text x="29.0" y="174.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ 開始讀狀態 RAM</text>
@@ -25,7 +25,7 @@
 <text x="336.9" y="197.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">上一包 CRC 就緒 → 寫 CRC RAM</text>
 <rect x="773.5" y="102.0" width="222.9" height="99.6" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
 <path d="M773.5,130.8 V106.0 q0,-4 4,-4 H992.4 q4,0 4,4 V130.8 Z" fill="#ffe8b0" stroke="#9a6a00"/>
-<text x="884.9" y="120.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">ROCE_GRANT</text>
+<text x="885.0" y="120.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">ROCE_GRANT</text>
 <text x="782.5" y="145.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hdr_type = {pkt_is_imm, pkt_is_1722b}</text>
 <text x="782.5" y="160.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">決定 fsm_cnt_max（讀幾個 word）</text>
 <text x="782.5" y="174.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">與 fsm_cnt_target（第幾個 commit）</text>
@@ -110,7 +110,7 @@
 <text x="1323.8" y="530.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_trigger → dp_pkt_hdr</text>
 <text x="1239.4" y="546.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">開始送 header（第 3 張細節圖）</text>
 <rect x="1230.4" y="580.3" width="144.7" height="43.5" rx="4" fill="#e6f4ea" stroke="#3b7a3b" stroke-width="1"/>
-<text x="1302.7" y="598.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hif_busy[h] = 1</text>
+<text x="1302.8" y="598.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hif_busy[h] = 1</text>
 <text x="1239.4" y="614.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">直到這個 host 送出 tlast</text>
 <path d="M220.0,523.3 L360.0,523.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M220.0,539.3 L236.0,539.3 L236.0,597.3 L662.4,597.3 L662.4,545.3 L694.4,545.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>

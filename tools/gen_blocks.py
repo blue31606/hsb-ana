@@ -659,22 +659,17 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         if ex and ey:
             wires.append((ex, ey, lab, "ctrl", bool(arrow and arrow[0] == "<-->")))
     wired = {w[0] for w in wires} | {w[1] for w in wires}
-    main = Panel()
+    main = Panel(grid=True)
     rest = Panel("沒有 axis / APB 連線的 instance 與本層邏輯（訊號見下方「連線明細」）",
                  spacing={"elk.algorithm": "rectpacking", "elk.hierarchyHandling": "SEPARATE_CHILDREN",
                           "elk.aspectRatio": "6", "elk.spacing.nodeNode": "16"})
     groups, cats_used = {}, set()
 
-    def group_for(p, path):
-        parent = None
-        for d in range(len(path)):
-            key = (id(p),) + path[:d + 1]
-            if key not in groups:
-                last = path[d]
-                title = last[1] if last[0] == "note" else titles.get(path[:d + 1], "")
-                groups[key] = p.group(f"g{len(groups)}", title, parent)
-            parent = groups[key]
-        return parent
+    def tag_for(path):
+        """generate / ifdef context as a line in the box (no frames: frames break the columns)."""
+        ts = [path[d][1] if path[d][0] == "note" else titles.get(path[:d + 1], "") for d in range(len(path))]
+        ts = [t for t in ts if t]
+        return (["~" + " › ".join(ts[-2:])] if ts else []), any("×" in t for t in ts)
     for k in io:
         if k[0] == "IN" and nid[k] in wired:
             main.node(nid[k], k[1], kind="port")
@@ -683,7 +678,8 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         p = main if nid[k] in wired else rest
         path = (("note", b["group"]),) if b.get("group") else ()
         lines = b["label"].split("<br/>")
-        p.node(nid[k], lines[0], lines[1:], kind="logic", group=group_for(p, path))
+        tag, many = tag_for(path)
+        p.node(nid[k], lines[0], lines[1:] + tag, kind="logic", stack=many)
     for inst in drawn:
         k = nid[id(inst)]
         p = main if k in wired else rest
@@ -692,19 +688,21 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         url = REPO + str(pages[inst.mod.name]) if inst.mod.name in pages else None
         cat = category(inst.mod.name)
         cats_used.add(cat)
-        p.node(k, inst.name, ["~" + inst.mod.name], kind="hier" if hier else "inst", url=url, group=group_for(p, path),
-               color=CAT_COLOR[cat])
+        tag, many = tag_for(path)
+        p.node(k, inst.name, ["~" + inst.mod.name] + tag, kind="hier" if hier else "inst", url=url,
+               color=CAT_COLOR[cat], stack=many, mark=bool(NOTES.get(inst.mod.name, {}).get("details")))
     for k in io:
         if k[0] == "OUT" and nid[k] in wired:
             main.node(nid[k], k[1], kind="port")
     for a, b, lab, kind, both in wires:
-        main.edge(a, b, lab, kind, both=both, priority=10 if kind == "bus" else None)
+        main.edge(a, b, lab, kind, both=both, priority=10 if kind in ("bus", "ctrl") else None)
     panels = [p for p in (main, rest) if p.nodes]
     kinds_used = {w[3] for w in wires}
-    marks = any(n.url and n.kind == "inst" for p in panels for n in p.nodes.values())
+    marks = any(n.mark for p in panels for n in p.nodes.values())
     panels[-1].legend = (
         [("box", CAT_COLOR[c], c) for c, *_ in CATEGORIES if c in cats_used] +
-        [("hier", None, "雙框：還有子 instance（可點）")] +
+        [("hier", None, "雙框：還有子 instance")] +
+        ([("stack", None, "疊框：多份（generate for）")] if any(n.stack for p in panels for n in p.nodes.values()) else []) +
         ([("mark", None, "右上角三角：有細節頁（可點）")] if marks else []) +
         ([("logic", None, "本層 always / assign 邏輯")] if used else []) +
         [("port", None, "本模組的埠")] +
@@ -917,12 +915,14 @@ def reading_page():
         "[← top view](../README.md)", "",
 
         "**擺放**：資料由左往右流。本模組的輸入埠固定在最左欄、輸出埠在最右欄（灰色圓角框）；其餘方塊依資料流分欄，"
-        "讓每條線跨過的欄數最少，同一欄由上往下排，盡量和上游方塊對齊。方塊寬度以 40 px 為單位。"
-        "沒有 axis / APB 連線的 instance 集中在圖下方另一區。虛線外框是 generate for / if / else 或 `ifdef 區塊，"
-        "標題是模式名稱、條件或迴圈份數（`× N_HOST` 表示每個 host 埠一份）。",
+        "讓每條線跨過的欄數最少，同一欄由上往下排，盡量和上游方塊對齊。同一欄的方塊靠左對齊、寬度相同（以 40 px 為單位），"
+        "排成整齊的格子。沒有 axis / APB 連線的 instance 集中在圖下方另一區。generate for / if / else 或 `ifdef 的條件"
+        "寫在方塊的第三行（灰字，最多兩層，例如 `ifdef SENSOR_TX_IF_INST › gen_pause × HOST_IF_INST`）；有多份的方塊"
+        "（generate for，`× N_HOST` 表示每個 host 埠一份）畫成疊框。",
         "",
-        "**連線**：只有水平與垂直兩種走向。兩端能對齊時畫成直線；要轉折時，垂直段固定放在兩欄之間通道的左側 16 px 處，"
-        "同一通道再有別的線就每條往右 10 px，所以同一欄的轉折都排在一起。",
+        "**連線**：只有水平與垂直兩種走向。線的第一段或最後一段如果能和方塊側邊對齊，就把接點移過去畫成直線；"
+        "要轉折時，垂直段固定放在兩欄之間通道的左側 16 px 處，同一通道再有別的線就每條往右 10 px，所以同一欄的轉折都排在一起。"
+        "標籤放在線的水平段上，避開穿過的其他線。",
         "",
         "| 線 | 意思 |",
         "|---|---|",
@@ -942,7 +942,8 @@ def reading_page():
         "| `#eeeeee` 圓角框 | 本模組的埠 | `i_hif_axis_*` |",
         "",
         "沒有子 instance 的模組畫成符號圖：中間是模組，左邊是輸入埠、右邊是輸出埠，同一個 axis bus 或 APB 合成一個框；"
-        "時脈與 reset 只列在頁面的埠表。右上角有三角形的方塊表示它有細節圖。",
+        "時脈與 reset 只列在頁面的埠表。右上角有三角形的方塊表示它有細節圖。圖上每個方塊都可以點，連到該模組的頁面；"
+        "細節圖裡寫到 instance 或模組名稱的方塊也一樣。",
         "",
         "連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，"
         "經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。細節圖另有自己的圖例，畫在圖下方。",
@@ -964,6 +965,29 @@ CAT_EXAMPLE = {
 }
 
 
+def link_detail(panels, mod, mods, pages):
+    """Boxes of a detail diagram that name an instance under the module, or a module with a page,
+    link to that module's page (the page's own module is not linked)."""
+    insts = {}
+
+    def walk(m):
+        for i in m.insts:
+            insts.setdefault(i.name, i.mod.name)
+            walk(i.mod)
+    walk(mod)
+    for p in panels:
+        for n in p.nodes.values():
+            if n.kind not in ("hier", "inst", "logic", "state"):
+                continue
+            for tok in re.findall(r"[A-Za-z_]\w+", n.title):
+                target = insts.get(tok) or (tok if tok in pages else None)
+                if target and target != mod.name and target in pages:
+                    n.url = REPO + str(pages[target])
+                    n.mark = n.mark or bool(NOTES.get(target, {}).get("details"))
+                    break
+    return panels
+
+
 def build(up):
     ip = Path(up) / "fpga" / "nv_hsb_ip"
     files = sorted(f for f in list(ip.rglob("*.sv")) + list(ip.rglob("*.v")) if "simple_tb" not in str(f))
@@ -977,7 +1001,7 @@ def build(up):
         figs[page.with_suffix(".svg")] = panel
         meta[page.with_suffix(".svg")] = (name, None, page)
         for d in NOTES.get(name, {}).get("details", []):
-            figs[page.parent / f"{d['file']}.svg"] = DETAILS[d["file"]]()
+            figs[page.parent / f"{d['file']}.svg"] = link_detail(DETAILS[d["file"]](), mods[name], mods, pages)
             meta[page.parent / f"{d['file']}.svg"] = (name, d["title"], page)
         out[page] = text.rstrip() + "\n"
     # lib index

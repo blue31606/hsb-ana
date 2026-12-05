@@ -13,17 +13,22 @@
 <text x="140.0" y="106.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">{插入, TCI[15:0]}</text>
 <text x="140.0" y="121.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">dp 封包：VP 設定 RAM 的 DP_VLAN</text>
 <text x="140.0" y="136.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">Event 封包：ctrl_evt_vlan</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_arb.md" target="_top">
 <rect x="308.0" y="89.0" width="280.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<path d="M574.0,90.0 H584.0 q3,0 3,3 V100.0 Z" fill="#555555"/>
 <text x="448.0" y="107.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_data_cmd_arb → u_arb_axis_reg</text>
 <text x="448.0" y="122.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">6 個來源封包級優先權仲裁</text>
+</a>
 <polygon points="778.2,97.0 1002.2,97.0 1010.2,121.0 1002.2,145.0 778.2,145.0 770.2,121.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="890.2" y="115.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">vlan_tag_be</text>
 <text x="890.2" y="130.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">{0x81, 0x00, TCI[15:8], TCI[7:0]}</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_insert.md" target="_top">
 <rect x="1184.1" y="78.0" width="240.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
 <rect x="1187.1" y="81.0" width="234.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
 <text x="1304.1" y="96.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_vlan_add（axis_insert）</text>
 <text x="1304.1" y="111.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">封包第一拍鎖住 i_enable（tuser[16]）</text>
 <text x="1304.1" y="126.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">之後的 byte 全部往後移 4 B</text>
+</a>
 <rect x="1568.5" y="94.0" width="200.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="1668.5" y="112.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">u_ins_axis_reg → MAC</text>
 <path d="M260.0,113.0 L308.0,113.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>

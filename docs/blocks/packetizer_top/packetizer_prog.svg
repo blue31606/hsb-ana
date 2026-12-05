@@ -15,14 +15,16 @@
 <text x="100.0" y="196.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">tuser[0] = bypass beat</text>
 <text x="100.0" y="211.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">tuser[1] = line 結束</text>
 <text x="100.0" y="226.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">tuser[3:2] = VP 編號</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/README.md" target="_top">
 <polygon points="311.2,163.0 535.2,163.0 543.2,203.0 535.2,243.0 311.2,243.0 303.2,203.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="423.2" y="181.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">packetizer_top</text>
 <text x="423.2" y="196.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">輸入接收・排程 FSM</text>
 <text x="423.2" y="211.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">pack_ctrl[28] = 0 → 強制 tuser[0] = 1</text>
 <text x="423.2" y="226.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">（整個串流都當 bypass beat）</text>
+</a>
 <rect x="762.9" y="52.0" width="244.1" height="84.9" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
 <path d="M762.9,80.8 V56.0 q0,-4 4,-4 H1003.0 q4,0 4,4 V80.8 Z" fill="#ffe8b0" stroke="#9a6a00"/>
-<text x="884.9" y="70.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">PACKETIZER_ENABLE = 0：bypass</text>
+<text x="885.0" y="70.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">PACKETIZER_ENABLE = 0：bypass</text>
 <text x="771.9" y="95.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">沒有排序網路與設定 RAM</text>
 <text x="771.9" y="110.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">beat 原樣寫進 VP 0</text>
 <text x="771.9" y="124.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">duplicate = 1 → 同時寫進每個 VP</text>
@@ -32,17 +34,22 @@
 <text x="775.6" y="204.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">設定 RAM 決定每拍怎麼重排（下面第 2 圖）</text>
 <text x="775.6" y="219.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">tuser[0] = 1 的 beat：不重排，寫 VP 0</text>
 <text x="775.6" y="233.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">VP 由 VP RAM 或 tuser[3:2] 選</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/packetizer_static.md" target="_top">
 <rect x="768.2" y="270.0" width="233.6" height="84.9" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
-<path d="M768.2,298.8 V274.0 q0,-4 4,-4 H997.7 q4,0 4,4 V298.8 Z" fill="#ffe8b0" stroke="#9a6a00"/>
-<text x="884.9" y="288.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">= 2：static（packetizer_static）</text>
+<path d="M768.2,298.8 V274.0 q0,-4 4,-4 H997.8 q4,0 4,4 V298.8 Z" fill="#ffe8b0" stroke="#9a6a00"/>
+<text x="885.0" y="288.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">= 2：static（packetizer_static）</text>
 <text x="777.2" y="313.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">合成時寫死的 pattern（Csi10、Csi12 …）</text>
 <text x="777.2" y="328.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">pack_scratch[5:0] 選 pattern ID</text>
 <text x="777.2" y="342.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">只寫 VP 0；duplicate → 每個 VP</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/virtual_port.md" target="_top">
 <rect x="1222.1" y="171.0" width="200.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
 <rect x="1225.1" y="174.0" width="194.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<path d="M1408.1,172.0 H1418.1 q3,0 3,3 V182.0 Z" fill="#3d5f8f"/>
 <text x="1322.1" y="189.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">virtual_port × VP_COUNT</text>
 <text x="1322.1" y="204.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">累積成 HIF 寬度</text>
 <text x="1322.1" y="219.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">dual-clock FIFO（SIF → HIF）</text>
+</a>
 <rect x="1577.6" y="187.0" width="200.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="1677.6" y="205.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*[VP] → dp_pkt_top</text>
 <path d="M180.0,203.0 L303.2,203.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
@@ -95,12 +102,14 @@
 <text x="1356.2" y="509.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">SORT RAM</text>
 <text x="1290.7" y="534.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">每個歷史拍一組交換位元</text>
 <text x="1290.7" y="549.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">讀目前列號（隨資料前進）</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/odd_even_gen.md" target="_top">
 <rect x="1488.4" y="589.9" width="200.0" height="80.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
 <rect x="1491.4" y="592.9" width="194.0" height="74.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
 <text x="1588.4" y="608.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">sort_inst × NUM_CYCLES</text>
 <text x="1588.4" y="623.7" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">odd_even_gen</text>
 <text x="1588.4" y="638.4" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">每個交換點由 1 bit 控制 → 任意置換</text>
 <text x="1588.4" y="653.1" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">每 3 級一級暫存器</text>
+</a>
 <rect x="1739.3" y="490.9" width="208.2" height="70.2" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
 <path d="M1739.3,519.7 V494.9 q0,-4 4,-4 H1943.5 q4,0 4,4 V519.7 Z" fill="#ffe8b0" stroke="#9a6a00"/>
 <text x="1843.4" y="509.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">CLEAR RAM（cycle select）</text>
@@ -113,7 +122,7 @@
 <text x="2115.5" y="653.1" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">bypass beat 取第 0 拍</text>
 <rect x="2283.5" y="490.9" width="185.1" height="70.2" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
 <path d="M2283.5,519.7 V494.9 q0,-4 4,-4 H2464.6 q4,0 4,4 V519.7 Z" fill="#ffe8b0" stroke="#9a6a00"/>
-<text x="2376.0" y="509.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">VP RAM</text>
+<text x="2376.1" y="509.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">VP RAM</text>
 <text x="2292.5" y="534.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">每個 VP 一組 {select, commit}</text>
 <text x="2292.5" y="549.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">列號延遲 PACK_PIPE_COUNT 拍</text>
 <rect x="2516.6" y="589.9" width="240.0" height="80.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
@@ -121,13 +130,16 @@
 <text x="2636.6" y="623.7" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">commit = 1 → 寫進這個 VP</text>
 <text x="2636.6" y="638.4" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">取 din[select × VP_SIZE +: VP_SIZE]</text>
 <text x="2636.6" y="653.1" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">duplicate → 每個 VP {0, 1}</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/virtual_port.md" target="_top">
 <rect x="2906.0" y="605.9" width="160.0" height="48.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
 <rect x="2909.0" y="608.9" width="154.0" height="42.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<path d="M3052.0,606.9 H3062.0 q3,0 3,3 V616.9 Z" fill="#3d5f8f"/>
 <text x="2986.0" y="624.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">vp_inst × VP_COUNT</text>
 <text x="2986.0" y="639.7" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">virtual_port</text>
+</a>
 <path d="M114.8,493.9 L114.8,507.9 L556.1,507.9 L556.1,521.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M831.2,640.9 L1026.9,640.9" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M656.1,590.9 L672.1,590.9 L672.1,591.9 L994.9,591.9 L994.9,618.9 L1026.9,618.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M656.1,591.9 L994.9,591.9 L994.9,618.9 L1026.9,618.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M1226.9,629.9 L1488.4,629.9" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1688.4,629.9 L1995.5,629.9" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M2235.5,629.9 L2516.6,629.9" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
@@ -220,7 +232,7 @@
 <text x="45.0" y="1032.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">bypass beat 直接送出</text>
 <rect x="342.5" y="962.1" width="118.5" height="70.2" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
 <path d="M342.5,990.9 V966.1 q0,-4 4,-4 H457.0 q4,0 4,4 V990.9 Z" fill="#ffe8b0" stroke="#9a6a00"/>
-<text x="401.7" y="980.8" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">WAIT</text>
+<text x="401.8" y="980.8" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">WAIT</text>
 <text x="351.5" y="1005.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">latency ≠ 0</text>
 <text x="351.5" y="1020.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">累積 latency 拍歷史</text>
 <rect x="627.2" y="974.1" width="157.0" height="70.2" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>

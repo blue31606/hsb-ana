@@ -11,9 +11,11 @@
 <rect x="20.0" y="73.0" width="120.0" height="48.0" rx="24.0" fill="#eeeeee" stroke="#888888"/>
 <text x="80.0" y="91.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_*</text>
 <text x="80.0" y="106.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">IN_DWIDTH</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_gearbox.md" target="_top">
 <rect x="263.2" y="73.0" width="160.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
 <text x="343.2" y="91.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_in_gearbox</text>
 <text x="343.2" y="106.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">IN → CENTER</text>
+</a>
 <polygon points="578.0,57.0 842.0,57.0 850.0,97.0 842.0,137.0 578.0,137.0 570.0,97.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="710.0" y="75.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">寫入</text>
 <text x="710.0" y="90.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">{tlast, tkeep → 最高有效 byte index,</text>
@@ -55,12 +57,17 @@
 <text x="516.3" y="303.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">fifo_rden = 非空 &amp;&amp; clear_to_send</text>
 <text x="516.3" y="318.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">&amp;&amp; 不在 latency 等待 &amp;&amp; 可預讀</text>
 <text x="516.3" y="333.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">送出 tlast 那拍不讀 → 封包間至少空一拍</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_reg.md" target="_top">
 <rect x="783.1" y="286.0" width="240.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<path d="M1009.1,287.0 H1019.1 q3,0 3,3 V297.0 Z" fill="#555555"/>
 <text x="903.1" y="304.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_reg（OUTPUT_SKID）</text>
 <text x="903.1" y="319.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">skid 暫存</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_gearbox.md" target="_top">
 <rect x="1169.9" y="286.0" width="160.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
 <text x="1249.9" y="304.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_out_gearbox</text>
 <text x="1249.9" y="319.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">CENTER → OUT</text>
+</a>
 <rect x="1453.1" y="278.0" width="160.0" height="64.0" rx="32.0" fill="#eeeeee" stroke="#888888"/>
 <text x="1533.1" y="296.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_tx_*</text>
 <text x="1533.1" y="311.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">OUT_DWIDTH</text>

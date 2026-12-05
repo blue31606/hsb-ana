@@ -8,7 +8,6 @@
 <text x="406.5" y="50.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/data_sync.md" target="_top">
 <rect x="621.6" y="24.0" width="160.0" height="48.0" rx="4" fill="#fbe7d3" stroke="#b5651d" stroke-width="1"/>
-<path d="M767.6,25.0 H777.6 q3,0 3,3 V35.0 Z" fill="#b5651d"/>
 <text x="701.6" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_dst_ready_sync</text>
 <text x="701.6" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">data_sync</text>
 </a>
@@ -31,13 +30,11 @@
 <rect x="211.004" y="111" width="34" height="16" rx="3" fill="#dcf2ee" stroke="#2f7d73"/>
 <text x="251.0" y="123.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">緩衝・記憶體</text>
 <rect x="334.524" y="111" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="337.524" y="114" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
-<text x="374.5" y="123.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance（可點）</text>
-<rect x="549.9903999999999" y="111" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/><path d="M571.9903999999999,112 H579.9903999999999 q3,0 3,3 V120 Z" fill="#555555"/>
-<text x="590.0" y="123.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">右上角三角：有細節頁（可點）</text>
-<polygon points="63,133 87,133 92,141 87,149 63,149 58,141" fill="#fff3d6" stroke="#b07a00"/>
-<text x="98.0" y="145.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
-<rect x="249.00560000000002" y="133" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="289.0" y="145.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
-<path d="M361.6056,141 L393.6056,141" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<text x="401.6" y="145.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
+<text x="374.5" y="123.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：還有子 instance</text>
+<polygon points="511.31039999999996,111 535.3104,111 540.3104,119 535.3104,127 511.31039999999996,127 506.31039999999996,119" fill="#fff3d6" stroke="#b07a00"/>
+<text x="546.3" y="123.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層 always / assign 邏輯</text>
+<rect x="58" y="133" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="98.0" y="145.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本模組的埠</text>
+<path d="M170.6,141 L202.6,141" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="210.6" y="145.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號（只在它是兩部分間唯一的連接時畫）</text>
 </svg>

@@ -9,7 +9,7 @@
 <text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">1. 路徑：欄位 → header 向量 → 逐拍送出 → 和 payload 拼接 → ICRC → eth_pkt（VLAN）</text>
 <line x1="14" y1="35.0" x2="2167.7" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="107.0" width="318.1" height="102.3" rx="4" fill="#f7f7f7" stroke="#aaaaaa" stroke-width="1"/>
-<text x="179.0" y="125.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">header FSM 讀到、算出、鎖住的值</text>
+<text x="179.1" y="125.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">header FSM 讀到、算出、鎖住的值</text>
 <text x="29.0" y="140.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">設定 RAM：QP、rkey、位址、長度、MAC / IP / 埠、VLAN</text>
 <text x="29.0" y="155.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態 RAM：PSN、buf_ptr、frame_num</text>
 <text x="29.0" y="170.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">Eth RAM：dest MAC / IP / UDP、IPv4 checksum</text>
@@ -31,31 +31,40 @@
 <text x="674.1" y="140.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">位元組反轉 → *_be</text>
 <text x="674.1" y="155.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">向量的 byte 0</text>
 <text x="674.1" y="170.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">放到最低位，先送</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/dp_pkt_top/dp_pkt_hdr.md" target="_top">
 <rect x="925.0" y="114.0" width="160.0" height="80.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
 <rect x="928.0" y="117.0" width="154.0" height="74.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
 <text x="1005.0" y="132.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_formation</text>
 <text x="1005.0" y="147.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">dp_pkt_hdr（全系統一份）</text>
 <text x="1005.0" y="162.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">依 header 類型逐拍送</text>
 <text x="1005.0" y="177.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">IDLE → SEND → LAST</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/dp_pkt_top/dp_pkt.md" target="_top">
 <rect x="905.0" y="218.0" width="200.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
 <rect x="908.0" y="221.0" width="194.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
 <text x="1005.0" y="236.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">dp_data_inst × N_HOST</text>
 <text x="1005.0" y="251.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">dp_pkt：pkt_len 拍 payload</text>
 <text x="1005.0" y="266.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">VP 提早 tlast → 補 0</text>
+</a>
 <polygon points="1363.3,133.0 1547.3,133.0 1555.3,165.0 1547.3,197.0 1363.3,197.0 1355.3,165.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="1455.3" y="151.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">gen_hdr_mux × N_HOST</text>
 <text x="1455.3" y="166.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">header 最後一拍的空位</text>
 <text x="1455.3" y="181.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">用 payload 開頭補上</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/roce_icrc.md" target="_top">
 <rect x="1678.5" y="133.0" width="200.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
 <rect x="1681.5" y="136.0" width="194.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
 <text x="1778.5" y="151.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_roce_icrc × N_HOST</text>
 <text x="1778.5" y="166.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">RoCE：附加 4 B ICRC</text>
 <text x="1778.5" y="181.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">CoE：直通</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/eth_pkt/README.md" target="_top">
 <rect x="2001.7" y="133.0" width="160.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
 <rect x="2004.7" y="136.0" width="154.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<path d="M2147.7,134.0 H2157.7 q3,0 3,3 V144.0 Z" fill="#3d5f8f"/>
 <text x="2081.7" y="151.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">eth_pkt</text>
 <text x="2081.7" y="166.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">byte 12 插入 VLAN</text>
 <text x="2081.7" y="181.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">（見 eth_pkt 的細節圖）</text>
+</a>
 <path d="M338.1,127.0 L354.1,127.0 L354.1,76.0 L426.1,76.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M506.1,76.0 L562.1,76.0 L562.1,135.0 L594.1,135.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M338.1,148.0 L426.1,148.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>

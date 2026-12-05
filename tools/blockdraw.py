@@ -67,9 +67,10 @@ def text_w(s, fs=FS, bold=False):
 
 
 class Node:
-    def __init__(self, nid, kind, title, lines, table, url, group, col, width, align, color=None, height=0):
+    def __init__(self, nid, kind, title, lines, table, url, group, col, width, align, color=None, height=0,
+                 stack=False, mark=False):
         self.id, self.kind, self.title, self.lines = nid, kind, title, list(lines)
-        self.color, self.min_h = color, height
+        self.color, self.min_h, self.stack, self.mark = color, height, stack, mark
         self.table, self.url, self.group, self.col = table, url, group, col
         self.min_w, self.align = width, align
         self.size()
@@ -122,16 +123,18 @@ def cell_text(c):
 class Panel:
     """One laid-out graph. `strict` keeps the given top-to-bottom order of the boxes."""
 
-    def __init__(self, title=None, strict=False, spacing=None):
-        self.title, self.strict = title, strict
+    def __init__(self, title=None, strict=False, spacing=None, grid=False):
+        self.title, self.strict, self.grid = title, strict, grid
+        self.widths = {}        # node id -> width forced by the grid pass
         self.legend = None
         self.symbol = None      # (centre node, inputs, outputs): drawn by symbol_layout, not ELK
         self.spacing = spacing or {}
         self.nodes, self.groups, self.edges = {}, {}, []
 
     def node(self, nid, title="", lines=(), kind="inst", table=None, url=None, group=None, col=None,
-             width=0, align="center", color=None, height=0):
-        self.nodes[nid] = Node(nid, kind, title, lines, table, url, group, col, width, align, color, height)
+             width=0, align="center", color=None, height=0, stack=False, mark=False):
+        self.nodes[nid] = Node(nid, kind, title, lines, table, url, group, col, width, align, color, height,
+                               stack, mark)
         return nid
 
     def group(self, gid, title, parent=None):
@@ -193,8 +196,12 @@ class Panel:
                     lo["elk.layered.layering.layerConstraint"] = "FIRST"
                 elif outs and not ins:
                     lo["elk.layered.layering.layerConstraint"] = "LAST"
+            if self.grid:
+                lo["elk.alignment"] = "LEFT"
+            w = self.widths.get(nid, n.w) + (8 if n.stack else 0)
             holder[n.group]["children"].append(
-                {"id": nid, "width": round(n.w, 1), "height": round(n.h, 1), "ports": ports[nid], "layoutOptions": lo})
+                {"id": nid, "width": round(w, 1), "height": round(n.h + (8 if n.stack else 0), 1), "ports": ports[nid],
+                 "layoutOptions": lo})
         for e in self.edges:
             if e["kind"] == "sig" and not e.get("fixed"):
                 je = {"id": e["id"], "sources": [e["a"]], "targets": [e["b"]]}
@@ -249,11 +256,13 @@ def line_color(s):
     return s, "#222222"
 
 
-def draw_node(n, x, y, out):
+def draw_node(n, x, y, out, w=None, h=None):
     fill, stroke, head = STYLE[n.kind]
     if n.color:
         fill, stroke = n.color
-    w, h = n.w, n.h
+    w, h = w or n.w, h or n.h
+    if n.stack:                         # the layout box includes the copies behind
+        y, w, h = y + 8, w - 8, h - 8
     if n.url:
         out.append(f'<a href="{escape(n.url)}" target="_top">')
     if n.kind == "port":
@@ -263,10 +272,13 @@ def draw_node(n, x, y, out):
         pts = [(x + k, y), (x + w - k, y), (x + w, y + h / 2), (x + w - k, y + h), (x + k, y + h), (x, y + h / 2)]
         out.append('<polygon points="' + " ".join(f"{a:.1f},{b:.1f}" for a, b in pts) + f'" fill="{fill}" stroke="{stroke}"/>')
     else:
+        if n.stack:                     # several copies (generate for)
+            for d in (8, 4):
+                out.append(f'<rect x="{x+d:.1f}" y="{y-d:.1f}" width="{w:.1f}" height="{h:.1f}" rx="4" fill="{fill}" stroke="{stroke}"/>')
         out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="4" fill="{fill}" stroke="{stroke}" stroke-width="{1.4 if n.kind == "hier" else 1}"/>')
         if n.kind == "hier":
             out.append(f'<rect x="{x+3:.1f}" y="{y+3:.1f}" width="{w-6:.1f}" height="{h-6:.1f}" rx="3" fill="none" stroke="{stroke}" stroke-width="0.8"/>')
-    if n.url and n.kind == "inst":      # leaf module with a page of its own (detail diagrams)
+    if n.mark:                          # the module has detail diagrams
         out.append(f'<path d="M{x+w-14:.1f},{y+1:.1f} H{x+w-4:.1f} q3,0 3,3 V{y+11:.1f} Z" fill="{stroke}"/>')
     if n.table is not None:
         draw_table(n, x, y, out)
@@ -335,12 +347,12 @@ def draw_panel(p, g, ox, oy, out, defs):
                 out.append(t(x + 10, y + 19, lab["text"], FS, "bold", color="#444444"))
                 walk(ch, x, y, depth + 1)
             else:
-                nodes[ch["id"]] = (x, y)
+                nodes[ch["id"]] = (x, y, ch["width"], ch["height"])
     walk(g, ox, oy, 0)
-    for nid, (x, y) in nodes.items():
-        draw_node(p.nodes[nid], x, y, out)
+    for nid, (x, y, w, h) in nodes.items():
+        draw_node(p.nodes[nid], x, y, out, w, h)
     emap = {e["id"]: e for e in p.edges}
-    rects = {nid: (x, y, x + p.nodes[nid].w, y + p.nodes[nid].h) for nid, (x, y) in nodes.items()}
+    rects = {nid: (x, y, x + w, y + h) for nid, (x, y, w, h) in nodes.items()}
     paths = {}
     for je in g.get("edges", []):
         gx, gy = origin[je.get("container", "root")]
@@ -352,6 +364,17 @@ def draw_panel(p, g, ox, oy, out, defs):
         paths[je["id"]] = [pts, labs, False]
     tidy(p, paths, rects, groups_abs)
     labels = []
+    verticals = [(a[0], min(a[1], b[1]), max(a[1], b[1])) for pts, _, _ in paths.values()
+                 for a, b in zip(pts, pts[1:]) if abs(a[0] - b[0]) < .5 and abs(a[1] - b[1]) > .5]
+
+    def clear_x(lx, ly, lw, lh, limit):
+        """Slide a label right along its run until no vertical wire passes through it."""
+        for _ in range(20):
+            hit = [x for x, y0, y1 in verticals if lx - 2 < x < lx + lw + 2 and y0 < ly + lh + 2 and y1 > ly]
+            if not hit or max(hit) + 6 + lw > limit:
+                return lx
+            lx = max(hit) + 6
+        return lx
     for eid, (pts, labs, moved) in paths.items():
         e = emap[eid]
         color, width, dash = EDGE[e["kind"]]
@@ -362,9 +385,21 @@ def draw_panel(p, g, ox, oy, out, defs):
         ms = f' marker-start="url(#{mk}_s)"' if e["both"] else ""
         out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}"{da} marker-end="url(#{mk})"{ms}/>')
         for lx, ly, lw, lh, text in labs:
-            if moved:     # the edge was straightened: its label follows the new line
-                ly = pts[0][1] - lh - 1
-                lx = min(max(lx, pts[0][0] + 6), pts[-1][0] - lw - 6)
+            runs = [(min(a[0], b[0]), max(a[0], b[0]), a[1]) for a, b in zip(pts, pts[1:]) if abs(a[1] - b[1]) < .5]
+            on = [r for r in runs if abs(r[2] - (ly + lh + 1)) < 3 and r[0] < lx + lw and r[1] > lx]
+            level = [r for r in runs if abs(r[2] - (ly + lh + 1)) < 3]
+            if on:                # keep it inside its run (a turn may have moved the run's start)
+                r = on[0]
+                lx = clear_x(max(lx, r[0] + 6), ly, lw, lh, r[1] - 6)
+            elif level:
+                r = max(level, key=lambda r: r[1] - r[0])
+                lx = max(r[0] + 6, min(lx, r[1] - lw - 6))
+            elif runs:            # its run is gone: put it at the start of the longest run
+                r = max(runs, key=lambda r: r[1] - r[0])
+                lx, ly = r[0] + 6, r[2] - lh - 1
+            base = [r for r in runs if abs(r[2] - (ly + lh + 1)) < 3 and r[0] - 1 <= lx <= r[1]]
+            if base:
+                lx = clear_x(lx, ly, lw, lh, base[0][1] - 6)
             labels.append((lx, ly, lw, lh, text, color))
     for x, y, w, h, text, color in labels:
         out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="#ffffff" fill-opacity="0.85"/>')
@@ -403,6 +438,32 @@ def tidy(p, paths, rects, groups):
                 rec[0] = [[pts[0][0], y], [pts[-1][0], y]]
                 rec[2] = True
                 break
+    # 1b. any path: a first (last) bend pair whose run stays level with the source (target) side
+    #     is removed by moving the end along the side, when nothing is in the way
+    def free(node, side, y, keep):
+        return all(abs(v - y) > 10 for v in ends[(node, side)] if abs(v - keep) > .5)
+    changed = True
+    while changed:
+        changed = False
+        for eid, rec in paths.items():
+            pts, e = rec[0], emap[eid]
+            if len(pts) >= 4 and e["out"] == "EAST" and abs(pts[0][1] - pts[1][1]) < .5 \
+                    and abs(pts[1][0] - pts[2][0]) < .5:
+                y, r = pts[2][1], rects[e["a"]]
+                if r[1] + 6 <= y <= r[3] - 6 and free(e["a"], "s", y, pts[0][1]) \
+                        and not crosses(pts[0][0], pts[3][0], y, rects, {e["a"], e["b"]}):
+                    ends[(e["a"], "s")] = [v for v in ends[(e["a"], "s")] if abs(v - pts[0][1]) > .5] + [y]
+                    rec[0] = [[pts[0][0], y]] + pts[3:]
+                    changed = True
+                    continue
+            if len(pts) >= 4 and e["into"] == "WEST" and abs(pts[-1][1] - pts[-2][1]) < .5 \
+                    and abs(pts[-2][0] - pts[-3][0]) < .5:
+                y, r = pts[-3][1], rects[e["b"]]
+                if r[1] + 6 <= y <= r[3] - 6 and free(e["b"], "t", y, pts[-1][1]) \
+                        and not crosses(pts[-4][0], pts[-1][0], y, rects, {e["a"], e["b"]}):
+                    ends[(e["b"], "t")] = [v for v in ends[(e["b"], "t")] if abs(v - pts[-1][1]) > .5] + [y]
+                    rec[0] = pts[:-3] + [[pts[-1][0], y]]
+                    changed = True
     # 2. vertical runs: one place per channel (labels are obstacles too, so a run never moves past one)
     obst = list(rects.values()) + [(lx, ly, lx + lw, ly + lh) for _, labs, _ in paths.values()
                                    for lx, ly, lw, lh, _ in labs]
@@ -476,6 +537,9 @@ def draw_legend(items, x0, y0, maxw, out, defs):
         elif kind == "logic":
             f, st, _ = STYLE["logic"]
             out.append(f'<polygon points="{sx+5},{sy} {sx+29},{sy} {sx+34},{sy+8} {sx+29},{sy+16} {sx+5},{sy+16} {sx},{sy+8}" fill="{f}" stroke="{st}"/>')
+        elif kind == "stack":
+            for d in (6, 3, 0):
+                out.append(f'<rect x="{sx+d}" y="{sy+3-d}" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>')
         elif kind == "mark":
             out.append(f'<rect x="{sx}" y="{sy}" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/>'
                        f'<path d="M{sx+22},{sy+1} H{sx+30} q3,0 3,3 V{sy+9} Z" fill="#555555"/>')
@@ -517,10 +581,27 @@ def symbol_layout(p):
     return {"id": "root", "x": 0, "y": 0, "width": width, "height": height, "children": children, "edges": edges}
 
 
+def grid_widths(panels, laid):
+    """Second pass for grid panels: every box in a column gets the column's widest width."""
+    for p, g in zip(panels, laid):
+        cols = {}
+        for ch in g.get("children", []):
+            if ch["id"] in p.nodes and p.nodes[ch["id"]].kind != "port":
+                cols.setdefault(round(ch["x"]), []).append(ch["id"])
+        for ids in cols.values():
+            w = max(p.nodes[i].w for i in ids)
+            for i in ids:
+                p.widths[i] = w
+
+
 def render_all(figs):
-    """{name: [Panel, ...]} -> {name: SVG text}, with one layout run for everything."""
+    """{name: [Panel, ...]} -> {name: SVG text}, with one layout run for everything (two for grids)."""
     names = sorted(figs)
-    graphs = [p.elk() for n in names for p in figs[n] if not p.symbol]
+    elk = [p for n in names for p in figs[n] if not p.symbol]
+    grids = [p for p in elk if p.grid]
+    if grids:
+        grid_widths(grids, layout([p.elk() for p in grids]))
+    graphs = [p.elk() for p in elk]
     laid = iter(layout(graphs))
     return {n: svg(figs[n], [symbol_layout(p) if p.symbol else next(laid) for p in figs[n]]) for n in names}
 
