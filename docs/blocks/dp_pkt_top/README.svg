@@ -111,40 +111,40 @@
 <path d="M1091.9,421.0 L1465.6,421.0 L1465.6,596.0 L1517.6,596.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)" marker-start="url(#arr_ctrl_s)"/>
 <path d="M1091.9,436.0 L1451.6,436.0 L1451.6,692.0 L1517.6,692.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)" marker-start="url(#arr_ctrl_s)"/>
 <path d="M1091.9,451.0 L1437.6,451.0 L1437.6,788.0 L1517.6,788.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)" marker-start="url(#arr_ctrl_s)"/>
-<rect x="1103.9" y="470.0" width="95.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1106.9" y="481.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sif_tlast_done_*</text>
-<rect x="1449.6" y="268.3" width="33.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1452.6" y="280.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hif_*</text>
-<rect x="2248.2" y="257.3" width="158.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="2251.2" y="269.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">dout_axis_*、hif_is_1722b_*</text>
-<rect x="528.4" y="418.0" width="33.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="531.4" y="429.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sif_*</text>
-<rect x="528.4" y="372.3" width="56.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="531.4" y="384.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">dp_axis_*</text>
-<rect x="1729.6" y="268.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1732.6" y="280.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis_*</text>
-<rect x="2814.6" y="257.3" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="2817.6" y="269.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">dreg_axis_*</text>
-<rect x="3251.1" y="257.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="3254.1" y="269.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="112.0" y="128.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="140.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="356.4" y="147.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="359.4" y="159.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="112.0" y="372.3" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="384.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_*</text>
-<rect x="1103.9" y="342.3" width="97.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1106.9" y="354.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">cfg_ram_rd_en…</text>
-<rect x="1443.6" y="372.3" width="55.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1446.6" y="384.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">ram_rd…</text>
-<rect x="1103.9" y="387.3" width="59.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1106.9" y="399.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">arb_idle…</text>
-<rect x="1169.2" y="401.3" width="185.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1172.2" y="413.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">讀（LOAD_STS）／回寫（STORE）</text>
-<rect x="1103.9" y="416.3" width="49.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1106.9" y="428.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">讀／回寫</text>
-<rect x="1159.6" y="431.3" width="121.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1162.6" y="443.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">寫（fsm_cnt 17）／讀</text>
+<rect x="1107.9" y="457.6" width="107.5" height="16.7" fill="#ffffff"/>
+<text x="1116.9" y="470.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sif_tlast_done_*</text>
+<rect x="1107.9" y="368.6" width="45.1" height="16.7" fill="#ffffff"/>
+<text x="1116.9" y="381.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hif_*</text>
+<rect x="2252.2" y="268.6" width="170.4" height="16.7" fill="#ffffff"/>
+<text x="2261.2" y="281.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">dout_axis_*、hif_is_1722b_*</text>
+<rect x="532.4" y="405.6" width="45.1" height="16.7" fill="#ffffff"/>
+<text x="541.4" y="418.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sif_*</text>
+<rect x="532.4" y="383.6" width="68.7" height="16.7" fill="#ffffff"/>
+<text x="541.4" y="396.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">dp_axis_*</text>
+<rect x="1733.6" y="279.6" width="74.6" height="16.7" fill="#ffffff"/>
+<text x="1742.6" y="292.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis_*</text>
+<rect x="2818.6" y="268.6" width="80.5" height="16.7" fill="#ffffff"/>
+<text x="2827.6" y="281.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">dreg_axis_*</text>
+<rect x="3255.1" y="268.6" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="3264.1" y="281.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="116.0" y="139.7" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="152.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="161.6" y="158.7" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="170.6" y="171.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="116.0" y="383.6" width="60.4" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="396.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_*</text>
+<rect x="1159.0" y="353.6" width="109.1" height="16.7" fill="#ffffff"/>
+<text x="1168.0" y="366.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">cfg_ram_rd_en…</text>
+<rect x="1159.0" y="383.6" width="67.8" height="16.7" fill="#ffffff"/>
+<text x="1168.0" y="396.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">ram_rd…</text>
+<rect x="1232.8" y="398.6" width="71.3" height="16.7" fill="#ffffff"/>
+<text x="1241.8" y="411.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">arb_idle…</text>
+<rect x="1103.9" y="425.0" width="185.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1106.9" y="436.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">讀（LOAD_STS）／回寫（STORE）</text>
+<rect x="1295.6" y="427.6" width="61.7" height="16.7" fill="#ffffff"/>
+<text x="1304.6" y="440.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">讀／回寫</text>
+<rect x="1221.4" y="455.0" width="121.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
+<text x="1224.4" y="466.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">寫（fsm_cnt 17）／讀</text>
 <line x1="14" y1="828.0" x2="3615.9" y2="828.0" stroke="#dddddd"/>
 <text x="14.0" y="848.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="839" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>

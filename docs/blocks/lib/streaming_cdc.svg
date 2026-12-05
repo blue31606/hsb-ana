@@ -21,10 +21,10 @@
 </a>
 <path d="M140.0,72.0 L462.9,72.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M582.9,72.0 L882.0,72.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="152.0" y="52.3" width="82.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="155.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">fifo_aempty…</text>
-<rect x="594.9" y="52.3" width="59.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="597.9" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">dst_ready</text>
+<rect x="156.0" y="63.6" width="94.9" height="16.7" fill="#ffffff"/>
+<text x="165.0" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">fifo_aempty…</text>
+<rect x="598.9" y="63.6" width="71.1" height="16.7" fill="#ffffff"/>
+<text x="607.9" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">dst_ready</text>
 <line x1="14" y1="116.0" x2="1048.0" y2="116.0" stroke="#dddddd"/>
 <text x="14.0" y="136.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="127" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>

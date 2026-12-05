@@ -19,10 +19,10 @@
 <text x="485.2" y="74.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
 <path d="M140.0,72.0 L445.2,72.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
 <path d="M140.0,94.0 L421.2,94.0 L421.2,168.0 L445.2,168.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="152.0" y="52.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="155.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="152.0" y="98.0" width="65.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="155.0" y="109.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">init_done…</text>
+<rect x="156.0" y="63.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="165.0" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="156.0" y="85.7" width="77.2" height="16.7" fill="#ffffff"/>
+<text x="165.0" y="98.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">init_done…</text>
 <line x1="14" y1="204.0" x2="571.2" y2="204.0" stroke="#dddddd"/>
 <text x="14.0" y="224.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="215" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>

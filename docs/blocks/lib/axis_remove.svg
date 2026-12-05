@@ -25,16 +25,16 @@
 <path d="M140.0,72.0 L446.1,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M140.0,88.0 L422.1,88.0 L422.1,178.0 L890.2,178.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M140.0,96.0 L408.1,96.0 L408.1,218.0 L1318.7,218.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="578.1" y="52.3" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="581.1" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tdata_*</text>
-<rect x="1022.2" y="147.3" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1025.2" y="159.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_tx_*</text>
-<rect x="152.0" y="52.3" width="66.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="155.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_rx_*</text>
-<rect x="434.1" y="158.3" width="135.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="437.1" y="170.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tkeep_*、tlast_* 等 4 組</text>
-<rect x="152.0" y="100.0" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="155.0" y="111.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_tx_*</text>
+<rect x="582.1" y="63.6" width="59.3" height="16.7" fill="#ffffff"/>
+<text x="591.1" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tdata_*</text>
+<rect x="1026.2" y="158.7" width="80.5" height="16.7" fill="#ffffff"/>
+<text x="1035.2" y="171.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_tx_*</text>
+<rect x="156.0" y="63.6" width="78.1" height="16.7" fill="#ffffff"/>
+<text x="165.0" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_rx_*</text>
+<rect x="438.1" y="169.7" width="147.6" height="16.7" fill="#ffffff"/>
+<text x="447.1" y="182.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tkeep_*、tlast_* 等 4 組</text>
+<rect x="424.1" y="209.7" width="80.5" height="16.7" fill="#ffffff"/>
+<text x="433.1" y="222.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_tx_*</text>
 <line x1="14" y1="254.0" x2="1444.7" y2="254.0" stroke="#dddddd"/>
 <text x="14.0" y="274.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="265" width="34" height="16" rx="3" fill="#dcf2ee" stroke="#2f7d73"/>

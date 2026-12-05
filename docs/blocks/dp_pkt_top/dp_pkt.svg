@@ -27,18 +27,18 @@
 <path d="M100.0,92.0 L385.8,92.0 L385.8,166.0 L423.8,166.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,76.0 L846.4,76.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,188.0 L423.8,188.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="555.8" y="157.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="558.8" y="169.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">crc_axis_*</text>
-<rect x="555.8" y="203.0" width="23.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="558.8" y="214.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_*</text>
-<rect x="555.8" y="135.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="558.8" y="147.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="112.0" y="96.0" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="107.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_*</text>
-<rect x="112.0" y="56.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="68.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="112.0" y="168.3" width="83.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="180.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_tlast_done_*</text>
+<rect x="559.8" y="168.7" width="74.6" height="16.7" fill="#ffffff"/>
+<text x="568.8" y="181.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">crc_axis_*</text>
+<rect x="559.8" y="190.7" width="35.7" height="16.7" fill="#ffffff"/>
+<text x="568.8" y="203.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_*</text>
+<rect x="559.8" y="146.7" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="568.8" y="159.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="116.0" y="83.7" width="60.4" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="96.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_*</text>
+<rect x="182.4" y="67.7" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="191.4" y="80.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="116.0" y="179.7" width="95.8" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="192.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_tlast_done_*</text>
 <line x1="14" y1="335.0" x2="972.4" y2="335.0" stroke="#dddddd"/>
 <text x="14.0" y="355.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="346" width="34" height="16" rx="3" fill="#f0f0f0" stroke="#777777"/>

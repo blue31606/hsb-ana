@@ -49,20 +49,20 @@
 <path d="M616.3,96.0 L828.3,96.0 L828.3,124.0 L866.3,124.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M616.3,177.0 L842.3,177.0 L842.3,146.0 L866.3,146.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M1026.3,135.0 L1219.8,135.0 L1219.8,96.0 L1243.8,96.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<rect x="192.0" y="65.3" width="52.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="195.0" y="77.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis × N</text>
-<rect x="628.3" y="54.3" width="75.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="631.3" y="66.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_* × N</text>
-<rect x="1455.8" y="65.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1458.8" y="77.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="1867.0" y="65.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1870.0" y="77.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="628.3" y="100.0" width="106.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="631.3" y="111.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">req = r_axis_tvalid</text>
-<rect x="628.3" y="157.3" width="24.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="631.3" y="169.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">idle</text>
-<rect x="1038.3" y="115.3" width="73.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1041.3" y="127.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">gnt、gnt_idx</text>
+<rect x="196.0" y="76.7" width="64.3" height="16.7" fill="#ffffff"/>
+<text x="205.0" y="89.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis × N</text>
+<rect x="632.3" y="65.7" width="87.9" height="16.7" fill="#ffffff"/>
+<text x="641.3" y="78.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_* × N</text>
+<rect x="1459.8" y="76.7" width="39.2" height="16.7" fill="#ffffff"/>
+<text x="1468.8" y="89.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="1871.0" y="76.7" width="39.2" height="16.7" fill="#ffffff"/>
+<text x="1880.0" y="89.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="632.3" y="87.7" width="118.0" height="16.7" fill="#ffffff"/>
+<text x="641.3" y="100.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">req = r_axis_tvalid</text>
+<rect x="632.3" y="168.7" width="36.8" height="16.7" fill="#ffffff"/>
+<text x="641.3" y="181.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">idle</text>
+<rect x="1042.3" y="126.7" width="85.5" height="16.7" fill="#ffffff"/>
+<text x="1051.3" y="139.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">gnt、gnt_idx</text>
 <text x="14.0" y="251.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. HSB 裡的設定</text>
 <line x1="14" y1="258.0" x2="2232.2" y2="258.0" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="275.0" width="601.4" height="83.8" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>

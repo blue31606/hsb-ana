@@ -60,22 +60,22 @@
 <path d="M591.2,229.0 L834.9,229.0 L834.9,320.0 L864.2,320.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1097.8,320.0 L1342.1,320.0 L1342.1,229.0 L1366.1,229.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1566.1,207.0 L1769.6,207.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="192.0" y="187.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="195.0" y="199.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="603.2" y="165.3" width="123.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="606.2" y="177.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">pack_din / pack_dvalid</text>
-<rect x="1115.0" y="74.3" width="119.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1118.0" y="86.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・{select, commit}</text>
-<rect x="603.2" y="187.3" width="123.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="606.2" y="199.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">pack_din / pack_dvalid</text>
-<rect x="1111.3" y="187.3" width="119.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1114.3" y="199.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・{select, commit}</text>
-<rect x="603.2" y="233.0" width="123.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="606.2" y="244.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">pack_din / pack_dvalid</text>
-<rect x="1109.8" y="300.3" width="119.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1112.8" y="312.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・{select, commit}</text>
-<rect x="1578.1" y="187.3" width="59.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1581.1" y="199.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis × VP</text>
+<rect x="196.0" y="198.7" width="39.2" height="16.7" fill="#ffffff"/>
+<text x="205.0" y="211.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="607.2" y="176.7" width="135.7" height="16.7" fill="#ffffff"/>
+<text x="616.2" y="189.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">pack_din / pack_dvalid</text>
+<rect x="1119.0" y="85.7" width="131.1" height="16.7" fill="#ffffff"/>
+<text x="1128.0" y="98.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・{select, commit}</text>
+<rect x="607.2" y="198.7" width="135.7" height="16.7" fill="#ffffff"/>
+<text x="616.2" y="211.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">pack_din / pack_dvalid</text>
+<rect x="1115.3" y="198.7" width="131.1" height="16.7" fill="#ffffff"/>
+<text x="1124.3" y="211.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・{select, commit}</text>
+<rect x="607.2" y="220.7" width="135.7" height="16.7" fill="#ffffff"/>
+<text x="616.2" y="233.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">pack_din / pack_dvalid</text>
+<rect x="1113.8" y="311.6" width="131.1" height="16.7" fill="#ffffff"/>
+<text x="1122.8" y="324.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・{select, commit}</text>
+<rect x="1582.1" y="198.7" width="71.5" height="16.7" fill="#ffffff"/>
+<text x="1591.1" y="211.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis × VP</text>
 <text x="14.0" y="404.9" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. programmable 資料路徑：同一個列號同時查 SORT / CLEAR / VP 三組 RAM</text>
 <line x1="14" y1="411.9" x2="3384.0" y2="411.9" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="428.9" width="189.7" height="72.9" rx="4" fill="#f7f7f7" stroke="#aaaaaa" stroke-width="1"/>
@@ -150,26 +150,26 @@
 <path d="M704.1,582.9 L1401.7,582.9 L1401.7,551.9 L1425.7,551.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M1574.7,551.9 L1931.3,551.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M2139.5,551.9 L2523.5,551.9" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<rect x="219.7" y="502.2" width="150.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="222.7" y="513.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">ld_arr・max_addr・latency</text>
-<rect x="915.2" y="659.2" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="918.2" y="670.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="716.1" y="608.9" width="127.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="719.1" y="620.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">讀／不讀（ld_shift[0]）</text>
-<rect x="1358.9" y="648.2" width="162.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1361.9" y="659.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">NUM_CYCLES × DIN_WIDTH</text>
-<rect x="1868.4" y="648.2" width="71.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1871.4" y="659.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">排序後的歷史</text>
-<rect x="2463.5" y="648.2" width="71.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="2466.5" y="659.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">DIN_WIDTH</text>
-<rect x="3032.6" y="648.2" width="53.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="3035.6" y="659.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・ctrl</text>
-<rect x="716.1" y="563.2" width="99.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="719.1" y="574.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">列號 ram_rd_addr</text>
-<rect x="1586.7" y="532.2" width="205.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1589.7" y="543.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">同一列號，延遲 PACK_PIPE_COUNT 拍</text>
-<rect x="2151.5" y="532.2" width="49.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="2154.5" y="543.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">同一列號</text>
+<rect x="130.8" y="513.5" width="162.4" height="16.7" fill="#ffffff"/>
+<text x="139.8" y="526.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">ld_arr・max_addr・latency</text>
+<rect x="919.2" y="670.5" width="39.2" height="16.7" fill="#ffffff"/>
+<text x="928.2" y="683.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="720.1" y="596.5" width="139.1" height="16.7" fill="#ffffff"/>
+<text x="729.1" y="609.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">讀／不讀（ld_shift[0]）</text>
+<rect x="1362.9" y="659.5" width="174.6" height="16.7" fill="#ffffff"/>
+<text x="1371.9" y="672.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">NUM_CYCLES × DIN_WIDTH</text>
+<rect x="1872.4" y="659.5" width="83.5" height="16.7" fill="#ffffff"/>
+<text x="1881.4" y="672.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">排序後的歷史</text>
+<rect x="2467.5" y="659.5" width="83.7" height="16.7" fill="#ffffff"/>
+<text x="2476.5" y="672.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">DIN_WIDTH</text>
+<rect x="3036.6" y="659.5" width="65.4" height="16.7" fill="#ffffff"/>
+<text x="3045.6" y="672.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din・ctrl</text>
+<rect x="720.1" y="574.5" width="111.7" height="16.7" fill="#ffffff"/>
+<text x="729.1" y="587.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">列號 ram_rd_addr</text>
+<rect x="1590.7" y="543.5" width="217.8" height="16.7" fill="#ffffff"/>
+<text x="1599.7" y="556.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">同一列號，延遲 PACK_PIPE_COUNT 拍</text>
+<rect x="2155.5" y="543.5" width="61.7" height="16.7" fill="#ffffff"/>
+<text x="2164.5" y="556.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">同一列號</text>
 <text x="14.0" y="749.9" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. 設定 RAM 的位址與寫入</text>
 <line x1="14" y1="756.9" x2="3384.0" y2="756.9" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="773.9" width="470.3" height="125.2" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
@@ -264,21 +264,21 @@
 <path d="M1255.4,1044.1 L1327.4,1044.1" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M1444.1,1055.1 L1626.9,1055.1" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M1786.4,1055.1 L999999976.0,1055.1 L999999976.0,987.1 L20.0,987.1 L20.0,1055.1 L44.0,1055.1" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<rect x="183.6" y="1009.7" width="82.9" height="31.4" fill="#ffffff" fill-opacity="0.85"/>
-<text x="186.6" y="1021.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">非 bypass beat</text>
-<text x="186.6" y="1036.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">latency ≠ 0</text>
-<rect x="183.6" y="1070.1" width="64.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="186.6" y="1081.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">latency = 0</text>
-<rect x="529.0" y="1024.4" width="70.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="532.0" y="1036.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">latency 拍到</text>
-<rect x="900.2" y="1024.4" width="88.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="903.2" y="1036.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">tlast / tuser[1]</text>
-<rect x="900.2" y="1070.1" width="49.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="903.2" y="1081.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">列沒跑完</text>
-<rect x="1456.1" y="1035.4" width="38.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1459.1" y="1047.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">列跑完</text>
-<rect x="1798.4" y="1035.4" width="27.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1801.4" y="1047.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">補齊</text>
+<rect x="187.6" y="1028.4" width="94.9" height="31.4" fill="#ffffff"/>
+<text x="196.6" y="1041.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">非 bypass beat</text>
+<text x="196.6" y="1055.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">latency ≠ 0</text>
+<rect x="390.5" y="1121.8" width="76.0" height="16.7" fill="#ffffff"/>
+<text x="399.5" y="1134.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">latency = 0</text>
+<rect x="533.0" y="1035.8" width="82.2" height="16.7" fill="#ffffff"/>
+<text x="542.0" y="1048.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">latency 拍到</text>
+<rect x="904.2" y="1035.8" width="100.7" height="16.7" fill="#ffffff"/>
+<text x="913.2" y="1048.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">tlast / tuser[1]</text>
+<rect x="904.2" y="1057.8" width="61.7" height="16.7" fill="#ffffff"/>
+<text x="913.2" y="1070.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">列沒跑完</text>
+<rect x="1460.1" y="1046.8" width="50.8" height="16.7" fill="#ffffff"/>
+<text x="1469.1" y="1059.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">列跑完</text>
+<rect x="1802.4" y="1046.8" width="39.8" height="16.7" fill="#ffffff"/>
+<text x="1811.4" y="1059.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">補齊</text>
 <text x="14.0" y="1173.1" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">5. 例：host 軟體 Csi10ToPacked10（RAW10），pack_ctrl = 0x11F1FFF7</text>
 <line x1="14" y1="1180.1" x2="3384.0" y2="1180.1" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="1197.1" width="538.0" height="125.2" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>

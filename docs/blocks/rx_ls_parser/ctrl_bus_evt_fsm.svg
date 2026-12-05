@@ -36,16 +36,16 @@
 <path d="M565.2,175.0 L834.8,175.0 L834.8,94.0 L872.8,94.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M565.2,199.0 L834.8,199.0 L834.8,291.0 L872.8,291.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M140.0,187.0 L445.2,187.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="577.2" y="167.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="580.2" y="179.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="112.0" y="52.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="610.8" y="155.3" width="67.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="613.8" y="167.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">ram_addr…</text>
-<rect x="577.2" y="203.0" width="45.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="580.2" y="214.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">IDLE…</text>
-<rect x="152.0" y="167.3" width="65.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="155.0" y="179.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">fifo_dval…</text>
+<rect x="581.2" y="178.7" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="590.2" y="191.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="116.0" y="63.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="626.8" y="166.7" width="79.6" height="16.7" fill="#ffffff"/>
+<text x="635.8" y="179.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">ram_addr…</text>
+<rect x="626.8" y="190.7" width="57.7" height="16.7" fill="#ffffff"/>
+<text x="635.8" y="203.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">IDLE…</text>
+<rect x="156.0" y="178.7" width="77.2" height="16.7" fill="#ffffff"/>
+<text x="165.0" y="191.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">fifo_dval…</text>
 <line x1="14" y1="335.0" x2="998.8" y2="335.0" stroke="#dddddd"/>
 <text x="14.0" y="355.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="346" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>

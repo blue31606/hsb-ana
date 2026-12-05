@@ -24,12 +24,12 @@
 <path d="M493.1,72.0 L826.2,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M954.2,72.0 L1245.0,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,72.0 L373.1,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="505.1" y="52.3" width="93.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="508.1" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_pipe_*</text>
-<rect x="966.2" y="52.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="969.2" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="112.0" y="52.3" width="33.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
+<rect x="509.1" y="63.6" width="105.1" height="16.7" fill="#ffffff"/>
+<text x="518.1" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_pipe_*</text>
+<rect x="970.2" y="63.6" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="979.2" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="116.0" y="63.6" width="45.1" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
 <line x1="14" y1="120.0" x2="1331.0" y2="120.0" stroke="#dddddd"/>
 <text x="14.0" y="140.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="131" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>

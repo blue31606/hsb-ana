@@ -21,10 +21,10 @@
 </a>
 <path d="M220.0,72.0 L548.8,72.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M668.8,72.0 L989.1,72.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="232.0" y="52.3" width="88.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="235.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">dst_init_done…</text>
-<rect x="680.8" y="52.3" width="80.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="683.8" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">src_pulse_reg</text>
+<rect x="236.0" y="63.6" width="100.8" height="16.7" fill="#ffffff"/>
+<text x="245.0" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">dst_init_done…</text>
+<rect x="684.8" y="63.6" width="92.3" height="16.7" fill="#ffffff"/>
+<text x="693.8" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">src_pulse_reg</text>
 <line x1="14" y1="116.0" x2="1195.1" y2="116.0" stroke="#dddddd"/>
 <text x="14.0" y="136.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="127" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>

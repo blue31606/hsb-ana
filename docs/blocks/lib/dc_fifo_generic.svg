@@ -45,8 +45,8 @@
 <path d="M662.9,176.0 L953.7,176.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M662.9,182.0 L929.7,182.0 L929.7,280.0 L953.7,280.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M662.9,187.0 L915.7,187.0 L915.7,384.0 L953.7,384.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="232.0" y="159.3" width="82.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="235.0" y="171.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_init_done…</text>
+<rect x="236.0" y="170.7" width="94.9" height="16.7" fill="#ffffff"/>
+<text x="245.0" y="183.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_init_done…</text>
 <rect x="674.9" y="151.3" width="47.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="677.9" y="163.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">rd_gray</text>
 <rect x="728.2" y="156.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>

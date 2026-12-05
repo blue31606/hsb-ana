@@ -415,10 +415,23 @@ def draw_panel(p, g, ox, oy, out, defs):
                 return r[2]
         return None
 
+    GAP = 6                                         # the wire stops this far before and after an inline label
+
     def place(pts, lw, lh, eid):
         runs = [(min(a[0], b[0]), max(a[0], b[0]), a[1]) for a, b in zip(pts, pts[1:]) if abs(a[1] - b[1]) < .5]
         order = runs[:1] + sorted(runs[1:], key=lambda r: r[0] - r[1])
-        for loose in (False, True):                 # first clear of wires, then only of boxes / labels
+        # 1. on the wire itself: the wire breaks around the text (──── name ───▶)
+        for r0, r1, y in order:
+            ly = y - lh / 2
+            lx = r0 + 16
+            for _ in range(40):
+                if lx + lw + 2 * GAP > r1 - 16:
+                    break
+                hit = blocked(lx, ly, lw + 2 * GAP, lh, eid)
+                if hit is None:
+                    return lx, ly, True
+                lx = max(hit + 6, lx + 4)
+        for loose in (False, True):                 # 2. beside it: first clear of wires, then only of boxes / labels
             for r0, r1, y in order:
                 for ly in (y - lh - 3, y + 4):      # above the wire, else below it
                     lx = r0 + 12
@@ -427,14 +440,14 @@ def draw_panel(p, g, ox, oy, out, defs):
                             break
                         hit = blocked(lx, ly, lw, lh, eid, loose)
                         if hit is None:
-                            return lx, ly
+                            return lx, ly, False
                         lx = max(hit + 6, lx + 4)
         if runs:                                    # a short last run: end the label at the target
             r0, r1, y = runs[-1]
             for ly in (y - lh - 1, y + 2):
                 lx = r1 - lw - 8
                 if blocked(lx, ly, lw, lh, eid, True) is None:
-                    return lx, ly
+                    return lx, ly, False
         return None
 
     for eid, (pts, labs, moved) in paths.items():
@@ -448,14 +461,24 @@ def draw_panel(p, g, ox, oy, out, defs):
         out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}"{da} marker-end="url(#{mk})"{ms}/>')
         for lx, ly, lw, lh, text in labs:
             spot = place(pts, lw, lh, eid)
+            inline = False
             if spot:
-                lx, ly = spot
-            placed.append((lx, ly, lx + lw, ly + lh))
-            labels.append((lx, ly, lw, lh, text, color))
-    for x, y, w, h, text, color in labels:
-        out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="#ffffff" fill-opacity="0.85"/>')
-        for i, s in enumerate(text.split("\n")):
-            out.append(t(x + 3, y + (i + 1) * FS_SMALL * LINE - 3, s, FS_SMALL, color="#333333" if color == "#333333" else color))
+                lx, ly, inline = spot
+            w = lw + (2 * GAP if inline else 0)
+            placed.append((lx, ly, lx + w, ly + lh))
+            labels.append((lx, ly, w, lh, text, color, inline))
+    for x, y, w, h, text, color, inline in labels:
+        tc = "#333333" if color == "#333333" else color
+        if inline:                                  # opaque: the wire visibly stops on both sides of the text
+            out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="#ffffff"/>')
+            lines = text.split("\n")
+            top = y + h / 2 - len(lines) * FS_SMALL * LINE / 2
+            for i, s in enumerate(lines):
+                out.append(t(x + GAP + 3, top + (i + 1) * FS_SMALL * LINE - 3, s, FS_SMALL, color=tc))
+        else:
+            out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="#ffffff" fill-opacity="0.85"/>')
+            for i, s in enumerate(text.split("\n")):
+                out.append(t(x + 3, y + (i + 1) * FS_SMALL * LINE - 3, s, FS_SMALL, color=tc))
 
 
 def draw_frames(p, nodes, out):

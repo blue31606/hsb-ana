@@ -84,30 +84,30 @@
 <path d="M180.0,176.0 L532.4,176.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M1150.3,390.0 L1494.1,390.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M1150.3,412.0 L1456.1,412.0 L1456.1,500.0 L1494.1,500.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="1162.3" y="348.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1165.3" y="360.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_*</text>
-<rect x="704.4" y="381.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="707.4" y="393.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">gbx_axis_*</text>
-<rect x="704.4" y="301.0" width="97.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="707.4" y="312.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_tkcnt_*</text>
-<rect x="704.4" y="255.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="707.4" y="267.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_*</text>
-<rect x="1666.1" y="266.3" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1669.1" y="278.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_tx_*</text>
-<rect x="152.0" y="381.3" width="66.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="155.0" y="393.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_rx_*</text>
-<rect x="192.0" y="196.0" width="97.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="195.0" y="207.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">cdc_axis_tdata…</text>
-<rect x="192.0" y="277.3" width="97.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="195.0" y="289.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">cdc_axis_tdata…</text>
-<rect x="192.0" y="140.3" width="112.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="195.0" y="152.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">latency_offset_in…</text>
-<rect x="310.4" y="156.3" width="112.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="313.4" y="168.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">latency_offset_in…</text>
-<rect x="1162.3" y="370.3" width="103.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1165.3" y="382.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">in_pkt_cnt_gray_r</text>
-<rect x="1162.3" y="416.0" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1165.3" y="427.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">latency_cnt</text>
+<rect x="1166.3" y="359.6" width="74.6" height="16.7" fill="#ffffff"/>
+<text x="1175.3" y="372.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_*</text>
+<rect x="708.4" y="392.6" width="74.6" height="16.7" fill="#ffffff"/>
+<text x="717.4" y="405.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">gbx_axis_*</text>
+<rect x="708.4" y="288.6" width="109.9" height="16.7" fill="#ffffff"/>
+<text x="717.4" y="301.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_tkcnt_*</text>
+<rect x="708.4" y="266.6" width="74.6" height="16.7" fill="#ffffff"/>
+<text x="717.4" y="279.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_*</text>
+<rect x="1670.1" y="277.6" width="80.5" height="16.7" fill="#ffffff"/>
+<text x="1679.1" y="290.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_tx_*</text>
+<rect x="156.0" y="392.6" width="78.1" height="16.7" fill="#ffffff"/>
+<text x="165.0" y="405.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_rx_*</text>
+<rect x="196.0" y="183.7" width="109.1" height="16.7" fill="#ffffff"/>
+<text x="205.0" y="196.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">cdc_axis_tdata…</text>
+<rect x="196.0" y="288.6" width="109.1" height="16.7" fill="#ffffff"/>
+<text x="205.0" y="301.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">cdc_axis_tdata…</text>
+<rect x="196.0" y="151.7" width="124.4" height="16.7" fill="#ffffff"/>
+<text x="205.0" y="164.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">latency_offset_in…</text>
+<rect x="326.4" y="167.7" width="124.4" height="16.7" fill="#ffffff"/>
+<text x="335.4" y="180.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">latency_offset_in…</text>
+<rect x="1166.3" y="381.6" width="115.8" height="16.7" fill="#ffffff"/>
+<text x="1175.3" y="394.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">in_pkt_cnt_gray_r</text>
+<rect x="1166.3" y="403.6" width="80.5" height="16.7" fill="#ffffff"/>
+<text x="1175.3" y="416.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">latency_cnt</text>
 <line x1="14" y1="544.0" x2="2088.6" y2="544.0" stroke="#dddddd"/>
 <text x="14.0" y="564.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="555" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>

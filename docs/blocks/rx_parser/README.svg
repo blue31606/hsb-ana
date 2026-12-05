@@ -120,52 +120,52 @@
 <path d="M686.1,521.0 L1017.6,521.0 L1017.6,429.0 L1083.6,429.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M686.1,533.0 L1083.6,533.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M686.1,824.0 L1059.6,824.0 L1059.6,904.0 L1083.6,904.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="698.1" y="549.0" width="142.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="701.1" y="560.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_is_vlan_*、r_vlan_tci_*</text>
-<rect x="1295.6" y="329.3" width="74.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1298.6" y="341.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_stx_axis_*</text>
-<rect x="1295.6" y="623.3" width="74.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1298.6" y="635.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_ack_axis_*</text>
-<rect x="698.1" y="264.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="701.1" y="276.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">buf_axis_*</text>
-<rect x="1043.6" y="95.3" width="89.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1046.6" y="107.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">buf_rmv_axis_*</text>
-<rect x="698.1" y="332.0" width="74.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="701.1" y="343.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_btx_axis_*</text>
-<rect x="698.1" y="220.3" width="74.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="701.1" y="232.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_ptp_axis_*</text>
-<rect x="1051.6" y="286.3" width="74.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1054.6" y="298.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_stx_axis_*</text>
-<rect x="1295.6" y="199.3" width="137.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1298.6" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">buf_rmv_axis_*、is_ls_*</text>
-<rect x="1614.6" y="243.3" width="74.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1617.6" y="255.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_btx_axis_*</text>
-<rect x="1295.6" y="177.3" width="74.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1298.6" y="189.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_ptp_axis_*</text>
-<rect x="1830.6" y="206.3" width="74.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1833.6" y="218.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_stx_axis_*</text>
-<rect x="1832.6" y="164.3" width="60.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1835.6" y="176.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">rls_axis_*</text>
-<rect x="2267.0" y="164.3" width="66.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="2270.0" y="176.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_ls_axis_*</text>
-<rect x="112.0" y="766.0" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="777.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="112.0" y="726.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="738.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="702.1" y="536.6" width="154.9" height="16.7" fill="#ffffff"/>
+<text x="711.1" y="549.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_is_vlan_*、r_vlan_tci_*</text>
+<rect x="1299.6" y="340.6" width="86.4" height="16.7" fill="#ffffff"/>
+<text x="1308.6" y="353.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_stx_axis_*</text>
+<rect x="1299.6" y="634.6" width="86.4" height="16.7" fill="#ffffff"/>
+<text x="1308.6" y="647.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_ack_axis_*</text>
+<rect x="702.1" y="275.6" width="74.6" height="16.7" fill="#ffffff"/>
+<text x="711.1" y="288.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">buf_axis_*</text>
+<rect x="702.1" y="253.7" width="101.6" height="16.7" fill="#ffffff"/>
+<text x="711.1" y="266.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">buf_rmv_axis_*</text>
+<rect x="702.1" y="319.6" width="86.4" height="16.7" fill="#ffffff"/>
+<text x="711.1" y="332.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_btx_axis_*</text>
+<rect x="702.1" y="231.7" width="86.4" height="16.7" fill="#ffffff"/>
+<text x="711.1" y="244.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_ptp_axis_*</text>
+<rect x="702.1" y="297.6" width="86.4" height="16.7" fill="#ffffff"/>
+<text x="711.1" y="310.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_stx_axis_*</text>
+<rect x="1299.6" y="210.7" width="149.0" height="16.7" fill="#ffffff"/>
+<text x="1308.6" y="223.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">buf_rmv_axis_*、is_ls_*</text>
+<rect x="1299.6" y="254.7" width="86.4" height="16.7" fill="#ffffff"/>
+<text x="1308.6" y="267.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_btx_axis_*</text>
+<rect x="1299.6" y="188.7" width="86.4" height="16.7" fill="#ffffff"/>
+<text x="1308.6" y="201.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_ptp_axis_*</text>
+<rect x="1299.6" y="232.7" width="86.4" height="16.7" fill="#ffffff"/>
+<text x="1308.6" y="245.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_stx_axis_*</text>
+<rect x="1836.6" y="175.7" width="72.2" height="16.7" fill="#ffffff"/>
+<text x="1845.6" y="188.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">rls_axis_*</text>
+<rect x="2271.0" y="175.7" width="78.1" height="16.7" fill="#ffffff"/>
+<text x="2280.0" y="188.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_ls_axis_*</text>
+<rect x="116.0" y="753.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="766.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="161.6" y="737.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="170.6" y="750.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
 <rect x="152.0" y="296.0" width="66.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="155.0" y="307.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_rx_*</text>
 <rect x="152.0" y="256.3" width="66.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="155.0" y="268.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_rx_*</text>
 <rect x="224.1" y="264.3" width="66.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="227.1" y="276.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_rx_*</text>
-<rect x="698.1" y="613.3" width="67.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="701.1" y="625.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">bth_hdr_i…</text>
-<rect x="698.1" y="501.3" width="157.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="701.1" y="513.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">parser_ipv4_chksum_iserr…</text>
-<rect x="861.6" y="513.3" width="55.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="864.6" y="525.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">hdr_din…</text>
-<rect x="698.1" y="804.3" width="53.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="701.1" y="816.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">stat_reg</text>
+<rect x="702.1" y="624.6" width="79.6" height="16.7" fill="#ffffff"/>
+<text x="711.1" y="637.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">bth_hdr_i…</text>
+<rect x="702.1" y="512.6" width="169.5" height="16.7" fill="#ffffff"/>
+<text x="711.1" y="525.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">parser_ipv4_chksum_iserr…</text>
+<rect x="877.6" y="524.6" width="67.8" height="16.7" fill="#ffffff"/>
+<text x="886.6" y="537.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">hdr_din…</text>
+<rect x="702.1" y="815.6" width="65.2" height="16.7" fill="#ffffff"/>
+<text x="711.1" y="828.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">stat_reg</text>
 <line x1="14" y1="959.0" x2="2687.1" y2="959.0" stroke="#dddddd"/>
 <text x="14.0" y="979.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="970" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>

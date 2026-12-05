@@ -40,12 +40,12 @@
 <path d="M1394.7,95.0 L1466.7,95.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1042.7,167.0 L1042.7,147.0 L790.7,147.0 L790.7,127.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <path d="M922.7,191.0 L658.7,191.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<rect x="232.0" y="64.3" width="66.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="235.0" y="76.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">!load 時寫入</text>
-<rect x="862.7" y="75.3" width="63.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="865.7" y="87.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">load 時寫入</text>
-<rect x="670.7" y="171.3" width="52.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="673.7" y="183.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">skid 狀態</text>
+<rect x="236.0" y="75.7" width="78.9" height="16.7" fill="#ffffff"/>
+<text x="245.0" y="88.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">!load 時寫入</text>
+<rect x="866.7" y="86.7" width="75.4" height="16.7" fill="#ffffff"/>
+<text x="875.7" y="99.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">load 時寫入</text>
+<rect x="674.7" y="182.7" width="64.5" height="16.7" fill="#ffffff"/>
+<text x="683.7" y="195.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">skid 狀態</text>
 <text x="14.0" y="257.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 兩個狀態</text>
 <line x1="14" y1="264.0" x2="1632.7" y2="264.0" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="323.0" width="169.6" height="70.2" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
@@ -60,11 +60,11 @@
 <text x="467.2" y="381.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">!load：保持</text>
 <path d="M189.6,358.0 L458.2,358.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M537.9,323.0 L537.9,303.0 L104.8,303.0 L104.8,323.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<rect x="201.6" y="323.6" width="124.6" height="31.4" fill="#ffffff" fill-opacity="0.85"/>
-<text x="204.6" y="335.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">!load 且上游 valid</text>
-<text x="204.6" y="350.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">（r 卡住時又收到一個）</text>
-<rect x="116.8" y="283.3" width="80.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="119.8" y="295.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">load（r 送出）</text>
+<rect x="205.6" y="342.3" width="136.6" height="31.4" fill="#ffffff"/>
+<text x="214.6" y="355.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">!load 且上游 valid</text>
+<text x="214.6" y="369.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">（r 卡住時又收到一個）</text>
+<rect x="120.8" y="294.6" width="92.3" height="16.7" fill="#ffffff"/>
+<text x="129.8" y="307.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">load（r 送出）</text>
 <text x="14.0" y="435.2" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. 逐拍：下游停一拍半（SKID = 1）</text>
 <line x1="14" y1="442.2" x2="1632.7" y2="442.2" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="459.2" width="483.1" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>

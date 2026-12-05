@@ -61,24 +61,24 @@
 <path d="M100.0,286.0 L601.2,286.0 L601.2,301.0 L625.2,301.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
 <path d="M100.0,182.0 L625.2,182.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M220.0,382.0 L587.2,382.0 L587.2,323.0 L625.2,323.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="797.2" y="162.3" width="124.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="800.2" y="174.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">arb_axis_*、arb_idx_*</text>
-<rect x="1281.4" y="140.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1284.4" y="152.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_*</text>
-<rect x="1554.0" y="162.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1557.0" y="174.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">arb_pipe_*</text>
-<rect x="1281.4" y="208.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1284.4" y="219.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="1784.0" y="52.3" width="60.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1787.0" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">ins_axis_*</text>
-<rect x="2284.2" y="151.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="2287.2" y="163.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="112.0" y="266.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="278.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="112.0" y="162.3" width="165.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="174.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_*、i_axis_tvalid_mux_*</text>
-<rect x="232.0" y="362.3" width="53.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="235.0" y="374.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">stat_reg</text>
+<rect x="801.2" y="173.7" width="136.2" height="16.7" fill="#ffffff"/>
+<text x="810.2" y="186.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">arb_axis_*、arb_idx_*</text>
+<rect x="1285.4" y="151.7" width="74.6" height="16.7" fill="#ffffff"/>
+<text x="1294.4" y="164.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">reg_axis_*</text>
+<rect x="1285.4" y="173.7" width="74.6" height="16.7" fill="#ffffff"/>
+<text x="1294.4" y="186.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">arb_pipe_*</text>
+<rect x="1285.4" y="195.7" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="1294.4" y="208.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="1788.0" y="63.6" width="72.2" height="16.7" fill="#ffffff"/>
+<text x="1797.0" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">ins_axis_*</text>
+<rect x="2288.2" y="162.7" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="2297.2" y="175.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="116.0" y="277.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="290.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="116.0" y="173.7" width="177.2" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="186.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_*、i_axis_tvalid_mux_*</text>
+<rect x="236.0" y="373.6" width="65.2" height="16.7" fill="#ffffff"/>
+<text x="245.0" y="386.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">stat_reg</text>
 <line x1="14" y1="418.0" x2="2649.0" y2="418.0" stroke="#dddddd"/>
 <text x="14.0" y="438.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="429" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>

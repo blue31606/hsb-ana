@@ -58,26 +58,26 @@
 <path d="M100.0,296.0 L350.4,296.0 L350.4,450.0 L819.0,450.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,293.0 L364.4,293.0 L364.4,413.0 L763.0,413.0 A4,4 0 0 1 771.0,413.0 L781.0,413.0 L781.0,334.0 L819.0,334.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M508.4,72.0 L781.0,72.0 L781.0,152.0 L819.0,152.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="528.4" y="241.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="531.4" y="253.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_*</text>
-<rect x="528.4" y="309.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="531.4" y="320.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_*</text>
-<rect x="528.4" y="263.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="531.4" y="275.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_*</text>
-<rect x="951.0" y="338.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="954.0" y="349.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="951.0" y="292.3" width="72.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="954.0" y="304.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_idx_*</text>
+<rect x="532.4" y="252.7" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="541.4" y="265.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_*</text>
+<rect x="532.4" y="296.6" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="541.4" y="309.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_*</text>
+<rect x="532.4" y="274.6" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="541.4" y="287.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_*</text>
+<rect x="955.0" y="325.6" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="964.0" y="338.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="955.0" y="303.6" width="84.0" height="16.7" fill="#ffffff"/>
+<text x="964.0" y="316.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_idx_*</text>
 <rect x="112.0" y="263.3" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="115.0" y="275.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_axis_*</text>
-<rect x="166.4" y="260.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="169.4" y="272.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_*</text>
-<rect x="112.0" y="300.0" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="311.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_*</text>
-<rect x="376.4" y="393.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="379.4" y="405.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_*</text>
-<rect x="520.4" y="52.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="523.4" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">pkt_active</text>
+<rect x="366.4" y="165.7" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="375.4" y="178.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_*</text>
+<rect x="366.4" y="441.6" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="375.4" y="454.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_*</text>
+<rect x="380.4" y="404.6" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="389.4" y="417.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_*</text>
+<rect x="524.4" y="63.6" width="74.6" height="16.7" fill="#ffffff"/>
+<text x="533.4" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">pkt_active</text>
 <line x1="14" y1="489.0" x2="1337.0" y2="489.0" stroke="#dddddd"/>
 <text x="14.0" y="509.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="500" width="34" height="16" rx="3" fill="#dcf2ee" stroke="#2f7d73"/>

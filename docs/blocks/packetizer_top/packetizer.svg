@@ -41,16 +41,16 @@
 <path d="M100.0,83.0 L373.1,83.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M533.1,94.0 L828.2,94.0 L828.2,173.0 L866.2,173.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M533.1,195.0 L866.2,195.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="545.1" y="52.3" width="93.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="548.1" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_pipe_*</text>
-<rect x="1046.2" y="52.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1049.2" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="112.0" y="63.3" width="33.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="75.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
-<rect x="545.1" y="98.0" width="61.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="548.1" y="109.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">sort_din…</text>
-<rect x="545.1" y="175.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="548.1" y="187.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">sort_sel</text>
+<rect x="549.1" y="63.6" width="105.1" height="16.7" fill="#ffffff"/>
+<text x="558.1" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_pipe_*</text>
+<rect x="1050.2" y="63.6" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="1059.2" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="116.0" y="74.7" width="45.1" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="87.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
+<rect x="549.1" y="85.7" width="73.7" height="16.7" fill="#ffffff"/>
+<text x="558.1" y="98.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">sort_din…</text>
+<rect x="549.1" y="186.7" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="558.1" y="199.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">sort_sel</text>
 <line x1="14" y1="232.0" x2="1411.0" y2="232.0" stroke="#dddddd"/>
 <text x="14.0" y="252.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="243" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>

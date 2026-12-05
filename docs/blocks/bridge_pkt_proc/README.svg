@@ -101,36 +101,36 @@
 <path d="M662.9,240.0 L946.1,240.0 L946.1,158.0 L998.1,158.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M662.9,255.0 L998.1,255.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M1158.1,147.0 L1484.0,147.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="674.9" y="288.0" width="87.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="677.9" y="299.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hif_mux_axis_*</text>
-<rect x="1176.1" y="280.3" width="72.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1179.1" y="292.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_hif_axis_*</text>
-<rect x="682.9" y="451.3" width="87.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="685.9" y="463.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hif_mux_axis_*</text>
-<rect x="682.9" y="497.0" width="87.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="685.9" y="508.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sif_mux_axis_*</text>
-<rect x="1178.1" y="338.3" width="72.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1181.1" y="350.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_hif_axis_*</text>
-<rect x="1178.1" y="473.3" width="77.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1181.1" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sif_tx_axis_*</text>
-<rect x="1664.0" y="473.3" width="72.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1667.0" y="485.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_sif_axis_*</text>
-<rect x="112.0" y="46.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="58.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="152.0" y="462.3" width="69.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="155.0" y="474.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_hif_axis_*</text>
-<rect x="152.0" y="350.3" width="87.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="155.0" y="362.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hif_mux_axis_*</text>
-<rect x="192.0" y="253.3" width="55.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="195.0" y="265.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">sif_gnt…</text>
-<rect x="192.0" y="150.3" width="82.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="195.0" y="162.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">del_req_dval…</text>
-<rect x="674.9" y="220.3" width="53.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="677.9" y="232.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">stat_reg</text>
-<rect x="734.1" y="235.3" width="74.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="737.1" y="247.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">dest_val_reg</text>
-<rect x="1170.1" y="127.3" width="44.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1173.1" y="139.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">hif_req</text>
+<rect x="678.9" y="275.6" width="99.2" height="16.7" fill="#ffffff"/>
+<text x="687.9" y="288.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hif_mux_axis_*</text>
+<rect x="784.1" y="260.6" width="84.0" height="16.7" fill="#ffffff"/>
+<text x="793.1" y="273.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_hif_axis_*</text>
+<rect x="686.9" y="462.6" width="99.2" height="16.7" fill="#ffffff"/>
+<text x="695.9" y="475.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hif_mux_axis_*</text>
+<rect x="686.9" y="484.6" width="99.2" height="16.7" fill="#ffffff"/>
+<text x="695.9" y="497.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sif_mux_axis_*</text>
+<rect x="1182.1" y="349.6" width="84.0" height="16.7" fill="#ffffff"/>
+<text x="1191.1" y="362.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_hif_axis_*</text>
+<rect x="1182.1" y="484.6" width="89.9" height="16.7" fill="#ffffff"/>
+<text x="1191.1" y="497.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sif_tx_axis_*</text>
+<rect x="1668.0" y="484.6" width="84.0" height="16.7" fill="#ffffff"/>
+<text x="1677.0" y="497.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_sif_axis_*</text>
+<rect x="116.0" y="57.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="70.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="156.0" y="473.6" width="81.6" height="16.7" fill="#ffffff"/>
+<text x="165.0" y="486.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_hif_axis_*</text>
+<rect x="156.0" y="361.6" width="99.2" height="16.7" fill="#ffffff"/>
+<text x="165.0" y="374.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hif_mux_axis_*</text>
+<rect x="196.0" y="264.6" width="67.8" height="16.7" fill="#ffffff"/>
+<text x="205.0" y="277.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">sif_gnt…</text>
+<rect x="196.0" y="161.7" width="94.9" height="16.7" fill="#ffffff"/>
+<text x="205.0" y="174.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">del_req_dval…</text>
+<rect x="678.9" y="231.7" width="65.2" height="16.7" fill="#ffffff"/>
+<text x="687.9" y="244.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">stat_reg</text>
+<rect x="874.1" y="246.7" width="86.4" height="16.7" fill="#ffffff"/>
+<text x="883.1" y="259.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">dest_val_reg</text>
+<rect x="1174.1" y="138.7" width="56.9" height="16.7" fill="#ffffff"/>
+<text x="1183.1" y="151.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">hif_req</text>
 <line x1="14" y1="541.0" x2="2090.0" y2="541.0" stroke="#dddddd"/>
 <text x="14.0" y="561.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="552" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>

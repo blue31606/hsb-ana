@@ -78,16 +78,16 @@
 <path d="M1201.0,263.0 L1475.3,263.0 L1475.3,185.0 L1499.3,185.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M1699.3,174.0 L1870.5,174.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M2070.5,174.0 L2241.7,174.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="814.1" y="143.3" width="54.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="817.1" y="155.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">*_be 向量</text>
-<rect x="1193.0" y="143.3" width="154.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1196.0" y="155.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis（送到這次的 host）</text>
-<rect x="1213.0" y="243.3" width="44.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1216.0" y="255.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">dp_axis</text>
-<rect x="1711.3" y="154.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1714.3" y="166.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="2082.5" y="154.3" width="27.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="2085.5" y="166.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="818.1" y="154.7" width="66.9" height="16.7" fill="#ffffff"/>
+<text x="827.1" y="167.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">*_be 向量</text>
+<rect x="1197.0" y="154.7" width="166.3" height="16.7" fill="#ffffff"/>
+<text x="1206.0" y="167.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis（送到這次的 host）</text>
+<rect x="1217.0" y="254.7" width="56.9" height="16.7" fill="#ffffff"/>
+<text x="1226.0" y="267.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">dp_axis</text>
+<rect x="1715.3" y="165.7" width="39.2" height="16.7" fill="#ffffff"/>
+<text x="1724.3" y="178.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="2086.5" y="165.7" width="39.2" height="16.7" fill="#ffffff"/>
+<text x="2095.5" y="178.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
 <text x="14.0" y="370.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 欄位與來源（byte 位置是封包內的位置）</text>
 <line x1="14" y1="377.0" x2="2407.7" y2="377.0" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="394.0" width="599.0" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
@@ -281,8 +281,8 @@
 <text x="686.8" y="906.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">metadata 只送 header：這時 dp_axis_tready = 0，payload 不動</text>
 <rect x="680.8" y="767.8" width="394.7" height="145.9" rx="4" fill="none" stroke="#666666"/>
 <path d="M434.3,840.8 L680.8,840.8" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="446.3" y="821.1" width="102.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="449.3" y="832.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis + dp_axis</text>
+<rect x="450.3" y="832.4" width="114.5" height="16.7" fill="#ffffff"/>
+<text x="459.3" y="845.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">hdr_axis + dp_axis</text>
 <line x1="14" y1="941.7" x2="2407.7" y2="941.7" stroke="#dddddd"/>
 <text x="14.0" y="961.7" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="952.6999999999999" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>

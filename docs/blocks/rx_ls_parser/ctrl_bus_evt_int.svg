@@ -80,30 +80,30 @@
 <path d="M673.2,433.0 L986.7,433.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M673.2,455.0 L962.7,455.0 L962.7,537.0 L986.7,537.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M220.0,455.0 L513.2,455.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="685.2" y="183.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="688.2" y="195.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="1198.7" y="130.0" width="83.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1201.7" y="141.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis_is_busy_*</text>
-<rect x="1198.7" y="84.3" width="89.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1201.7" y="96.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_int_axis_tx_*</text>
-<rect x="112.0" y="363.0" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="374.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="112.0" y="323.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="335.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="1198.7" y="309.3" width="106.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1201.7" y="321.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">evt_fifo_aempty…</text>
-<rect x="685.2" y="229.0" width="73.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="688.2" y="240.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">fsm_error…</text>
-<rect x="1665.2" y="401.3" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1668.2" y="413.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">int_det_apb</text>
-<rect x="1198.7" y="413.3" width="76.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1201.7" y="425.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">evt_vec_sync</text>
-<rect x="685.2" y="413.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="688.2" y="425.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">w_evt_vec</text>
-<rect x="685.2" y="459.0" width="48.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="688.2" y="470.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">timeout</text>
-<rect x="232.0" y="435.3" width="53.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="235.0" y="447.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">stat_reg</text>
+<rect x="689.2" y="194.7" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="698.2" y="207.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="1202.7" y="117.7" width="95.8" height="16.7" fill="#ffffff"/>
+<text x="1211.7" y="130.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis_is_busy_*</text>
+<rect x="1202.7" y="95.7" width="101.6" height="16.7" fill="#ffffff"/>
+<text x="1211.7" y="108.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_int_axis_tx_*</text>
+<rect x="116.0" y="350.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="363.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="161.6" y="334.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="170.6" y="347.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="1202.7" y="320.6" width="118.5" height="16.7" fill="#ffffff"/>
+<text x="1211.7" y="333.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">evt_fifo_aempty…</text>
+<rect x="689.2" y="216.7" width="85.5" height="16.7" fill="#ffffff"/>
+<text x="698.2" y="229.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">fsm_error…</text>
+<rect x="1669.2" y="412.6" width="80.5" height="16.7" fill="#ffffff"/>
+<text x="1678.2" y="425.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">int_det_apb</text>
+<rect x="1202.7" y="424.6" width="88.8" height="16.7" fill="#ffffff"/>
+<text x="1211.7" y="437.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">evt_vec_sync</text>
+<rect x="689.2" y="424.6" width="74.6" height="16.7" fill="#ffffff"/>
+<text x="698.2" y="437.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">w_evt_vec</text>
+<rect x="689.2" y="446.6" width="60.4" height="16.7" fill="#ffffff"/>
+<text x="698.2" y="459.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">timeout</text>
+<rect x="236.0" y="446.6" width="65.2" height="16.7" fill="#ffffff"/>
+<text x="245.0" y="459.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">stat_reg</text>
 <line x1="14" y1="581.0" x2="2135.7" y2="581.0" stroke="#dddddd"/>
 <text x="14.0" y="601.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="592" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>

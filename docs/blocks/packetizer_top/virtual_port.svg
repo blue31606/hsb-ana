@@ -36,16 +36,16 @@
 <path d="M1094.7,164.0 L1385.5,164.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M100.0,183.0 L373.1,183.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M493.1,194.0 L910.7,194.0 L910.7,276.0 L934.7,276.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="1106.7" y="52.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1109.7" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="505.1" y="152.3" width="201.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="508.1" y="164.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_r_*、vp_wr_data_* 等 3 組</text>
-<rect x="1106.7" y="144.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1109.7" y="156.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="112.0" y="163.3" width="33.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="175.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
-<rect x="505.1" y="198.0" width="57.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="508.1" y="209.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">in_is_last</text>
+<rect x="1110.7" y="63.6" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="1119.7" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="509.1" y="163.7" width="213.6" height="16.7" fill="#ffffff"/>
+<text x="518.1" y="176.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_r_*、vp_wr_data_* 等 3 組</text>
+<rect x="1110.7" y="155.7" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="1119.7" y="168.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
+<rect x="116.0" y="174.7" width="45.1" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="187.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
+<rect x="509.1" y="185.7" width="69.8" height="16.7" fill="#ffffff"/>
+<text x="518.1" y="198.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">in_is_last</text>
 <line x1="14" y1="320.0" x2="1471.5" y2="320.0" stroke="#dddddd"/>
 <text x="14.0" y="340.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="331" width="34" height="16" rx="3" fill="#fbe7d3" stroke="#b5651d"/>

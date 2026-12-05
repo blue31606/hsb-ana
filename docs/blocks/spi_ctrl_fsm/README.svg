@@ -32,14 +32,14 @@
 <path d="M487.6,99.0 L757.2,99.0 L757.2,165.0 L795.2,165.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M487.6,187.0 L795.2,187.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M487.6,83.0 L757.2,83.0 L757.2,72.0 L795.2,72.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="112.0" y="167.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="115.0" y="179.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="499.6" y="103.0" width="40.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="502.6" y="114.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">read…</text>
-<rect x="499.6" y="167.3" width="67.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="502.6" y="179.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">prescaler…</text>
-<rect x="499.6" y="63.3" width="58.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="502.6" y="75.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">db_addr…</text>
+<rect x="116.0" y="178.7" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="125.0" y="191.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="503.6" y="90.7" width="52.5" height="16.7" fill="#ffffff"/>
+<text x="512.6" y="103.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">read…</text>
+<rect x="503.6" y="178.7" width="79.6" height="16.7" fill="#ffffff"/>
+<text x="512.6" y="191.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">prescaler…</text>
+<rect x="562.1" y="74.7" width="70.2" height="16.7" fill="#ffffff"/>
+<text x="571.1" y="87.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">db_addr…</text>
 <line x1="14" y1="231.0" x2="921.2" y2="231.0" stroke="#dddddd"/>
 <text x="14.0" y="251.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="242" width="34" height="16" rx="3" fill="#ece4f7" stroke="#6b4c9a"/>

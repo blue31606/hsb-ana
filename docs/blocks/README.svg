@@ -241,72 +241,72 @@
 <path d="M735.3,384.0 L1121.7,384.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M1321.7,1353.0 L1658.5,1353.0 L1658.5,1261.0 L1710.5,1261.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
 <path d="M1321.7,274.0 L1640.5,274.0 A4,4 0 0 1 1648.5,274.0 L1658.5,274.0 L1658.5,320.0 L1710.5,320.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="1061.7" y="692.3" width="56.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1064.7" y="704.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tx_axis_*</text>
-<rect x="755.3" y="993.3" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="758.3" y="1005.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">brx_axis_*</text>
-<rect x="755.3" y="949.3" width="57.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="758.3" y="961.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">lsi_axis_*</text>
-<rect x="755.3" y="1061.0" width="62.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="758.3" y="1072.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">stx_axis_*</text>
-<rect x="755.3" y="1015.3" width="80.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="758.3" y="1027.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">ptp_rx_axis_*</text>
-<rect x="1930.5" y="703.3" width="72.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1933.5" y="715.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_hif_axis_*</text>
-<rect x="755.3" y="591.3" width="83.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="758.3" y="603.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sif_buf_axis_*</text>
-<rect x="755.3" y="637.0" width="83.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="758.3" y="648.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sif_buf_axis_*</text>
-<rect x="1333.7" y="888.3" width="56.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1336.7" y="900.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tx_axis_*</text>
-<rect x="1650.5" y="910.3" width="72.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1653.5" y="922.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_sif_axis_*</text>
-<rect x="200.0" y="467.3" width="107.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="203.0" y="479.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sen_rx_mux_axis_*</text>
-<rect x="1333.7" y="388.0" width="56.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1336.7" y="399.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tx_axis_*</text>
-<rect x="1333.7" y="342.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1336.7" y="354.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="755.3" y="478.3" width="80.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="758.3" y="490.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">pkt_rx_axis_*</text>
-<rect x="1333.7" y="478.3" width="56.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1336.7" y="490.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tx_axis_*</text>
-<rect x="1333.7" y="1125.3" width="68.5" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1336.7" y="1137.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sbuf_axis_*</text>
-<rect x="1930.5" y="1118.3" width="72.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1933.5" y="1130.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_sif_axis_*</text>
-<rect x="1341.7" y="785.3" width="56.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1344.7" y="797.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tx_axis_*</text>
-<rect x="1333.7" y="139.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1336.7" y="151.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="1333.7" y="1050.0" width="80.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1336.7" y="1061.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">ptp_tx_axis_*</text>
-<rect x="1333.7" y="1004.3" width="56.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1336.7" y="1016.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tx_axis_*</text>
-<rect x="1333.7" y="232.3" width="27.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1336.7" y="244.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="152.0" y="993.3" width="69.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="155.0" y="1005.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_hif_axis_*</text>
-<rect x="152.0" y="619.0" width="69.6" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="155.0" y="630.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_sif_axis_*</text>
-<rect x="152.0" y="583.3" width="107.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="155.0" y="595.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sen_rx_mux_axis_*</text>
-<rect x="1333.7" y="1229.3" width="140.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1336.7" y="1241.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">ptp_nano_sec_sync_apb…</text>
-<rect x="747.3" y="156.3" width="138.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="750.3" y="168.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">ptp_nano_sec_sync_hif…</text>
-<rect x="1922.5" y="1229.3" width="54.3" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1925.5" y="1241.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">init_done</text>
-<rect x="747.3" y="52.3" width="59.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="750.3" y="64.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">event_vec</text>
-<rect x="747.3" y="260.3" width="59.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="750.3" y="272.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">event_vec</text>
-<rect x="747.3" y="364.3" width="59.1" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="750.3" y="376.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">event_vec</text>
-<rect x="1333.7" y="1333.3" width="50.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1336.7" y="1345.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">hsb_ctrl</text>
-<rect x="1333.7" y="278.0" width="110.8" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="1336.7" y="289.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">eeprom_ip_addr_vld</text>
+<rect x="759.3" y="982.6" width="68.7" height="16.7" fill="#ffffff"/>
+<text x="768.3" y="995.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tx_axis_*</text>
+<rect x="759.3" y="1004.6" width="74.6" height="16.7" fill="#ffffff"/>
+<text x="768.3" y="1017.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">brx_axis_*</text>
+<rect x="759.3" y="960.6" width="69.8" height="16.7" fill="#ffffff"/>
+<text x="768.3" y="973.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">lsi_axis_*</text>
+<rect x="759.3" y="1048.7" width="74.6" height="16.7" fill="#ffffff"/>
+<text x="768.3" y="1061.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">stx_axis_*</text>
+<rect x="759.3" y="1026.7" width="92.3" height="16.7" fill="#ffffff"/>
+<text x="768.3" y="1039.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">ptp_rx_axis_*</text>
+<rect x="1934.5" y="714.6" width="84.0" height="16.7" fill="#ffffff"/>
+<text x="1943.5" y="727.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_hif_axis_*</text>
+<rect x="759.3" y="602.6" width="95.8" height="16.7" fill="#ffffff"/>
+<text x="768.3" y="615.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sif_buf_axis_*</text>
+<rect x="759.3" y="624.6" width="95.8" height="16.7" fill="#ffffff"/>
+<text x="768.3" y="637.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sif_buf_axis_*</text>
+<rect x="1337.7" y="899.6" width="68.7" height="16.7" fill="#ffffff"/>
+<text x="1346.7" y="912.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tx_axis_*</text>
+<rect x="1337.7" y="921.6" width="84.0" height="16.7" fill="#ffffff"/>
+<text x="1346.7" y="934.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_sif_axis_*</text>
+<rect x="204.0" y="478.6" width="119.3" height="16.7" fill="#ffffff"/>
+<text x="213.0" y="491.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sen_rx_mux_axis_*</text>
+<rect x="1337.7" y="375.6" width="68.7" height="16.7" fill="#ffffff"/>
+<text x="1346.7" y="388.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tx_axis_*</text>
+<rect x="1337.7" y="353.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="1346.7" y="366.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="759.3" y="489.6" width="92.3" height="16.7" fill="#ffffff"/>
+<text x="768.3" y="502.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">pkt_rx_axis_*</text>
+<rect x="1337.7" y="489.6" width="68.7" height="16.7" fill="#ffffff"/>
+<text x="1346.7" y="502.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tx_axis_*</text>
+<rect x="1337.7" y="1136.7" width="80.5" height="16.7" fill="#ffffff"/>
+<text x="1346.7" y="1149.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sbuf_axis_*</text>
+<rect x="1934.5" y="1129.7" width="84.0" height="16.7" fill="#ffffff"/>
+<text x="1943.5" y="1142.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_sif_axis_*</text>
+<rect x="1345.7" y="796.6" width="68.7" height="16.7" fill="#ffffff"/>
+<text x="1354.7" y="809.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tx_axis_*</text>
+<rect x="1337.7" y="150.7" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="1346.7" y="163.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="1337.7" y="1037.7" width="92.3" height="16.7" fill="#ffffff"/>
+<text x="1346.7" y="1050.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">ptp_tx_axis_*</text>
+<rect x="1337.7" y="1015.6" width="68.7" height="16.7" fill="#ffffff"/>
+<text x="1346.7" y="1028.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">tx_axis_*</text>
+<rect x="1337.7" y="243.7" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="1346.7" y="256.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="156.0" y="1004.6" width="81.6" height="16.7" fill="#ffffff"/>
+<text x="165.0" y="1017.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_hif_axis_*</text>
+<rect x="156.0" y="606.6" width="81.6" height="16.7" fill="#ffffff"/>
+<text x="165.0" y="619.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_sif_axis_*</text>
+<rect x="243.6" y="594.6" width="119.3" height="16.7" fill="#ffffff"/>
+<text x="252.6" y="607.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">sen_rx_mux_axis_*</text>
+<rect x="1337.7" y="1240.7" width="152.8" height="16.7" fill="#ffffff"/>
+<text x="1346.7" y="1253.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">ptp_nano_sec_sync_apb…</text>
+<rect x="751.3" y="167.7" width="150.4" height="16.7" fill="#ffffff"/>
+<text x="760.3" y="180.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">ptp_nano_sec_sync_hif…</text>
+<rect x="1926.5" y="1240.7" width="66.3" height="16.7" fill="#ffffff"/>
+<text x="1935.5" y="1253.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">init_done</text>
+<rect x="751.3" y="63.6" width="71.1" height="16.7" fill="#ffffff"/>
+<text x="760.3" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">event_vec</text>
+<rect x="751.3" y="271.6" width="71.1" height="16.7" fill="#ffffff"/>
+<text x="760.3" y="284.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">event_vec</text>
+<rect x="751.3" y="375.6" width="71.1" height="16.7" fill="#ffffff"/>
+<text x="760.3" y="388.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">event_vec</text>
+<rect x="1337.7" y="1344.7" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="1346.7" y="1357.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">hsb_ctrl</text>
+<rect x="1337.7" y="265.6" width="122.8" height="16.7" fill="#ffffff"/>
+<text x="1346.7" y="278.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">eeprom_ip_addr_vld</text>
 <text x="14.0" y="1411.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">沒有 axis / APB 連線的 instance 與本層邏輯（訊號見下方「連線明細」）</text>
 <line x1="14" y1="1418.0" x2="2396.5" y2="1418.0" stroke="#c9daf2" stroke-width="1.5"/>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/reset_gen/README.md" target="_top">

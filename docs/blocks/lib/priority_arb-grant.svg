@@ -43,14 +43,14 @@
 <path d="M772.9,150.0 L1009.6,150.0 L1009.6,74.0 L1033.6,74.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M772.9,166.0 L1033.6,166.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M772.9,182.0 L1009.6,182.0 L1009.6,265.0 L1033.6,265.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<rect x="424.0" y="72.3" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="427.0" y="84.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是</text>
-<rect x="424.0" y="118.0" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="427.0" y="129.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
-<rect x="784.9" y="130.3" width="16.9" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="787.9" y="142.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
-<rect x="807.8" y="146.3" width="116.7" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
-<text x="810.8" y="158.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是（ROUND_ROBIN）</text>
+<rect x="428.0" y="83.7" width="28.9" height="16.7" fill="#ffffff"/>
+<text x="437.0" y="96.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是</text>
+<rect x="428.0" y="105.7" width="28.9" height="16.7" fill="#ffffff"/>
+<text x="437.0" y="118.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
+<rect x="788.9" y="141.7" width="28.9" height="16.7" fill="#ffffff"/>
+<text x="797.9" y="154.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">否</text>
+<rect x="823.8" y="157.7" width="128.7" height="16.7" fill="#ffffff"/>
+<text x="832.8" y="170.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是（ROUND_ROBIN）</text>
 <rect x="784.9" y="186.0" width="96.4" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="787.9" y="197.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">是（PRIORITY）</text>
 <text x="14.0" y="334.5" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 使用端怎麼給 idle 與 req</text>
