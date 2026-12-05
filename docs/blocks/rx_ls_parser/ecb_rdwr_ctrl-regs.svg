@@ -1,70 +1,94 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="369" height="266" viewBox="0 0 369 266" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="397" height="287" viewBox="0 0 397 287" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 </defs>
-<rect width="369" height="266" fill="#ffffff"/>
+<rect width="397" height="287" fill="#ffffff"/>
 <text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">u_reg_map（s_apb_reg）</text>
-<line x1="14" y1="35.0" x2="355.2" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="52.0" width="329.2" height="145.9" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="52.0" width="329.2" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="52.0" x2="349.2" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">偏移</text>
-<text x="63.6" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">類型</text>
-<line x1="57.6" y1="52.0" x2="57.6" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="97.4" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">字</text>
-<line x1="91.4" y1="52.0" x2="91.4" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="269.7" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">用途</text>
-<line x1="263.7" y1="52.0" x2="263.7" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="72.7" x2="349.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x04</text>
-<text x="63.6" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="57.6" y1="72.7" x2="57.6" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="97.4" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[ecb_addr_lsb]</text>
-<line x1="91.4" y1="72.7" x2="91.4" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="269.7" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">roce_vaddr</text>
-<line x1="263.7" y1="72.7" x2="263.7" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="93.4" x2="349.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x08</text>
-<text x="63.6" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="57.6" y1="93.4" x2="57.6" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="97.4" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[ecb_addr_msb]</text>
-<line x1="91.4" y1="93.4" x2="91.4" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="269.7" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">roce_vaddr</text>
-<line x1="263.7" y1="93.4" x2="263.7" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="114.1" x2="349.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0C</text>
-<text x="63.6" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="57.6" y1="114.1" x2="57.6" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="97.4" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[ecb_rkey]</text>
-<line x1="91.4" y1="114.1" x2="91.4" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="269.7" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">roce_rkey</text>
-<line x1="263.7" y1="114.1" x2="263.7" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="134.8" x2="349.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x10</text>
-<text x="63.6" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="57.6" y1="134.8" x2="57.6" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="97.4" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[ecb_pkey]</text>
-<line x1="91.4" y1="134.8" x2="91.4" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="269.7" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">roce_pkey</text>
-<line x1="263.7" y1="134.8" x2="263.7" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="155.5" x2="349.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x14</text>
-<text x="63.6" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="57.6" y1="155.5" x2="57.6" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="97.4" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[ecb_dest_qp]</text>
-<line x1="91.4" y1="155.5" x2="91.4" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="269.7" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">roce_dest_qp</text>
-<line x1="263.7" y1="155.5" x2="263.7" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="176.2" x2="349.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x80</text>
-<text x="63.6" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="57.6" y1="176.2" x2="57.6" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="97.4" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[ecb_stat-stat_ofst]</text>
-<line x1="91.4" y1="176.2" x2="91.4" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="269.7" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← &#x27;{default:0}</text>
-<line x1="263.7" y1="176.2" x2="263.7" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="52.0" width="329.2" height="145.9" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="225.9" x2="355.2" y2="225.9" stroke="#dddddd"/>
-<text x="14.0" y="245.9" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="236.9" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="248.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<line x1="14" y1="35.0" x2="382.9" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="52.0" width="356.9" height="166.6" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="52.0" width="356.9" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="52.0" x2="376.9" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位址</text>
+<text x="100.9" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">名稱</text>
+<line x1="94.9" y1="52.0" x2="94.9" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="187.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">類型</text>
+<line x1="181.2" y1="52.0" x2="181.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="221.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位元</text>
+<line x1="215.0" y1="52.0" x2="215.0" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="262.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">欄位 / 訊號</text>
+<line x1="256.2" y1="52.0" x2="256.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="72.7" x2="376.9" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000300</text>
+<text x="100.9" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ecb_scratch</text>
+<line x1="94.9" y1="72.7" x2="94.9" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="187.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="181.2" y1="72.7" x2="181.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="221.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<line x1="215.0" y1="72.7" x2="215.0" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="262.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">（RTL 沒有用到）</text>
+<line x1="256.2" y1="72.7" x2="256.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="93.4" x2="376.9" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000304</text>
+<text x="100.9" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ecb_addr_lsb</text>
+<line x1="94.9" y1="93.4" x2="94.9" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="187.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="181.2" y1="93.4" x2="181.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="221.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="215.0" y1="93.4" x2="215.0" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="262.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ roce_vaddr[31:0]</text>
+<line x1="256.2" y1="93.4" x2="256.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="114.1" x2="376.9" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000308</text>
+<text x="100.9" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ecb_addr_msb</text>
+<line x1="94.9" y1="114.1" x2="94.9" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="187.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="181.2" y1="114.1" x2="181.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="221.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="215.0" y1="114.1" x2="215.0" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="262.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ roce_vaddr[63:32]</text>
+<line x1="256.2" y1="114.1" x2="256.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="134.8" x2="376.9" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000030C</text>
+<text x="100.9" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ecb_rkey</text>
+<line x1="94.9" y1="134.8" x2="94.9" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="187.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="181.2" y1="134.8" x2="181.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="221.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="215.0" y1="134.8" x2="215.0" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="262.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ roce_rkey</text>
+<line x1="256.2" y1="134.8" x2="256.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="155.5" x2="376.9" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000310</text>
+<text x="100.9" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ecb_pkey</text>
+<line x1="94.9" y1="155.5" x2="94.9" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="187.2" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="181.2" y1="155.5" x2="181.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="221.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[15:0]</text>
+<line x1="215.0" y1="155.5" x2="215.0" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="262.2" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ roce_pkey</text>
+<line x1="256.2" y1="155.5" x2="256.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="176.2" x2="376.9" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000314</text>
+<text x="100.9" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ecb_dest_qp</text>
+<line x1="94.9" y1="176.2" x2="94.9" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="187.2" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="181.2" y1="176.2" x2="181.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="221.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[23:0]</text>
+<line x1="215.0" y1="176.2" x2="215.0" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="262.2" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ roce_dest_qp</text>
+<line x1="256.2" y1="176.2" x2="256.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="196.9" x2="376.9" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000380</text>
+<text x="100.9" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ecb_stat</text>
+<line x1="94.9" y1="196.9" x2="94.9" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="187.2" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="181.2" y1="196.9" x2="181.2" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="221.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="215.0" y1="196.9" x2="215.0" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="262.2" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← &#x27;{default:0}</text>
+<line x1="256.2" y1="196.9" x2="256.2" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="52.0" width="356.9" height="166.6" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="246.6" x2="382.9" y2="246.6" stroke="#dddddd"/>
+<text x="14.0" y="266.6" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="257.6" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="269.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
 </svg>

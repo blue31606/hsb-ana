@@ -319,3 +319,51 @@ LOGIC_DESC.update({
     ('vec_to_axis', "default"): '把一個固定長度的向量送成 AXI-Stream 封包。`trigger` 上升沿啟動：資料佔 `D_CYCLES` 拍，必要時再補 `P_CYCLES - D_CYCLES` 拍 padding。狀態機 AXI_SEND（送資料，下游 ready 才前進）→ AXI_PAD（補零）→ AXI_PAD_LAST / AXI_LAST（最後一拍拉 `tlast`，`tkeep` 用參數 `TKEEP_VAL`）→ AXI_IDLE。`is_busy` 從觸發那拍到最後一拍被接受為止都是 1，上層據此避免重複觸發。',
     ('vec_to_axis_dyn_len', "default"): "長度可變版本的 vec_to_axis：`trigger` 上升沿時鎖存 `data`、`tuser` 與 `byte_len`，算出要送幾拍（`r_d_cycles`，不足一拍算一拍）與最後一拍的 `tkeep`（`~('1 << byte_len 的餘數)`）。之後每拍送 `r_data` 的第 `cnt` 段，最後一拍拉 `tlast`；長度剛好是整拍倍數時最後一拍 `tkeep` 全 1。`tuser` 整包都帶著觸發時的值，`is_busy` 表示正在送。",
 })
+
+
+# Layout of the APB RAMs (s_apb_ram instances): (module, instance) -> (intro, [(offset, content, bits, note)]).
+# Offsets are bytes from the RAM's base; a string offset is a range written out.
+RAM_MAPS = {
+    ("dp_pkt_top", "u_config_ram"): (
+        "每個虛擬埠（VP）一段 `0x40` byte（16 word），VP `n` 的位址 = 基底 + `n × 0x40`；下表是 VP 0。"
+        "最多 32 個 VP（`R_CTRL = 512` word）。欄位位置以 host 軟體 `data_channel.hpp` 為準，header FSM 每個封包讀一次。",
+        [
+            (0x00, "`DP_QP`", "[23:0]<br/>[24]<br/>[31:25]", "目的 QP（CoE 時 [5:0] 是 channel）<br/>1722B 模式<br/>line 長度 log2"),
+            (0x04, "`DP_RKEY`", "[31:0]", "RETH 的 R_Key"),
+            (0x08, "`DP_PAGE_LSB`", "[31:7]", "buffer 起點（以 page 為單位）"),
+            (0x0C, "`DP_PAGE_MSB`", "[0]<br/>[31:1]", "起點 page 的 bit 25<br/>虛擬位址 VA[63:33]"),
+            (0x10, "`DP_PAGE_INC`", "[31:0]", "相鄰 buffer 的間距（page）"),
+            (0x14, "`DP_MAX_BUFF`", "[27:16]<br/>[11:0]", "起始 buffer 指標<br/>結束 buffer 指標（到了繞回起始）"),
+            (0x18, "`DP_BUFFER_LENGTH`", "[31:0]", "一個 frame 的 byte 數"),
+            (0x1C, "（未用）", "", ""),
+            (0x20, "`DP_HOST_MAC_LOW`", "[31:0]", "host MAC [31:0]"),
+            (0x24, "`DP_HOST_MAC_HIGH`", "[15:0]", "host MAC [47:32]"),
+            (0x28, "`DP_HOST_IP`", "[31:0]", "host IPv4 位址"),
+            (0x2C, "`DP_HOST_UDP_PORT`", "[15:0]<br/>[16]", "host UDP 埠<br/>`md_disable`：不附 metadata"),
+            (0x30, "（未用）", "", ""),
+            (0x34, "`DP_VLAN`", "[15:0]<br/>[16]", "VLAN TCI<br/>插入 VLAN tag"),
+            (0x38, "（未用）", "", ""),
+            (0x3C, "`PSN`", "[23:0]", "目前 PSN；header FSM 每送一包回寫（host 可讀，寫入會被覆蓋）"),
+        ]),
+    ("ctrl_bus_evt_fsm", "u_config_ram"): (
+        "前 32 word 是每個事件的程式起點，其餘放程式本體（`R_CTRL = 1024` word）。"
+        "程式格式與各指令的行為見 [`ctrl_bus_evt_int`](@/rx_ls_parser/ctrl_bus_evt_int.md) 的序列器說明。",
+        [
+            (0x000, "事件 0 的程式起點", "[31:0]", "程式第一個 word 的 byte 位址（FSM 用 `>> 2` 當 word index）"),
+            (0x004, "事件 1 的程式起點", "[31:0]", "同上"),
+            ("…", "…", "", ""),
+            (0x07C, "事件 31 的程式起點", "[31:0]", "同上"),
+            ("0x080–0xFFC", "程式本體", "", "自由配置，從起點開始依序排列"),
+            ("程式：第 1 word", "cmd word", "[2k+1:2k]", "第 k 條指令的 opcode：`00` POLL、`01` WRITE、`10` READ、`11` NOP（實際行為同讀取比對）；16 條用完再讀下一個 cmd word"),
+            ("程式：每條指令", "APB 位址", "[31:0]", "`0xFFFF_FFFF` 表示程式結束"),
+            ("", "資料", "[31:0]", "WRITE 的寫入值；POLL 的比對值；READ 時這格被寫回讀到的值"),
+            ("", "遮罩（只有 POLL）", "[31:0]", "POLL 重複讀，直到 `讀值 & 遮罩 == 比對值`"),
+        ]),
+    ("roce_ack", "u_host_qp_ram"): (
+        "固定只有 2 word（`R_CTRL = 2`），以 SIF TX 編號的最低位讀取，所以 SIF TX 2、3 會讀到 0、1 的內容（見 TX-10）。"
+        "只有 host 埠 0 的 RAM 回應 APB 讀取。",
+        [
+            (0x0, "SIF TX 0（以及 2）", "[23:0]<br/>[28:24]", "host 端 QP（ACK / NAK 的目的 QP）<br/>RNR NAK 的 RNR timer"),
+            (0x4, "SIF TX 1（以及 3）", "[23:0]<br/>[28:24]", "同上"),
+        ]),
+}

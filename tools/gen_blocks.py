@@ -34,7 +34,7 @@ from collections import defaultdict, OrderedDict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blocks_notes import NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
+from blocks_notes import RAM_MAPS, NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
 from blockdraw import Panel, render_all, available  # noqa: E402
 from blocks_detail import DETAILS, PACK  # noqa: E402
 
@@ -878,6 +878,28 @@ def register_tables():
 
 
 REGS = {}
+REG_ROWS = {}       # module -> [(addr, name, type, reset, block, desc)] from the register sheet
+BLOCK_BASE = {}     # module -> [(base, block name)]
+PKG_NOTE = {}       # package localparam -> its trailing comment
+
+
+def register_rows():
+    f = TEXT / "system" / "registers.md"
+    rows, bases = defaultdict(list), defaultdict(list)
+    if not f.exists():
+        return rows, bases
+    owner = {}
+    for line in f.read_text().split("\n"):
+        m = re.match(r"\| `(0x[0-9A-F_]+)` \| \[([^\]]+)\]\([^)]*\) \| `(\w+)` \|", line)
+        if m:
+            owner[m.group(2)] = m.group(3)
+            bases[m.group(3)].append((int(m.group(1).replace("_", ""), 16), m.group(2)))
+    for line in f.read_text().split("\n"):
+        m = re.match(r"\| `(0x[0-9A-F_]+)` \| (?:`([^`]+)`|\[`([^`]+)`\]\([^)]*\)) \| ([^|]*) \| ([^|]*) \| \[([^\]]+)\]\([^)]*\) \| (.*) \|\s*$", line)
+        if m and m.group(6) in owner:
+            rows[owner[m.group(6)]].append((int(m.group(1).replace("_", ""), 16), m.group(2) or m.group(3),
+                                            m.group(4).strip(), m.group(5).strip().strip("`"), m.group(6), m.group(7).strip()))
+    return rows, bases
 
 
 RTL_REGS = {}       # module -> [register instance info], filled in build()
@@ -917,6 +939,49 @@ def stmt_at(text, pos):
     line = re.sub(r"\s+", " ", text[a:e + 1 if e >= 0 else pos + 80]).strip()
     line = re.sub(r"^(end|begin|else)\b\s*", "", line)
     return line[:90] + ("…" if len(line) > 90 else "")
+
+
+def fields_of(stmt, word):
+    """[(bits, signal)] that one statement takes from (or puts into) a register word."""
+    out = []
+    m = re.match(r"(?:assign\s+)?(.+?)\s*(?:<=|=)(?!=)\s*(.+?);?$", stmt)
+    if not m:
+        return out
+    lhs, rhs = m.group(1).strip(), m.group(2).strip()
+    wn, wi = word.split("[", 1)
+    pat = re.escape(wn) + r"\s*\[\s*" + r"\s*".join(re.escape(t) for t in re.findall(r"\w+|[^\w\s]", wi[:-1])) + r"\s*\]" + r"(\s*\[([^\]]+)\])?"
+    def width(bits):
+        a, _, c = bits.partition(":")
+        try:
+            return int(a) - int(c or a) + 1
+        except ValueError:
+            return None
+    concat = None
+    if rhs.startswith("{") and rhs.endswith("}"):
+        parts = split_top(rhs[1:-1])
+        ws = []
+        for part in parts:
+            pm = re.fullmatch(r"\s*\w+\s*\[[^\]]+\](?:\s*\[([^\]]+)\])?\s*", part)
+            ws.append(width(re.sub(r"\s+", "", pm.group(1))) if pm and pm.group(1) else (32 if pm else None))
+        if None not in ws:
+            concat = (parts, ws)
+    for side, other in ((rhs, lhs), (lhs, rhs)):
+        for f in re.finditer(pat, side):
+            bits = re.sub(r"\s+", "", f.group(2)) if f.group(2) else "31:0"
+            if side is rhs:
+                sig = re.sub(r"\s+", "", other)
+                if concat:
+                    parts, ws = concat
+                    k = next((i for i, p in enumerate(parts) if re.search(pat, p)), None)
+                    if k is not None:
+                        lo = sum(ws[k + 1:])
+                        sig += f"[{lo + ws[k] - 1}:{lo}]"
+                elif rhs.startswith("{"):
+                    sig += "（拼接的一部分）"
+                out.append((bits, "→ " + sig))
+            else:
+                out.append((bits, "← " + re.sub(r"\s+", " ", other)[:60]))
+    return out
 
 
 def rtl_regs(mod):
@@ -962,10 +1027,9 @@ def rtl_regs(mod):
                 if re.match(r"(logic|wire|reg|bit)\b", stmt):
                     continue
                 whole = next(((a, z) for a, z, kw in stmts if a <= ln <= z and kw == "assign"), None)
-                if whole:                           # a multi-line assign: show it from its head
-                    ln = whole[0]
+                if whole:                           # a multi-line assign: the whole statement (link stays on the word's line)
                     stmt = re.sub(r"\s+", " ", " ".join(lines[whole[0] - 1:whole[1]])).strip()
-                stmt = stmt[:90] + ("…" if len(stmt) > 90 else "")
+
                 if stmt not in [u[1] for u in uses[m.group(1)]]:
                     uses[m.group(1)].append((ln, stmt))
             for idx in sorted(uses, key=lambda k: (eval_int(k, env) is None, eval_int(k, env) or 0, k)):
@@ -1173,42 +1237,99 @@ def sub_pages(mod, mods, pages, crumbs):
             md += [f"## `{iname}`（{tname}）", "",
                    f"[原始碼 L{r['line']}]({URL}{src}#L{r['line']})。參數：" +
                    ("、".join(f"`{k} = {v}`" + (f"（= {pe[k]}）" if k in pe and str(pe[k]) != v else "") for k, v in r["params"].items()) or "預設值") + "。", ""]
+            sheet = REG_ROWS.get(name, [])
+            bases = BLOCK_BASE.get(name, [])
+            is_ram = tname == "s_apb_ram"
+            mine = [b for b in bases if ("RAM" in b[1]) == is_ram]
+            base = mine[0][0] if mine else None
+            bname = mine[0][1] if mine else None
+            srows = [r for r in sheet if bname and r[4] == bname]
             if tname == "s_apb_reg":
-                md += [f"偏移是相對於這個區塊的 APB 基底。控制字從 0x00 起，每字 4 byte；狀態字從 `R_CTRL × 4`"
-                       f"{'（= 0x%X）' % (pe['R_CTRL'] * 4) if 'R_CTRL' in pe else ''} 起。下表列出 RTL 裡實際用到的每一個字，以及用到它的那一行。", "",
-                       "| 偏移 | 類型 | 字 | 用途（RTL） |", "|---|---|---|---|"]
-                trows = [["*偏移", "類型", "字", "用途"]]
+                stat0 = pe.get("R_CTRL", 0) * 4
+                words = {}
                 for off, kind, word, uses in r["rows"]:
-                    if word is None:
+                    if word is None or off is None:
                         continue
-                    o = f"0x{off:02X}" if off is not None else "?"
-                    use = "<br/>".join(f"[L{ln}]({URL}{src}#L{ln}) `{esc(t)}`" for ln, t in uses)
-                    md.append(f"| `{o}` | {kind} | `{word}` | {use} |")
-                    t0 = uses[0][1] if uses else ""
-                    m = re.match(r"assign\s+(.+?)\s*=\s*(.+?);?$", t0)
-                    short = (m.group(1) if word.split("[")[0] in m.group(2) else "← " + m.group(2)) if m else t0
-                    trows.append([o, kind[:2], word, short[:48] + ("…" if len(short) > 48 else "")])
+                    idx = word[word.index("[") + 1:-1]
+                    pkgname = re.match(r"\s*([A-Za-z_]\w*)", idx)
+                    nm = pkgname.group(1) if pkgname and pkgname.group(1) in PKG else ""
+                    flds = []
+                    for ln, st in uses:
+                        for bits, sig in fields_of(st, word):
+                            flds.append((bits, sig, ln))
+                    words[off] = {"name": nm, "type": "RW" if kind.startswith("控制") else "RO", "reset": "",
+                                  "desc": PKG_NOTE.get(nm, ""), "fields": flds, "word": word}
+                for a, nm, ty, rst, _blk, desc in srows:
+                    off = a - base
+                    w = words.setdefault(off, {"name": nm, "type": ty, "reset": rst, "desc": "", "fields": [], "word": ""})
+                    w["name"], w["type"], w["reset"] = nm, ty or w["type"], rst
+                    w["desc"] = relink(desc, rp) if desc else w["desc"]
+                md += [f"**位址對照表**：" + (f"基底 `0x{base:08X}`（{bname}）。" if base is not None else
+                       "暫存器總表沒有這個區塊，位址欄只列區塊內偏移（基底由上層的 APB switch 決定）。") +
+                       f"控制字從偏移 0x00 起，狀態字從 0x{stat0:02X} 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。", "",
+                       "| 位址 | 偏移 | 名稱 | 類型 | Reset | 位元 | 欄位 / 訊號 | 說明 |", "|---|---|---|---|---|---|---|---|"]
+                trows = [["*位址", "名稱", "類型", "位元", "欄位 / 訊號"]]
+                for off in sorted(words):
+                    w = words[off]
+                    addr = f"0x{base + off:08X}" if base is not None else "—"
+                    fl = w["fields"] or [("", "（RTL 沒有用到）" if w["word"] == "" else "", None)]
+                    seen = set()
+                    first = True
+                    for bits, sig, ln in fl:
+                        if (bits, sig) in seen:
+                            continue
+                        seen.add((bits, sig))
+                        sigmd = (f"[`{esc(sig[2:])}`]({URL}{src}#L{ln})" if ln else "") if sig.startswith(("→", "←")) else sig
+                        if sig.startswith(("→", "←")):
+                            sigmd = f"`{w['word']}` " + sig[:2] + sigmd
+                        nm = f"`{w['name']}`" if w["name"] else f"`{w['word']}`"
+                        rst = w["reset"] if "`" in w["reset"] else f"`{w['reset']}`"
+                        md.append(f"| {'`' + addr + '`' if first else ''} | {'`0x%02X`' % off if first else ''} | {nm if first else ''} | "
+                                  f"{w['type'] if first else ''} | {rst if first and w['reset'] else ''} | "
+                                  f"{('[' + bits + ']') if bits else ''} | {sigmd} | {w['desc'] if first else ''} |")
+                        trows.append([addr if first else "", (w["name"] or w["word"]) if first else "", w["type"] if first else "",
+                                      f"[{bits}]" if bits else "", (sig[:46] + "…") if len(sig) > 46 else sig])
+                        first = False
                 n_c = sum(1 for x in r["rows"] if x[2] and x[1].startswith("控制"))
                 n_s = sum(1 for x in r["rows"] if x[2] and x[1].startswith("狀態"))
                 md += ["", f"`N_CTRL` = {pe.get('N_CTRL', '?')}（RTL 用到 {n_c} 個）、`N_STAT` = {pe.get('N_STAT', '?')}（RTL 用到 {n_s} 個）。"
-                       "沒有列出的字仍可讀寫，但沒有接到任何邏輯。", ""]
+                       "表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。", ""]
             else:
                 conns = [(k, v) for k, v in inst.conns.items() if not re.search(r"apb|clk|rst", k)]
+                layout = RAM_MAPS.get((name, iname))
                 if tname == "s_apb_ram":
                     depth, width = pe.get("R_CTRL"), pe.get("R_WIDTH")
                     md += [f"APB 可讀寫的 RAM：{depth if depth else '?'} 字 × {width if width else '?'} bit，"
-                           "APB 寫入、使用端用 `i_addr` 讀出（APB 存取時優先）。", ""]
-                md += ["| 埠 | 接到 |", "|---|---|"] + [f"| `{k}` | `{esc(v)}` |" for k, v in conns] + [""]
-                trows = [["*埠", "接到"]] + [[k, v[:48]] for k, v in conns]
+                           "APB 寫入、使用端用 `i_addr` 讀出（APB 存取時優先）。" +
+                           (f"基底 `0x{base:08X}`（{bname}）。" if base is not None else ""), ""]
+                trows = None
+                if layout:
+                    intro, rows_l = layout
+                    md += ["**位址對照表**：" + relink(intro, rp), "", "| 位址 | 偏移 | 內容 | 位元 | 說明 |", "|---|---|---|---|---|"]
+                    trows = [["*位址", "內容", "位元", "說明"]]
+                    for off, what, bits, desc in rows_l:
+                        rng = re.fullmatch(r"0x([0-9A-Fa-f]+)–0x([0-9A-Fa-f]+)", off) if isinstance(off, str) else None
+                        if rng and base is not None:
+                            addr = f"0x{base + int(rng.group(1), 16):08X}–0x{base + int(rng.group(2), 16):08X}"
+                        else:
+                            addr = (f"0x{base + off:08X}" if isinstance(off, int) else off) if base is not None else (f"+0x{off:X}" if isinstance(off, int) else off)
+                        o = f"0x{off:03X}" if isinstance(off, int) else off
+                        md.append(f"| `{addr}` | `{o}` | {what} | {bits} | {relink(desc, rp)} |")
+                        for k, (bt, dd) in enumerate(zip((bits or "").split("<br/>"), (desc or "").split("<br/>"))):
+                            dd = re.sub(r"[`*]", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", dd))
+                            trows.append([addr if k == 0 else "", what.replace("`", "") if k == 0 else "", bt,
+                                          dd[:44] + ("…" if len(dd) > 44 else "")])
+                    md.append("")
+                md += ["使用端的接線：", "", "| 埠 | 接到 |", "|---|---|"] + [f"| `{k}` | `{esc(v)}` |" for k, v in conns] + [""]
+                if trows is None:
+                    trows = [["*埠", "接到"]] + [[k, v[:48]] for k, v in conns]
             p = Panel(f"{iname}（{tname}）", spacing=PACK)
             p.node("t", "", table=trows, kind="table")
             panels.append(p)
         if blocks:
-            md += ["## 暫存器總表裡的這個區塊", "",
+            md += ["## 在暫存器總表中的位置", "",
                    f"取自[暫存器總表]({link(rp, Path('system/registers.md'))})。多實例的區塊列實例 0 的位址。", "",
                    "| 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |", "|---|---|---|---|---:|"] + [relink(l, rp) for l in blocks] + [""]
-            if regs:
-                md += ["| 位址 | 名稱 | 類型 | Reset | 區塊 | 說明 |", "|---|---|---|---|---|---|"] + [relink(l, rp) for l in regs] + [""]
         if panels:
             md[4:4] = figure(rp.stem, "暫存器")
         out[rp] = ("\n".join(md).rstrip() + "\n", ("fig", panels, "暫存器") if panels else None)
@@ -1424,6 +1545,15 @@ def build(up):
         t = blank_comments(f.read_text(errors="replace"))
         for pk in re.finditer(r"\bpackage\s+\w+\s*;(.*?)\bendpackage\b", t, re.S):
             local_params(None, pk.group(1), PKG)
+    rr, bb = register_rows()
+    REG_ROWS.clear(); REG_ROWS.update(rr)
+    BLOCK_BASE.clear(); BLOCK_BASE.update(bb)
+    PKG_NOTE.clear()
+    for f in files:
+        for m in re.finditer(r"localparam\s+(\w+)\s*=\s*[^;]+;\s*//\s*(.+)", RAW[f]):
+            note = m.group(2).strip()
+            if not re.fullmatch(r"0x[0-9A-Fa-f_]+", note):
+                PKG_NOTE[m.group(1)] = esc(re.sub(r"^0x[0-9A-Fa-f_]+\s*(//)?\s*", "", note))
     RTL_REGS.clear()
     for name in pages:
         r = rtl_regs(mods[name])

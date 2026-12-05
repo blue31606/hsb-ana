@@ -1,286 +1,364 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="412" height="825" viewBox="0 0 412 825" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="477" height="846" viewBox="0 0 477 846" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 </defs>
-<rect width="412" height="825" fill="#ffffff"/>
+<rect width="477" height="846" fill="#ffffff"/>
 <text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">u_reg_map（s_apb_reg）</text>
-<line x1="14" y1="35.0" x2="398.5" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="52.0" width="372.5" height="704.8" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="52.0" width="372.5" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="52.0" x2="392.5" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">偏移</text>
-<text x="64.5" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">類型</text>
-<line x1="58.5" y1="52.0" x2="58.5" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">字</text>
-<line x1="92.4" y1="52.0" x2="92.4" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">用途</text>
-<line x1="264.7" y1="52.0" x2="264.7" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="72.7" x2="392.5" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x04</text>
-<text x="64.5" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="72.7" x2="58.5" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[hsb_ctrl_0]</text>
-<line x1="92.4" y1="72.7" x2="92.4" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_hsb_ctrl</text>
-<line x1="264.7" y1="72.7" x2="264.7" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="93.4" x2="392.5" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x08</text>
-<text x="64.5" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="93.4" x2="58.5" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[hsb_ctrl_1]</text>
-<line x1="92.4" y1="93.4" x2="92.4" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">o_hsb_ctrl</text>
-<line x1="264.7" y1="93.4" x2="264.7" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="114.1" x2="392.5" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0C</text>
-<text x="64.5" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="114.1" x2="58.5" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_o_0]</text>
-<line x1="92.4" y1="114.1" x2="92.4" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o</text>
-<line x1="264.7" y1="114.1" x2="264.7" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="134.8" x2="392.5" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x10</text>
-<text x="64.5" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="134.8" x2="58.5" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_o_1]</text>
-<line x1="92.4" y1="134.8" x2="92.4" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o</text>
-<line x1="264.7" y1="134.8" x2="264.7" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="155.5" x2="392.5" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x14</text>
-<text x="64.5" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="155.5" x2="58.5" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_o_2]</text>
-<line x1="92.4" y1="155.5" x2="92.4" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o</text>
-<line x1="264.7" y1="155.5" x2="264.7" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="176.2" x2="392.5" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x18</text>
-<text x="64.5" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="176.2" x2="58.5" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_o_3]</text>
-<line x1="92.4" y1="176.2" x2="92.4" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o</text>
-<line x1="264.7" y1="176.2" x2="264.7" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="196.9" x2="392.5" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x1C</text>
-<text x="64.5" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="196.9" x2="58.5" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_o_4]</text>
-<line x1="92.4" y1="196.9" x2="92.4" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o</text>
-<line x1="264.7" y1="196.9" x2="264.7" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="217.6" x2="392.5" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x20</text>
-<text x="64.5" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="217.6" x2="58.5" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_o_5]</text>
-<line x1="92.4" y1="217.6" x2="92.4" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o</text>
-<line x1="264.7" y1="217.6" x2="264.7" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="238.3" x2="392.5" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x24</text>
-<text x="64.5" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="238.3" x2="58.5" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_o_6]</text>
-<line x1="92.4" y1="238.3" x2="92.4" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o</text>
-<line x1="264.7" y1="238.3" x2="264.7" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="259.0" x2="392.5" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x28</text>
-<text x="64.5" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="259.0" x2="58.5" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_o_7]</text>
-<line x1="92.4" y1="259.0" x2="92.4" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o</text>
-<line x1="264.7" y1="259.0" x2="264.7" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="279.7" x2="392.5" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x2C</text>
-<text x="64.5" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="279.7" x2="58.5" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_t_0]</text>
-<line x1="92.4" y1="279.7" x2="92.4" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t</text>
-<line x1="264.7" y1="279.7" x2="264.7" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="300.4" x2="392.5" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x30</text>
-<text x="64.5" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="300.4" x2="58.5" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_t_1]</text>
-<line x1="92.4" y1="300.4" x2="92.4" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t</text>
-<line x1="264.7" y1="300.4" x2="264.7" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="321.1" x2="392.5" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x34</text>
-<text x="64.5" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="321.1" x2="58.5" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_t_2]</text>
-<line x1="92.4" y1="321.1" x2="92.4" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t</text>
-<line x1="264.7" y1="321.1" x2="264.7" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="341.8" x2="392.5" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x38</text>
-<text x="64.5" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="341.8" x2="58.5" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_t_3]</text>
-<line x1="92.4" y1="341.8" x2="92.4" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t</text>
-<line x1="264.7" y1="341.8" x2="264.7" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="362.5" x2="392.5" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x3C</text>
-<text x="64.5" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="362.5" x2="58.5" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_t_4]</text>
-<line x1="92.4" y1="362.5" x2="92.4" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t</text>
-<line x1="264.7" y1="362.5" x2="264.7" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="383.2" x2="392.5" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x40</text>
-<text x="64.5" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="383.2" x2="58.5" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_t_5]</text>
-<line x1="92.4" y1="383.2" x2="92.4" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t</text>
-<line x1="264.7" y1="383.2" x2="264.7" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="403.9" x2="392.5" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x44</text>
-<text x="64.5" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="403.9" x2="58.5" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_t_6]</text>
-<line x1="92.4" y1="403.9" x2="92.4" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t</text>
-<line x1="264.7" y1="403.9" x2="264.7" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="424.6" x2="392.5" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x48</text>
-<text x="64.5" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">控制</text>
-<line x1="58.5" y1="424.6" x2="58.5" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ctrl_reg[gpio_t_7]</text>
-<line x1="92.4" y1="424.6" x2="92.4" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t</text>
-<line x1="264.7" y1="424.6" x2="264.7" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="445.3" x2="392.5" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x80</text>
-<text x="64.5" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="445.3" x2="58.5" y2="466.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[hsb_ver -stat_ofst]</text>
-<line x1="92.4" y1="445.3" x2="92.4" y2="466.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← i_hsb_ver</text>
-<line x1="264.7" y1="445.3" x2="264.7" y2="466.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="466.0" x2="392.5" y2="466.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="480.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x84</text>
-<text x="64.5" y="480.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="466.0" x2="58.5" y2="486.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="480.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[hsb_date-stat_ofst]</text>
-<line x1="92.4" y1="466.0" x2="92.4" y2="486.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="480.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← i_hsb_date</text>
-<line x1="264.7" y1="466.0" x2="264.7" y2="486.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="486.7" x2="392.5" y2="486.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="500.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x88</text>
-<text x="64.5" y="500.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="486.7" x2="58.5" y2="507.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="500.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[hsb_stat-stat_ofst]</text>
-<line x1="92.4" y1="486.7" x2="92.4" y2="507.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="500.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← i_hsb_stat</text>
-<line x1="264.7" y1="486.7" x2="264.7" y2="507.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="507.4" x2="392.5" y2="507.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="521.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x8C</text>
-<text x="64.5" y="521.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="507.4" x2="58.5" y2="528.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="521.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[gpio_i_0-stat_ofst]</text>
-<line x1="92.4" y1="507.4" x2="92.4" y2="528.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="521.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[ 31: 0]</text>
-<line x1="264.7" y1="507.4" x2="264.7" y2="528.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="528.1" x2="392.5" y2="528.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="542.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x90</text>
-<text x="64.5" y="542.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="528.1" x2="58.5" y2="548.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="542.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[gpio_i_1-stat_ofst]</text>
-<line x1="92.4" y1="528.1" x2="92.4" y2="548.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="542.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[ 63: 32]</text>
-<line x1="264.7" y1="528.1" x2="264.7" y2="548.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="548.8" x2="392.5" y2="548.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="562.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x94</text>
-<text x="64.5" y="562.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="548.8" x2="58.5" y2="569.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="562.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[gpio_i_2-stat_ofst]</text>
-<line x1="92.4" y1="548.8" x2="92.4" y2="569.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="562.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[ 95: 64]</text>
-<line x1="264.7" y1="548.8" x2="264.7" y2="569.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="569.5" x2="392.5" y2="569.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="583.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x98</text>
-<text x="64.5" y="583.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="569.5" x2="58.5" y2="590.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="583.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[gpio_i_3-stat_ofst]</text>
-<line x1="92.4" y1="569.5" x2="92.4" y2="590.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="583.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[127: 96]</text>
-<line x1="264.7" y1="569.5" x2="264.7" y2="590.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="590.2" x2="392.5" y2="590.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="604.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x9C</text>
-<text x="64.5" y="604.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="590.2" x2="58.5" y2="610.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="604.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[gpio_i_4-stat_ofst]</text>
-<line x1="92.4" y1="590.2" x2="92.4" y2="610.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="604.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[159:128]</text>
-<line x1="264.7" y1="590.2" x2="264.7" y2="610.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="610.9" x2="392.5" y2="610.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="625.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0xA0</text>
-<text x="64.5" y="625.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="610.9" x2="58.5" y2="631.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="625.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[gpio_i_5-stat_ofst]</text>
-<line x1="92.4" y1="610.9" x2="92.4" y2="631.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="625.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[191:160]</text>
-<line x1="264.7" y1="610.9" x2="264.7" y2="631.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="631.6" x2="392.5" y2="631.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="645.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0xA4</text>
-<text x="64.5" y="645.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="631.6" x2="58.5" y2="652.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="645.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[gpio_i_6-stat_ofst]</text>
-<line x1="92.4" y1="631.6" x2="92.4" y2="652.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="645.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[223:192]</text>
-<line x1="264.7" y1="631.6" x2="264.7" y2="652.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="652.3" x2="392.5" y2="652.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="666.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0xA8</text>
-<text x="64.5" y="666.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="652.3" x2="58.5" y2="673.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="666.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[gpio_i_7-stat_ofst]</text>
-<line x1="92.4" y1="652.3" x2="92.4" y2="673.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="666.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[255:224]</text>
-<line x1="264.7" y1="652.3" x2="264.7" y2="673.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="673.0" x2="392.5" y2="673.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="687.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0xAC</text>
-<text x="64.5" y="687.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="673.0" x2="58.5" y2="693.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="687.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[uuid_0-stat_ofst]</text>
-<line x1="92.4" y1="673.0" x2="92.4" y2="693.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="687.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← UUID_VAL[ 31: 0]</text>
-<line x1="264.7" y1="673.0" x2="264.7" y2="693.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="693.7" x2="392.5" y2="693.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="707.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0xB0</text>
-<text x="64.5" y="707.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="693.7" x2="58.5" y2="714.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="707.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[uuid_1-stat_ofst]</text>
-<line x1="92.4" y1="693.7" x2="92.4" y2="714.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="707.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← UUID_VAL[ 63: 32]</text>
-<line x1="264.7" y1="693.7" x2="264.7" y2="714.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="714.4" x2="392.5" y2="714.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="728.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0xB4</text>
-<text x="64.5" y="728.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="714.4" x2="58.5" y2="735.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="728.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[uuid_2-stat_ofst]</text>
-<line x1="92.4" y1="714.4" x2="92.4" y2="735.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="728.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← UUID_VAL[ 95: 64]</text>
-<line x1="264.7" y1="714.4" x2="264.7" y2="735.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="735.1" x2="392.5" y2="735.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="749.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0xB8</text>
-<text x="64.5" y="749.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">狀態</text>
-<line x1="58.5" y1="735.1" x2="58.5" y2="755.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="98.4" y="749.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[uuid_3-stat_ofst]</text>
-<line x1="92.4" y1="735.1" x2="92.4" y2="755.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="270.7" y="749.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← UUID_VAL[127: 96]</text>
-<line x1="264.7" y1="735.1" x2="264.7" y2="755.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="52.0" width="372.5" height="704.8" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="784.8" x2="398.5" y2="784.8" stroke="#dddddd"/>
-<text x="14.0" y="804.8" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="795.8" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="807.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<line x1="14" y1="35.0" x2="463.2" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="52.0" width="437.2" height="725.5" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="52.0" width="437.2" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="52.0" x2="457.2" y2="52.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位址</text>
+<text x="101.9" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">名稱</text>
+<line x1="95.9" y1="52.0" x2="95.9" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">類型</text>
+<line x1="254.3" y1="52.0" x2="254.3" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">位元</text>
+<line x1="288.2" y1="52.0" x2="288.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="66.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">欄位 / 訊號</text>
+<line x1="329.3" y1="52.0" x2="329.3" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="72.7" x2="457.2" y2="72.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000000</text>
+<text x="101.9" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">glb_scratch</text>
+<line x1="95.9" y1="72.7" x2="95.9" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="72.7" x2="254.3" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222"></text>
+<line x1="288.2" y1="72.7" x2="288.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="86.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">（RTL 沒有用到）</text>
+<line x1="329.3" y1="72.7" x2="329.3" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="93.4" x2="457.2" y2="93.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000004</text>
+<text x="101.9" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hsb_ctrl_0</text>
+<line x1="95.9" y1="93.4" x2="95.9" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="93.4" x2="254.3" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="93.4" x2="288.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="107.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ o_hsb_ctrl[31:0]</text>
+<line x1="329.3" y1="93.4" x2="329.3" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="114.1" x2="457.2" y2="114.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000008</text>
+<text x="101.9" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hsb_ctrl_1</text>
+<line x1="95.9" y1="114.1" x2="95.9" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="114.1" x2="254.3" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="114.1" x2="288.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="128.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ o_hsb_ctrl[63:32]</text>
+<line x1="329.3" y1="114.1" x2="329.3" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="134.8" x2="457.2" y2="134.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000000C</text>
+<text x="101.9" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o_0</text>
+<line x1="95.9" y1="134.8" x2="95.9" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="134.8" x2="254.3" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="134.8" x2="288.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="148.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_o[31:0]</text>
+<line x1="329.3" y1="134.8" x2="329.3" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="155.5" x2="457.2" y2="155.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000010</text>
+<text x="101.9" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o_1</text>
+<line x1="95.9" y1="155.5" x2="95.9" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="155.5" x2="254.3" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="155.5" x2="288.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="169.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_o[63:32]</text>
+<line x1="329.3" y1="155.5" x2="329.3" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="176.2" x2="457.2" y2="176.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000014</text>
+<text x="101.9" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o_2</text>
+<line x1="95.9" y1="176.2" x2="95.9" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="176.2" x2="254.3" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="176.2" x2="288.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_o[95:64]</text>
+<line x1="329.3" y1="176.2" x2="329.3" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="196.9" x2="457.2" y2="196.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000018</text>
+<text x="101.9" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o_3</text>
+<line x1="95.9" y1="196.9" x2="95.9" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="196.9" x2="254.3" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="196.9" x2="288.2" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_o[127:96]</text>
+<line x1="329.3" y1="196.9" x2="329.3" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="217.6" x2="457.2" y2="217.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000001C</text>
+<text x="101.9" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o_4</text>
+<line x1="95.9" y1="217.6" x2="95.9" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="217.6" x2="254.3" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="217.6" x2="288.2" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="231.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_o[159:128]</text>
+<line x1="329.3" y1="217.6" x2="329.3" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="238.3" x2="457.2" y2="238.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000020</text>
+<text x="101.9" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o_5</text>
+<line x1="95.9" y1="238.3" x2="95.9" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="238.3" x2="254.3" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="238.3" x2="288.2" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="252.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_o[191:160]</text>
+<line x1="329.3" y1="238.3" x2="329.3" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="259.0" x2="457.2" y2="259.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000024</text>
+<text x="101.9" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o_6</text>
+<line x1="95.9" y1="259.0" x2="95.9" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="259.0" x2="254.3" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="259.0" x2="288.2" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="273.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_o[223:192]</text>
+<line x1="329.3" y1="259.0" x2="329.3" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="279.7" x2="457.2" y2="279.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000028</text>
+<text x="101.9" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_o_7</text>
+<line x1="95.9" y1="279.7" x2="95.9" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="279.7" x2="254.3" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="279.7" x2="288.2" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="293.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_o[255:224]</text>
+<line x1="329.3" y1="279.7" x2="329.3" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="300.4" x2="457.2" y2="300.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000002C</text>
+<text x="101.9" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t_0</text>
+<line x1="95.9" y1="300.4" x2="95.9" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="300.4" x2="254.3" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="300.4" x2="288.2" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="314.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_t[31:0]</text>
+<line x1="329.3" y1="300.4" x2="329.3" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="321.1" x2="457.2" y2="321.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000030</text>
+<text x="101.9" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t_1</text>
+<line x1="95.9" y1="321.1" x2="95.9" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="321.1" x2="254.3" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="321.1" x2="288.2" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="335.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_t[63:32]</text>
+<line x1="329.3" y1="321.1" x2="329.3" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="341.8" x2="457.2" y2="341.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000034</text>
+<text x="101.9" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t_2</text>
+<line x1="95.9" y1="341.8" x2="95.9" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="341.8" x2="254.3" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="341.8" x2="288.2" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="355.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_t[95:64]</text>
+<line x1="329.3" y1="341.8" x2="329.3" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="362.5" x2="457.2" y2="362.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000038</text>
+<text x="101.9" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t_3</text>
+<line x1="95.9" y1="362.5" x2="95.9" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="362.5" x2="254.3" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="362.5" x2="288.2" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="376.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_t[127:96]</text>
+<line x1="329.3" y1="362.5" x2="329.3" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="383.2" x2="457.2" y2="383.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000003C</text>
+<text x="101.9" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t_4</text>
+<line x1="95.9" y1="383.2" x2="95.9" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="383.2" x2="254.3" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="383.2" x2="288.2" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="397.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_t[159:128]</text>
+<line x1="329.3" y1="383.2" x2="329.3" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="403.9" x2="457.2" y2="403.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000040</text>
+<text x="101.9" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t_5</text>
+<line x1="95.9" y1="403.9" x2="95.9" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="403.9" x2="254.3" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="403.9" x2="288.2" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="418.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_t[191:160]</text>
+<line x1="329.3" y1="403.9" x2="329.3" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="424.6" x2="457.2" y2="424.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000044</text>
+<text x="101.9" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t_6</text>
+<line x1="95.9" y1="424.6" x2="95.9" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="424.6" x2="254.3" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="424.6" x2="288.2" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="438.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_t[223:192]</text>
+<line x1="329.3" y1="424.6" x2="329.3" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="445.3" x2="457.2" y2="445.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000048</text>
+<text x="101.9" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_t_7</text>
+<line x1="95.9" y1="445.3" x2="95.9" y2="466.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RW</text>
+<line x1="254.3" y1="445.3" x2="254.3" y2="466.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="445.3" x2="288.2" y2="466.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="459.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">→ gpio_t[255:224]</text>
+<line x1="329.3" y1="445.3" x2="329.3" y2="466.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="466.0" x2="457.2" y2="466.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="480.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000080</text>
+<text x="101.9" y="480.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hsb_ver</text>
+<line x1="95.9" y1="466.0" x2="95.9" y2="486.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="480.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="466.0" x2="254.3" y2="486.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="480.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="466.0" x2="288.2" y2="486.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="480.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← i_hsb_ver</text>
+<line x1="329.3" y1="466.0" x2="329.3" y2="486.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="486.7" x2="457.2" y2="486.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="500.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000084</text>
+<text x="101.9" y="500.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hsb_date</text>
+<line x1="95.9" y1="486.7" x2="95.9" y2="507.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="500.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="486.7" x2="254.3" y2="507.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="500.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="486.7" x2="288.2" y2="507.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="500.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← i_hsb_date</text>
+<line x1="329.3" y1="486.7" x2="329.3" y2="507.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="507.4" x2="457.2" y2="507.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="521.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000088</text>
+<text x="101.9" y="521.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">hsb_stat</text>
+<line x1="95.9" y1="507.4" x2="95.9" y2="528.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="521.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="507.4" x2="254.3" y2="528.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="521.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="507.4" x2="288.2" y2="528.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="521.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← i_hsb_stat</text>
+<line x1="329.3" y1="507.4" x2="329.3" y2="528.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="528.1" x2="457.2" y2="528.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="542.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000008C</text>
+<text x="101.9" y="542.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_i_0</text>
+<line x1="95.9" y1="528.1" x2="95.9" y2="548.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="542.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="528.1" x2="254.3" y2="548.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="542.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="528.1" x2="288.2" y2="548.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="542.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[ 31: 0]</text>
+<line x1="329.3" y1="528.1" x2="329.3" y2="548.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="548.8" x2="457.2" y2="548.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="562.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000090</text>
+<text x="101.9" y="562.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_i_1</text>
+<line x1="95.9" y1="548.8" x2="95.9" y2="569.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="562.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="548.8" x2="254.3" y2="569.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="562.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="548.8" x2="288.2" y2="569.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="562.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[ 63: 32]</text>
+<line x1="329.3" y1="548.8" x2="329.3" y2="569.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="569.5" x2="457.2" y2="569.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="583.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000094</text>
+<text x="101.9" y="583.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_i_2</text>
+<line x1="95.9" y1="569.5" x2="95.9" y2="590.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="583.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="569.5" x2="254.3" y2="590.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="583.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="569.5" x2="288.2" y2="590.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="583.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[ 95: 64]</text>
+<line x1="329.3" y1="569.5" x2="329.3" y2="590.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="590.2" x2="457.2" y2="590.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="604.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x00000098</text>
+<text x="101.9" y="604.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_i_3</text>
+<line x1="95.9" y1="590.2" x2="95.9" y2="610.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="604.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="590.2" x2="254.3" y2="610.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="604.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="590.2" x2="288.2" y2="610.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="604.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[127: 96]</text>
+<line x1="329.3" y1="590.2" x2="329.3" y2="610.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="610.9" x2="457.2" y2="610.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="625.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x0000009C</text>
+<text x="101.9" y="625.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_i_4</text>
+<line x1="95.9" y1="610.9" x2="95.9" y2="631.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="625.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="610.9" x2="254.3" y2="631.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="625.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="610.9" x2="288.2" y2="631.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="625.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[159:128]</text>
+<line x1="329.3" y1="610.9" x2="329.3" y2="631.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="631.6" x2="457.2" y2="631.6" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="645.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x000000A0</text>
+<text x="101.9" y="645.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_i_5</text>
+<line x1="95.9" y1="631.6" x2="95.9" y2="652.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="645.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="631.6" x2="254.3" y2="652.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="645.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="631.6" x2="288.2" y2="652.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="645.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[191:160]</text>
+<line x1="329.3" y1="631.6" x2="329.3" y2="652.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="652.3" x2="457.2" y2="652.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="666.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x000000A4</text>
+<text x="101.9" y="666.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_i_6</text>
+<line x1="95.9" y1="652.3" x2="95.9" y2="673.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="666.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="652.3" x2="254.3" y2="673.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="666.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="652.3" x2="288.2" y2="673.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="666.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[223:192]</text>
+<line x1="329.3" y1="652.3" x2="329.3" y2="673.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="673.0" x2="457.2" y2="673.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="687.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x000000A8</text>
+<text x="101.9" y="687.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">gpio_i_7</text>
+<line x1="95.9" y1="673.0" x2="95.9" y2="693.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="687.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="673.0" x2="254.3" y2="693.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="687.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="673.0" x2="288.2" y2="693.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="687.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← gpio_i[255:224]</text>
+<line x1="329.3" y1="673.0" x2="329.3" y2="693.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="693.7" x2="457.2" y2="693.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="707.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x000000AC</text>
+<text x="101.9" y="707.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[uuid_0-stat_ofst]</text>
+<line x1="95.9" y1="693.7" x2="95.9" y2="714.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="707.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="693.7" x2="254.3" y2="714.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="707.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="693.7" x2="288.2" y2="714.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="707.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← UUID_VAL[ 31: 0]</text>
+<line x1="329.3" y1="693.7" x2="329.3" y2="714.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="714.4" x2="457.2" y2="714.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="728.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x000000B0</text>
+<text x="101.9" y="728.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[uuid_1-stat_ofst]</text>
+<line x1="95.9" y1="714.4" x2="95.9" y2="735.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="728.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="714.4" x2="254.3" y2="735.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="728.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="714.4" x2="288.2" y2="735.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="728.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← UUID_VAL[ 63: 32]</text>
+<line x1="329.3" y1="714.4" x2="329.3" y2="735.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="735.1" x2="457.2" y2="735.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="749.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x000000B4</text>
+<text x="101.9" y="749.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[uuid_2-stat_ofst]</text>
+<line x1="95.9" y1="735.1" x2="95.9" y2="755.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="749.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="735.1" x2="254.3" y2="755.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="749.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="735.1" x2="288.2" y2="755.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="749.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← UUID_VAL[ 95: 64]</text>
+<line x1="329.3" y1="735.1" x2="329.3" y2="755.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="755.8" x2="457.2" y2="755.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="769.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0x000000B8</text>
+<text x="101.9" y="769.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">stat_reg[uuid_3-stat_ofst]</text>
+<line x1="95.9" y1="755.8" x2="95.9" y2="776.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="260.3" y="769.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">RO</text>
+<line x1="254.3" y1="755.8" x2="254.3" y2="776.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="294.2" y="769.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">[31:0]</text>
+<line x1="288.2" y1="755.8" x2="288.2" y2="776.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="335.3" y="769.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">← UUID_VAL[127: 96]</text>
+<line x1="329.3" y1="755.8" x2="329.3" y2="776.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="52.0" width="437.2" height="725.5" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="805.5" x2="463.2" y2="805.5" stroke="#dddddd"/>
+<text x="14.0" y="825.5" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="816.5" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="828.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
 </svg>

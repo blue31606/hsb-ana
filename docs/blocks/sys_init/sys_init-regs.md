@@ -10,6 +10,8 @@
 
 [原始碼 L74](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sys_init/sys_init.sv#L74)。參數：`N_REG = N_REG`（= 1）、`N_DELAY = 32`。
 
+使用端的接線：
+
 | 埠 | 接到 |
 |---|---|
 | `i_data` | `init_data` |
