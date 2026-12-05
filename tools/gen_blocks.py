@@ -1612,6 +1612,55 @@ def link_detail(panels, mod, mods, pages):
     return panels
 
 
+def regmap_page(out, pages, mods):
+    """All register blocks and APB RAMs on one page, by address: the address-map tables of every
+    <module>-regs.md, with their links rewritten for system/."""
+    target = Path("system/regmap.md")
+    entries = []
+    for path, md in out.items():
+        if not path.name.endswith("-regs.md"):
+            continue
+        name = path.name[:-len("-regs.md")]
+        if not any(r["inst"].mod.name != "m_apb_reg" for r in RTL_REGS.get(name, [])) and name not in REGS:
+            continue                    # an APB master only (sys_init): no address space of its own
+        lines = md.split("\n")
+        try:
+            a = next(i for i, l in enumerate(lines) if l.startswith("## `"))
+        except StopIteration:
+            continue
+        z = next((i for i, l in enumerate(lines) if l.startswith("## 在暫存器總表中的位置")), len(lines))
+        body = []
+        for l in lines[a:z]:
+            if l.startswith("#"):
+                l = "#" + l
+            def fix(m):
+                u = m.group(1)
+                if re.match(r"(https?:|#|\.\./)", u):
+                    return "](" + u + ")"
+                return "](../" + str(path.parent / u) + ")"
+            body.append(re.sub(r"\]\(([^)]+)\)", fix, l))
+        bases = [b for b in BLOCK_BASE.get(name, [])]
+        base = min((b[0] for b in bases), default=None)
+        kinds = "、".join(f"`{r['inst'].name}`（{r['inst'].mod.name}）" for r in RTL_REGS.get(name, []))
+        entries.append((base if base is not None else 1 << 40, name, path, kinds, bases, body))
+    entries.sort(key=lambda e: (e[0], e[1]))
+    md = ["# 暫存器與 RAM 對照總表", "", "[← top view](../README.md)", "",
+          "所有 APB 暫存器區塊（`s_apb_reg`）與 APB RAM（`s_apb_ram`）的位址對照，依基底位址排列，每一段就是各模組暫存器頁的位址對照表："
+          "暫存器逐欄位列出位元與它在 RTL 中接到的訊號，RAM 列出內部配置。由 `tools/gen_blocks.py` 從 RTL 與[暫存器總表](registers.md)產生。", "",
+          "- 只要絕對位址與名稱的平面清單，看[暫存器總表](registers.md)。",
+          "- 多實例的區塊列實例 0 的位址；「—」表示這個區塊不在總表中，只列區塊內偏移（基底由上層 `apb_switch` 決定）。",
+          "- Data Plane 設定 RAM 有 4K / 非 4K 兩種配置，`HOLOLINK_top` 使用 4K 模式。", "",
+          "## 總覽", "", "| 基底 | 模組 | 暫存器 / RAM | 區塊 | 頁面 |", "|---|---|---|---|---|"]
+    for base, name, path, kinds, bases, _ in entries:
+        b = "<br/>".join(f"`0x{x:08X}`" for x, _ in sorted(bases)) or "—"
+        blk = "<br/>".join(n for _, n in sorted(bases)) or ""
+        md.append(f"| {b} | [`{name}`](#{name.lower()}) | {kinds} | {blk} | [{path.name}](../{path}) |")
+    md.append("")
+    for base, name, path, kinds, bases, body in entries:
+        md += [f"## {name}", "", f"頁面：[`{path}`](../{path})" + (f"，原始碼 [`{rel_src(mods[name])}`]({URL}{rel_src(mods[name])})" if name in mods else "") + "。", ""] + body + [""]
+    return "\n".join(md).rstrip() + "\n"
+
+
 def build(up):
     ip = Path(up) / "fpga" / "nv_hsb_ip"
     files = sorted(f for f in list(ip.rglob("*.sv")) + list(ip.rglob("*.v")) if "simple_tb" not in str(f))
@@ -1685,6 +1734,7 @@ def build(up):
             text = text.replace("<!-- ISSUE_INDEX -->", relink("\n".join(rows), Path("system") / f.name))
         out[Path("system") / f.name] = text.rstrip() + "\n"
     out[Path("system/reading.md")] = reading_page()
+    out[Path("system/regmap.md")] = regmap_page(out, pages, mods)
     for f in sorted((TEXT / "timing").glob("*.svg")):
         out[Path("timing") / f.name] = f.read_text()
     n_inst = sum(len(m.insts) for m in mods.values())

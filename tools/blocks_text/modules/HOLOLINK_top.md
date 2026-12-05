@@ -12,6 +12,7 @@ Bridge 模式（`BRIDGE_IF_INST`）、測試資料產生器（`SIF_RX_DATA_GEN`�
 | [板級整合](@/system/boards.md) | 各板級的設定比較、周邊與感測器接收路徑 |
 | [位址空間與 RAM](@/system/memory-map.md) | 解碼層級與位址表 |
 | [暫存器總表](@/system/registers.md) | 全部 APB 暫存器 |
+| [暫存器與 RAM 對照總表](@/system/regmap.md) | 每個暫存器的位元欄位與 RTL 接線、APB RAM 的配置（含 4K / 非 4K） |
 | [周邊控制器總覽](@/system/peripherals.md) | I2C / SPI / UART / GPIO 的共通部分 |
 | [跨時脈元件與使用檢查](@/system/cdc.md) | CDC 元件與 HSB 中的使用檢查 |
 | [模擬環境](@/system/testbench.md) | 上游的 `nv_hsb_ip_simple_tb` |

@@ -2,7 +2,7 @@
 
 [← top view](@/README.md)
 
-本檔由 `tools/gen_allregs.py` 產生，請勿手動修改。
+絕對位址與名稱的平面清單。每個暫存器的位元欄位、在 RTL 中接到的訊號，以及 APB RAM 的內部配置，見[暫存器與 RAM 對照總表](@/system/regmap.md)。
 
 所有 APB 可存取的暫存器依絕對位址排列（多實例的區塊列實例 0 的位址）。
 
