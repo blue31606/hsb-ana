@@ -35,7 +35,7 @@ from collections import defaultdict, OrderedDict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blocks_notes import RAM_MAPS, LOGIC_TABLES, DETAIL_MORE, MODULE_MORE, NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
+from blocks_notes import RAM_MAPS, LOGIC_TABLES, DETAIL_MORE, MODULE_MORE, DETAIL_POINTS, NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
 from blockdraw import Panel, render_all, available  # noqa: E402
 from blocks_detail import DETAILS, PACK  # noqa: E402
 
@@ -1220,15 +1220,23 @@ def sub_pages(mod, mods, pages, crumbs):
                 rows.append(f"| {who} | {lab} |")
         return (["| 對象 | 關係 |", "|---|---|"] + rows + [""]) if rows else []
 
-    def compose(title, kind, path, overview, fig, how, sig, code, rel):
-        """Every detail and logic page has the same chapters, in this order; empty ones are left out."""
+    def compose(title, kind, path, overview, fig, how, sig, code, rel, points=None):
+        """Every detail and logic page has the same chapters, in this order; empty ones are left out.
+        The reading part is about the mechanism (概要, 重點, 圖, 運作, 相關); signals and code are reference,
+        folded at the end."""
         demote = lambda ls: [("#" + l) if l.startswith("#") else l for x in ls for l in str(x).split("\n")]
         md = [f"# `{name}`：{title}", "", "位置：" + " › ".join(trail + [f"**{title}**"]), "",
               f"{kind}。回到模組頁：[`{name}`]({page_of.name})。", ""]
-        for head, body in (("概要", overview), ("圖", fig), ("運作", demote(how)), ("訊號", sig),
-                           ("原始碼", code), ("相關", rel)):
+        pts = [f"- {relink(p, path)}" for p in (points or [])] + ([""] if points else [])
+        for head, body in (("概要", overview), ("重點", pts), ("圖", fig), ("運作", demote(how)), ("相關", rel)):
             if body and any(str(x).strip() for x in body):
                 md += [f"## {head}", ""] + body + ([""] if body[-1] != "" else [])
+        ref = ([("### 訊號", sig)] if sig else []) + ([("### 原始碼", code)] if code else [])
+        if ref:
+            md += ["## 參考：訊號與原始碼", "", '<details markdown="1"><summary>點開：這段邏輯的進出訊號與 RTL</summary>', ""]
+            for head, body in ref:
+                md += [head, ""] + [("#" + l) if l.startswith("### ") else l for l in body] + ([""] if body[-1] != "" else [])
+            md += ["</details>", ""]
         return "\n".join(md).rstrip() + "\n"
     page_of = pages[name]
 
@@ -1258,7 +1266,8 @@ def sub_pages(mod, mods, pages, crumbs):
                     if logic_desc(parent, b["id"]) == f"detail:{d['slug']}" and any(k in e for e in pedges):
                         rel += [f"- 本頁也說明上層 [`{parent}`]({link(path, pages[parent])}) 的「{b['label'].split('<br/>')[0]}」。", ""]
         out[path] = (compose(d["title"], "細節頁：方塊圖上這個模組的一段機制", path,
-                          [relink(d["text"], path), ""], figure(path.stem, d["title"]), how, sig, code, rel), d)
+                          [relink(d["text"], path), ""], figure(path.stem, d["title"]), how, sig, code, rel,
+                          DETAIL_POINTS.get((name, d["slug"]))), d)
     for k, b in labels.items():
         lp = logic_path(name, b["id"], pages)
         desc = logic_desc(name, b["id"])
@@ -1663,8 +1672,8 @@ def reading_page():
         "細節頁的檔名一律是 `<模組>-<短名>.md`（例如 `dp_pkt_top-fsm`、`eth_pkt-vlan`、`axis_reg-skid`），"
         "暫存器頁是 `<模組>-regs.md`，標題是「`模組`：短名」。",
         "",
-        "**細節頁與本層邏輯頁的章節一律是**：概要 → 圖（細節頁才有）→ 運作（機制、欄位表、逐拍例子）→ 訊號 → 原始碼 → 相關；"
-        "沒有內容的章節省略，所以順序永遠相同。",
+        "**細節頁與本層邏輯頁的章節一律是**：概要 → 重點 → 圖 → 運作（機制、欄位表、逐拍例子）→ 相關 → 參考：訊號與原始碼；"
+        "前面幾章講機制，最後的參考預設收合；沒有內容的章節省略，所以順序永遠相同。",
         "",
         "**本層邏輯頁**（`<模組>-<id>.md`，點黃色六角形）：每個六角形都有，列出進出訊號、相關宣告，"
         "以及用到這些訊號的 assign / always 原始碼全文（附行號連結）；有人工說明的放在最前面。",
@@ -1844,7 +1853,7 @@ def doc_html(md, path):
     relative links tagged so the viewer can follow them without leaving the page."""
     import markdown as _md
     text = re.sub(r"\[!\[([^\]]*)\]\(([^)]+\.svg)\)\]\(([^)]+\.svg)\)", r"[▦ 開圖：\1](\2)", md)
-    html = _md.markdown(text, extensions=["tables", "fenced_code"])
+    html = _md.markdown(text, extensions=["tables", "fenced_code", "md_in_html"])
     seen = {}
 
     def hid(m):

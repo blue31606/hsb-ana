@@ -8,6 +8,14 @@
 
 一個 FSM 服務所有 VP 與 host 埠。IDLE 時 rrarb 選出 VP；LOAD_STS 到 CALC 逐拍讀這個 VP 的設定 word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。中間封包只讀 7 個 word，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊（見 [performance §3](../system/performance.md#3-hsb-內部的封包間隔逐拍模型)）。紅色是 preempt：有 frame 結束待送時放棄資料封包的計算，讓 metadata 先送。
 
+## 重點
+
+- **一個 FSM 服務所有 VP 與 host 埠**：每次只處理一個封包的 header，VP 之間靠狀態 RAM 記住各自的進度，所以加 VP 不加邏輯。
+- **計算和傳送重疊**：FSM 先讀設定、算位址，到 commit 點才啟動 payload 與 header；commit 可以等上一包快送完才發生，封包之間幾乎沒有空檔。
+- **中間封包走快路徑**：只讀 7 個設定 word（commit 點 7），MAC / IP / checksum 用 Eth RAM 的快取；frame 第一包、最後一包、metadata 走完整的 18 步。
+- **frame 結尾的 metadata 優先**：其他 VP 的 frame 結束時，正在算的資料包可以被 preempt 放棄，讓 metadata 先送；被放棄的狀態沒寫回，不會漏包。
+- **每個 frame = 若干資料包 + 一個 metadata 包**：metadata 用 WRITE with Immediate，host 收到 ImmDt 就知道哪個 buffer 已經填滿。
+
 ## 圖
 
 [![header FSM](dp_pkt_top-fsm.svg)](dp_pkt_top-fsm.svg)
@@ -47,7 +55,19 @@
 在 LOAD_STS / GRANT / CALC 處理**資料包**時，若同一個 host 埠上另一個 VP 的 frame 已經結束（`sif_eof` / `sif_wtlast`），或到 commit 點發現這個 VP 已沒有資料（`pkt_no_data_abort`），且 `hif_preempt` 允許，就放棄這次計算直接回 IDLE（[L952–L958](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L952-L958)）。
 目的是讓 frame 結尾的 metadata 儘早送出，不被其他 VP 的資料包擋住。被放棄的 VP 狀態沒有寫回，下次重新計算，所以不會漏包或重送。
 
-## 訊號
+## 相關
+
+| 對象 | 關係 |
+|---|---|
+| [狀態 RAM（sts_ram）](dp_pkt_top-sts.md) | 讀（LOAD_STS）／回寫（STORE） |
+| [CRC RAM（crc_ram）](dp_pkt_top-crcram.md) | 讀／回寫 |
+| [Eth RAM（eth_ram）](dp_pkt_top-ethram.md) | 寫（fsm_cnt 17）／讀 |
+
+## 參考：訊號與原始碼
+
+<details markdown="1"><summary>點開：這段邏輯的進出訊號與 RTL</summary>
+
+### 訊號
 
 → 表示由這段邏輯送出，← 表示送進來。
 
@@ -66,7 +86,7 @@
 | → | `u_dp_pkt_ts` | `ram_rd`、`sif_gnt_idx_r` |
 | → | `u_reg_map` | `stat_reg` |
 
-## 原始碼
+### 原始碼
 
 **宣告**
 
@@ -220,10 +240,4 @@ L621  end
 
 行號連結：[L144](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L144-L144)、[L145](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L145-L145)、[L146](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L146-L146)、[L147](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L147-L147)、[L148](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L148-L148)、[L269](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L269-L269)、[L272](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L272-L284)、[L287](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L287-L298)、[L460](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L460-L475)、[L479](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L479-L495)、[L498](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L498-L511)、[L516](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L516-L516)、[L534](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L534-L534)、[L605](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L605-L621)
 
-## 相關
-
-| 對象 | 關係 |
-|---|---|
-| [狀態 RAM（sts_ram）](dp_pkt_top-sts.md) | 讀（LOAD_STS）／回寫（STORE） |
-| [CRC RAM（crc_ram）](dp_pkt_top-crcram.md) | 讀／回寫 |
-| [Eth RAM（eth_ram）](dp_pkt_top-ethram.md) | 寫（fsm_cnt 17）／讀 |
+</details>

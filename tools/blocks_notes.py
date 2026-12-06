@@ -690,3 +690,68 @@ MODULE_MORE = {
                "輸出處理完這一拍之後的狀態 `state_out`，整拍展開成 XOR 樹，一拍算完。"
                "`dp_pkt` 的 `frame_crc_inst` 以整個資料寬度（`W_DATA`）用它，每個資料 beat 前進一次，累積整個 frame 的 CRC（起始值與跨封包接力見 dp_pkt_top 的 CRC RAM）。",
 }
+
+
+# What a reader should come away with from each detail page: (module, slug) -> [points]. Shown as 重點,
+# right under 概要, before the figure.
+DETAIL_POINTS = {
+    ("dp_pkt_top", "fsm"): [
+        "**一個 FSM 服務所有 VP 與 host 埠**：每次只處理一個封包的 header，VP 之間靠狀態 RAM 記住各自的進度，所以加 VP 不加邏輯。",
+        "**計算和傳送重疊**：FSM 先讀設定、算位址，到 commit 點才啟動 payload 與 header；commit 可以等上一包快送完才發生，封包之間幾乎沒有空檔。",
+        "**中間封包走快路徑**：只讀 7 個設定 word（commit 點 7），MAC / IP / checksum 用 Eth RAM 的快取；frame 第一包、最後一包、metadata 走完整的 18 步。",
+        "**frame 結尾的 metadata 優先**：其他 VP 的 frame 結束時，正在算的資料包可以被 preempt 放棄，讓 metadata 先送；被放棄的狀態沒寫回，不會漏包。",
+        "**每個 frame = 若干資料包 + 一個 metadata 包**：metadata 用 WRITE with Immediate，host 收到 ImmDt 就知道哪個 buffer 已經填滿。",
+    ],
+    ("dp_pkt_top", "header"): [
+        "**兩種封裝**：一般是 RoCEv2 RDMA WRITE（Ethernet + IPv4 + UDP + BTH + RETH，70 byte）；1722B 模式是 CoE（直接 Ethernet，EtherType `0x22F0`，46 byte）。",
+        "**資料直接寫進 host 記憶體**：RETH 的位址 = 狀態 RAM 的 `vaddr` × 128 byte，每包往後推；host 不必解析 payload。",
+        "**IPv4 checksum 只算一次**：存在 Eth RAM 給整個 frame 用，成立的前提是每個資料包長度固定（`dp_pkt_len`，不足補 0）。",
+        "**metadata 帶 frame 的完整性與時間**：frame CRC、frame 開始時間、buffer 位址、frame 編號，host 用來檢查與對時。",
+    ],
+    ("packetizer", "prog"): [
+        "**排程是可程式的**：像素格式的轉換（例如 RAW10 解包）不寫死在 RTL，而是寫進三組 16 列的 RAM，由 FSM 一列一列執行。",
+        "**每一列 = 讀不讀輸入 + 怎麼排列 + 寫到哪個 VP**：`ld_arr` 決定讀入、SORT / CLEAR RAM 決定位元組怎麼重排、VP RAM 決定輸出到哪個虛擬埠。",
+        "**輸入速率會被排程降低**：`ld_arr` 某列為 0 時那一拍不讀輸入，上游會被 stall。",
+        "**設定順序有講究**：先寫 `pack_ctrl` 再寫 RAM；串流進行中改 RAM 會打亂排程。",
+    ],
+    ("eth_pkt", "vlan"): [
+        "**要不要 VLAN 由每個封包自己決定**：來源把 `{插入, TCI}` 放在 `tuser` 裡，不是全域設定。",
+        "**插入 = 在 byte 12 塞 4 byte**：`81 00` + TCI，後面所有資料往後移 4 byte，最後可能多出一拍。",
+        "**Data Plane 的 VLAN 來自設定 RAM 的 `DP_VLAN`**：每個 VP 可以有不同的 VLAN。",
+    ],
+    ("axis_reg", "skid"): [
+        "**目的**：切斷 `tdata` / `tvalid` 與反方向 `tready` 的組合路徑，又不降低吞吐量。",
+        "**為什麼要第二格**：`tready` 打一拍後，下游剛停的那一拍上游已經送出資料，需要 `sr` 接住，否則會丟。",
+        "**`tready` = `!skid`**：只看 skid 格有沒有被佔用，與下游這拍的 ready 無關，所以是暫存器輸出。",
+        "**下游恢復時沒有空拍**：先從 `sr` 補，再接上游。",
+    ],
+    ("rrarb", "grant"): [
+        "**持有者優先**：上一拍拿到 grant 的人只要還在請求就繼續給它，所以一個封包不會被切斷。",
+        "**只在 idle 時換人**：何時算 idle 由使用端接線決定，通常是「沒有封包在傳」。",
+        "**輪流**：換人時從上次得主的下一個開始找，每個請求者輪流得到一個完整封包，不會餓死。",
+    ],
+    ("priority_arb", "grant"): [
+        "**鎖定規則與 rrarb 相同**：持有者還在請求就不換，不 idle 就不給新的。",
+        "**挑新的時永遠取 index 最小的**：適合本來就有優先順序的場合，但低優先的可能等很久。",
+    ],
+    ("axis_arb", "arb"): [
+        "**以封包為單位仲裁**：`pkt_active` 從第一拍到 `tlast` 都為 1，期間不換輸入，輸出端封包不會交錯。",
+        "**下游知道封包來自哪一路**：`o_axis_idx` 跟著資料送出。",
+        "**仲裁方式可選**：`ARB_TYPE` 選 round-robin 或固定優先。",
+    ],
+    ("axis_buffer", "path"): [
+        "**寬度只在兩端轉換**：進 FIFO 前放寬、出 FIFO 後縮回，FIFO 本身可同時脈或跨時脈。",
+        "**WAIT2SEND = store-and-forward**：整包寫完才開始讀，保證輸出封包中間不斷流，代價是延遲至少一整包。",
+        "**整包判斷靠封包計數**：寫入端每寫完一包計數加一，以 Gray code 跨時脈給讀出端比較。",
+    ],
+    ("virtual_port", "flow"): [
+        "**一個 packetizer 輸出拆成多個 VP**：每拍依 `select` 取寬向量的一段寫進該 VP 的跨時脈 FIFO。",
+        "**讀出端要保證整包連續**：`dp_pkt` 在封包期間不看 `tvalid`，所以 VP 只在 FIFO 夠一包（或已有 frame 結尾）時才放行。",
+        "**寫入端沒有背壓**：上游必須看 almost full 自己停，否則會溢位。",
+    ],
+    ("axis_remove", "vlan"): [
+        "**收到的 VLAN 封包先把 tag 拿掉**：後面的解析器都假設沒有 VLAN，欄位位置固定。",
+        "**bridge 轉送的封包保留 VLAN**：致能條件是 `is_vlan && !btx`。",
+        "**移除 = byte 12–15 拿掉，後面往前補 4 byte**：最後一拍可能少一拍。",
+    ],
+}

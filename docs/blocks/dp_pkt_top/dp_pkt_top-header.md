@@ -8,6 +8,13 @@
 
 FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B）、CoE（46 B）、ImmDt 與 metadata 四種向量，位元組反轉後交給唯一一個 `hdr_formation` 依 header 類型逐拍送出；每個 host 埠的 `gen_hdr_mux` 再把 header 與 `dp_pkt` 的 payload 接成一個封包，經 `roce_icrc` 送往 `eth_pkt`。
 
+## 重點
+
+- **兩種封裝**：一般是 RoCEv2 RDMA WRITE（Ethernet + IPv4 + UDP + BTH + RETH，70 byte）；1722B 模式是 CoE（直接 Ethernet，EtherType `0x22F0`，46 byte）。
+- **資料直接寫進 host 記憶體**：RETH 的位址 = 狀態 RAM 的 `vaddr` × 128 byte，每包往後推；host 不必解析 payload。
+- **IPv4 checksum 只算一次**：存在 Eth RAM 給整個 frame 用，成立的前提是每個資料包長度固定（`dp_pkt_len`，不足補 0）。
+- **metadata 帶 frame 的完整性與時間**：frame CRC、frame 開始時間、buffer 位址、frame 編號，host 用來檢查與對時。
+
 ## 圖
 
 [![header 組裝](dp_pkt_top-header.svg)](dp_pkt_top-header.svg)
@@ -59,7 +66,11 @@ FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B�
 
 RTL 中 VLAN 與 line type 欄位被註解掉，VLAN 改由 `eth_pkt` 依 `tuser` 插入。
 
-## 訊號
+## 參考：訊號與原始碼
+
+<details markdown="1"><summary>點開：這段邏輯的進出訊號與 RTL</summary>
+
+### 訊號
 
 → 表示由這段邏輯送出，← 表示送進來。
 
@@ -69,7 +80,7 @@ RTL 中 VLAN 與 line type 欄位被註解掉，VLAN 改由 `eth_pkt` 依 `tuser
 | ← | `hdr_formation` | `hdr_axis_tdata`、`hdr_axis_tkeep`、`hdr_axis_tlast`、`hdr_axis_tuser`、`hdr_axis_tvalid` |
 | → | `u_axis_reg` | `dout_axis_tdata`、`dout_axis_tkeep`、`dout_axis_tlast`、`dout_axis_tuser`、`dout_axis_tvalid`、`hif_is_1722b` |
 
-## 原始碼
+### 原始碼
 
 **宣告**
 
@@ -272,3 +283,5 @@ L917  end
 （只列前 120 行，其餘見原始檔。）
 
 行號連結：[L649](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L649-L683)、[L776](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L776-L917)
+
+</details>

@@ -8,6 +8,12 @@
 
 每一路可選一級輸入暫存，`pkt_active` 讓仲裁器只在封包之間換人，選中的那一路經輸出 skid 暫存送出，並帶出來源 index。
 
+## 重點
+
+- **以封包為單位仲裁**：`pkt_active` 從第一拍到 `tlast` 都為 1，期間不換輸入，輸出端封包不會交錯。
+- **下游知道封包來自哪一路**：`o_axis_idx` 跟著資料送出。
+- **仲裁方式可選**：`ARB_TYPE` 選 round-robin 或固定優先。
+
 ## 圖
 
 [![封包仲裁](axis_arb-arb.svg)](axis_arb-arb.svg)

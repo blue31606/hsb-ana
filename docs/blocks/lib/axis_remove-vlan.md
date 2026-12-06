@@ -8,6 +8,12 @@
 
 `rx_parser` 用它去掉 byte 12–15 的 VLAN tag：每個封包在第一拍決定要不要移除，之後的資料整體提前 4 byte，原最後一拍放不下時多送一拍。插入的對應機制見 `eth_pkt` 的 VLAN 細節圖。
 
+## 重點
+
+- **收到的 VLAN 封包先把 tag 拿掉**：後面的解析器都假設沒有 VLAN，欄位位置固定。
+- **bridge 轉送的封包保留 VLAN**：致能條件是 `is_vlan && !btx`。
+- **移除 = byte 12–15 拿掉，後面往前補 4 byte**：最後一拍可能少一拍。
+
 ## 圖
 
 [![VLAN 移除](axis_remove-vlan.svg)](axis_remove-vlan.svg)

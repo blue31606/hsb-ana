@@ -8,7 +8,17 @@
 
 接收 SIF 的 beat：偵測 frame 的第一拍（SOF）、追蹤 `pkt_active` 與 `last_buf`（已進入 VP 的 frame 結尾數），VP FIFO 快滿時拉低 `pack_tready` 停止讀入。
 
-## 訊號
+## 相關
+
+| 對象 | 關係 |
+|---|---|
+| [排程 FSM](packetizer-prog.md) | 收到的 beat（buf_rd_val） |
+
+## 參考：訊號與原始碼
+
+<details markdown="1"><summary>點開：這段邏輯的進出訊號與 RTL</summary>
+
+### 訊號
 
 → 表示由這段邏輯送出，← 表示送進來。
 
@@ -20,7 +30,7 @@
 | ← | `packetizer_inst` | `w_vp_almost_full`、`w_vp_is_empty` |
 | ← | `bypass_vp` | `w_vp_almost_full`、`w_vp_is_empty` |
 
-## 原始碼
+### 原始碼
 
 **宣告**
 
@@ -139,8 +149,4 @@ L597  assign pack_tready   = !(|w_vp_almost_full);
 
 行號連結：[L202](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L202-L219)、[L221](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L221-L221)、[L267](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L267-L267)、[L373](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L373-L401)、[L406](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L406-L452)、[L597](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L597-L597)
 
-## 相關
-
-| 對象 | 關係 |
-|---|---|
-| [排程 FSM](packetizer-prog.md) | 收到的 beat（buf_rd_val） |
+</details>

@@ -8,6 +8,12 @@
 
 寬度只在兩端轉換（輸入端放寬、輸出端縮窄），中間 FIFO 可單時脈或跨時脈；`WAIT2SEND` 用寫入與讀出兩端的封包計數判斷FIFO 裡有沒有完整封包。
 
+## 重點
+
+- **寬度只在兩端轉換**：進 FIFO 前放寬、出 FIFO 後縮回，FIFO 本身可同時脈或跨時脈。
+- **WAIT2SEND = store-and-forward**：整包寫完才開始讀，保證輸出封包中間不斷流，代價是延遲至少一整包。
+- **整包判斷靠封包計數**：寫入端每寫完一包計數加一，以 Gray code 跨時脈給讀出端比較。
+
 ## 圖
 
 [![路徑與 WAIT2SEND](axis_buffer-path.svg)](axis_buffer-path.svg)

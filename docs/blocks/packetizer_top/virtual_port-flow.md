@@ -8,6 +8,12 @@
 
 從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO；輸出 `tvalid` 要等 FIFO 夠一包、下游正在取，或已有 frame 結尾時才放行，所以 `dp_pkt_top` 取一包時不會斷流。
 
+## 重點
+
+- **一個 packetizer 輸出拆成多個 VP**：每拍依 `select` 取寬向量的一段寫進該 VP 的跨時脈 FIFO。
+- **讀出端要保證整包連續**：`dp_pkt` 在封包期間不看 `tvalid`，所以 VP 只在 FIFO 夠一包（或已有 frame 結尾）時才放行。
+- **寫入端沒有背壓**：上游必須看 almost full 自己停，否則會溢位。
+
 ## 圖
 
 [![選段與閘控](virtual_port-flow.svg)](virtual_port-flow.svg)
@@ -32,11 +38,15 @@
 
 這是因為 `dp_pkt` 在一個封包期間**不看 `tvalid`**，每拍都把資料當成有效；VP 必須保證一旦開始就能連續供應整包。
 
-## 訊號
+## 參考：訊號與原始碼
+
+<details markdown="1"><summary>點開：這段邏輯的進出訊號與 RTL</summary>
+
+### 訊號
 
 → 表示由這段邏輯送出，← 表示送進來。
 
-### 寫入選擇
+#### 寫入選擇
 
 | 方向 | 對象 | 訊號 |
 |---|---|---|
@@ -45,7 +55,7 @@
 | → | `axis_buffer` | `din_tlast_r`、`vp_wr_data`、`wr_en` |
 | → | `u_in_is_last_sync` | `in_is_last` |
 
-### 輸出閘控
+#### 輸出閘控
 
 | 方向 | 對象 | 訊號 |
 |---|---|---|
@@ -53,9 +63,9 @@
 | ← | `u_in_is_last_sync` | `in_is_last_sync` |
 | → | `o_axis_*（輸出埠）` | `o_axis_tkeep`、`o_axis_tuser` |
 
-## 原始碼
+### 原始碼
 
-### 寫入選擇
+#### 寫入選擇
 
 **宣告**
 
@@ -114,7 +124,7 @@ L196  assign in_is_last = (din_tlast_r && wr_en);
 
 行號連結：[L67](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L67-L67)、[L86](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L86-L86)、[L93](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L93-L93)、[L110](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L110-L127)、[L157](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L157-L168)、[L170](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L170-L170)、[L196](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L196-L196)
 
-### 輸出閘控
+#### 輸出閘控
 
 **宣告**
 
@@ -155,3 +165,5 @@ L255  assign  o_axis_tuser  = '0;
 ```
 
 行號連結：[L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L185-L194)、[L243](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L243-L252)、[L254](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L254-L254)、[L255](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L255-L255)
+
+</details>

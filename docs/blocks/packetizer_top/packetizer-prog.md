@@ -8,6 +8,13 @@
 
 排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列，每一列決定這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。CLEAR 與 VP 的列號延遲 `PACK_PIPE_COUNT` 拍，和排序網路的輸出對齊。RAW10 排程的逐拍時序見 [packetizer_raw10](../timing/packetizer_raw10.svg)。
 
+## 重點
+
+- **排程是可程式的**：像素格式的轉換（例如 RAW10 解包）不寫死在 RTL，而是寫進三組 16 列的 RAM，由 FSM 一列一列執行。
+- **每一列 = 讀不讀輸入 + 怎麼排列 + 寫到哪個 VP**：`ld_arr` 決定讀入、SORT / CLEAR RAM 決定位元組怎麼重排、VP RAM 決定輸出到哪個虛擬埠。
+- **輸入速率會被排程降低**：`ld_arr` 某列為 0 時那一拍不讀輸入，上游會被 stall。
+- **設定順序有講究**：先寫 `pack_ctrl` 再寫 RAM；串流進行中改 RAM 會打亂排程。
+
 ## 圖
 
 [![排程與設定 RAM](packetizer-prog.svg)](packetizer-prog.svg)
@@ -42,11 +49,19 @@
 4. VP RAM 第 `r` 列：這一拍的結果屬於哪個 VP（`select`），是否 commit 寫入。
 5. 列號加一，到 `max_addr` 繞回 0。一個 line 結束時，若 `latency` ≠ 0 進 WAIT2，不讀輸入、把歷史排空。
 
-## 訊號
+## 相關
+
+- 本頁也說明上層 [`packetizer_top`](README.md) 的「排程 FSM」。
+
+## 參考：訊號與原始碼
+
+<details markdown="1"><summary>點開：這段邏輯的進出訊號與 RTL</summary>
+
+### 訊號
 
 → 表示由這段邏輯送出，← 表示送進來。
 
-### 輸入歷史 din_pipe
+#### 輸入歷史 din_pipe
 
 | 方向 | 對象 | 訊號 |
 |---|---|---|
@@ -55,16 +70,16 @@
 | → | `vp_inst` | `din_tlast_pipe`、`din_valid_pipe` |
 | → | `sort_inst` | `sort_din`、`tuser_pipe` |
 
-### 設定 RAM
+#### 設定 RAM
 
 | 方向 | 對象 | 訊號 |
 |---|---|---|
 | ← | `其他（輸入埠）` | `ram_addr`、`ram_wr`、`ram_wr_data` |
 | → | `sort_inst` | `sort_sel` |
 
-## 原始碼
+### 原始碼
 
-### 輸入歷史 din_pipe
+#### 輸入歷史 din_pipe
 
 **宣告**
 
@@ -130,7 +145,7 @@ L277  assign bp_wr_en = (tuser_pipe[PACK_PIPE_COUNT][0]);
 
 行號連結：[L146](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L146-L177)、[L178](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L178-L178)、[L179](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L179-L179)、[L214](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L214-L216)、[L220](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L220-L222)、[L240](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L240-L240)、[L277](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L277-L277)
 
-### 設定 RAM
+#### 設定 RAM
 
 **宣告**
 
@@ -196,6 +211,4 @@ L211      assign sort_sel = ram_dout[RAM_OFFSET_VEC[1]*RAM_D_WIDTH+:RAM_WIDTH_VE
 
 行號連結：[L110](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L110-L121)、[L129](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L129-L129)、[L133](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L133-L133)、[L146](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L146-L177)、[L211](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L211-L211)
 
-## 相關
-
-- 本頁也說明上層 [`packetizer_top`](README.md) 的「排程 FSM」。
+</details>

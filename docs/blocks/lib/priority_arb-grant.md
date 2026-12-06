@@ -8,6 +8,11 @@
 
 與 `rrarb` 同樣的 lock 規則，挑新的時取 index 最小的 req。
 
+## 重點
+
+- **鎖定規則與 rrarb 相同**：持有者還在請求就不換，不 idle 就不給新的。
+- **挑新的時永遠取 index 最小的**：適合本來就有優先順序的場合，但低優先的可能等很久。
+
 ## 圖
 
 [![grant 規則](priority_arb-grant.svg)](priority_arb-grant.svg)
