@@ -6,7 +6,7 @@
 
 2^N 點滑動平均（N 由設定決定）：新樣本加入累加和，最舊的樣本從延遲 FIFO 取出並扣除，輸出累加和右移 N 位。
 
-原始碼：[`fpga/nv_hsb_ip/misc/moving_avg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/moving_avg.sv)（156 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/misc/moving_avg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/moving_avg.sv)（156 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

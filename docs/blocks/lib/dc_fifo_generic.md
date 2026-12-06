@@ -6,7 +6,7 @@
 
 雙時脈 FIFO：讀寫指標以 Gray code 在兩個時脈之間同步，各自判斷 full / empty 與 almost 旗標；`RST_SYNC = "TRUE"` 時兩端 reset 先握手完成才開始運作。
 
-原始碼：[`fpga/nv_hsb_ip/misc/dc_fifo_generic.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv)（399 行）。分類：緩衝・記憶體。
+原始碼：[`fpga/nv_hsb_ip/misc/dc_fifo_generic.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv)（399 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

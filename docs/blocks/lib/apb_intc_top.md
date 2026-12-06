@@ -6,7 +6,7 @@
 
 APB 互連，整個 IP 一份。把各 APB master（ECB、`sys_init`、`eeprom_info`、事件序列器）的存取依位址分層解碼到所有模組的暫存器：第一層分大區塊，第二層再分到各 host 埠、sensor RX / TX、周邊與 RoCE。另有逾時看門狗：slave 太久沒回應時回錯誤。
 
-原始碼：[`fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv)（487 行）。分類：控制・暫存器（APB）。
+原始碼：[`fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv)（487 行）。分類：控制・暫存器・周邊。
 
 ## 方塊圖
 

@@ -160,16 +160,3 @@ assign o_stx_is_ready = !pause;
 | 0x84 | | `low_watermark` | RO |
 | 0x88 | [1] / [0] | `saw_overflow` / `saw_underflow` | RO |
 
-host 軟體的用法可以佐證：`jesd.cpp` 寫 `0x0120_0000 = 0x3`（啟用輸出 + pause）、`0x0120_000C = host_pause_mapping_mask_`。
-
-### 參數調整
-
-這個模組不解析協定，只處理 AXIS 串流，調整重點：
-
-| 項目 | 說明 |
-|---|---|
-| `FIFO_DEPTH` | 依下游一次不可中斷的傳輸長度與 Ethernet 抖動決定，至少要放得下預填量加上一次完整傳輸 |
-| 預填門檻 | 下游一旦開始就不能中斷時，預填量要大於「最長 Ethernet 到達間隔 × SIF 輸出速率」 |
-| `pause_ena` | 網路不使用 PAUSE 時設 0 |
-| `tuser` | 目前 1 bit；要帶更多旁帶資訊需加寬 `W_USER` |
-| 監控 | `saw_underflow`、`low_watermark` 反映 Ethernet 供應是否足夠 |

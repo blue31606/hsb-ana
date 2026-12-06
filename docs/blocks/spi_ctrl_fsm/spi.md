@@ -6,7 +6,7 @@
 
 SPI 位元層引擎：一次處理一個 byte 命令，依除頻值產生 SCLK 與 CS，移出寫入資料、移入讀取資料，完成時回 `cmd_ack`。
 
-原始碼：[`fpga/nv_hsb_ip/spi/spi.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv)（325 行）。分類：周邊介面。
+原始碼：[`fpga/nv_hsb_ip/spi/spi.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv)（325 行）。分類：控制・暫存器・周邊。
 
 ## 方塊圖
 

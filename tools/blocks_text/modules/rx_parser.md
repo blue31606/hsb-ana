@@ -217,7 +217,7 @@ LS 封包另外在**進入** LS FIFO 時檢查空間：`fcs_buffer` 在封包 `t
 | 0x08 | `lpbk_udp_port` | 0 | 會讀出成 `cfg_lpbk_udp_port`，但**沒有被使用** |
 | 0x0C | `roce_ecb_dest_qp` | `0x1000` | |
 | 0x10、0x14 | `inst_dec_rsvd_1/2` | 0 | 未使用 |
-| 0x18 | `static_hif_qp` | 0 | 未使用（RTL 與 host 軟體都沒有引用） |
+| 0x18 | `static_hif_qp` | 0 | RTL 中沒有使用 |
 | 0x1C | `inst_dec_ack_ctrl` | 0 | 給 `roce_ack`（[roce_ack.md](@/rx_parser/roce_ack.md#暫存器)） |
 | 0x20 | `ecb_udp_port` | `0x2000`（8192） | |
 | 0x24 | `stx_udp_port` | `0x12B7`（4791） | |
@@ -225,7 +225,7 @@ LS 封包另外在**進入** LS FIFO 時檢查空間：`fcs_buffer` 在封包 `t
 
 Reset 值來自 [`RST_VAL`（L164）](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L164)；`s_apb_reg` 用 `RST_VAL[j*32 +: 32]` 初始化第 `j` 個暫存器。
 
-### 不屬於 HSB 的流量
+### 未分類的封包
 
 `rx_parser` 只認得 ARP、BOOTP、PTP、ECB（UDP 8192）、RoCEv2（UDP 4791）。其他封包（例如未知 EtherType 或未知 UDP 埠）的結果：
 

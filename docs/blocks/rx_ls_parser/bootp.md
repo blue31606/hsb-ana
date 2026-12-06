@@ -6,7 +6,7 @@
 
 BOOTP 用戶端，位於 `rx_ls_parser` 內。開機後週期性送出 BOOTP request 宣告本機（vendor 欄位含板級資訊、版本、狀態與 PTP 時間），收到 reply 時取得 IP 位址並輸出。
 
-原始碼：[`fpga/nv_hsb_ip/bootp/bootp.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv)（482 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/bootp/bootp.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv)（482 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -82,11 +82,9 @@ BOOTP 用戶端，位於 `rx_ls_parser` 內。開機後週期性送出 BOOTP req
 
 ## 運作細節
 
-### `bootp`
+HSB 用 BOOTP 格式向 host 宣告自己。
 
-HSB 用 BOOTP 格式向 host 宣告自己，host 軟體的 `Enumerator` 收這些封包來找裝置。
-
-#### 傳送
+### 傳送
 
 - 狀態機（[bootp.sv#L258–L302](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L258-L302)）：`IDLE` 等 `i_init` → `BOOTP_REQ` 觸發一個封包 → `BOOTP_WAIT` 等送完、換下一個 host 埠 → `BOOTP_RPT`。一輪（所有 host 埠各一次）還沒送完時立即送下一個；一輪送完後等下一個 PPS（`ptp_sync_vld` 是 PPS 經 `reg_cdc` 的結果）。PTP 計時器即使沒有同步也會自由執行、產生 PPS，所以 BOOTP 一定每秒重送。
 - 每輪結束 `psn` 加 1。
@@ -104,7 +102,7 @@ HSB 用 BOOTP 格式向 host 宣告自己，host 軟體的 `Enumerator` 收這�
 | PSN | BOOTP 輪次 |
 | `hsb_stat` | `[0]` = DPLL 啟用後收到 Sync（`ptp_top.o_ptp_en_sync_rx`） |
 
-#### 接收
+### 接收
 
 `rx_parser` 把 dest MAC = 本機、UDP dest 埠 = 12268 的封包歸為 BOOTP（不檢查 dest IP）。`bootp` 的輸入 `tready` 固定為 1；收到 op = 2（BOOTP reply）時，**不檢查 xid 或 chaddr**，直接取 byte 58–61（BOOTP `yiaddr`）當作收到它的 host 埠的 IP（[L454–L460](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L454-L460)）。
 

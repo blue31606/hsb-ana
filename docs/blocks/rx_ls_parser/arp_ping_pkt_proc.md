@@ -6,7 +6,7 @@
 
 回應 ARP 請求與 ICMP echo（ping），位於 `rx_ls_parser` 內。收到目的位址為本機的請求時，改寫 header（交換來源 / 目的位址、改 opcode / type）後把封包原路送回，來源 MAC 為本機 MAC。
 
-原始碼：[`fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv)（280 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv)（280 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -70,8 +70,6 @@
 - 詳細說明：[本層邏輯](arp_ping_pkt_proc-logic.md)
 
 ## 運作細節
-
-### `arp_ping_pkt_proc`
 
 `rx_parser` 先過濾（[rx_parser.sv#L558–L565](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L558-L565)）：
 

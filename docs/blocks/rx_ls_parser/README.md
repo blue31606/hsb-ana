@@ -8,7 +8,7 @@
 
 收集各 host 埠送來的低速封包，交給四個處理器：ECB 暫存器讀寫、ARP / ping、BOOTP、周邊事件通知。處理器產生的回應統一加上 Ethernet / IPv4 / UDP header 與 ICRC，送回對應的 host 埠。ECB 處理器同時是存取全部暫存器的 APB master。
 
-原始碼：[`fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv)（644 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv)（644 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -123,19 +123,6 @@ BOOTP 用戶端：週期性送出 BOOTP request 宣告本機（含板級資訊�
 - 詳細說明：[本層邏輯](rx_ls_parser-logic.md)
 
 ## 運作細節
-
-| 檔案 | 行數 | 功能 |
-|---|---|---|
-| [`rx_parser/rx_ls_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv) | 643 | 輸入 / 輸出仲裁、UDP header 組裝 |
-| [`ecb/ecb_rdwr_ctrl.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv) | 776 | ECB 暫存器讀寫協定 |
-| [`ecb/ecb_pkg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_pkg.sv) | 33 | 命令碼 |
-| [`bootp/bootp.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv) | 481 | 裝置宣告（enumeration）與 IP 指派 |
-| [`rx_parser/arp_ping_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv) | 279 | ARP、ICMP echo、UDP loopback |
-| `ctrl_bus_evt_int` | | 中斷封包（只送不收），見 [event.md](../rx_ls_parser/ctrl_bus_evt_int.md) |
-
-實例：[`HOLOLINK_top.sv#L466`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L466)。
-
-### `rx_ls_parser`
 
 | 步驟 | 行為 | 原始碼 |
 |---|---|---|

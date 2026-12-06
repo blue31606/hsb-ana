@@ -6,7 +6,7 @@
 
 周邊事件通知，位於 `rx_ls_parser` 內。周邊（I2C、SPI 等）的事件依暫存器致能觸發：先由 `ctrl_bus_evt_fsm` 執行事先設定的 APB 操作，再把事件內容組成通知封包送往 host。
 
-原始碼：[`fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv)（416 行）。分類：周邊介面。
+原始碼：[`fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv)（416 行）。分類：控制・暫存器・周邊。
 
 ## 方塊圖
 
@@ -93,14 +93,7 @@
 ## 運作細節
 
 1. **中斷封包**：事件（GPIO、周邊 busy 變化、軟體觸發等）發生時，送一個 UDP 封包通知 host。
-2. **暫存器序列器**：事件發生時，從 APB RAM 讀出預先寫好的「程式」，自動執行一連串 APB 讀、寫、輪詢。host 軟體用它做 I2C 交易等需要多步暫存器操作的工作，省掉多次 ECB 往返。
-
-| 檔案 | 行數 | 功能 |
-|---|---|---|
-| [`ctrl_bus_evt/ctrl_bus_evt_int.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv) | 415 | 邊緣偵測、中斷封包、暫存器 |
-| [`ctrl_bus_evt/ctrl_bus_evt_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv) | 391 | 序列器 FSM、APB RAM |
-
-實例：`rx_ls_parser` 內（`u_evt_int`）。### 事件向量
+2. **暫存器序列器**：事件發生時，從 APB RAM 讀出預先寫好的「程式」，自動執行一連串 APB 讀、寫、輪詢。
 
 `HOLOLINK_top` 輸入（[L528](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L528)），`ctrl_bus_evt_int` 再把 bit 2、3 換成內部來源（[L84–L87](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv#L84-L87)）：
 
@@ -114,27 +107,15 @@
 | 15:5 | 0 |
 | 31:16 | `i_sif_event[15:0]`（板級） |
 
-host 軟體的 `Hololink::Event` 列舉（`hololink.hpp` 第 465 行起）使用同一組 bit，並約定了板級事件的用法：
-
-| Bit | `Hololink::Event` |
-|---|---|
-| 0 | `I2C_BUSY` |
-| 2 | `SW_EVENT` |
-| 16 / 17 | `SIF_0_FRAME_END` / `SIF_1_FRAME_END` |
-| 18 / 19 | `GPIO0` / `GPIO1` |
-| 20 / 21 | `SIF_0_FRAME_START` / `SIF_1_FRAME_START` |
-
 bit 16 以上的實際接法由各板級 top 決定。
 
-### 行為
-
-#### 邊緣偵測與中斷封包（HIF 時脈）
+### 邊緣偵測與中斷封包（HIF 時脈）
 
 [L191–L228](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv#L191-L228)：每個 bit 依 `rising` / `falling` 遮罩偵測上升、下降或兩者。偵測到時 `int_active[i]` 設 1 並保持，直到 `ctrl_evt_clear[i]` 出現上升緣。`int_active` 期間同一 bit 不再觸發。
 
 每次有新事件，把 `{int_active, evt_vec, ptp_time[63:0]}`（16 byte）推入 FIFO；狀態機依序對**每個 host 埠**送一個 18 byte 的 UDP 封包到 `ctrl_evt_host_mac/ip/udp_port`。
 
-#### 序列器（APB 時脈）
+### 序列器（APB 時脈）
 
 `int_det & apb_interrupt_en` 的事件經 `pulse_sync` 進入序列器（[`ctrl_bus_evt_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv)）。多個事件同時發生時，用 `priority_arb` 依序服務（index 小的先），全部服務完才處理下一批。
 
@@ -165,10 +146,6 @@ addr = 0xFFFF_FFFF 表示序列結束
 POLL 每次重讀之間有一段由計數器 `cnt` 決定的間隔。
 
 **逾時與錯誤**：序列執行超過 `ctrl_evt_apb_timeout` 個 APB 時脈（0 = 不限）、或 APB 回 `pserr`，序列中止；同時觸發事件 bit 3，並在 `ctrl_evt_stat` 記錄是哪個事件逾時。計數器 `timer_cnt` 在 `i_aclk` 上加一（[ctrl_bus_evt_fsm.sv#L197–L214](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv#L197-L214)），`HOLOLINK_top` 給 `u_rx_ls_parser`（`ctrl_bus_evt_int` 在它裡面）的 `i_aclk` 是 `i_apb_clk`（[HOLOLINK_top.sv#L480](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L480)），所以單位是一個 APB 週期。
-
-#### host 的用法範例
-
-`hololink.cpp` 的 I2C 實作（約第 2600 行）：把一整筆 I2C 交易（設定位址、啟動、輪詢 busy、讀資料）編成序列，掛在軟體事件上，然後寫 `CTRL_EVT_SW_EVENT = 1 → 0` 觸發，最後從 RAM 讀結果。
 
 ## 暫存器
 

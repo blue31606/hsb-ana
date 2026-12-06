@@ -8,7 +8,7 @@
 
 依暫存器設定產生 PRBS 或遞增資料，可與 PPS 同步開始；暫存器選擇後取代感測器輸入送進 `packetizer_top`，用來在沒有感測器時測試資料路徑。
 
-原始碼：[`fpga/nv_hsb_ip/data_gen/data_gen.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/data_gen.sv)（317 行）。分類：測試・資料產生。
+原始碼：[`fpga/nv_hsb_ip/data_gen/data_gen.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/data_gen.sv)（317 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -66,23 +66,6 @@ PRBS 產生器：每拍依目前狀態算出下一組 `DATA_WIDTH` 位元的偽�
 
 ## 運作細節
 
-| 模組 | 原始碼 | 用途 | 使用位置 |
-|---|---|---|---|
-| `data_gen` | [`data_gen/data_gen.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/data_gen.sv)（316 行） | 在 SIF RX 前產生 PRBS 或遞增計數資料，取代感測器輸入 | `HOLOLINK_top`（`SIF_RX_DATA_GEN` 定義時，[L1380](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1380)） |
-| `prbs_lfsr_hc` | [`data_gen/prbs_lfsr_hc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/prbs_lfsr_hc.sv) | 展開的 PRBS-31 LFSR | `data_gen` |
-
-### `data_gen`
-
-#### 介面
-
-| 方向 | 名稱 | 說明 |
-|---|---|---|
-| out | `o_axis_*` | SIF 時脈，`W_DATA` 寬 |
-| out | `o_data_gen_axis_mux` | = `data_gen_ena`。`HOLOLINK_top` 用它在感測器輸入與測試資料之間切換，並把感測器端 `tready` 綁 0 |
-| in | `i_pps` | `HOLOLINK_top` 綁 0 |
-
-#### 行為
-
 狀態機 `IDLE → GEN_DATA → DONE`：
 
 1. `data_gen_ena` 上升緣進入 `GEN_DATA`。
@@ -91,6 +74,14 @@ PRBS 產生器：每拍依目前狀態算出下一組 `DATA_WIDTH` 位元的偽�
 4. 資料：
    - PRBS（`mode = 0`）：16-bit PRBS（seed 取 `prbs_seed[30:0]`），整個匯流排由同一個值加上段落 index 組成（`prbs + k`）。
    - 計數（`mode = 1`）：每 16-bit 一個遞增值。
+
+### 介面
+
+| 方向 | 名稱 | 說明 |
+|---|---|---|
+| out | `o_axis_*` | SIF 時脈，`W_DATA` 寬 |
+| out | `o_data_gen_axis_mux` | = `data_gen_ena`。`HOLOLINK_top` 用它在感測器輸入與測試資料之間切換，並把感測器端 `tready` 綁 0 |
+| in | `i_pps` | `HOLOLINK_top` 綁 0 |
 
 ## 條件分支
 

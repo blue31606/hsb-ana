@@ -8,7 +8,7 @@ Bridge 模式（定義 `BRIDGE_IF_INST`）的封包轉送，整個 IP 一份。
 
 此模式下感測器介面被當作額外的 Ethernet 埠：host 埠收到的封包依 `routing_table` 查得的目的地送往感測器介面或其他 host 埠，感測器介面收到的封包送往 host 埠；PTP Delay_Req / Delay_Resp 另有對應處理。
 
-原始碼：[`fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv)（786 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv)（786 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -131,13 +131,6 @@ bridge 模式的本層邏輯，分四部分。(1) host 端目的地查詢：每�
 
 ## 運作細節
 
-| 檔案 | 行數 | 功能 |
-|---|---|---|
-| [`routing_table/routing_table.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv) | 240 | MAC 學習與查詢（CAM） |
-| [`routing_table/bridge_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv) | 785 | 轉送、緩衝、PTP residence time |
-
-實例：[`HOLOLINK_top.sv#L1168–L1330`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1168-L1330)。
-
 Bridge 模式下被移除：`packetizer`、`dp_pkt_top`、`sensor_tx_pkt_proc`、`tx_stream_buffer`、`pause_gen`；`ptp_top` 的 TX 被關掉（只收不送）。
 
 ### 架構
@@ -157,9 +150,7 @@ flowchart LR
   BP --> HTX & STX
 ```
 
-### `bridge_pkt_proc`
-
-#### 轉送規則
+### 轉送規則
 
 | 方向 | 規則 |
 |---|---|
@@ -170,7 +161,7 @@ flowchart LR
 
 一個來源只有在所有目的埠都不忙、緩衝也不快滿時才被授權（`will_rec` 檢查，[bridge_pkt_proc.sv#L408–L467](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L408-L467)），一次送到多個目的埠時同時寫入。仲裁分兩層：host 來源一個 `rrarb`、SIF 來源一個 `rrarb`，**host 的授權優先於 SIF**（`gnt_idx` 先取 SIF，再被 host 覆蓋，[bridge_pkt_proc.sv#L428–L435](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L428-L435)）。
 
-#### 緩衝
+### 緩衝
 
 | 緩衝 | 深度 | 模式 | 原始碼 |
 |---|---|---|---|
@@ -182,7 +173,7 @@ SIF TX 的保護（[bridge_pkt_proc.sv#L705–L724](https://github.com/nvidia-ho
 
 host → SIF 方向：host 封包要等 CAM 回應才知道去哪，所以 `bridge_pkt_proc` 在查詢期間對 `rx_parser` 背壓（`o_hif_axis_tready = 0`）。這是 `rx_parser` 唯一會被背壓的輸出。
 
-#### PTP 透明時鐘
+### PTP 透明時鐘
 
 two-step 透明時鐘：把 Sync 與 Delay_Req 在 bridge 內停留的時間（residence time）加到對應的 Follow_Up 與 Delay_Resp 的 correctionField。
 

@@ -6,7 +6,7 @@
 
 PTP 送出路徑，位於 `ptp_top` 內。把 `ptp_dly` 給的 PTP 訊息向量依訊息長度轉成 AXIS 封包輸出。
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_egress.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_egress.sv)（114 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/ptp/ptp_egress.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_egress.sv)（114 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

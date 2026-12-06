@@ -6,7 +6,7 @@
 
 APB 請求的一級暫存：`psel`、`penable`、`paddr`、`pwdata`、`pwrite` 晚一拍送出，用來切斷 APB 匯流排上的長路徑。
 
-原始碼：[`fpga/nv_hsb_ip/lib_apb/apb_ff.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_ff.sv)（55 行）。分類：控制・暫存器（APB）。
+原始碼：[`fpga/nv_hsb_ip/lib_apb/apb_ff.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_ff.sv)（55 行）。分類：控制・暫存器・周邊。
 
 ## 方塊圖
 

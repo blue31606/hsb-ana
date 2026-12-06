@@ -28,9 +28,9 @@
 | `0x0200_0000` | [Instruction Decoder Registers](../rx_parser/README.md#暫存器) | `rx_parser` | 0x1_0000 / host（HOST_IF_INST 個） | 12 |
 | `0x0200_0100` | [Ethernet Packet](../eth_pkt/README.md#暫存器) | `eth_pkt` | 0x1_0000 / host（HOST_IF_INST 個） | 4 |
 | `0x0200_0300` | [Dataplane Packetizer](../dp_pkt_top/README.md#暫存器) | `dp_pkt_top` | 0x1_0000 / host（HOST_IF_INST 個） | 7 |
-| `0x0300_0000` | [SPI](../spi_ctrl_fsm/README.md#spi--qspi) | `spi_ctrl_fsm` | -（SPI_INST 條匯流排共用） | 7 |
-| `0x0300_0200` | [I2C](../i2c_ctrl_fsm/README.md#i2c) | `i2c_ctrl_fsm` | -（I2C_INST 條匯流排共用） | 8 |
-| `0x0300_0400` | [UART](../uart_ctrl_fsm/README.md#uart) | `uart_ctrl_fsm` | - | 10 |
+| `0x0300_0000` | [SPI](../spi_ctrl_fsm/README.md) | `spi_ctrl_fsm` | -（SPI_INST 條匯流排共用） | 7 |
+| `0x0300_0200` | [I2C](../i2c_ctrl_fsm/README.md) | `i2c_ctrl_fsm` | -（I2C_INST 條匯流排共用） | 8 |
+| `0x0300_0400` | [UART](../uart_ctrl_fsm/README.md) | `uart_ctrl_fsm` | - | 10 |
 | `0x0600_0000` | [Bridge（BRIDGE_IF_INST）](../bridge_pkt_proc/README.md#暫存器) | `bridge_pkt_proc` | - | 3 |
 
 ## 全部暫存器
@@ -167,31 +167,31 @@ Reset 欄：`s_apb_reg` 控制暫存器的 `RST_VAL`（沒有給的區塊為 0�
 | `0x0200_0310` | [`dp_pkt_crc_xor`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L239) | RW | `0x00000000` | [Dataplane Packetizer](../dp_pkt_top/README.md#暫存器) |  |
 | `0x0200_0314` | [`dp_pkt_1722B`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L240) | RW | `0x00000000` | [Dataplane Packetizer](../dp_pkt_top/README.md#暫存器) |  |
 | `0x0200_0380` | [`dp_pkt_stat`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L242) | RO |  | [Dataplane Packetizer](../dp_pkt_top/README.md#暫存器) |  |
-| `0x0300_0000` | `ctrl` | RW | `0x00000000` | [SPI](../spi_ctrl_fsm/README.md#spi--qspi) | [0] start |
-| `0x0300_0004` | `bus_en` | RW | `0x00000000` | [SPI](../spi_ctrl_fsm/README.md#spi--qspi) | 選擇匯流排 |
-| `0x0300_0008` | `len` | RW | `0x00000000` | [SPI](../spi_ctrl_fsm/README.md#spi--qspi) | [15:0] 寫入 / [31:16] 讀取 byte 數 |
-| `0x0300_000C` | `cfg` | RW | `0x00000000` | [SPI](../spi_ctrl_fsm/README.md#spi--qspi) | [3:0] prescaler、[5:4] mode、[9:8] 資料線寬度 |
-| `0x0300_0010` | `cmd` | RW | `0x00000000` | [SPI](../spi_ctrl_fsm/README.md#spi--qspi) | [7:0] turnaround、[15:8] 命令 byte 數 |
-| `0x0300_0080` | `status` | RO |  | [SPI](../spi_ctrl_fsm/README.md#spi--qspi) | [0] busy、[1] 命令錯誤、[4] done |
-| `0x0300_0100` | `data` | RW |  | [SPI](../spi_ctrl_fsm/README.md#spi--qspi) | 資料緩衝 |
-| `0x0300_0200` | `ctrl` | RW | `0x00000000` | [I2C](../i2c_ctrl_fsm/README.md#i2c) | [0] start、[1] 10-bit 位址、[25:16] 裝置位址 |
-| `0x0300_0204` | `bus_en` | RW | `0x00000000` | [I2C](../i2c_ctrl_fsm/README.md#i2c) | 選擇匯流排 |
-| `0x0300_0208` | `len` | RW | `0x00000000` | [I2C](../i2c_ctrl_fsm/README.md#i2c) | [15:0] 寫入 / [31:16] 讀取 byte 數 |
-| `0x0300_020C` | `clk_cnt` | RW | `0x00000000` | [I2C](../i2c_ctrl_fsm/README.md#i2c) | [15:0] SCL 分頻 |
-| `0x0300_0210` | `stretch_timeout` | RW | `0x004C4B40` | [I2C](../i2c_ctrl_fsm/README.md#i2c) | reset 5,000,000 |
-| `0x0300_0214` | `num_trans` | RW | `0x00000000` | [I2C](../i2c_ctrl_fsm/README.md#i2c) | [7:0] |
-| `0x0300_0280` | `status` | RO |  | [I2C](../i2c_ctrl_fsm/README.md#i2c) | [0] busy、[2] arbitration lost、[3] NACK、[4] done |
-| `0x0300_0300` | `data` | RW |  | [I2C](../i2c_ctrl_fsm/README.md#i2c) | 資料緩衝 |
-| `0x0300_0400` | `ctrl` | RW | `0x00000000` | [UART](../uart_ctrl_fsm/README.md#uart) | 啟用、TX / RX、loopback、資料位元、parity、FIFO reset、stop bit |
-| `0x0300_0404` | `baud / thresh` | RW | `0x00000000` | [UART](../uart_ctrl_fsm/README.md#uart) | [15:0] 鮑率除數、[23:16] / [31:24] TX FIFO 門檻 |
-| `0x0300_0408` | `int_en` | RW | `0x00000000` | [UART](../uart_ctrl_fsm/README.md#uart) |  |
-| `0x0300_040C` | `int_clr` | RW | `0x00000000` | [UART](../uart_ctrl_fsm/README.md#uart) |  |
-| `0x0300_0410` | `glitch` | RW | `0x00000000` | [UART](../uart_ctrl_fsm/README.md#uart) | [3:0] 視窗寬度、[7:4] / [11:8] start / data 多數決門檻、[16] 濾波啟用 |
-| `0x0300_0480` | `status` | RO |  | [UART](../uart_ctrl_fsm/README.md#uart) |  |
-| `0x0300_0484` | `int_status` | RO |  | [UART](../uart_ctrl_fsm/README.md#uart) |  |
-| `0x0300_0540` | `tx_data` | W |  | [UART](../uart_ctrl_fsm/README.md#uart) | 讀回：TX FIFO 滿時 0xFF |
-| `0x0300_0544` | `rx_data` | RO |  | [UART](../uart_ctrl_fsm/README.md#uart) | 讀取時彈出 RX FIFO |
-| `0x0300_0548` | `last_rx` | RO |  | [UART](../uart_ctrl_fsm/README.md#uart) | 最後收到的 byte（`ctrl[10]` 清除） |
+| `0x0300_0000` | `ctrl` | RW | `0x00000000` | [SPI](../spi_ctrl_fsm/README.md) | [0] start |
+| `0x0300_0004` | `bus_en` | RW | `0x00000000` | [SPI](../spi_ctrl_fsm/README.md) | 選擇匯流排 |
+| `0x0300_0008` | `len` | RW | `0x00000000` | [SPI](../spi_ctrl_fsm/README.md) | [15:0] 寫入 / [31:16] 讀取 byte 數 |
+| `0x0300_000C` | `cfg` | RW | `0x00000000` | [SPI](../spi_ctrl_fsm/README.md) | [3:0] prescaler、[5:4] mode、[9:8] 資料線寬度 |
+| `0x0300_0010` | `cmd` | RW | `0x00000000` | [SPI](../spi_ctrl_fsm/README.md) | [7:0] turnaround、[15:8] 命令 byte 數 |
+| `0x0300_0080` | `status` | RO |  | [SPI](../spi_ctrl_fsm/README.md) | [0] busy、[1] 命令錯誤、[4] done |
+| `0x0300_0100` | `data` | RW |  | [SPI](../spi_ctrl_fsm/README.md) | 資料緩衝 |
+| `0x0300_0200` | `ctrl` | RW | `0x00000000` | [I2C](../i2c_ctrl_fsm/README.md) | [0] start、[1] 10-bit 位址、[25:16] 裝置位址 |
+| `0x0300_0204` | `bus_en` | RW | `0x00000000` | [I2C](../i2c_ctrl_fsm/README.md) | 選擇匯流排 |
+| `0x0300_0208` | `len` | RW | `0x00000000` | [I2C](../i2c_ctrl_fsm/README.md) | [15:0] 寫入 / [31:16] 讀取 byte 數 |
+| `0x0300_020C` | `clk_cnt` | RW | `0x00000000` | [I2C](../i2c_ctrl_fsm/README.md) | [15:0] SCL 分頻 |
+| `0x0300_0210` | `stretch_timeout` | RW | `0x004C4B40` | [I2C](../i2c_ctrl_fsm/README.md) | reset 5,000,000 |
+| `0x0300_0214` | `num_trans` | RW | `0x00000000` | [I2C](../i2c_ctrl_fsm/README.md) | [7:0] |
+| `0x0300_0280` | `status` | RO |  | [I2C](../i2c_ctrl_fsm/README.md) | [0] busy、[2] arbitration lost、[3] NACK、[4] done |
+| `0x0300_0300` | `data` | RW |  | [I2C](../i2c_ctrl_fsm/README.md) | 資料緩衝 |
+| `0x0300_0400` | `ctrl` | RW | `0x00000000` | [UART](../uart_ctrl_fsm/README.md) | 啟用、TX / RX、loopback、資料位元、parity、FIFO reset、stop bit |
+| `0x0300_0404` | `baud / thresh` | RW | `0x00000000` | [UART](../uart_ctrl_fsm/README.md) | [15:0] 鮑率除數、[23:16] / [31:24] TX FIFO 門檻 |
+| `0x0300_0408` | `int_en` | RW | `0x00000000` | [UART](../uart_ctrl_fsm/README.md) |  |
+| `0x0300_040C` | `int_clr` | RW | `0x00000000` | [UART](../uart_ctrl_fsm/README.md) |  |
+| `0x0300_0410` | `glitch` | RW | `0x00000000` | [UART](../uart_ctrl_fsm/README.md) | [3:0] 視窗寬度、[7:4] / [11:8] start / data 多數決門檻、[16] 濾波啟用 |
+| `0x0300_0480` | `status` | RO |  | [UART](../uart_ctrl_fsm/README.md) |  |
+| `0x0300_0484` | `int_status` | RO |  | [UART](../uart_ctrl_fsm/README.md) |  |
+| `0x0300_0540` | `tx_data` | W |  | [UART](../uart_ctrl_fsm/README.md) | 讀回：TX FIFO 滿時 0xFF |
+| `0x0300_0544` | `rx_data` | RO |  | [UART](../uart_ctrl_fsm/README.md) | 讀取時彈出 RX FIFO |
+| `0x0300_0548` | `last_rx` | RO |  | [UART](../uart_ctrl_fsm/README.md) | 最後收到的 byte（`ctrl[10]` 清除） |
 | `0x0600_0000` | `broadcast_ports` | RW | `0x00000000` | [Bridge（BRIDGE_IF_INST）](../bridge_pkt_proc/README.md#暫存器) | [NUM_HOST-1:0] 廣播 / PTP 埠 |
 | `0x0600_0004` | `host0_fwd_mask` | RW | `0x00000000` | [Bridge（BRIDGE_IF_INST）](../bridge_pkt_proc/README.md#暫存器) | index 2h+1：host h 可轉送的 host 埠 |
 | `0x0600_0008` | `host0_sub_mask` | RW | `0x00000000` | [Bridge（BRIDGE_IF_INST）](../bridge_pkt_proc/README.md#暫存器) | index 2h+2：host h 訂閱的 SIF 埠 |

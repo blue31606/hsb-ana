@@ -6,7 +6,7 @@
 
 PTP 收進路徑，位於 `ptp_top` 內。去掉 PTP 封包的 Ethernet / IP / UDP header，把 PTP 訊息從 HIF 時脈搬到 PTP 時脈，收集成一個向量並按 byte 拆開給 `ptp_parser`。
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_ingress.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv)（228 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/ptp/ptp_ingress.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv)（228 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

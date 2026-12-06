@@ -6,7 +6,7 @@
 
 UART 位元層：依鮑率除數收送起始位元、資料、同位與停止位元，偵測 frame / 同位錯誤與雜訊，支援 CTS / RTS 流量控制。
 
-原始碼：[`fpga/nv_hsb_ip/uart/uart.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart.sv)（691 行）。分類：周邊介面。
+原始碼：[`fpga/nv_hsb_ip/uart/uart.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart.sv)（691 行）。分類：控制・暫存器・周邊。
 
 ## 方塊圖
 

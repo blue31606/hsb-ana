@@ -6,7 +6,7 @@
 
 RoCE RC 接收端的 ACK / NAK 產生器，位於 `rx_parser` 內（`ENABLE_ROCE_ACK = 1` 時存在）。依收到封包的 BTH（QP、PSN、opcode）與 QP RAM 中的期望 PSN 判斷是否正確，產生 ACK 或 NAK 封包並附加 ICRC。
 
-原始碼：[`fpga/nv_hsb_ip/roce/roce_ack.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv)（644 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/roce/roce_ack.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv)（644 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -82,17 +82,11 @@ RoCE RC（可靠連線）接收端的 ACK / NAK 產生。每個封包的 header�
 
 ## 運作細節
 
-### `roce_ack`
+時脈：`i_pclk`（HIF）。
 
 見 [roce_ack.md](../rx_parser/roce_ack.md)。
 
 在 `rx_parser` 內部，只在 `SIF_TX_ROCE_RC_ENABLE` 定義時實例化。對 RoCE RC（Reliable Connection）的 STX 封包做 PSN 檢查，回 ACK / NAK / RNR NAK，並讓 `rx_parser` 丟掉失序或重複的封包。這是 STX 路徑唯一的「背壓」機制：用 RNR NAK 讓 host 暫停重送。
-
-| 項目 | 值 |
-|---|---|
-| 原始碼 | [`roce/roce_ack.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv)（643 行） |
-| 實例 | [`rx_parser.sv#L601`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L601) |
-| 時脈 | `i_pclk`（HIF） |
 
 ### 介面
 
@@ -107,9 +101,7 @@ RoCE RC（可靠連線）接收端的 ACK / NAK 產生。每個封包的 header�
 | out | `o_axis_*` | ACK/NAK 封包 → `eth_pkt` 第 2 埠 |
 | APB | QP RAM | host 設定的 QP 資訊（只有 host 埠 0 的 RAM 回應 APB 讀取，見 [`HOLOLINK_top.sv#L464`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L464)） |
 
-### 行為
-
-#### PSN 判斷
+### PSN 判斷
 
 `sif_idx = dest_qp[7:1] - 1`（[L360](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L360)）選出狀態 RAM 的位置，RAM 存 `{has_inited, has_nacked, msn[23:0], psn_exp[23:0]}`。每個封包依序判斷（[L269–L346](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L269-L346)）：
 
@@ -125,7 +117,7 @@ RoCE RC（可靠連線）接收端的 ACK / NAK 產生。每個封包的 header�
 
 `o_is_err = is_err & psn_check_enable`：只有 `psn_check_enable` 時，錯誤才會讓 `rx_parser` 丟包。
 
-#### 決策時機
+### 決策時機
 
 [roce_ack.sv#L219–L253](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L219-L253)：header 解析完（`i_hdr_valid`）時讀狀態 RAM、記下 `pending_*`，但**要等整個封包收完（`i_pkt_done`）才決定**：
 
@@ -135,7 +127,7 @@ RoCE RC（可靠連線）接收端的 ACK / NAK 產生。每個封包的 header�
 
 NAK 只送一次：送出 NAK 或 RNR NAK 後設 `has_nacked`，之後同一個 QP 的錯誤都不再回應，直到下一個依序封包被 ACK（`is_nacked` 在 ACK 時清 0，[roce_ack.sv#L376](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L376)）。
 
-#### 回應封包
+### 回應封包
 
 [roce_ack.sv#L476–L538](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L476-L538)：`vec_to_axis` 送出 58 byte header，經 `roce_icrc` 附加 ICRC，再進輸出 `axis_buffer`。
 

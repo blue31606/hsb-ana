@@ -1,107 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2246" height="427" viewBox="0 0 2246 427" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="2246" height="430" viewBox="0 0 2246 430" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 <marker id="arr_ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b07a00"/></marker>
 <marker id="arr_ctrl_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b07a00"/></marker>
 </defs>
-<rect width="2246" height="427" fill="#ffffff"/>
+<rect width="2246" height="430" fill="#ffffff"/>
 <text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">1. 封包級仲裁：grant 只在封包之間改變</text>
 <line x1="14" y1="35.0" x2="2232.2" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="69.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="100.0" y="87.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*[N_INPT]</text>
+<rect x="20.0" y="72.0" width="160.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
+<text x="100.0" y="90.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*[N_INPT]</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_reg.md" target="_top">
-<rect x="376.3" y="53.0" width="240.0" height="64.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<path d="M602.3,54.0 H612.3 q3,0 3,3 V64.0 Z" fill="#555555"/>
-<text x="496.3" y="71.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_in_axis_reg × N_INPT</text>
-<text x="496.3" y="86.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">REG[i] = 1 時才有；SKID[i] 可選</text>
-<text x="496.3" y="101.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">{tdata, tlast, tkeep, tuser} 一起暫存</text>
+<rect x="376.3" y="56.0" width="240.0" height="64.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="496.3" y="74.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_in_axis_reg × N_INPT</text>
+<text x="496.3" y="89.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">REG[i] = 1 時才有；SKID[i] 可選</text>
+<text x="496.3" y="104.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">{tdata, tlast, tkeep, tuser} 一起暫存</text>
 </a>
-<polygon points="1251.8,53.0 1435.8,53.0 1443.8,85.0 1435.8,117.0 1251.8,117.0 1243.8,85.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="1343.8" y="71.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">依 gnt_idx 選一路</text>
-<text x="1343.8" y="86.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">tready 只給被選中的那一路，</text>
-<text x="1343.8" y="101.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">且輸出暫存有空間時</text>
+<polygon points="1251.8,56.0 1435.8,56.0 1443.8,88.0 1435.8,120.0 1251.8,120.0 1243.8,88.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="1343.8" y="74.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">依 gnt_idx 選一路</text>
+<text x="1343.8" y="89.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">tready 只給被選中的那一路，</text>
+<text x="1343.8" y="104.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">且輸出暫存有空間時</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_reg.md" target="_top">
-<rect x="1615.0" y="61.0" width="240.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<path d="M1841.0,62.0 H1851.0 q3,0 3,3 V72.0 Z" fill="#555555"/>
-<text x="1735.0" y="79.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_in_axis_reg（輸出，SKID）</text>
-<text x="1735.0" y="94.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">多帶 gnt_idx → o_axis_idx</text>
+<rect x="1615.0" y="64.0" width="240.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="1735.0" y="82.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_in_axis_reg（輸出，SKID）</text>
+<text x="1735.0" y="97.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">多帶 gnt_idx → o_axis_idx</text>
 </a>
-<rect x="2026.2" y="61.0" width="200.0" height="48.0" rx="24.0" fill="#eeeeee" stroke="#888888"/>
-<text x="2126.2" y="79.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
-<text x="2126.2" y="94.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_idx：這包來自哪一路</text>
-<polygon points="384.3,145.0 608.3,145.0 616.3,177.0 608.3,209.0 384.3,209.0 376.3,177.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="496.3" y="163.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">pkt_active</text>
-<text x="496.3" y="178.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">被選中那一路 valid 且非 tlast → 1</text>
-<text x="496.3" y="193.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">valid 且 tlast → 0</text>
+<rect x="2026.2" y="64.0" width="200.0" height="48.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
+<text x="2126.2" y="82.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
+<text x="2126.2" y="97.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_idx：這包來自哪一路</text>
+<polygon points="384.3,148.0 608.3,148.0 616.3,180.0 608.3,212.0 384.3,212.0 376.3,180.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="496.3" y="166.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">pkt_active</text>
+<text x="496.3" y="181.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">被選中那一路 valid 且非 tlast → 1</text>
+<text x="496.3" y="196.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">valid 且 tlast → 0</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/rrarb.md" target="_top">
 <rect x="866.3" y="103.0" width="160.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
 <rect x="869.3" y="106.0" width="154.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<path d="M1012.3,104.0 H1022.3 q3,0 3,3 V114.0 Z" fill="#3d5f8f"/>
 <text x="946.3" y="121.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">rrarb 或 priority_arb</text>
 <text x="946.3" y="136.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">ARB_TYPE 決定</text>
 <text x="946.3" y="151.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">idle = !pkt_active</text>
 </a>
-<path d="M180.0,85.0 L376.3,85.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M180.0,88.0 L376.3,88.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <path d="M616.3,74.0 L1243.8,74.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1443.8,85.0 L1615.0,85.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1855.0,85.0 L2026.2,85.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M616.3,96.0 L828.3,96.0 L828.3,124.0 L866.3,124.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M616.3,177.0 L842.3,177.0 L842.3,146.0 L866.3,146.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M1026.3,135.0 L1219.8,135.0 L1219.8,96.0 L1243.8,96.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<rect x="196.0" y="76.7" width="64.3" height="16.7" fill="#ffffff"/>
-<text x="205.0" y="89.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis × N</text>
+<path d="M1443.8,88.0 L1615.0,88.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1855.0,88.0 L2026.2,88.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M616.3,102.0 L818.3,102.0 L818.3,121.0 L866.3,121.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M616.3,180.0 L838.3,180.0 L838.3,149.0 L866.3,149.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M1026.3,135.0 L1215.8,135.0 L1215.8,102.0 L1243.8,102.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<rect x="196.0" y="79.7" width="64.3" height="16.7" fill="#ffffff"/>
+<text x="205.0" y="92.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis × N</text>
 <rect x="632.3" y="65.7" width="87.9" height="16.7" fill="#ffffff"/>
 <text x="641.3" y="78.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">r_axis_* × N</text>
-<rect x="1459.8" y="76.7" width="39.2" height="16.7" fill="#ffffff"/>
-<text x="1468.8" y="89.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="1871.0" y="76.7" width="39.2" height="16.7" fill="#ffffff"/>
-<text x="1880.0" y="89.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<rect x="632.3" y="87.7" width="118.0" height="16.7" fill="#ffffff"/>
-<text x="641.3" y="100.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">req = r_axis_tvalid</text>
-<rect x="632.3" y="168.7" width="36.8" height="16.7" fill="#ffffff"/>
-<text x="641.3" y="181.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">idle</text>
+<rect x="1459.8" y="79.7" width="39.2" height="16.7" fill="#ffffff"/>
+<text x="1468.8" y="92.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="1871.0" y="79.7" width="39.2" height="16.7" fill="#ffffff"/>
+<text x="1880.0" y="92.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="632.3" y="93.7" width="118.0" height="16.7" fill="#ffffff"/>
+<text x="641.3" y="106.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">req = r_axis_tvalid</text>
+<rect x="632.3" y="171.7" width="36.8" height="16.7" fill="#ffffff"/>
+<text x="641.3" y="184.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">idle</text>
 <rect x="1042.3" y="126.7" width="85.5" height="16.7" fill="#ffffff"/>
 <text x="1051.3" y="139.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">gnt、gnt_idx</text>
-<text x="14.0" y="251.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. HSB 裡的設定</text>
-<line x1="14" y1="258.0" x2="2232.2" y2="258.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="275.0" width="601.4" height="83.8" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="275.0" width="601.4" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="275.0" x2="621.4" y2="275.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="289.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">實例</text>
-<text x="193.7" y="289.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">ARB_TYPE</text>
-<line x1="187.7" y1="275.0" x2="187.7" y2="295.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="283.7" y="289.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">說明</text>
-<line x1="277.7" y1="275.0" x2="277.7" y2="295.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="295.7" x2="621.4" y2="295.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="309.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">eth_pkt：u_data_cmd_arb</text>
-<text x="193.7" y="309.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">PRIORITY</text>
-<line x1="187.7" y1="295.7" x2="187.7" y2="316.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="283.7" y="309.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">SKID = 5&#x27;b01011：資料、PTP、pause、bridge 等高速路徑有 skid</text>
-<line x1="277.7" y1="295.7" x2="277.7" y2="316.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="316.4" x2="621.4" y2="316.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="330.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">rx_ls_parser：輸入與輸出仲裁</text>
-<text x="193.7" y="330.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ROUND_ROBIN</text>
-<line x1="187.7" y1="316.4" x2="187.7" y2="337.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="283.7" y="330.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">所有 host 埠共用一份 ECB / ARP / BOOTP 引擎</text>
-<line x1="277.7" y1="316.4" x2="277.7" y2="337.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="337.1" x2="621.4" y2="337.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="351.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">grant 規則（何時換人、持有者 req 不掉時）見 rrarb 的細節圖</text>
-<rect x="20.0" y="275.0" width="601.4" height="83.8" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="386.8" x2="2232.2" y2="386.8" stroke="#dddddd"/>
-<text x="14.0" y="406.8" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="397.8" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="98.0" y="409.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
-<rect x="334.4" y="397.8" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="337.4" y="400.8" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
-<text x="374.4" y="409.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">模組（還有子 instance）</text>
-<rect x="517.1063999999999" y="397.8" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/>
-<text x="557.1" y="409.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">功能方塊</text>
-<polygon points="623.7864,397.8 647.7864,397.8 652.7864,405.8 647.7864,413.8 623.7864,413.8 618.7864,405.8" fill="#fff3d6" stroke="#b07a00"/>
-<text x="658.8" y="409.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
-<rect x="720.4664" y="397.8" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="760.5" y="409.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">輸入／輸出</text>
-<path d="M833.0664,405.8 L865.0664,405.8" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="873.1" y="409.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">資料</text>
-<path d="M912.9064000000001,405.8 L944.9064000000001,405.8" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<text x="952.9" y="409.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制、設定、查表</text>
+<text x="14.0" y="254.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. HSB 裡的設定</text>
+<line x1="14" y1="261.0" x2="2232.2" y2="261.0" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="278.0" width="601.4" height="83.8" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="278.0" width="601.4" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="278.0" x2="621.4" y2="278.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="292.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">實例</text>
+<text x="193.7" y="292.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">ARB_TYPE</text>
+<line x1="187.7" y1="278.0" x2="187.7" y2="298.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="283.7" y="292.1" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">說明</text>
+<line x1="277.7" y1="278.0" x2="277.7" y2="298.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="298.7" x2="621.4" y2="298.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="312.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">eth_pkt：u_data_cmd_arb</text>
+<text x="193.7" y="312.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">PRIORITY</text>
+<line x1="187.7" y1="298.7" x2="187.7" y2="319.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="283.7" y="312.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">SKID = 5&#x27;b01011：資料、PTP、pause、bridge 等高速路徑有 skid</text>
+<line x1="277.7" y1="298.7" x2="277.7" y2="319.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="319.4" x2="621.4" y2="319.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="333.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">rx_ls_parser：輸入與輸出仲裁</text>
+<text x="193.7" y="333.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">ROUND_ROBIN</text>
+<line x1="187.7" y1="319.4" x2="187.7" y2="340.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="283.7" y="333.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">所有 host 埠共用一份 ECB / ARP / BOOTP 引擎</text>
+<line x1="277.7" y1="319.4" x2="277.7" y2="340.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="340.1" x2="621.4" y2="340.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="354.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">grant 規則（何時換人、持有者 req 不掉時）見 rrarb 的細節圖</text>
+<rect x="20.0" y="278.0" width="601.4" height="83.8" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="389.8" x2="2232.2" y2="389.8" stroke="#dddddd"/>
+<text x="14.0" y="409.8" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="400.8" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="98.0" y="412.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect x="334.4" y="400.8" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="337.4" y="403.8" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="374.4" y="412.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">模組（還有子 instance）</text>
+<rect x="517.1063999999999" y="400.8" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/>
+<text x="557.1" y="412.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">功能方塊</text>
+<polygon points="623.7864,400.8 647.7864,400.8 652.7864,408.8 647.7864,416.8 623.7864,416.8 618.7864,408.8" fill="#fff3d6" stroke="#b07a00"/>
+<text x="658.8" y="412.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
+<rect x="720.4664" y="400.8" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="760.5" y="412.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">輸入／輸出</text>
+<path d="M833.0664,408.8 L865.0664,408.8" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="873.1" y="412.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">資料</text>
+<path d="M912.9064000000001,408.8 L944.9064000000001,408.8" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<text x="952.9" y="412.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制、設定、查表</text>
 </svg>

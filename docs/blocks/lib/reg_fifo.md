@@ -6,7 +6,7 @@
 
 以暫存器實作的小型 FIFO（深度小），用於排隊少量請求或結果。
 
-原始碼：[`fpga/nv_hsb_ip/misc/reg_fifo.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/reg_fifo.sv)（99 行）。分類：控制・暫存器（APB）。
+原始碼：[`fpga/nv_hsb_ip/misc/reg_fifo.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/reg_fifo.sv)（99 行）。分類：控制・暫存器・周邊。
 
 ## 方塊圖
 

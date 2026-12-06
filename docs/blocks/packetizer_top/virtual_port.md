@@ -8,7 +8,7 @@ Virtual Port（VP）：把資料路徑的輸出累積成 `VP_SIZE` 單位寫入�
 
 寫入方式由 `DYNAMIC_VP` 決定（固定大小或可變長度累積）。輸出端在 FIFO 內有完整 frame 結尾或資料足夠時才放行，並回報 almost-full / empty 給上游做背壓。
 
-原始碼：[`fpga/nv_hsb_ip/packetizer/virtual_port.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv)（258 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/packetizer/virtual_port.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv)（258 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -69,13 +69,6 @@ VP 的雙時脈 FIFO：SIF 時脈寫入、HIF 時脈讀出，並把 `VP_SIZE` �
 - [選段與閘控](virtual_port-flow.md)：從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO
 
 FIFO 大小（[L24–L30](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L24-L30)）：
-
-| 參數 | 公式 | `MTU = 4096`、64-bit | `MTU = 1500`、64-bit | `MTU = 4096`、512-bit |
-|---|---|---|---|---|
-| `AE_FLAG` | `(MTU − 79) / (DOUT_WIDTH/8) + 1` | 503 | 178 | 63 |
-| 深度 | `2 × AE_FLAG` | 1006（約 8 KB） | 356（約 2.8 KB） | 126（約 8 KB） |
-| 實體深度（`dc_fifo` 補到 2 的次方） | | 1024 | 512 | 128 |
-| `AF_FLAG` | `((深度 + 1) / 8) × 7` | 875 | 308 | 105 |
 
 `AE_FLAG` 約等於一個封包的 payload（MTU 扣掉 79 byte header 預留），所以 FIFO 能放約 2 個封包的資料，almost-full 在 7/8。FIFO 設定 `NO_BACKPRESSURE = 1`，不對寫入端背壓；上游看 `almost_full`（`pack_tready`）停止讀取。排序網路管線約 `PACK_PIPE_COUNT + 3` 拍。
 

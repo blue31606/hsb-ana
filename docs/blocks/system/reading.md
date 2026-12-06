@@ -17,16 +17,13 @@
 
 | 顏色 | 代表 | 例 |
 |---|---|---|
-| `#fbe7d3` | 時間・同步・reset | `ptp_top`、`data_sync`、`streaming_cdc`、`reset_gen` |
-| `#ece4f7` | 周邊介面 | `i2c_ctrl_fsm`、`spi_ctrl_fsm`、`uart_ctrl_fsm` |
-| `#e6f3dc` | 控制・暫存器（APB） | `s_apb_reg`、`apb_intc_top`、`glb_ctrl_top`、`sys_init` |
-| `#dcf2ee` | 緩衝・記憶體 | `axis_buffer`、`sc_fifo`、`axis_reg` |
-| `#f0f0f0` | 測試・資料產生 | `data_gen`、`axis_checker` |
-| `#dfeafa` | 封包資料路徑 | `rx_parser`、`packetizer_top`、`dp_pkt_top`、`eth_pkt`，以及其他沒有列在上面的模組 |
+| `#fbe7d3` | 時間・跨時脈・reset | `ptp_top`、`data_sync`、`streaming_cdc`、`reset_gen` |
+| `#e6f3dc` | 控制・暫存器・周邊 | `s_apb_reg`、`apb_intc_top`、`glb_ctrl_top`、`sys_init`、`i2c_ctrl_fsm`、`spi_ctrl_fsm`、`uart_ctrl_fsm` |
+| `#dfeafa` | 資料路徑・緩衝 | `rx_parser`、`packetizer_top`、`dp_pkt_top`、`eth_pkt`、`axis_buffer`、`sc_fifo`、`data_gen`，以及其他沒有列在上面的模組 |
 | `#fff3d6` 六角形 | 本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自人工註解 | header FSM、狀態 RAM |
 | `#eeeeee` 圓角框 | 本模組的埠 | `i_hif_axis_*` |
 
-沒有子 instance 的模組畫成符號圖：中間是模組，左邊是輸入埠、右邊是輸出埠，同一個 axis bus 或 APB 合成一個框；時脈與 reset 只列在頁面的埠表。右上角有三角形的方塊表示它有細節圖。圖上每個方塊都可以點：instance 連到該模組的頁面；黃色六角形（本層邏輯）連到解釋它的頁面（細節圖，或列出用途、進出訊號與原始碼行號的說明頁）；暫存器方塊（`s_apb_reg`、`s_apb_ram`）連到所在模組的暫存器表；細節圖裡寫到 instance 或模組名稱的方塊也連到該模組。
+沒有子 instance 的模組畫成符號圖：中間是模組，左邊是輸入埠、右邊是輸出埠，同一個 axis bus 或 APB 合成一個框；時脈與 reset 只列在頁面的埠表。圖上每個方塊都可以點：instance 連到該模組的頁面；黃色六角形（本層邏輯）連到解釋它的頁面（細節圖，或列出用途、進出訊號與原始碼行號的說明頁）；暫存器方塊（`s_apb_reg`、`s_apb_ram`）連到所在模組的暫存器表；細節圖裡寫到 instance 或模組名稱的方塊也連到該模組。
 
 連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。細節圖另有自己的圖例，畫在圖下方。
 

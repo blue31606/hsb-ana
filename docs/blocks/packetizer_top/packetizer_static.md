@@ -8,7 +8,7 @@
 
 依 `pack_scratch` 選定的 pattern ID，從合成時產生的 catalog 查出該 pattern 的排程（列數、每列是否讀新輸入、latency）與逐位元路由；每個輸出位元固定取自最近幾拍輸入中的某一位元。不支援的 ID 走 bypass。
 
-原始碼：[`fpga/nv_hsb_ip/packetizer/packetizer_static.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv)（255 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/packetizer/packetizer_static.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv)（255 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

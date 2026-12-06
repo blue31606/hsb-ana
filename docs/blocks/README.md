@@ -16,7 +16,7 @@ Holoscan Sensor Bridge IP 的頂層。一邊是 `HOST_IF_INST` 個 host 乙太�
 
 開機時 `reset_gen` 產生各時脈域的 reset，`sys_init` 依表寫入初始暫存器，`eeprom_info` 讀出 MAC / IP 等板級資訊；兩者都完成後 `init_done` 拉高，host 輸入才開始被接收。哪些子區塊存在由 `HOLOLINK_def.svh` 的巨集決定（見「條件分支」）。
 
-原始碼：[`fpga/nv_hsb_ip/top/HOLOLINK_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv)（1934 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/top/HOLOLINK_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv)（1934 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -316,7 +316,7 @@ Bridge 模式（`BRIDGE_IF_INST`）、測試資料產生器（`SIF_RX_DATA_GEN`�
 | [共用元件](lib/README.md) | `lib_axis/`、`lib_apb/`、`misc/` 的元件一覽 |
 | [圖的讀法](system/reading.md) | 顏色、擺放、連線與頁面順序的規則 |
 
-### 匯流排多工（`HOLOLINK_top`）
+### 匯流排多工
 
 [L1036–L1131](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1036-L1131)：
 

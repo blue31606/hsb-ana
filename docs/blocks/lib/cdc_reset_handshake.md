@@ -6,7 +6,7 @@
 
 確認跨時脈的兩端都已離開 reset：雙方互送就緒與確認，完成後才讓 FIFO 或脈衝同步器開始運作。
 
-原始碼：[`fpga/nv_hsb_ip/misc/cdc_reset_handshake.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/cdc_reset_handshake.sv)（142 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/misc/cdc_reset_handshake.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/cdc_reset_handshake.sv)（142 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

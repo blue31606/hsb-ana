@@ -8,7 +8,7 @@
 
 輪流選出有資料的 Virtual Port，依 config RAM 中該 sensor 的設定（目的 MAC / IP / port、QP、RoCE buffer）決定封包長度與 header，把 payload 切成 RoCEv2（或 1722B CoE）封包；加上 header 與 ICRC 後送往對應的 host 埠。frame 結束時另送 metadata 封包，內含 frame 開始時間戳、CRC 與計數。
 
-原始碼：[`fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv)（1688 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv)（1688 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -158,25 +158,6 @@ FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B�
 - **RoCEv2 RDMA WRITE**：資料直接寫進 host 記憶體中的環狀 frame buffer；每個 frame 結束送一個 WRITE with Immediate 與 128 byte metadata，通知 host frame 完成。
 - **IEEE 1722B CoE（Camera over Ethernet）**：L2 封包，給 Jetson Thor 等 CoE 接收端。
 
-| 檔案 | 行數 | 功能 |
-|---|---|---|
-| [`dp_pkt_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv) | 1687 | 仲裁、設定與狀態 RAM、header FSM、位址計算、header 組裝 |
-| [`dp_pkt.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv) | 261 | 每個 host 埠的 payload 多工、補零、frame CRC |
-| [`dp_pkt_hdr.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv) | 252 | header 向量轉 AXIS |
-| [`dp_pkt_ts.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_ts.sv) | 202 | frame 開始（SOF）的 PTP 時間戳 |
-
-實例：[`HOLOLINK_top.sv#L1555`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1555)（一份，非 Bridge 模式且有 SIF RX 時）。### 參數
-
-| 參數 | 傳入 | 說明 |
-|---|---|---|
-| `N_INPT` | `TOTAL_VP_WIDTH` | 所有 SIF 的 VP 總數 |
-| `N_HOST` | `HOST_IF_INST` | |
-| `W_DATA` | `HOST_WIDTH` | |
-| `W_USER` | 17 | 輸出 `tuser`（VLAN） |
-| `MTU` | `HOST_MTU` | |
-| `BUFFER_4K_REG` | 1 | buffer 位址用「起點 + 增量 × 指標」，最多 4096 個 buffer |
-| `DIS_COE` | `REMOVE_COE` | 合成時移除 CoE header |
-
 | 常數 | 值 |
 |---|---|
 | 位址單位 | page = 128 byte（`NUM_PAD_BITS = 7`）；payload 長度都是 page 的整數倍 |
@@ -196,9 +177,7 @@ FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B�
 | APB | `i_apb_m2s[N_HOST]` | 每個 host 埠的 `dp_pkt` 暫存器 |
 | APB | `i_apb_m2s_cfg` | VP 設定 RAM（APB RAM 0） |
 
-### 行為
-
-#### 輸入契約
+### 輸入契約
 
 `dp_pkt` 送出 payload 時**不看 VP 的 `tvalid`**：封包開始後每拍都把 `i_axis_tdata[gnt_idx]` 當成有效資料（[L197–L200](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv#L197-L200)）。assertion 對 VP 端的規定（[L1623–L1640](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1623-L1640)）：
 
@@ -208,7 +187,7 @@ FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B�
 
 這就是 `virtual_port` 輸出閘控（almost empty 時先不放行，見 [packetizer §6](../packetizer_top/virtual_port.md)）存在的原因。
 
-#### VP → host 對應與仲裁
+### VP → host 對應與仲裁
 
 [L649–L737](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L649-L737)：
 
@@ -226,7 +205,7 @@ FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B�
 
 `hif_preempt[h]`（[L669–L674](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L669-L674)）：FSM 拿到 grant 時目標 host 仍忙，就設 1；commit 或 preempt 後清 0。設 1 期間該 host 被視為保留，不再接受新請求。
 
-#### 三個內部 RAM
+### 三個內部 RAM
 
 | RAM | 每 VP 位元 | 內容 | 原始碼 |
 |---|---|---|---|
@@ -245,24 +224,7 @@ FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B�
 | frame 編號 | metadata 封包後加 1 |
 | frame 進行中 | 資料封包後設 1，metadata 封包後清 0（下一個封包是新 frame） |
 
-#### 設定 RAM
-
-基底 `0x0000_1000`（APB RAM 0，`R_CTRL = 512` word = 32 個 VP × 16 word），每個 VP `0x40` byte。位置以 host 軟體 `data_channel.hpp` 為準：
-
-| Offset | Host 名稱 | 內容 |
-|---|---|---|
-| 0x00 | `DP_QP` | `[23:0]` RoCE dest QP（CoE：低 6 bit = channel）、`[24]` 1722B、`[31:25]` line 長度 log2（CoE line 結束旗標用） |
-| 0x04 | `DP_RKEY` | RoCE rkey |
-| 0x08 | `DP_PAGE_LSB` | `[31:7]` buffer 起點 page |
-| 0x0C | `DP_PAGE_MSB` | `[0]` buffer 起點 bit 25、`[31:1]` 位址固定高位 |
-| 0x10 | `DP_PAGE_INC` | 每個 buffer 的 page 增量 |
-| 0x14 | `DP_MAX_BUFF` | `[27:16]` 起始 / `[11:0]` 結束 buffer 指標 |
-| 0x18 | `DP_BUFFER_LENGTH` | frame 長度（byte） |
-| 0x20 / 0x24 | `DP_HOST_MAC_LOW` / `HIGH` | |
-| 0x28 | `DP_HOST_IP` | |
-| 0x2C | `DP_HOST_UDP_PORT` | `[15:0]` UDP 埠、`[16]` `md_disable` |
-| 0x34 | `DP_VLAN` | `[15:0]` TCI、`[16]` 插入 VLAN |
-| 0x3C | （PSN） | FSM 回寫目前 PSN（`cfg_ram_wr_en`，[L924](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L924)） |
+### 設定 RAM
 
 RTL 檔頭的註解（[L222–L238](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L222-L238)）是舊版（`BUFFER_4K_REG = 0`、4 個固定 buffer + mask）的配置，與 `HOLOLINK_top` 使用的 `BUFFER_4K_REG = 1` 不符；實際配置以上表為準。
 
@@ -277,7 +239,7 @@ RAM 讀取延遲 1 拍，所以 [L477–L513](https://github.com/nvidia-holoscan
 
 PSN 回寫：`ROCE_CALC` 且 `fsm_cnt == 15` 時把目前 PSN 寫回 word F（[L923–L924](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L923-L924)），只有讀完整 18 個 word 的封包才會到達這個計數，所以 host 讀到的 PSN 只在 frame 邊界附近更新。
 
-#### Header FSM
+### Header FSM
 
 狀態宣告在 [L429–L437](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L429-L437)，主體在 [L776–L917](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L776-L917)。`ROCE_WR_IMM` 有宣告但沒有使用。
 
@@ -321,7 +283,7 @@ commit 之後若 `fsm_cnt < fsm_cnt_max`，FSM 繼續讀剩下的 word，與 hea
 
 ![dp_pkt_top 重疊](../timing/dp_pkt_overlap.svg)
 
-#### 位址與長度計算
+### 位址與長度計算
 
 [L985–L1036](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L985-L1036)，單位都是 page（128 byte）或拍；`calc_hold` 時全部停住：
 
@@ -345,7 +307,7 @@ RETH 虛擬位址（[L1105–L1106](https://github.com/nvidia-holoscan/holoscan-
 
 **Line 結束旗標**（CoE 用）：`DP_QP[31:25]` 是 line 長度的 log2（byte）。`r_threshold_idx` 換算成 page 位元，比較這個封包與下一個封包的位址在該位元是否不同（`nxt_pkt_le`）、或最後封包時比較 frame 長度（`le_last`）；line 長度小於封包長度時（`threshold_is_lt`）每個封包都標 line 結束（[L1020–L1034](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1020-L1034)、[L1211](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1211)）。
 
-#### RoCEv2 header
+### RoCEv2 header
 
 [L1088–L1170](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1088-L1170)：
 
@@ -370,9 +332,9 @@ RETH 虛擬位址（[L1105–L1106](https://github.com/nvidia-holoscan/holoscan-
 
 **IPv4 checksum**（[L1173–L1188](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1173-L1188)）：5 級管線計算 `src IP + dst IP + (dma_len + 32/36) + 0xC52D`，再做兩次進位折回、取反。常數 `0xC52D = 0x4500 + 0x4000 + 0x4011 + 28`：分別是 version/IHL/TOS、flags、TTL/protocol 三個固定 16-bit 欄位，加上 total length 與 `pld_len` 的差 28（`ipv4_len − pld_len = 60 − 32`）。結果在 `fsm_cnt == 17` 寫進 Eth RAM，**header 使用的是 Eth RAM 中的值**。同一 frame 的中間封包只讀 7 個 word、不重算，沿用快取（這些封包長度相同，所以 checksum 相同）；長度不同的封包（新 frame、最後封包、metadata）都會讀完 18 個 word、重新寫入（R + I：時序上依賴 header 在 Eth RAM 寫入後才組裝）。`md_disable` 時被略過的 metadata 階段（`pkt_is_imm`，不送出封包）寫回舊的 checksum，不會用 metadata 長度覆蓋資料封包的快取值；這不是指以 WRITE with Immediate 送出的最後一個資料封包（`is_data_wr_imm`）（[L539](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L539)）。
 
-#### 1722B CoE header
+### 1722B CoE header
 
-[L1193–L1269](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1193-L1269)。host 軟體把 46 byte 分成 `14 Ethernet + 12 avtpdu + 12 gisf + 8 coe`（`data_channel.cpp#L315`）：
+[L1193–L1269](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1193-L1269)。46 byte 的欄位：
 
 | Byte | 欄位 | 值 / 來源 |
 |---|---|---|
@@ -394,9 +356,9 @@ RETH 虛擬位址（[L1105–L1106](https://github.com/nvidia-holoscan/holoscan-
 
 RTL 中定義了 VLAN（`0x8100`、PCP 6、DEI 1、VID `0xCCC`）與 `line_type = 0x3F` 等常數，但在 concat 裡被註解掉，不會出現在封包中；VLAN 由 `eth_pkt` 依 `DP_VLAN` 插入（[L1236–L1268](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1236-L1268)）。CoE 封包不計算 ICRC（`crc_en = !hif_is_1722b`，[L1543](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1543)）。
 
-#### Metadata 封包
+### Metadata 封包
 
-[L1272–L1321](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1272-L1321)。內容 48 byte，接在 header 後面，補 0 到 128 byte。與 host 軟體的 `parse_frame_metadata()`（`src/hololink/core/frame_metadata_parser.hpp`）一致：
+[L1272–L1321](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1272-L1321)。內容 48 byte，接在 header 後面，補 0 到 128 byte：
 
 | Byte | 欄位 | RTL 來源 | Host 名稱 |
 |---|---|---|---|
@@ -424,7 +386,7 @@ RTL 中定義了 VLAN（`0x8100`、PCP 6、DEI 1、VID `0xCCC`）與 `line_type 
 
 `md_disable = 1`（`DP_HOST_UDP_PORT[16]`）時不送 metadata 封包：frame 的最後一個資料封包改用 WRITE with Immediate（`is_data_wr_imm`，header type `100`），`imm_is_done` 讓 FSM 直接結束 metadata 階段。
 
-#### Header 輸出（`dp_pkt_hdr`）
+### Header 輸出
 
 全系統只有一份（`hdr_formation`，[L1402–L1428](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1402-L1428)），所有 host 埠共用；FSM 在 `ROCE_HDR_WAIT` 等它不忙才回 `ROCE_IDLE`，所以各 host 埠的 header 是輪流產生的。每個 host 埠一份的是 §11 的拼接（`gen_hdr_mux`）。
 
@@ -440,7 +402,7 @@ RTL 中定義了 VLAN（`0x8100`、PCP 6、DEI 1、VID `0xCCC`）與 `line_type 
 
 （[L57–L115](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv#L57-L115)）狀態機 `IDLE → SEND → LAST`（[L118–L190](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv#L118-L190)）：`hdr_trigger` 上升緣啟動，依 `cnt` 逐拍輸出 `hdr[W_DATA × cnt +: W_DATA]`；最後一拍 `tkeep` 只標有效 byte。輸出經 `axis_reg`（skid buffer）。`o_busy = r_busy || o_axis_tvalid`。
 
-#### Header 與 payload 拼接
+### Header 與 payload 拼接
 
 [L1432–L1507](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1432-L1507)，每個 host 埠一份：
 
@@ -452,7 +414,7 @@ RTL 中定義了 VLAN（`0x8100`、PCP 6、DEI 1、VID `0xCCC`）與 `line_type 
 
 之後經 `roce_icrc` 附加 ICRC（CoE 不附加），`N_INPT > 16` 時中間多一級 `axis_reg`（[L1522–L1570](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1522-L1570)）。
 
-#### Payload 多工（`dp_pkt`）
+### Payload 多工
 
 [L134–L204](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv#L134-L204)：
 
@@ -466,7 +428,7 @@ RTL 中定義了 VLAN（`0x8100`、PCP 6、DEI 1、VID `0xCCC`）與 `line_type 
 
 Frame CRC（[L207–L249](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv#L207-L249)）：`lfsr_hc`（CRC-32，每拍 `W_DATA` bit），只累加非補 0 的拍。`pkt_len_en` 後第 2 拍從 CRC RAM 載入（新 frame 載入全 1），每拍前進；中間值在下次 FSM 處理同一 host 時寫回 CRC RAM。
 
-#### SOF 時間戳（`dp_pkt_ts`）
+### SOF 時間戳
 
 [L33–L200](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_ts.sv#L33-L200)：
 

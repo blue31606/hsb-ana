@@ -6,7 +6,7 @@
 
 PTP 的 offset 與路徑延遲計算，位於 `ptp_top` 內。由 Sync 與延遲量測的時間戳（扣除 correctionField 與非對稱延遲）算出 mean path delay（經移動平均）與 offset from master，輸出給 `dpll`。
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_calc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv)（358 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/ptp/ptp_calc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv)（358 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

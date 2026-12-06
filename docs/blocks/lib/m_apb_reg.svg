@@ -9,30 +9,30 @@
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/m_apb_reg-logic.md" target="_top">
 <rect x="240.0" y="24.0" width="200.0" height="280.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1"/>
 <text x="340.0" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">m_apb_reg</text>
-<text x="340.0" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">控制・暫存器（APB）</text>
+<text x="340.0" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">控制・暫存器・周邊</text>
 <text x="340.0" y="72.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">點方塊：運作說明</text>
 </a>
-<rect x="20.0" y="32.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="20.0" y="32.0" width="160.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="100.0" y="50.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_data  [W_DATA-1:0]</text>
-<rect x="20.0" y="80.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="20.0" y="80.0" width="160.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="100.0" y="98.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_addr  [W_ADDR-1:0]</text>
-<rect x="20.0" y="128.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="20.0" y="128.0" width="160.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="100.0" y="146.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_wren  [N_REG-1:0]</text>
-<rect x="100.0" y="176.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="100.0" y="176.0" width="80.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="140.0" y="194.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_init</text>
-<rect x="100.0" y="224.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="100.0" y="224.0" width="80.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="140.0" y="242.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_init_en</text>
-<rect x="500.0" y="32.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="500.0" y="32.0" width="80.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="540.0" y="50.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_done</text>
-<rect x="500.0" y="80.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="500.0" y="80.0" width="80.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="540.0" y="98.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_ready</text>
-<rect x="500.0" y="128.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="500.0" y="128.0" width="160.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="580.0" y="146.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_data  [W_DATA-1:0]</text>
-<rect x="500.0" y="176.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="500.0" y="176.0" width="160.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="580.0" y="194.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_addr  [W_ADDR-1:0]</text>
-<rect x="500.0" y="224.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="500.0" y="224.0" width="80.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="540.0" y="242.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_err</text>
-<rect x="500.0" y="272.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="500.0" y="272.0" width="120.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="560.0" y="290.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB（apb）</text>
 <path d="M180.0,48.0 L240.0,48.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
 <path d="M180.0,96.0 L240.0,96.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
@@ -48,11 +48,11 @@
 <line x1="14" y1="332.0" x2="666.0" y2="332.0" stroke="#dddddd"/>
 <text x="14.0" y="352.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="343" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>
-<text x="98.0" y="355.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制・暫存器（APB）</text>
-<rect x="224.98160000000001" y="343" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="265.0" y="355.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠（同一個 bus 合成一個）</text>
-<path d="M416.86080000000004,351 L448.86080000000004,351" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<text x="456.9" y="355.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
-<path d="M496.48240000000004,351 L528.4824000000001,351" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
-<text x="536.5" y="355.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
+<text x="98.0" y="355.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制・暫存器・周邊</text>
+<rect x="214.28" y="343" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="254.3" y="355.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠（同一個 bus 合成一個）</text>
+<path d="M406.15920000000006,351 L438.15920000000006,351" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<text x="446.2" y="355.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
+<path d="M485.78080000000006,351 L517.7808,351" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<text x="525.8" y="355.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
 </svg>

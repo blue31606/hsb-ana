@@ -6,7 +6,7 @@
 
 路徑延遲量測，位於 `ptp_top` 內。產生 Delay_Req（E2E）或 Pdelay_Req（P2P / gPTP，每個 PPS 一次）訊息，記錄送出與收到回應的時間戳，交給 `ptp_calc`。
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_dly.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_dly.sv)（440 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/ptp/ptp_dly.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_dly.sv)（440 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

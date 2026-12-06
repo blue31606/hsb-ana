@@ -1,6 +1,6 @@
 ### `bootp`
 
-HSB 用 BOOTP 格式向 host 宣告自己，host 軟體的 `Enumerator` 收這些封包來找裝置。
+HSB 用 BOOTP 格式向 host 宣告自己。
 
 #### 傳送
 

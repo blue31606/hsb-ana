@@ -2,9 +2,15 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_parser`](README.md) › [`roce_ack`](roce_ack.md) › **暫存器**
 
+## 概要
+
+`roce_ack` 的 APB 暫存器：`u_host_qp_ram`（s_apb_ram）。基底：`0x00003000`（RoCE QP RAM（APB RAM 2））。每個 instance 一節：先列位址對照表（位址、名稱、讀寫類型、reset 值、位元欄位與接到的訊號），RAM 則列內容配置與使用端接線。
+## 圖
+
 [![暫存器](roce_ack-regs.svg)](roce_ack-regs.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
 
 ## `u_host_qp_ram`（s_apb_ram）
 
@@ -32,7 +38,7 @@ APB 可讀寫的 RAM：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀�
 | `i_wr_en` | `'0` |
 | `i_rd_en` | `host_qp_rd_en` |
 
-## 在暫存器總表中的位置
+## 相關
 
 取自[暫存器總表](../system/registers.md)。多實例的區塊列實例 0 的位址。
 

@@ -12,7 +12,7 @@
 | 0x144 | RX 資料（讀取時彈出 RX FIFO） |
 | 0x148 | 最後收到的 byte（`ctrl[10]` 清除） |
 
-FIFO 深度 256（模擬 64）。`uart_irq` 進事件向量 bit 4。暫存器說明取自 RTL 與 `hololink.cpp` 第 85 行起的註解。
+FIFO 深度 256（模擬 64）。`uart_irq` 進事件向量 bit 4。
 
 #### UART 細節
 

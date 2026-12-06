@@ -6,7 +6,7 @@
 
 輪流（round-robin）仲裁器：上一拍的持有者請求還在就繼續授權給它（`idle` 為 1 時才換人），否則從上次授權者的下一個開始找第一個有請求者。
 
-原始碼：[`fpga/nv_hsb_ip/misc/rrarb.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/rrarb.sv)（252 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/misc/rrarb.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/rrarb.sv)（252 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

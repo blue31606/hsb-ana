@@ -6,7 +6,7 @@
 
 把一個固定長度的向量轉成 AXIS 封包：`trigger` 上升沿啟動，資料佔若干拍，必要時補 padding 到最小長度。
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/vec_to_axis.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/vec_to_axis.sv)（152 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/lib_axis/vec_to_axis.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/vec_to_axis.sv)（152 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

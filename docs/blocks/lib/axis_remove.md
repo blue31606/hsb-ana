@@ -6,7 +6,7 @@
 
 從封包固定位置（`BIT_OFFSET`）移除一段資料（例如 VLAN tag），之後的資料往前對齊；被移除的內容另外輸出。
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_remove.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv)（426 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_remove.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv)（426 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

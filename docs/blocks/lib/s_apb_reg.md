@@ -6,7 +6,7 @@
 
 APB slave 暫存器組：`N_CTRL` 個控制字（APB 可讀寫）與 `N_STAT` 個狀態字（唯讀），幾乎每個模組都用它當暫存器。依 APB 與使用端時脈的關係（同一時脈、同源、不同源）選擇直接連線、打一拍或 `reg_cdc` 跨時脈。
 
-原始碼：[`fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv)（220 行）。分類：控制・暫存器（APB）。
+原始碼：[`fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv)（220 行）。分類：控制・暫存器・周邊。
 
 ## 方塊圖
 
@@ -52,8 +52,6 @@ APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下，寫入且位址合
 - 詳細說明：[本層邏輯](s_apb_reg-logic.md)
 
 ## 運作細節
-
-### `s_apb_reg`
 
 每個模組的暫存器區塊（`W_OFST = 8`，0x100 byte）：
 

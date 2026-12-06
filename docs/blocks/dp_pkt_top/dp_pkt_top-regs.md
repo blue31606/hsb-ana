@@ -2,9 +2,15 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`dp_pkt_top`](README.md) › **暫存器**
 
+## 概要
+
+`dp_pkt_top` 的 APB 暫存器：`u_reg_map`（s_apb_reg）、`u_config_ram`（s_apb_ram）。基底：`0x00001000`（Data Plane 設定 RAM（APB RAM 0））、`0x02000300`（Dataplane Packetizer）。每個 instance 一節：先列位址對照表（位址、名稱、讀寫類型、reset 值、位元欄位與接到的訊號），RAM 則列內容配置與使用端接線。
+## 圖
+
 [![暫存器](dp_pkt_top-regs.svg)](dp_pkt_top-regs.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
 
 ## `u_reg_map`（s_apb_reg）
 
@@ -37,7 +43,7 @@ APB 可讀寫的 RAM：512 字 × 32 bit，APB 寫入、使用端用 `i_addr` �
 - **4K 模式**（`BUFFER_4K_REG = 1`，**`HOLOLINK_top` 用的就是這個**，[HOLOLINK_top.sv#L1561](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1561)）：host buffer 是一個等間距的環——第 `n` 個 buffer 的起點 = `PAGE_LSB/MSB` + `n × PAGE_INC`，`n` 從 `MAX_BUFF` 的起始指標數到結束指標再繞回；指標 12 bit，所以最多 4096（4K）個 buffer。
 - **非 4K 模式**（`BUFFER_4K_REG = 0`，RTL 的預設值；RTL 註解 L221–L236 寫的是這個配置）：最多 4 個 buffer，各自一個起點位址（word 2–5），用 `roce_buf_mask` 的 4 個 bit 選哪些啟用，依序輪流。
 
-位址單位：buffer 起點、間距與狀態 RAM 的 `vaddr` 都以 **page = 128 byte**（`NUM_PAD_BITS = 7`）為單位；送出的 RETH 位址 = `vaddr << 7`，再接上 `PAGE_MSB[31:1]` 當 VA[63:33]。host 軟體（`data_channel.hpp`）以 4K 模式的配置寫入。
+位址單位：buffer 起點、間距與狀態 RAM 的 `vaddr` 都以 **page = 128 byte**（`NUM_PAD_BITS = 7`）為單位；送出的 RETH 位址 = `vaddr << 7`，再接上 `PAGE_MSB[31:1]` 當 VA[63:33]。
 
 ### 4K 模式（HOLOLINK_top 使用）
 
@@ -107,7 +113,7 @@ header FSM 從 `cfg_ram_addr[3:0]` = 0 開始逐拍加一，經上面的對照�
 | `i_wr_en` | `cfg_ram_wr_en` |
 | `i_rd_en` | `cfg_ram_rd_en` |
 
-## 在暫存器總表中的位置
+## 相關
 
 取自[暫存器總表](../system/registers.md)。多實例的區塊列實例 0 的位址。
 

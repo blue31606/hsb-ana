@@ -6,7 +6,7 @@
 
 在封包尾端附加 footer（例如 ICRC）：依最後一拍已用的 byte 數決定 footer 接在哪裡，必要時多出一拍。
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_ftr.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_ftr.sv)（186 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_ftr.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_ftr.sv)（186 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

@@ -8,7 +8,7 @@
 
  header FSM 決定好要送哪個輸入、送多長後，從該輸入讀出這個長度的資料作為封包 payload，產生 tlast；同時接續計算該輸入整個 frame 的 CRC，並追蹤輸入是否失去 frame 同步。
 
-原始碼：[`fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv)（262 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv)（262 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

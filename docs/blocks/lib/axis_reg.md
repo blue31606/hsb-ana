@@ -6,7 +6,7 @@
 
 一級 AXIS 暫存（register slice），可選擇有無 skid buffer：有 skid 時 `tready` 也被暫存，切斷前後兩級的組合路徑。
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_reg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_reg.sv)（105 行）。分類：緩衝・記憶體。
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_reg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_reg.sv)（105 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

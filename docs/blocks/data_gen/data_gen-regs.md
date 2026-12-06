@@ -2,9 +2,15 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`data_gen`](README.md) › **暫存器**
 
+## 概要
+
+`data_gen` 的 APB 暫存器：`u_s_data_gen_apb_reg`（s_apb_reg）。基底：`0x01000100`（Sensor RX Data Generator）。每個 instance 一節：先列位址對照表（位址、名稱、讀寫類型、reset 值、位元欄位與接到的訊號），RAM 則列內容配置與使用端接線。
+## 圖
+
 [![暫存器](data_gen-regs.svg)](data_gen-regs.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
 
 ## `u_s_data_gen_apb_reg`（s_apb_reg）
 
@@ -26,7 +32,7 @@
 
 `N_CTRL` = 10（RTL 用到 5 個）、`N_STAT` = 1（RTL 用到 0 個）。表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
 
-## 在暫存器總表中的位置
+## 相關
 
 取自[暫存器總表](../system/registers.md)。多實例的區塊列實例 0 的位址。
 

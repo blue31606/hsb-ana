@@ -89,7 +89,7 @@ def packetizer_prog():
     fsm.edge("PATTERN", "PAD", "列跑完", "loop")
     fsm.edge("PAD", "IDLE", "補齊", "loop")
 
-    ex = Panel("5. 例：host 軟體 Csi10ToPacked10（RAW10），pack_ctrl = 0x11F1FFF7", strict=True)
+    ex = Panel("5. 例：RAW10 排程，pack_ctrl = 0x11F1FFF7", strict=True)
     ex.node("ex", "", table=[
         ["*欄位", "值", "效果"],
         ["enable [28]", "1", "programmable 生效"],

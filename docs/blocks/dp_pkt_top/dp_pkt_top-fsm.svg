@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2746" height="998" viewBox="0 0 2746 998" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="2746" height="1011" viewBox="0 0 2746 1011" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
+<marker id="arr_ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b07a00"/></marker>
+<marker id="arr_ctrl_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b07a00"/></marker>
 <marker id="arr_loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#888888"/></marker>
 <marker id="arr_loop_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#888888"/></marker>
-<marker id="arr_warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#cc4444"/></marker>
-<marker id="arr_warn_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#cc4444"/></marker>
 </defs>
-<rect width="2746" height="998" fill="#ffffff"/>
+<rect width="2746" height="1011" fill="#ffffff"/>
 <text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">1. 狀態與轉移（一個 FSM 服務所有 VP 與 host 埠）</text>
 <line x1="14" y1="35.0" x2="2732.2" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="110.0" width="163.5" height="99.6" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
@@ -53,8 +53,8 @@
 <text x="2567.4" y="161.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">等 dp_pkt_hdr（全系統一份）</text>
 <text x="2567.4" y="176.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">送完上一個 header</text>
 <text x="2567.4" y="190.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#777777">每拍 sif_eof |= sif_wtlast</text>
-<rect x="1164.4" y="292.0" width="427.6" height="114.3" rx="4" fill="#fdecec" stroke="#cc4444" stroke-width="1"/>
-<path d="M1164.4,320.8 V296.0 q0,-4 4,-4 H1588.0 q4,0 4,4 V320.8 Z" fill="#f6c6c6" stroke="#cc4444"/>
+<rect x="1164.4" y="292.0" width="427.6" height="114.3" rx="4" fill="#ffffff" stroke="#9a6a00" stroke-width="1"/>
+<path d="M1164.4,320.8 V296.0 q0,-4 4,-4 H1588.0 q4,0 4,4 V320.8 Z" fill="#ffe8b0" stroke="#9a6a00"/>
 <text x="1378.2" y="310.7" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">fsm_preempt（LOAD_STS／GRANT／CALC，不是 metadata 時）</text>
 <text x="1173.4" y="335.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">這個 host 有 VP 的 frame 結束待送，但目前選的 VP 沒有；</text>
 <text x="1173.4" y="350.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">或 host 被保留（hif_preempt）且目前 VP 已無資料</text>
@@ -67,10 +67,10 @@
 <path d="M1911.8,160.0 L2146.5,160.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M2344.5,160.0 L2558.4,160.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
 <path d="M2642.3,118.0 L2642.3,74.0 L101.8,74.0 L101.8,110.0" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M501.2,217.0 L501.2,272.0 L1356.2,272.0 L1356.2,292.0" fill="none" stroke="#cc4444" stroke-width="1.4" stroke-dasharray="6,3" marker-end="url(#arr_warn)"/>
-<path d="M981.0,210.0 L981.0,258.0 L1378.2,258.0 L1378.2,292.0" fill="none" stroke="#cc4444" stroke-width="1.4" stroke-dasharray="6,3" marker-end="url(#arr_warn)"/>
-<path d="M1787.9,224.0 L1787.9,244.0 L1400.2,244.0 L1400.2,292.0" fill="none" stroke="#cc4444" stroke-width="1.4" stroke-dasharray="6,3" marker-end="url(#arr_warn)"/>
-<path d="M1164.4,349.0 L101.8,349.0 L101.8,210.0" fill="none" stroke="#cc4444" stroke-width="1.4" stroke-dasharray="6,3" marker-end="url(#arr_warn)"/>
+<path d="M501.2,217.0 L501.2,272.0 L1350.2,272.0 L1350.2,292.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M981.0,210.0 L981.0,258.0 L1378.2,258.0 L1378.2,292.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M1787.9,224.0 L1787.9,244.0 L1406.2,244.0 L1406.2,292.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M1164.4,349.0 L101.8,349.0 L101.8,210.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
 <rect x="199.5" y="151.7" width="60.4" height="16.7" fill="#ffffff"/>
 <text x="208.5" y="164.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">|sif_req</text>
 <rect x="642.5" y="151.7" width="111.0" height="16.7" fill="#ffffff"/>
@@ -85,180 +85,178 @@
 <rect x="117.8" y="65.7" width="99.6" height="16.7" fill="#ffffff"/>
 <text x="126.8" y="78.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">hdr_is_busy = 0</text>
 <rect x="117.8" y="340.6" width="61.2" height="16.7" fill="#ffffff"/>
-<text x="126.8" y="353.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#cc4444">回 IDLE</text>
+<text x="126.8" y="353.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">回 IDLE</text>
 <text x="14.0" y="448.3" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. CALC 裡的 commit 握手：header 計算與上一包的傳送重疊</text>
 <line x1="14" y1="455.3" x2="2732.2" y2="455.3" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="542.3" width="200.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="120.0" y="560.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">at_commit_point</text>
-<text x="120.0" y="576.1" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">fsm_cnt == fsm_cnt_target</text>
-<rect x="408.0" y="526.3" width="169.1" height="58.2" rx="4" fill="#f7f7f7" stroke="#aaaaaa" stroke-width="1"/>
-<text x="492.6" y="544.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">pkt_len_en_stall</text>
-<text x="492.6" y="560.1" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">這個 host 上一包還在送</text>
-<text x="492.6" y="574.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">（hif_busy）→ fsm_cnt 停住</text>
-<rect x="790.4" y="534.3" width="240.0" height="64.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="910.4" y="552.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">commit_arm_comb</text>
-<text x="910.4" y="568.1" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">host 不忙，且 metadata 或 VP 有資料</text>
-<text x="910.4" y="582.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">→ commit_pending_r = 1</text>
-<rect x="1102.4" y="534.3" width="200.0" height="64.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
-<text x="1202.4" y="552.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">pkt_commit（下一拍）</text>
-<text x="1202.4" y="568.1" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">pending、host 不忙、</text>
-<text x="1202.4" y="582.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">沒被 preempt、資料仍有效</text>
-<rect x="1374.4" y="472.3" width="247.8" height="43.5" rx="4" fill="#e6f4ea" stroke="#3b7a3b" stroke-width="1"/>
-<text x="1498.3" y="490.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">pkt_len_en[h] → dp_pkt</text>
-<text x="1383.4" y="506.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">開始搬 pkt_len 拍 payload（metadata 不送）</text>
-<rect x="1374.4" y="544.3" width="186.8" height="43.5" rx="4" fill="#e6f4ea" stroke="#3b7a3b" stroke-width="1"/>
-<text x="1467.8" y="562.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_trigger → dp_pkt_hdr</text>
-<text x="1383.4" y="578.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">開始送 header（第 3 張細節圖）</text>
-<rect x="1374.4" y="616.3" width="144.7" height="43.5" rx="4" fill="#e6f4ea" stroke="#3b7a3b" stroke-width="1"/>
-<text x="1446.8" y="634.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hif_busy[h] = 1</text>
-<text x="1383.4" y="650.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">直到這個 host 送出 tlast</text>
-<path d="M220.0,555.3 L408.0,555.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M220.0,577.3 L384.0,577.3 L384.0,635.3 L766.4,635.3 L766.4,577.3 L790.4,577.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M577.1,555.3 L790.4,555.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M1030.4,566.3 L1102.4,566.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M1302.4,544.3 L1350.4,544.3 L1350.4,494.3 L1374.4,494.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M1302.4,566.3 L1374.4,566.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<path d="M1302.4,588.3 L1350.4,588.3 L1350.4,638.3 L1374.4,638.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<rect x="236.0" y="546.9" width="56.0" height="16.7" fill="#ffffff"/>
-<text x="245.0" y="559.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">host 忙</text>
-<rect x="236.0" y="568.9" width="66.9" height="16.7" fill="#ffffff"/>
-<text x="245.0" y="581.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">host 不忙</text>
-<rect x="593.1" y="546.9" width="81.3" height="16.7" fill="#ffffff"/>
-<text x="602.1" y="559.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">上一包 tlast</text>
-<text x="14.0" y="701.8" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. fsm_cnt → 讀哪個設定 word（RAM 讀取延遲 1 拍）與 target / max</text>
-<line x1="14" y1="708.8" x2="2732.2" y2="708.8" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="20.0" y="725.8" width="486.2" height="63.1" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="725.8" width="486.2" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="725.8" x2="506.2" y2="725.8" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="739.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">fsm_cnt</text>
-<text x="82.8" y="739.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">0</text>
-<line x1="76.8" y1="725.8" x2="76.8" y2="746.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="116.6" y="739.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">1</text>
-<line x1="110.6" y1="725.8" x2="110.6" y2="746.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="150.5" y="739.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">2</text>
-<line x1="144.5" y1="725.8" x2="144.5" y2="746.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="184.3" y="739.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">3</text>
-<line x1="178.3" y1="725.8" x2="178.3" y2="746.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="218.1" y="739.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">4</text>
-<line x1="212.1" y1="725.8" x2="212.1" y2="746.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="244.5" y="739.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">5</text>
-<line x1="238.5" y1="725.8" x2="238.5" y2="746.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="280.1" y="739.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">6</text>
-<line x1="274.1" y1="725.8" x2="274.1" y2="746.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="314.0" y="739.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">7</text>
-<line x1="308.0" y1="725.8" x2="308.0" y2="746.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="340.4" y="739.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">8</text>
-<line x1="334.4" y1="725.8" x2="334.4" y2="746.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="374.0" y="739.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">9</text>
-<line x1="368.0" y1="725.8" x2="368.0" y2="746.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="422.7" y="739.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">A</text>
-<line x1="416.7" y1="725.8" x2="416.7" y2="746.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="471.4" y="739.9" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">B</text>
-<line x1="465.4" y1="725.8" x2="465.4" y2="746.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="746.5" x2="506.2" y2="746.5" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="760.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">word</text>
-<text x="82.8" y="760.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">6</text>
-<line x1="76.8" y1="746.5" x2="76.8" y2="767.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="116.6" y="760.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">4</text>
-<line x1="110.6" y1="746.5" x2="110.6" y2="767.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="150.5" y="760.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2</text>
-<line x1="144.5" y1="746.5" x2="144.5" y2="767.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="184.3" y="760.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">3</text>
-<line x1="178.3" y1="746.5" x2="178.3" y2="767.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="218.1" y="760.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0</text>
-<line x1="212.1" y1="746.5" x2="212.1" y2="767.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="244.5" y="760.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
-<line x1="238.5" y1="746.5" x2="238.5" y2="767.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="280.1" y="760.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">5</text>
-<line x1="274.1" y1="746.5" x2="274.1" y2="767.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="314.0" y="760.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">A</text>
-<line x1="308.0" y1="746.5" x2="308.0" y2="767.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="340.4" y="760.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">B</text>
-<line x1="334.4" y1="746.5" x2="334.4" y2="767.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="374.0" y="760.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">8</text>
-<line x1="368.0" y1="746.5" x2="368.0" y2="767.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="422.7" y="760.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">9</text>
-<line x1="416.7" y1="746.5" x2="416.7" y2="767.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="471.4" y="760.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">D</text>
-<line x1="465.4" y1="746.5" x2="465.4" y2="767.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="767.2" x2="506.2" y2="767.2" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="781.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">內容</text>
-<text x="82.8" y="781.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">長度</text>
-<line x1="76.8" y1="767.2" x2="76.8" y2="787.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="116.6" y="781.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">增量</text>
-<line x1="110.6" y1="767.2" x2="110.6" y2="787.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="150.5" y="781.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">起點</text>
-<line x1="144.5" y1="767.2" x2="144.5" y2="787.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="184.3" y="781.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">高位</text>
-<line x1="178.3" y1="767.2" x2="178.3" y2="787.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="218.1" y="781.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">QP</text>
-<line x1="212.1" y1="767.2" x2="212.1" y2="787.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="244.5" y="781.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">rkey</text>
-<line x1="238.5" y1="767.2" x2="238.5" y2="787.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="280.1" y="781.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">指標</text>
-<line x1="274.1" y1="767.2" x2="274.1" y2="787.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="314.0" y="781.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">IP</text>
-<line x1="308.0" y1="767.2" x2="308.0" y2="787.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="340.4" y="781.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">UDP</text>
-<line x1="334.4" y1="767.2" x2="334.4" y2="787.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="374.0" y="781.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">MAC lo</text>
-<line x1="368.0" y1="767.2" x2="368.0" y2="787.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="422.7" y="781.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">MAC hi</text>
-<line x1="416.7" y1="767.2" x2="416.7" y2="787.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="471.4" y="781.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">VLAN</text>
-<line x1="465.4" y1="767.2" x2="465.4" y2="787.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<rect x="20.0" y="725.8" width="486.2" height="63.1" rx="4" fill="none" stroke="#666666"/>
-<rect x="20.0" y="804.9" width="467.6" height="125.2" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
-<rect x="20.0" y="804.9" width="467.6" height="20.7" fill="#eef1f5"/>
-<line x1="20.0" y1="804.9" x2="487.6" y2="804.9" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="819.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">情況</text>
-<text x="226.5" y="819.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">fsm_cnt_target</text>
-<line x1="220.5" y1="804.9" x2="220.5" y2="825.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="374.2" y="819.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">fsm_cnt_max</text>
-<line x1="368.2" y1="804.9" x2="368.2" y2="825.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="825.6" x2="487.6" y2="825.6" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="839.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">這個 VP 第一次</text>
-<text x="226.5" y="839.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">18</text>
-<line x1="220.5" y1="825.6" x2="220.5" y2="846.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="374.2" y="839.7" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">18</text>
-<line x1="368.2" y1="825.6" x2="368.2" y2="846.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="846.3" x2="487.6" y2="846.3" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="860.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">新 frame／最後一包／metadata</text>
-<text x="226.5" y="860.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">18</text>
-<line x1="220.5" y1="846.3" x2="220.5" y2="867.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="374.2" y="860.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">18</text>
-<line x1="368.2" y1="846.3" x2="368.2" y2="867.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="867.0" x2="487.6" y2="867.0" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="881.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">中間封包</text>
-<text x="226.5" y="881.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">7（DUMP_CLK_CYCLES）</text>
-<line x1="220.5" y1="867.0" x2="220.5" y2="887.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="374.2" y="881.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">7</text>
-<line x1="368.2" y1="867.0" x2="368.2" y2="887.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="887.7" x2="487.6" y2="887.7" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="901.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">單封包 frame＋md_disable＋同一 VP</text>
-<text x="226.5" y="901.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2</text>
-<line x1="220.5" y1="887.7" x2="220.5" y2="908.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="374.2" y="901.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">18</text>
-<line x1="368.2" y1="887.7" x2="368.2" y2="908.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<line x1="20.0" y1="908.4" x2="487.6" y2="908.4" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="922.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">中間封包只讀前 7 個 word；IP／UDP／MAC／VLAN／IPv4 checksum 用 Eth RAM 的快取</text>
-<rect x="20.0" y="804.9" width="467.6" height="125.2" rx="4" fill="none" stroke="#666666"/>
-<line x1="14" y1="958.1" x2="2732.2" y2="958.1" stroke="#dddddd"/>
-<text x="14.0" y="978.1" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="969.0999999999999" width="34" height="16" rx="3" fill="#ffe8b0" stroke="#9a6a00"/>
-<text x="98.0" y="981.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">狀態或模式（橘色標題列）</text>
-<rect x="247.04" y="969.0999999999999" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
-<text x="287.0" y="981.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
-<rect x="523.4399999999999" y="969.0999999999999" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/>
-<text x="563.4" y="981.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">功能方塊</text>
-<rect x="625.1199999999999" y="969.0999999999999" width="34" height="16" rx="3" fill="#e6f4ea" stroke="#3b7a3b"/>
-<text x="665.1" y="981.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">動作的結果</text>
-<rect x="737.7199999999999" y="969.0999999999999" width="34" height="16" rx="3" fill="#f6c6c6" stroke="#cc4444"/>
-<text x="777.7" y="981.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">注意事項、例外</text>
-<rect x="872.1599999999999" y="969.0999999999999" width="34" height="16" rx="3" fill="#f7f7f7" stroke="#aaaaaa"/>
-<text x="912.2" y="981.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">說明、資料來源</text>
-<path d="M1006.5999999999999,977.0999999999999 L1038.6,977.0999999999999" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
-<text x="1046.6" y="981.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">狀態轉移、流程順序</text>
-<path d="M1162.8799999999999,977.0999999999999 L1194.8799999999999,977.0999999999999" stroke="#cc4444" stroke-width="1.4" stroke-dasharray="6,3" marker-end="url(#arr_warn)"/>
-<text x="1202.9" y="981.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">例外路徑</text>
+<rect x="20.0" y="548.3" width="200.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="120.0" y="566.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">at_commit_point</text>
+<text x="120.0" y="582.1" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">fsm_cnt == fsm_cnt_target</text>
+<rect x="408.0" y="526.3" width="200.0" height="64.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="508.0" y="544.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">pkt_len_en_stall</text>
+<text x="508.0" y="560.1" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">這個 host 上一包還在送</text>
+<text x="508.0" y="574.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">（hif_busy）→ fsm_cnt 停住</text>
+<rect x="821.3" y="540.3" width="240.0" height="64.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="941.3" y="558.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">commit_arm_comb</text>
+<text x="941.3" y="574.1" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">host 不忙，且 metadata 或 VP 有資料</text>
+<text x="941.3" y="588.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">→ commit_pending_r = 1</text>
+<rect x="1133.3" y="540.3" width="200.0" height="64.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="1233.3" y="558.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">pkt_commit（下一拍）</text>
+<text x="1233.3" y="574.1" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">pending、host 不忙、</text>
+<text x="1233.3" y="588.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">沒被 preempt、資料仍有效</text>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/dp_pkt_top/dp_pkt.md" target="_top">
+<rect x="1405.3" y="472.3" width="280.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="1545.3" y="490.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">pkt_len_en[h] → dp_pkt</text>
+<text x="1414.3" y="506.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">開始搬 pkt_len 拍 payload（metadata 不送）</text>
+</a>
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/dp_pkt_top/dp_pkt_hdr.md" target="_top">
+<rect x="1405.3" y="548.3" width="200.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="1505.3" y="566.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_trigger → dp_pkt_hdr</text>
+<text x="1414.3" y="582.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">開始送 header（第 3 張細節圖）</text>
+</a>
+<rect x="1405.3" y="624.3" width="160.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="1485.3" y="642.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hif_busy[h] = 1</text>
+<text x="1414.3" y="658.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">直到這個 host 送出 tlast</text>
+<path d="M220.0,558.3 L408.0,558.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M220.0,586.3 L380.0,586.3 L380.0,640.3 L793.3,640.3 L793.3,586.3 L821.3,586.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M608.0,558.3 L821.3,558.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M1061.3,572.3 L1133.3,572.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M1333.3,548.3 L1377.3,548.3 L1377.3,496.3 L1405.3,496.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M1333.3,572.3 L1405.3,572.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<path d="M1333.3,596.3 L1377.3,596.3 L1377.3,648.3 L1405.3,648.3" fill="none" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<rect x="236.0" y="549.9" width="56.0" height="16.7" fill="#ffffff"/>
+<text x="245.0" y="562.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">host 忙</text>
+<rect x="236.0" y="577.9" width="66.9" height="16.7" fill="#ffffff"/>
+<text x="245.0" y="590.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">host 不忙</text>
+<rect x="624.0" y="549.9" width="81.3" height="16.7" fill="#ffffff"/>
+<text x="633.0" y="562.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#888888">上一包 tlast</text>
+<text x="14.0" y="714.3" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">3. fsm_cnt → 讀哪個設定 word（RAM 讀取延遲 1 拍）與 target / max</text>
+<line x1="14" y1="721.3" x2="2732.2" y2="721.3" stroke="#c9daf2" stroke-width="1.5"/>
+<rect x="20.0" y="738.3" width="486.2" height="63.1" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="738.3" width="486.2" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="738.3" x2="506.2" y2="738.3" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="752.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">fsm_cnt</text>
+<text x="82.8" y="752.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">0</text>
+<line x1="76.8" y1="738.3" x2="76.8" y2="759.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="116.6" y="752.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">1</text>
+<line x1="110.6" y1="738.3" x2="110.6" y2="759.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="150.5" y="752.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">2</text>
+<line x1="144.5" y1="738.3" x2="144.5" y2="759.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="184.3" y="752.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">3</text>
+<line x1="178.3" y1="738.3" x2="178.3" y2="759.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="218.1" y="752.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">4</text>
+<line x1="212.1" y1="738.3" x2="212.1" y2="759.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="244.5" y="752.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">5</text>
+<line x1="238.5" y1="738.3" x2="238.5" y2="759.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="280.1" y="752.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">6</text>
+<line x1="274.1" y1="738.3" x2="274.1" y2="759.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="314.0" y="752.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">7</text>
+<line x1="308.0" y1="738.3" x2="308.0" y2="759.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="340.4" y="752.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">8</text>
+<line x1="334.4" y1="738.3" x2="334.4" y2="759.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="374.0" y="752.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">9</text>
+<line x1="368.0" y1="738.3" x2="368.0" y2="759.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="422.7" y="752.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">A</text>
+<line x1="416.7" y1="738.3" x2="416.7" y2="759.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="471.4" y="752.4" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">B</text>
+<line x1="465.4" y1="738.3" x2="465.4" y2="759.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="759.0" x2="506.2" y2="759.0" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="773.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">word</text>
+<text x="82.8" y="773.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">6</text>
+<line x1="76.8" y1="759.0" x2="76.8" y2="779.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="116.6" y="773.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">4</text>
+<line x1="110.6" y1="759.0" x2="110.6" y2="779.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="150.5" y="773.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2</text>
+<line x1="144.5" y1="759.0" x2="144.5" y2="779.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="184.3" y="773.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">3</text>
+<line x1="178.3" y1="759.0" x2="178.3" y2="779.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="218.1" y="773.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">0</text>
+<line x1="212.1" y1="759.0" x2="212.1" y2="779.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="244.5" y="773.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">1</text>
+<line x1="238.5" y1="759.0" x2="238.5" y2="779.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="280.1" y="773.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">5</text>
+<line x1="274.1" y1="759.0" x2="274.1" y2="779.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="314.0" y="773.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">A</text>
+<line x1="308.0" y1="759.0" x2="308.0" y2="779.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="340.4" y="773.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">B</text>
+<line x1="334.4" y1="759.0" x2="334.4" y2="779.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="374.0" y="773.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">8</text>
+<line x1="368.0" y1="759.0" x2="368.0" y2="779.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="422.7" y="773.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">9</text>
+<line x1="416.7" y1="759.0" x2="416.7" y2="779.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="471.4" y="773.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">D</text>
+<line x1="465.4" y1="759.0" x2="465.4" y2="779.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="779.7" x2="506.2" y2="779.7" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="793.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">內容</text>
+<text x="82.8" y="793.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">長度</text>
+<line x1="76.8" y1="779.7" x2="76.8" y2="800.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="116.6" y="793.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">增量</text>
+<line x1="110.6" y1="779.7" x2="110.6" y2="800.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="150.5" y="793.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">起點</text>
+<line x1="144.5" y1="779.7" x2="144.5" y2="800.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="184.3" y="793.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">高位</text>
+<line x1="178.3" y1="779.7" x2="178.3" y2="800.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="218.1" y="793.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">QP</text>
+<line x1="212.1" y1="779.7" x2="212.1" y2="800.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="244.5" y="793.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">rkey</text>
+<line x1="238.5" y1="779.7" x2="238.5" y2="800.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="280.1" y="793.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">指標</text>
+<line x1="274.1" y1="779.7" x2="274.1" y2="800.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="314.0" y="793.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">IP</text>
+<line x1="308.0" y1="779.7" x2="308.0" y2="800.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="340.4" y="793.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">UDP</text>
+<line x1="334.4" y1="779.7" x2="334.4" y2="800.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="374.0" y="793.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">MAC lo</text>
+<line x1="368.0" y1="779.7" x2="368.0" y2="800.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="422.7" y="793.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">MAC hi</text>
+<line x1="416.7" y1="779.7" x2="416.7" y2="800.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="471.4" y="793.8" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">VLAN</text>
+<line x1="465.4" y1="779.7" x2="465.4" y2="800.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<rect x="20.0" y="738.3" width="486.2" height="63.1" rx="4" fill="none" stroke="#666666"/>
+<rect x="20.0" y="817.4" width="467.6" height="125.2" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<rect x="20.0" y="817.4" width="467.6" height="20.7" fill="#eef1f5"/>
+<line x1="20.0" y1="817.4" x2="487.6" y2="817.4" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="831.5" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">情況</text>
+<text x="226.5" y="831.5" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">fsm_cnt_target</text>
+<line x1="220.5" y1="817.4" x2="220.5" y2="838.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="374.2" y="831.5" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">fsm_cnt_max</text>
+<line x1="368.2" y1="817.4" x2="368.2" y2="838.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="838.1" x2="487.6" y2="838.1" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="852.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">這個 VP 第一次</text>
+<text x="226.5" y="852.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">18</text>
+<line x1="220.5" y1="838.1" x2="220.5" y2="858.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="374.2" y="852.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">18</text>
+<line x1="368.2" y1="838.1" x2="368.2" y2="858.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="858.8" x2="487.6" y2="858.8" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="872.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">新 frame／最後一包／metadata</text>
+<text x="226.5" y="872.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">18</text>
+<line x1="220.5" y1="858.8" x2="220.5" y2="879.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="374.2" y="872.9" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">18</text>
+<line x1="368.2" y1="858.8" x2="368.2" y2="879.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="879.5" x2="487.6" y2="879.5" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="893.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">中間封包</text>
+<text x="226.5" y="893.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">7（DUMP_CLK_CYCLES）</text>
+<line x1="220.5" y1="879.5" x2="220.5" y2="900.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="374.2" y="893.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">7</text>
+<line x1="368.2" y1="879.5" x2="368.2" y2="900.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="900.2" x2="487.6" y2="900.2" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="914.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">單封包 frame＋md_disable＋同一 VP</text>
+<text x="226.5" y="914.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">2</text>
+<line x1="220.5" y1="900.2" x2="220.5" y2="920.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="374.2" y="914.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">18</text>
+<line x1="368.2" y1="900.2" x2="368.2" y2="920.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<line x1="20.0" y1="920.9" x2="487.6" y2="920.9" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="26.0" y="935.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">中間封包只讀前 7 個 word；IP／UDP／MAC／VLAN／IPv4 checksum 用 Eth RAM 的快取</text>
+<rect x="20.0" y="817.4" width="467.6" height="125.2" rx="4" fill="none" stroke="#666666"/>
+<line x1="14" y1="970.6" x2="2732.2" y2="970.6" stroke="#dddddd"/>
+<text x="14.0" y="990.6" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="981.5999999999999" width="34" height="16" rx="3" fill="#ffe8b0" stroke="#9a6a00"/>
+<text x="98.0" y="993.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">狀態或模式（橘色標題列）</text>
+<rect x="247.04" y="981.5999999999999" width="34" height="16" rx="3" fill="#dbe6f6" stroke="#666666"/>
+<text x="287.0" y="993.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">表格：欄位、位址、逐拍內容（藍色標題列）</text>
+<rect x="523.4399999999999" y="981.5999999999999" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/>
+<text x="563.4" y="993.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">功能方塊</text>
+<path d="M625.1199999999999,989.5999999999999 L657.1199999999999,989.5999999999999" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<text x="665.1" y="993.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制、設定、查表</text>
+<path d="M770.4799999999999,989.5999999999999 L802.4799999999999,989.5999999999999" stroke="#888888" stroke-width="1.1" marker-end="url(#arr_loop)"/>
+<text x="810.5" y="993.6" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">狀態轉移、流程順序</text>
 </svg>

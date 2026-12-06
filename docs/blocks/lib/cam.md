@@ -6,7 +6,7 @@
 
 小型 CAM（內容定址記憶體）：以 key 查詢時並行比對所有有效項目，命中時給出項目編號與內容；`routing_table` 用來存 MAC 位址。
 
-原始碼：[`fpga/nv_hsb_ip/misc/cam.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/cam.sv)（116 行）。分類：周邊介面。
+原始碼：[`fpga/nv_hsb_ip/misc/cam.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/cam.sv)（116 行）。分類：控制・暫存器・周邊。
 
 ## 方塊圖
 

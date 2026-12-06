@@ -6,7 +6,7 @@
 
 PTP 本地時鐘，位於 `ptp_top` 內。`{sec, nano_sec}` 加上小數奈秒，每拍加上標稱增量與 DPLL 的頻率調整；收到載入要求時直接設為 master 時間；輸出 PPS。
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_timer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_timer.sv)（208 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/ptp/ptp_timer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_timer.sv)（208 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

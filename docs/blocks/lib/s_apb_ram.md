@@ -6,7 +6,7 @@
 
 APB 可讀寫的 RAM，同時給使用端讀寫（config RAM、QP RAM 等）。APB 端的讀寫請求同步到使用端時脈執行，完成後同步回 APB 時脈產生 `pready`。
 
-原始碼：[`fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv)（185 行）。分類：控制・暫存器（APB）。
+原始碼：[`fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv)（185 行）。分類：控制・暫存器・周邊。
 
 ## 方塊圖
 
@@ -60,8 +60,6 @@ APB 可存取的 RAM，同時給使用端讀寫。APB 端（`i_aclk`）把 `psel
 - 詳細說明：[本層邏輯](s_apb_ram-logic.md)
 
 ## 運作細節
-
-### `s_apb_ram`
 
 [s_apb_ram.sv#L16–L184](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv#L16-L184)：APB 端與模組端共用一個**單埠** block RAM，RAM 本身在模組時脈域。用在 `dp_pkt` 設定 RAM（512 word）、事件序列 RAM（1024 word）與 RoCE QP RAM。
 

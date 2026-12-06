@@ -6,7 +6,7 @@
 
 TX 方向的封包緩衝（`tx_stream_buffer` 使用），結構與 `axis_buffer` 類似：寬度轉換 → FIFO → 暫存 → 寬度轉換，並輸出 FIFO 水位給上層做預填與 PAUSE 判斷。
 
-原始碼：[`fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv)（373 行）。分類：緩衝・記憶體。
+原始碼：[`fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv)（373 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

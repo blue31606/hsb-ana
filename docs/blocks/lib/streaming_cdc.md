@@ -6,7 +6,7 @@
 
 持續變化的多位元值（例如 PTP 時間）的跨時脈：來源端把值寫入雙時脈 FIFO，目的端連續讀出；來源較快時以相位累加器限制寫入速率。
 
-原始碼：[`fpga/nv_hsb_ip/misc/streaming_cdc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv)（152 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/misc/streaming_cdc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv)（152 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

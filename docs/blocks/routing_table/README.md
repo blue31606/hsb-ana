@@ -8,7 +8,7 @@ Bridge 模式的 MAC 位址表，整個 IP 一份。
 
 從各感測器介面收到的封包學習來源 MAC（寫入 CAM），`bridge_pkt_proc` 以目的 MAC 查詢時回傳對應的感測器介面；並判斷封包是否為 PTP Delay_Req。
 
-原始碼：[`fpga/nv_hsb_ip/routing_table/routing_table.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv)（241 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/routing_table/routing_table.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv)（241 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -74,8 +74,6 @@ bridge 模式的 MAC 學習與查詢表。學習：每個 sensor 輸入收到封
 - 詳細說明：[本層邏輯](routing_table-logic.md)
 
 ## 運作細節
-
-### `routing_table`
 
 - **學習**：只從 SIF 埠學。每個 SIF 封包的前 16 byte 被攤平，取 src MAC 寫入 CAM（data = 來源 SIF 的 one-hot）。CAM 已有相同 key 時不重寫；CAM 滿了就不再學。**沒有老化，也沒有刪除**（`cam_del` 恆為 0）。
 - **學習細節**（[routing_table.sv#L85–L104](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L85-L104)）：每個 SIF 輸入用 `axis_to_vec` 攤平前 16 byte，`hdr_valid` 上升緣時取 byte 6–11（src MAC）並設 `mac_valid`；多個 SIF 同時有待學習的 MAC 時由 `rrarb` 輪流寫入。

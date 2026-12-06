@@ -6,7 +6,7 @@
 
 SPI 主控制器（定義 `SPI_INST` 時存在）。軟體在資料緩衝寫好一筆交易（命令、寫入、讀取、turnaround 長度）後啟動，本模組把交易拆成一連串 byte 命令交給 `spi` 位元層執行，讀回的資料寫回緩衝；完成時送出事件。
 
-原始碼：[`fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv)（342 行）。分類：周邊介面。
+原始碼：[`fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv)（342 行）。分類：控制・暫存器・周邊。
 
 ## 方塊圖
 
@@ -62,24 +62,9 @@ SPI 交易層：把軟體寫在 data buffer 裡的一筆交易（命令長度、
 
 ## 運作細節
 
-### SPI / QSPI
-
-| Offset | 位元 | 說明 |
-|---|---|---|
-| 0x00 | `[0]` | start |
-| 0x04 | | `bus_en` |
-| 0x08 | `[15:0]` / `[31:16]` | 寫入 / 讀取 byte 數 |
-| 0x0C | `[3:0]` | prescaler |
-| | `[5:4]` | SPI mode（CPOL / CPHA） |
-| | `[9:8]` | 資料線寬度（1 / 2 / 4 線，只在資料階段） |
-| 0x10 | `[7:0]` | turnaround 拍數 |
-| | `[15:8]` | 命令 byte 數（命令階段固定單線） |
-| 0x80 | `[0]` busy、`[1]` 命令錯誤、`[4]` done | 狀態 |
-| 0x100– | | 資料緩衝 |
-
 交易分三段：命令（`num_cmd_bytes`）→ turnaround → 資料（寫或讀）。`num_wr_bytes < num_cmd_bytes` 時回報命令錯誤。
 
-#### SPI 交易狀態機（`spi_ctrl_fsm`）
+### SPI 交易狀態機
 
 [spi_ctrl_fsm.sv#L261–L341](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L261-L341)：`IDLE → CMD → WRITE → TURN → READ → DONE`，各段長度為 0 時跳過。
 

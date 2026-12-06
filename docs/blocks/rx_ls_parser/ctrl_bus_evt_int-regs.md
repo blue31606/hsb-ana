@@ -2,9 +2,15 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](README.md) › [`ctrl_bus_evt_int`](ctrl_bus_evt_int.md) › **暫存器**
 
+## 概要
+
+`ctrl_bus_evt_int` 的 APB 暫存器：`u_reg_map`（s_apb_reg）。基底：`0x00000200`（Control Bus Event）。每個 instance 一節：先列位址對照表（位址、名稱、讀寫類型、reset 值、位元欄位與接到的訊號），RAM 則列內容配置與使用端接線。
+## 圖
+
 [![暫存器](ctrl_bus_evt_int-regs.svg)](ctrl_bus_evt_int-regs.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
 
 ## `u_reg_map`（s_apb_reg）
 
@@ -35,7 +41,7 @@
 
 `N_CTRL` = 13（RTL 用到 12 個）、`N_STAT` = 2（RTL 用到 2 個）。表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
 
-## 在暫存器總表中的位置
+## 相關
 
 取自[暫存器總表](../system/registers.md)。多實例的區塊列實例 0 的位址。
 

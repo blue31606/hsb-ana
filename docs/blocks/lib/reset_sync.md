@@ -6,7 +6,7 @@
 
 reset 同步器：非同步拉入 reset、同步解除；軟體 reset 或 PLL 未鎖定時也維持 reset。
 
-原始碼：[`fpga/nv_hsb_ip/misc/reset_sync.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/reset_sync.sv)（62 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/misc/reset_sync.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/reset_sync.sv)（62 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

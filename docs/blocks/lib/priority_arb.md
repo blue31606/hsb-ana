@@ -6,7 +6,7 @@
 
 優先權仲裁器：與 `rrarb` 相同的鎖定規則，換人時選編號最小的請求者。
 
-原始碼：[`fpga/nv_hsb_ip/misc/priority_arb.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/priority_arb.sv)（93 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/misc/priority_arb.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/priority_arb.sv)（93 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

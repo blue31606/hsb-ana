@@ -6,7 +6,7 @@
 
 frame 開始時間戳的收集，位於 `dp_pkt_top` 內。各輸入的 SOF 到來時記下當時的 PTP 時間，依優先權逐一寫入時間戳 RAM；header FSM 以輸入編號讀出，放進 metadata 封包。
 
-原始碼：[`fpga/nv_hsb_ip/dp_pkt/dp_pkt_ts.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_ts.sv)（203 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/dp_pkt/dp_pkt_ts.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_ts.sv)（203 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

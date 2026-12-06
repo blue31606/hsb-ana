@@ -8,7 +8,7 @@
 
 封包整包先存進緩衝，同時逐欄位解析 Ethernet / VLAN / IPv4 / UDP / RoCE BTH，檢查目的位址、IPv4 checksum 與 FCS。整包收完後依分類送往五個輸出之一：sensor TX（RoCE 寫入）、PTP、bridge、低速控制路徑（ECB、ARP、ping、BOOTP），或丟棄。`ENABLE_ROCE_ACK = 1` 時還會對 RoCE RC 封包回 ACK。
 
-原始碼：[`fpga/nv_hsb_ip/rx_parser/rx_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv)（866 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/rx_parser/rx_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv)（866 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -155,11 +155,7 @@ RoCE RC 的 ACK 產生器：依收到封包的 BTH（QP、PSN、opcode）與 QP 
 
 ## 運作細節
 
-| 項目 | 值 |
-|---|---|
-| 原始碼 | [`rx_parser/rx_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv)（865 行）、[`rx_parser_pkg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser_pkg.sv) |
-| 實例 | [`HOLOLINK_top.sv#L383`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L383)（`gen_rx_parser`，每個 host 埠一份） |
-| 時脈 | `host_clk`（= `i_hif_clk`）；暫存器在 `apb_clk` |
+時脈：`host_clk`（= `i_hif_clk`）；暫存器在 `apb_clk`。
 
 ### 介面
 
@@ -178,15 +174,13 @@ RoCE RC 的 ACK 產生器：依收到封包的 BTH（QP、PSN、opcode）與 QP 
 | APB | `i_apb_m2s` / `o_apb_s2m` | | | `inst_dec` 暫存器區 |
 | APB | `i_apb_m2s_qp_ram` / `o_apb_s2m_qp_ram` | | | `roce_ack` 的 QP RAM |
 
-### 行為
-
-#### Header 攤平
+### Header 攤平
 
 [`axis_to_vec`](../lib/axis_to_vec.md#axis_to_vec)（[L216](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L216)）把前 `HDR_BYTES` byte 收進暫存器，收滿（或封包提早結束）時 `hdr_valid` 脈衝一拍。`i_done` 綁 1，`o_axis_rx_tready` 沒接，所以它不會影響資料流。
 
 64-bit 匯流排時，58 byte 需要 8 個 beat，`hdr_valid` 在第 8 個 beat 的下一拍出現。
 
-#### 欄位抽取
+### 欄位抽取
 
 [L242–L276](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L242-L276)，組合邏輯：
 
@@ -210,7 +204,7 @@ RoCE RC 的 ACK 產生器：依收到封包的 BTH（QP、PSN、opcode）與 QP 
 | BTH PSN | 51–53 | 55–57 |
 | PTP messageType | 14[3:0] | 14[3:0]（沒有依 VLAN 位移） |
 
-#### 分類
+### 分類
 
 在 `hdr_valid` 那拍比對並暫存（[L493–L547](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L493-L547)），下一拍組合成旗標（[L555–L565](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L555-L565)）：
 
@@ -235,14 +229,14 @@ bth_tx_opcode_match <= (opcode_is_uc && opcode_is_send)
 
 **所有旗標都是 0 的封包會被丟棄。** 讀出時 `buf_axis_tvalid` 正常，但沒有任何輸出的 `tvalid` 會拉高。
 
-#### IPv4 checksum
+### IPv4 checksum
 
 [L325–L379](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L325-L379)：10 個 16-bit 字分 4 級相加（含進位回捲），第 5 級判斷結果是否為 `0xFFFF`。只有 EtherType == 0x0800 的封包會計算錯誤，錯誤時：
 
 - `ipv4_chksum_err_cnt` + 1（飽和）。
 - 結果寫入 `ipv4_buffer`，讀出時讓封包被丟棄。
 
-#### Store-and-forward 與讀出
+### Store-and-forward 與讀出
 
 `u_axis_inp_buffer`（[L672–L700](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L672-L700)）是 [`axis_buffer`](../lib/axis_buffer.md#axis_buffer)，`WAIT2SEND = 1`（整包收完才放行）、`NO_BACKPRESSURE = 1`（永遠接收）。
 
@@ -263,7 +257,7 @@ assign buf_axis_tvalid = ipv4_invld ? '0 : w_buf_axis_tvalid && buf_axis_tready;
 
 LS 封包另外在**進入** LS FIFO 時檢查空間：`fcs_buffer` 在封包 `tlast` 時記下 `buf_rls_afull`，讀出時若為 1，整個 LS 封包不寫入（[L799](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L799)）。
 
-#### `tuser` 側帶格式
+### `tuser` 側帶格式
 
 `hdr_din`（[L588](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L588)，102 bit）讀出後重排成 `buf_axis_tuser`（[L733](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L733)），跟著資料走：
 
@@ -285,9 +279,20 @@ LS 封包另外在**進入** LS FIFO 時檢查空間：`fcs_buffer` 在封包 `t
 
 `is_ls = |tuser[5:0]`（[L830](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L830)）。PTP messageType（`hdr_dout[84:81]`）不放進 `tuser`，直接編碼成 `o_btx_axis_tuser`：Sync = 1、Follow_Up = 2、Delay_Resp = 3。
 
-#### VLAN 移除
+### VLAN 移除
 
 [`axis_remove`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L746-L769) 從 bit 96（byte 12）移除 32 bit，啟用條件 `buf_is_vlan && !buf_is_btx`。Bridge 封包保留 VLAN，其他輸出看到的都是**沒有 VLAN 的封包**。
+
+### 未分類的封包
+
+`rx_parser` 只認得 ARP、BOOTP、PTP、ECB（UDP 8192）、RoCEv2（UDP 4791）。其他封包（例如未知 EtherType 或未知 UDP 埠）的結果：
+
+| dest MAC | 結果 |
+|---|---|
+| 本機 unicast | 所有分類旗標為 0 → 丟棄 |
+| Broadcast / multicast | `is_btx = 1`；非 Bridge 模式下 `brx_axis_tready` 固定為 1 → 丟棄；Bridge 模式下交給 `bridge_pkt_proc` |
+
+`HDR_BYTES = 58`（14 + 4 + 20 + 8 + 12）可容納 Ethernet + VLAN + IPv4 + UDP + BTH（不含 RETH），以及 1722B CoE header（46 byte，含 VLAN 50 byte）。
 
 ### 時序
 
@@ -299,17 +304,6 @@ LS 封包另外在**進入** LS FIFO 時檢查空間：`fcs_buffer` 在封包 `t
 - IPv4 checksum 結果在 `proc_pipeline[4]`，比 `hdr_buffer` 晚 4 拍。
 - metadata FIFO 的 `empty` 是暫存輸出（寫入後 2 拍才清除），再加 `hdr_ready` 暫存一拍，所以從 `tlast` 那一拍到第一個輸出 beat 是 **8 拍**。
 - 連續讀出時每個封包之間只有 **1 拍**空檔：`buf_axis_eop` 的下一拍 `buf_axis_tready = 0`、同一拍 `hdr_rden = 1`，再下一拍 `buf_axis_tready` 重新拉高，而下一個封包的第一拍已經由 `fifo_rden` 預取好。n 拍的封包讀出需要 n + 1 拍。
-
-### 不屬於 HSB 的流量
-
-`rx_parser` 只認得 ARP、BOOTP、PTP、ECB（UDP 8192）、RoCEv2（UDP 4791）。其他封包（例如未知 EtherType 或未知 UDP 埠）的結果：
-
-| dest MAC | 結果 |
-|---|---|
-| 本機 unicast | 所有分類旗標為 0 → 丟棄 |
-| Broadcast / multicast | `is_btx = 1`；非 Bridge 模式下 `brx_axis_tready` 固定為 1 → 丟棄；Bridge 模式下交給 `bridge_pkt_proc` |
-
-`HDR_BYTES = 58`（14 + 4 + 20 + 8 + 12）可容納 Ethernet + VLAN + IPv4 + UDP + BTH（不含 RETH），以及 1722B CoE header（46 byte，含 VLAN 50 byte）。
 
 ## 條件分支
 

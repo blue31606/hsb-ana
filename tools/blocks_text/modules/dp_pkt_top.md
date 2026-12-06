@@ -246,7 +246,7 @@ RETH 虛擬位址（[L1105–L1106](https://github.com/nvidia-holoscan/holoscan-
 
 #### 8. 1722B CoE header
 
-[L1193–L1269](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1193-L1269)。host 軟體把 46 byte 分成 `14 Ethernet + 12 avtpdu + 12 gisf + 8 coe`（`data_channel.cpp#L315`）：
+[L1193–L1269](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1193-L1269)。46 byte 的欄位：
 
 | Byte | 欄位 | 值 / 來源 |
 |---|---|---|
@@ -270,7 +270,7 @@ RTL 中定義了 VLAN（`0x8100`、PCP 6、DEI 1、VID `0xCCC`）與 `line_type 
 
 #### 9. Metadata 封包
 
-[L1272–L1321](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1272-L1321)。內容 48 byte，接在 header 後面，補 0 到 128 byte。與 host 軟體的 `parse_frame_metadata()`（`src/hololink/core/frame_metadata_parser.hpp`）一致：
+[L1272–L1321](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1272-L1321)。內容 48 byte，接在 header 後面，補 0 到 128 byte：
 
 | Byte | 欄位 | RTL 來源 | Host 名稱 |
 |---|---|---|---|
@@ -364,4 +364,4 @@ Frame CRC（[L207–L249](https://github.com/nvidia-holoscan/holoscan-sensor-bri
 | 0x0C | `dp_pkt_vip_mask` | 0 | 這個 host 服務的 VP |
 | 0x10 | `dp_pkt_crc_xor` | 0 | frame CRC 最後 XOR 的值 |
 | 0x00 | `dp_pkt_scratch` | 0 | 未使用 |
-| 0x14 | `dp_pkt_1722B` | 0 | **RTL 沒有使用**（CoE 由每個 VP 的 `DP_QP[24]` 選擇）；host 軟體也不寫 |
+| 0x14 | `dp_pkt_1722B` | 0 | **RTL 沒有使用**（CoE 由每個 VP 的 `DP_QP[24]` 選擇） |

@@ -6,7 +6,7 @@
 
 每個 host 埠一份，在 `tx_stream_buffer` 要求時產生 Ethernet PAUSE 訊框（802.3x），送往 `eth_pkt`。請求持續時，每送出一次就倒數 quanta 對應的時間，數完再送下一次；請求解除（`i_start` 下降）時立即再送一次 PAUSE 以恢復傳輸。
 
-原始碼：[`fpga/nv_hsb_ip/sensor_tx/pause_gen.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/pause_gen.sv)（239 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/sensor_tx/pause_gen.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/pause_gen.sv)（239 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

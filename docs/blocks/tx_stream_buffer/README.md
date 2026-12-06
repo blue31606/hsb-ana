@@ -8,7 +8,7 @@
 
 資料先寫入雙時脈 FIFO，預填到 almost-full 後才開始輸出；FIFO 到 almost-full 時要求 host 暫停（PAUSE），降到 almost-empty 時解除。另記錄水位與溢位、欠位狀態。
 
-原始碼：[`fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv)（353 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv)（353 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -74,11 +74,7 @@
 
 ## 運作細節
 
-| 項目 | 值 |
-|---|---|
-| 原始碼 | [`sensor_tx/tx_stream_buffer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv)（352 行）、[`axis_buffer_tx.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv)、[`pause_gen.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/pause_gen.sv) |
-| 實例 | [`HOLOLINK_top.sv#L1688`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1688)（每個 SIF TX）、`pause_gen` 在 [L1740](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1740)（每個 host 埠） |
-| 時脈 | 寫入 `i_hif_clk`、讀出 `i_sif_clk`、暫存器 `i_apb_clk` |
+時脈：寫入 `i_hif_clk`、讀出 `i_sif_clk`、暫存器 `i_apb_clk`。
 
 ### 介面
 
@@ -91,9 +87,7 @@
 | out | `o_pause_quanta[15:0]` | HIF | |
 | out | `o_stx_is_ready` | HIF | = `!pause`，給 `roce_ack` |
 
-### 行為
-
-#### FIFO（`axis_buffer_tx`）
+### FIFO
 
 `axis_buffer_tx` 是 `lib_axis/axis_buffer` 的修改版（檔頭註解 [L16–L21](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L16-L21)）：
 
@@ -103,7 +97,7 @@
 - `tkeep` 在 FIFO 裡存成「最高有效 byte 的 index」，假設 `tkeep` 是連續的低位 1。
 - 讀出端有 `axis_reg` skid buffer，讓 `tvalid` 不會因為 FIFO 讀取延遲而斷續。
 
-#### 預填與輸出閘控
+### 預填與輸出閘控
 
 [L146–L147](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L146-L147)：
 
@@ -121,7 +115,7 @@ assign o_axis_tvalid         = afull_seen_sync & axis_buffer_tvalid;
 
 所以啟用後，FIFO 第一次達到 almost full 才開始輸出，之後就算水位下降也繼續輸出（不會再等預填）。`afull_seen` 在 HIF 時脈產生，經 2 級 `data_sync` 到 SIF 時脈。
 
-#### 門檻
+### 門檻
 
 [L200–L230](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L200-L230)：
 
@@ -133,7 +127,7 @@ assign o_axis_tvalid         = afull_seen_sync & axis_buffer_tvalid;
 
 軟體值只在 `prog_thresh_ena`（`ctrl[0][2]`）**上升緣**載入。`buffer_count` 是寫入端（HIF）計數。
 
-#### Pause
+### Pause
 
 [L258–L279](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L258-L279)：
 
@@ -150,14 +144,14 @@ assign o_stx_is_ready = !pause;
 
 `HOLOLINK_top` 把所有 SIF TX 的 `o_eth_pause` 依 host 埠 OR 起來（[L1729–L1736](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1729-L1736)），每個 host 埠一個 `pause_gen`。
 
-#### `pause_gen`
+### `pause_gen`
 
 - 產生 802.3x PAUSE：dest `01:80:C2:00:00:01`、EtherType `0x8808`、opcode `0x0001`、補到 60 byte（[L53–L57](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/pause_gen.sv#L53-L57)）。
 - `i_start` 期間依 quanta 倒數（每 quanta = 512 bit time，換算成時脈數），倒數完再送一次，維持 pause。
 - `i_start` 從 1 變 0 時送 quanta = 0 的 PAUSE，通知對方恢復。
 - quanta：`ctrl[4][15:0]` 的值沒有改變過時用 `0xFFFF`（寫入與 reset 值相同的 0 不算改變），寫過後用 `ctrl[4][15:0]`（[L338–L350](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L338-L350)）。
 
-#### 統計
+### 統計
 
 [L282–L326](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L282-L326)：
 
@@ -178,18 +172,6 @@ assign o_stx_is_ready = !pause;
 
 - 輸出在 `afull_seen_sync` 拉高後才開始（第 11 拍），比 `afull_seen` 晚 2 個 SIF 時脈。
 - Pause 從第 11 拍到第 21 拍：中間 `buffer_afull` 掉下又拉起都不影響，直到 `buffer_aempty` 才解除。
-
-### 參數調整
-
-這個模組不解析協定，只處理 AXIS 串流，調整重點：
-
-| 項目 | 說明 |
-|---|---|
-| `FIFO_DEPTH` | 依下游一次不可中斷的傳輸長度與 Ethernet 抖動決定，至少要放得下預填量加上一次完整傳輸 |
-| 預填門檻 | 下游一旦開始就不能中斷時，預填量要大於「最長 Ethernet 到達間隔 × SIF 輸出速率」 |
-| `pause_ena` | 網路不使用 PAUSE 時設 0 |
-| `tuser` | 目前 1 bit；要帶更多旁帶資訊需加寬 `W_USER` |
-| 監控 | `saw_underflow`、`low_watermark` 反映 Ethernet 供應是否足夠 |
 
 ## 暫存器
 

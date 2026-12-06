@@ -47,7 +47,6 @@ RTL 的 `total_pairs = (udp_len − 22) >> 3`（RoCE：`(udp_len − 38) >> 3`�
 | APB 回 `pserr`（例如位址不存在、逾時） | 0x03 `INVALID_ADDR` |
 | 其他 | 0x00 `SUCCESS` |
 
-host 軟體另外定義了 0x02、0x05、0x07–0x0A，RTL 沒有產生這些值。
 
 #### 回應格式
 

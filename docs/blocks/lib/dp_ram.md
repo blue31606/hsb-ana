@@ -6,7 +6,7 @@
 
 雙埠 RAM 的行為模型：依 `MEM_STYLE` 選分散式或 block RAM，依 `RAM_TYPE` 選真雙埠（兩埠都可寫）或簡單雙埠（A 寫 B 讀）。
 
-原始碼：[`fpga/nv_hsb_ip/misc/dp_ram.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv)（159 行）。分類：緩衝・記憶體。
+原始碼：[`fpga/nv_hsb_ip/misc/dp_ram.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv)（159 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

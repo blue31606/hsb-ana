@@ -6,7 +6,7 @@
 
 事件觸發的 APB 指令序列器，位於 `ctrl_bus_evt_int` 內。事件發生時依優先權選出一個事件，從 config RAM 讀出該事件對應的一段 APB 讀寫程式依序執行；逾時或錯誤時回報。
 
-原始碼：[`fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv)（392 行）。分類：周邊介面。
+原始碼：[`fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv)（392 行）。分類：控制・暫存器・周邊。
 
 ## 方塊圖
 

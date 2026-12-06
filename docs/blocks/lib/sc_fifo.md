@@ -6,7 +6,7 @@
 
 單時脈 FIFO：讀寫同一時脈，提供 full / empty、almost-full / almost-empty、筆數與溢位、欠位旗標；記憶體樣式依 `MEM_STYLE` 與深度選擇。
 
-原始碼：[`fpga/nv_hsb_ip/misc/sc_fifo.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/sc_fifo.sv)（211 行）。分類：緩衝・記憶體。
+原始碼：[`fpga/nv_hsb_ip/misc/sc_fifo.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/sc_fifo.sv)（211 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -21,8 +21,6 @@
 ## 內部運作
 
 單時脈 FIFO：`wr_en = wr & ~full` 時寫 `mem[wr_ptr]`、指標前進；`rd_en = rd & ~empty` 時讀出 `dout`，下一拍 `dval`。`count` 是目前筆數；`full` / `empty` / `afull` / `aempty` 都是暫存器輸出，由「下一拍的筆數」加上這拍是否還在讀寫算出，不會有組合路徑。依參數選擇記憶體樣式（LUT / block RAM / 一般）與同步或非同步 reset。`over` / `under` 標出滿時寫、空時讀的錯誤請求。
-
-### `sc_fifo`
 
 - 深度向上取 2 的冪次；`dout` 是暫存輸出（`rd` 的下一拍有效，`dval` 同時拉高）。
 - `empty`、`full`、`afull`、`aempty` 都是暫存輸出，比 `count` 晚一拍。

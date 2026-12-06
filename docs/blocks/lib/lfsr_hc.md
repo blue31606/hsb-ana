@@ -6,7 +6,7 @@
 
 並行 CRC / LFSR 計算：每拍處理 `DATA_WIDTH` 位元，依目前狀態與輸入資料以展開的 XOR 方程式算出下一個狀態。
 
-原始碼：[`fpga/nv_hsb_ip/roce/lfsr_hc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv)（426 行）。分類：測試・資料產生。
+原始碼：[`fpga/nv_hsb_ip/roce/lfsr_hc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv)（426 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -19,8 +19,6 @@
 標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
 ## 內部運作
-
-### `lfsr_hc`
 
 由 `gen_lfsr.py` 產生的平行 CRC-32（多項式 `0x04C11DB7`）。模組邊界把狀態與資料的位元順序反轉（[lfsr_hc.sv#L416–L423](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L416-L423)）。
 

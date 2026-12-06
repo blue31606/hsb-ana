@@ -6,7 +6,7 @@
 
 去掉每個封包開頭 `DROP_WIDTH` 位元（例如 header），其餘資料往前對齊後輸出；`tuser` 可跟著資料走。
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_drop.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_drop.sv)（176 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_drop.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_drop.sv)（176 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -19,8 +19,6 @@
 標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
 ## 內部運作
-
-### `axis_drop`
 
 去掉開頭 `DROP_WIDTH` bit。`VAL_BITS = DROP_WIDTH mod DWIDTH`；之後每個輸出 beat = `{本拍[VAL_BITS-1:0], 前一拍[DWIDTH-1:VAL_BITS]}`，最後可能多送一拍（`SEND_PAD`）。輸出是組合邏輯，`tready` 直接傳遞。
 

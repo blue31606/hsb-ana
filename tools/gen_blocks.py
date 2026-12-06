@@ -681,7 +681,7 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         ex = nid.get(("LOGIC", x)) or by_name.get(x)
         ey = nid.get(("LOGIC", y)) or by_name.get(y)
         if ex and ey:
-            wires.append((ex, ey, lab, "ctrl", bool(arrow and arrow[0] == "<-->")))
+            wires.append((ex, ey, lab, "sig", bool(arrow and arrow[0] == "<-->")))
     wired = {w[0] for w in wires} | {w[1] for w in wires}
     main = Panel(grid=True)
     rest = Panel("沒有 axis / APB 連線的 instance 與本層邏輯（訊號見下方「連線明細」）",
@@ -720,7 +720,7 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         cats_used.add(cat)
         tag, many, frame = tag_for(path)
         p.node(k, inst.name, ["~" + inst.mod.name] + tag, kind="hier" if hier else "inst", url=url,
-               color=CAT_COLOR[cat], stack=many, mark=bool(NOTES.get(inst.mod.name, {}).get("details")), frame=frame)
+               color=CAT_COLOR[cat], stack=many, frame=frame)
     for k in io:
         if k[0] == "OUT" and nid[k] in wired:
             main.node(nid[k], k[1], kind="port")
@@ -728,19 +728,18 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         ends = [main.nodes[x] for x in (a, b) if x in main.nodes and main.nodes[x].kind == "port"]
         if any(lab == pn.title for pn in ends):
             lab = ""                    # the port box already says it: i_hif_axis_* ──▶
-        main.edge(a, b, lab, kind, both=both, priority=10 if kind in ("bus", "ctrl") else None)
+        main.edge(a, b, lab, kind, both=both, priority=10 if kind == "bus" else None)
     panels = [p for p in (main, rest) if p.nodes]
     kinds_used = {w[3] for w in wires}
     marks = any(n.mark for p in panels for n in p.nodes.values())
     panels[-1].legend = (
         [("box", CAT_COLOR[c], c) for c, *_ in CATEGORIES if c in cats_used] +
-        [("hier", None, "雙框：有子模組（可點）")] +
+        ([("hier", None, "雙框：有子模組")] if any(n.kind == "hier" for p in panels for n in p.nodes.values()) else []) +
         ([("stack", None, "疊框：多份")] if any(n.stack for p in panels for n in p.nodes.values()) else []) +
         ([("frame", None, "虛線框：條件編譯")] if any(n.frame for p in panels for n in p.nodes.values()) else []) +
-        ([("mark", None, "三角：有細節頁")] if marks else []) +
         ([("logic", None, "本層邏輯")] if used else []) +
         [("port", None, "埠")] +
-        [("line", k, LINE_TEXT[k]) for k in ("bus", "apb", "ctrl", "sig") if k in kinds_used])
+        [("line", k, LINE_TEXT[k]) for k in ("bus", "apb", "sig") if k in kinds_used])
     return panels
 
 
@@ -799,7 +798,7 @@ def symbol_panel(mod, pages=None):
     goto = detail_path(mod.name, dets[0], pages) if dets and pages else lp    # the box opens its explanation
     hint = [f"點方塊：細節「{dets[0]['title']}」" if dets else "點方塊：運作說明"] if goto else []
     p.node("m", mod.name, ["~" + CAT_NAME.get(cat, cat)] + hint, kind="inst", color=CAT_COLOR[cat], width=200,
-           height=min(rows, 15) * 48 - 8, url=REPO + str(goto) if goto else None, mark=bool(dets))
+           height=min(rows, 15) * 48 - 8, url=REPO + str(goto) if goto else None)
     for side in ("input", "output"):
         keys = sides[side]
         if len(keys) > 14:
@@ -1339,6 +1338,12 @@ def sub_pages(mod, mods, pages, crumbs):
     if rp:
         blocks, regs = REGS.get(name, ([], []))
         md = [f"# `{name}`：暫存器", "", "位置：" + " › ".join(trail + ["**暫存器**"]), ""]
+        regs_i = RTL_REGS.get(name, [])
+        bases_i = BLOCK_BASE.get(name, [])
+        md += ["## 概要", "",
+               f"`{name}` 的 APB 暫存器" + ("：" + "、".join(f"`{r['inst'].name}`（{r['inst'].mod.name}）" for r in regs_i) if regs_i else "") + "。" +
+               ("基底：" + "、".join(f"`0x{b0:08X}`（{bn}）" for b0, bn, *_ in bases_i) + "。" if bases_i else "") +
+               "每個 instance 一節：先列位址對照表（位址、名稱、讀寫類型、reset 值、位元欄位與接到的訊號），RAM 則列內容配置與使用端接線。", ""]
         panels = []
         for r in RTL_REGS.get(name, []):
             inst, pe = r["inst"], r["penv"]
@@ -1450,7 +1455,7 @@ def sub_pages(mod, mods, pages, crumbs):
                 p.node("t", "", table=trows, kind="table")
                 panels.append(p)
         if blocks:
-            md += ["## 在暫存器總表中的位置", "",
+            md += ["## 相關", "",
                    f"取自[暫存器總表]({link(rp, Path('system/registers.md'))})。多實例的區塊列實例 0 的位址。", "",
                    "| 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |", "|---|---|---|---|---:|"] + [relink(l, rp) for l in blocks] + [""]
         if panels:                    # one sheet: every table side by side, control and status words apart
@@ -1471,7 +1476,7 @@ def sub_pages(mod, mods, pages, crumbs):
             for k, (ttl, rows) in enumerate(tables):
                 sheet.node(f"t{k}", ttl.replace("`", ""), table=rows, kind="table")
             panels = [sheet]
-            md[4:4] = figure(rp.stem, "暫存器")
+            md[7:7] = ["## 圖", ""] + figure(rp.stem, "暫存器")
         out[rp] = ("\n".join(md).rstrip() + "\n", ("fig", panels, "暫存器") if panels else None)
     return out
 
@@ -1503,26 +1508,90 @@ def overview_of(name):
 
 
 def tidy_hand(text, mod, has_regs):
-    """Hand text under 運作細節: drop the parts the page now shows itself (internal structure
-    sketch, parameter table, register table) and the step numbers of headings."""
-    drop = ["參數"] + (["內部結構"] if mod.insts else []) + (["暫存器"] if has_regs else [])
+    """Hand text under 運作細節, put into one shape on every page:
+    an optional 時脈 line, then ### sections named after mechanisms (### 介面 first, ### 時序 last).
+    Dropped: what the page shows elsewhere (file / source / instance tables, the structure sketch,
+    parameter and register tables), wrapper headings that only repeat the module name or say
+    「行為」, step numbers and 「（`module`）」 suffixes of headings."""
     text = re.sub(r"(實例：\[[^\]]*\]\([^)]*\)。)(#)", r"\1\n\n\2", text)
-    out, skip, lvl = [], False, 0
+    blocks = re.split(r"\n{2,}", text.strip())
+    keep, clock = [], ""
+    for blk in blocks:
+        head = blk.split("\n", 1)[0]
+        if re.match(r"^\|\s*(檔案|模組)\s*\|\s*(行數|原始碼)", head):
+            continue
+        if re.match(r"^實例：", blk) or re.match(r"^\|\s*參數\s*\|", head):
+            continue
+        if has_regs and (re.match(r"^\|\s*Offset\s*\|", head) or re.match(r"^基底 `0x", blk)):
+            continue
+        if re.match(r"^\|\s*項目\s*\|\s*值\s*\|", head):
+            for row in blk.split("\n")[2:]:
+                cells = [c.strip() for c in row.strip("|").split("|")]
+                if cells and cells[0] == "時脈":
+                    clock = "時脈：" + cells[1] + "。"
+            continue
+        keep.append(blk)
+    text = "\n\n".join(keep)
+    drop = ["參數"] + (["內部結構"] if mod.insts else []) + (["暫存器"] if has_regs else [])
+    names = {mod.name} | {i.mod.name for i in mod.insts}
+    # parse into (level, title, body) sections
+    secs, cur = [], [0, "", []]
     for line in text.split("\n"):
         m = re.match(r"^(#{2,6})\s+(.*)$", line)
         if m:
-            if skip and len(m.group(1)) > lvl:
-                continue
-            skip = False
-            if re.sub(r"`", "", m.group(2)).strip() in drop:
-                skip, lvl = True, len(m.group(1))
-                continue
-            line = m.group(1) + " " + re.sub(r"^\d+\.\s*", "", m.group(2))
-        if not skip:
-            out.append(line)
-    text = "\n".join(out)
-    text = re.sub(r"(實例：\[[^\]]*\]\([^)]*\)。)(#)", r"\1\n\n\2", text)
-    return re.sub(r"\n{3,}", "\n\n", text).strip()
+            secs.append(cur)
+            cur = [len(m.group(1)), m.group(2).strip(), []]
+        else:
+            cur[2].append(line)
+    secs.append(cur)
+    out, skip_lvl, shift = [], None, []      # shift: stack of (level, amount) for promoted subtrees
+    for lvl, title, body in secs:
+        if lvl and skip_lvl is not None and lvl > skip_lvl:
+            continue
+        skip_lvl = None
+        while shift and lvl and lvl <= shift[-1][0]:
+            shift.pop()
+        if not lvl:
+            out.append((0, "", body))
+            continue
+        t = re.sub(r"^\d+\.\s*", "", title)
+        bare = re.sub(r"`", "", t).strip()
+        if bare in drop:
+            skip_lvl = lvl
+            continue
+        m = re.match(r"^`(\w+)`(?:（(.*)）)?$", t)
+        wrapper = (m and m.group(1) in names) or bare in ("行為", "I2C", "UART", "SPI / QSPI")
+        if wrapper:
+            sub = m.group(2) if m and m.group(2) else ""
+            shift.append((lvl, 1))
+            if sub:
+                out.append((lvl, sub, body))
+            else:
+                out.append((0, "", body))
+            continue
+        t = re.sub(r"（`(\w+)`）$", lambda x: "" if x.group(1) in names else x.group(0), t)
+        out.append((lvl - sum(a for _, a in shift), t, body))
+    lv = [l for l, _, _ in out if l]
+    base = min(lv) if lv else 3
+    secs = [(l - base + 3 if l else 0, t, "\n".join(b).strip()) for l, t, b in out]
+    # 介面 first, 時序 last (top-level sections with their subsections)
+    head = [x for x in secs if not x[0]]
+    tops, curg = [], None
+    for x in secs:
+        if not x[0]:
+            continue
+        if x[0] == 3 or curg is None:
+            curg = [x]
+            tops.append(curg)
+        else:
+            curg.append(x)
+    rank = lambda g: 0 if g[0][1] == "介面" else 2 if g[0][1] == "時序" else 1
+    tops.sort(key=rank)
+    parts = ([clock] if clock else []) + [b for _, _, b in head if b]
+    for g in tops:
+        for l, t, b in g:
+            parts.append("#" * min(l, 6) + " " + t + ("\n\n" + b if b else ""))
+    return re.sub(r"\n{3,}", "\n\n", "\n\n".join(p for p in parts if p)).strip()
 
 
 def demote(text, by=None):
@@ -1954,7 +2023,7 @@ def reading_page():
         "| `#eeeeee` 圓角框 | 本模組的埠 | `i_hif_axis_*` |",
         "",
         "沒有子 instance 的模組畫成符號圖：中間是模組，左邊是輸入埠、右邊是輸出埠，同一個 axis bus 或 APB 合成一個框；"
-        "時脈與 reset 只列在頁面的埠表。右上角有三角形的方塊表示它有細節圖。圖上每個方塊都可以點：instance 連到該模組的頁面；"
+        "時脈與 reset 只列在頁面的埠表。圖上每個方塊都可以點：instance 連到該模組的頁面；"
         "黃色六角形（本層邏輯）連到解釋它的頁面（細節圖，或列出用途、進出訊號與原始碼行號的說明頁）；暫存器方塊"
         "（`s_apb_reg`、`s_apb_ram`）連到所在模組的暫存器表；細節圖裡寫到 instance 或模組名稱的方塊也連到該模組。",
         "",
@@ -1985,12 +2054,9 @@ def reading_page():
 
 
 CAT_EXAMPLE = {
-    "時間・同步・reset": "`ptp_top`、`data_sync`、`streaming_cdc`、`reset_gen`",
-    "周邊介面": "`i2c_ctrl_fsm`、`spi_ctrl_fsm`、`uart_ctrl_fsm`",
-    "控制・暫存器（APB）": "`s_apb_reg`、`apb_intc_top`、`glb_ctrl_top`、`sys_init`",
-    "緩衝・記憶體": "`axis_buffer`、`sc_fifo`、`axis_reg`",
-    "測試・資料產生": "`data_gen`、`axis_checker`",
-    "封包資料路徑": "`rx_parser`、`packetizer_top`、`dp_pkt_top`、`eth_pkt`，以及其他沒有列在上面的模組",
+    "時間・跨時脈・reset": "`ptp_top`、`data_sync`、`streaming_cdc`、`reset_gen`",
+    "控制・暫存器・周邊": "`s_apb_reg`、`apb_intc_top`、`glb_ctrl_top`、`sys_init`、`i2c_ctrl_fsm`、`spi_ctrl_fsm`、`uart_ctrl_fsm`",
+    "資料路徑・緩衝": "`rx_parser`、`packetizer_top`、`dp_pkt_top`、`eth_pkt`、`axis_buffer`、`sc_fifo`、`data_gen`，以及其他沒有列在上面的模組",
 }
 
 
@@ -2012,7 +2078,7 @@ def link_detail(panels, mod, mods, pages):
                 target = insts.get(tok) or (tok if tok in pages else None)
                 if target and target != mod.name and target in pages:
                     n.url = REPO + str(pages[target])
-                    n.mark = n.mark or bool(NOTES.get(target, {}).get("details"))
+                    pass
                     break
     return panels
 
@@ -2033,7 +2099,7 @@ def regmap_page(out, pages, mods):
             a = next(i for i, l in enumerate(lines) if l.startswith("## `"))
         except StopIteration:
             continue
-        z = next((i for i, l in enumerate(lines) if l.startswith("## 在暫存器總表中的位置")), len(lines))
+        z = next((i for i, l in enumerate(lines) if l.startswith("## 相關")), len(lines))
         body = []
         for l in lines[a:z]:
             if l.startswith("#"):

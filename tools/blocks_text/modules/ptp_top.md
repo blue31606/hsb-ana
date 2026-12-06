@@ -236,4 +236,3 @@ fa = (ofm >>> g1) + Σ (ofm >>> g2)       // g1 = dpll_cfg1[2:0]、g2 = dpll_cfg
 | 0x9C | `ptp_dly_cf_0` | | |
 | 0xA0 | `ptp_ip_dly_asymm` | | 內部延遲估計（ns） |
 
-host 軟體佐證：`FPGA_PTP_CTRL = 0x104`、`FPGA_PTP_PROFILE = 0x108`、`FPGA_PTP_OFM = 0x18C`。

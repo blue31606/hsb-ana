@@ -6,7 +6,7 @@
 
 AXIS 協定檢查（只用於驗證）：以 assertion 檢查 valid 穩定性、封包中間 tkeep、封包最小 / 最大長度等。
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_checker.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv)（127 行）。分類：測試・資料產生。
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_checker.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv)（127 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

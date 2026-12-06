@@ -8,7 +8,7 @@
 
 把所有送往這個 host 埠的來源（感測器資料、PTP、RoCE ACK、控制平面回應、PAUSE、bridge）以封包為單位做優先權仲裁，合成一條輸出串流；視設定插入 VLAN tag；MAC 長時間不接收時丟棄資料，並輸出送出封包計數與 PTP 送出通知。
 
-原始碼：[`fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv)（385 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv)（385 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -92,11 +92,7 @@ Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。
 
 - [VLAN 插入](eth_pkt-vlan.md)：每個來源用自己的 `tuser`（17 bit：`{插入, TCI}`）決定要不要帶 VLAN
 
-| 項目 | 值 |
-|---|---|
-| 原始碼 | [`eth_pkt/eth_pkt.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv)（384 行） |
-| 實例 | [`HOLOLINK_top.sv#L966`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L966) |
-| 時脈 | `i_pclk`（HIF） |
+時脈：`i_pclk`（HIF）。
 
 ### 介面
 
@@ -117,17 +113,15 @@ Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。
 | 4 | 802.3x PAUSE |
 | 5 | Bridge |
 
-### 行為
-
-#### Data plane 間隔
+### Data plane 間隔
 
 [L98–L110](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L98-L110)：index 0 每送完一個封包（`tlast` 被接受），下一拍把它的 `tvalid` 與 `tready` 遮掉。因為仲裁是固定優先權，沒有這一拍，連續的影像資料會讓其他來源永遠拿不到匯流排。
 
-#### 仲裁
+### 仲裁
 
 `axis_arb`，`ARB_TYPE = "PRIORITY"`（[L117](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L117)）。以封包為單位，封包中途不換來源。`SKID = 5'b01011` 依輸入編號逐位元對應：6 個輸入時是 index 0（DP）、1（PTP）、3（LS）有 skid buffer，2（ACK）、4（pause）、5（bridge）沒有。
 
-#### MAC 逾時
+### MAC 逾時
 
 [L180–L201](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L180-L201)：
 
@@ -140,7 +134,7 @@ assign arb_axis_tready = drop_pkt ? '1 : w_arb_axis_tready;
 
 下游連續 2^16 拍（模擬時 2^12）不接收，就強制 `tready = 1` 把資料倒掉，直到下游恢復。以 156.25 MHz 計約 0.42 ms。
 
-#### VLAN 插入
+### VLAN 插入
 
 [L246–L280](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L246-L280)：
 

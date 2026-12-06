@@ -6,7 +6,7 @@
 
 ECB（Ethernet Control Bus）命令處理器，位於 `rx_ls_parser` 內。host 以 UDP（或 RoCE WRITE）封包送來一串「APB 位址 + 資料」，本模組逐筆以 APB master 執行讀寫，再回一個帶狀態與讀回資料的回應封包。
 
-原始碼：[`fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv)（777 行）。分類：控制・暫存器（APB）。
+原始碼：[`fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv)（777 行）。分類：控制・暫存器・周邊。
 
 ## 方塊圖
 
@@ -82,30 +82,17 @@ ECB（Ethernet Control Bus）命令的解碼與執行：host 用 UDP（或 RoCE 
 
 ## 運作細節
 
-### `ecb_rdwr_ctrl`（ECB 協定）
+### ECB 協定
 
 ECB 是 host 讀寫 HSB 所有暫存器的協定。每個 ECB 封包被拆成一或多個 APB transaction，由 `m_apb[0]` 執行。
 
-#### 請求格式
+### 請求格式
 
 offset 從 Ethernet header 開頭算（VLAN 已由 `rx_parser` 移除）：
 
-| Offset | 一般 ECB（UDP 8192） | RoCE-ECB（UDP 4791 + BTH，dest QP = `roce_ecb_dest_qp`） |
-|---|---|---|
-| 6–11 | host MAC | 同左 |
-| 26–29 | host IP | 同左 |
-| 34–37 | UDP 埠（回應時對調） | UDP 埠（回應時不對調） |
-| 38–39 | UDP length | 同左 |
-| 42 | cmd | BTH opcode |
-| 43 | flags | |
-| 44–45 | sequence | |
-| 46–47 | 保留 | |
-| 54 / 55 / 56–57 | | cmd / flags / sequence |
-| 48（RoCE：60）起 | `{addr[31:0], data[31:0]}` × N，big endian | 同左 |
-
 RTL 的 `total_pairs = (udp_len − 22) >> 3`（RoCE：`(udp_len − 38) >> 3`）等於 **N − 1**（註解：「UDP header + RoCE header + ICRC + 1 pair」），與「已完成的 pair 數」`num_pairs` 比較，所以結束條件正確；一般 ECB 的 N 由 `tlast` 決定，`total_pairs` 只在 RoCE-ECB 使用。
 
-#### 命令、flags、回應碼
+### 命令、flags、回應碼
 
 | 命令 | 值 | 支援 |
 |---|---|---|
@@ -131,9 +118,7 @@ RTL 的 `total_pairs = (udp_len − 22) >> 3`（RoCE：`(udp_len − 38) >> 3`�
 | APB 回 `pserr`（例如位址不存在、逾時） | 0x03 `INVALID_ADDR` |
 | 其他 | 0x00 `SUCCESS` |
 
-host 軟體另外定義了 0x02、0x05、0x07–0x0A，RTL 沒有產生這些值。
-
-#### 回應格式
+### 回應格式
 
 [ecb_rdwr_ctrl.sv#L697–L765](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L697-L765)：
 
@@ -161,7 +146,7 @@ host 軟體另外定義了 0x02、0x05、0x07–0x0A，RTL 沒有產生這些值
 | ImmDt | `{16'h0, sequence}` |
 | UDP 埠 | 不對調（來源埠仍是請求的來源埠） |
 
-#### 兩個狀態機
+### 兩個狀態機
 
 **解碼（HIF 時脈，[L277–L424](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L277-L424)）**：
 

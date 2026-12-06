@@ -173,17 +173,12 @@ NOTES = {
 # Colour of a block by what the module does (first matching rule wins). The double frame, not
 # the colour, says that a module has instances of its own.
 CATEGORIES = [
-    ("時間・同步・reset", "#fbe7d3", "#b5651d",
+    ("時間・跨時脈・reset", "#fbe7d3", "#b5651d",
      r"^(ptp_\w+|dpll|moving_avg|\w*sync\w*|\w*cdc\w*|reset_\w+|edge_to_pulse|i2s_clk_gen)$"),
-    ("周邊介面", "#ece4f7", "#6b4c9a",
-     r"^(i2c\w*|spi\w*|uart\w*|i2s_\w+|imu|cam|ctrl_bus_evt_\w+|delayed_io_ctrl_fsm)$"),
-    ("控制・暫存器（APB）", "#e6f3dc", "#4f7f2f",
-     r"^(\w*apb\w*|glb_ctrl_top|sys_init|eeprom_info|ecb_rdwr_ctrl|reg_fifo)$"),
-    ("緩衝・記憶體", "#dcf2ee", "#2f7d73",
-     r"^(axis_buffer\w*|sc_fifo|dc_fifo_\w+|dp_ram|axis_reg)$"),
-    ("測試・資料產生", "#f0f0f0", "#777777",
-     r"^(data_gen|lfsr_hc|prbs_lfsr_hc|axis_checker)$"),
-    ("封包資料路徑", "#dfeafa", "#3d5f8f", r".*"),
+    ("控制・暫存器・周邊", "#e6f3dc", "#4f7f2f",
+     r"^(\w*apb\w*|glb_ctrl_top|sys_init|eeprom_info|ecb_rdwr_ctrl|reg_fifo|"
+     r"i2c\w*|spi\w*|uart\w*|i2s_\w+|imu|cam|ctrl_bus_evt_\w+|delayed_io_ctrl_fsm)$"),
+    ("資料路徑・緩衝", "#dfeafa", "#3d5f8f", r".*"),
 ]
 
 
@@ -345,7 +340,7 @@ RAM_MAPS = {
          "- **非 4K 模式**（`BUFFER_4K_REG = 0`，RTL 的預設值；RTL 註解 L221–L236 寫的是這個配置）：最多 4 個 buffer，各自一個起點位址（word 2–5），"
          "用 `roce_buf_mask` 的 4 個 bit 選哪些啟用，依序輪流。\n\n"
          "位址單位：buffer 起點、間距與狀態 RAM 的 `vaddr` 都以 **page = 128 byte**（`NUM_PAD_BITS = 7`）為單位；"
-         "送出的 RETH 位址 = `vaddr << 7`，再接上 `PAGE_MSB[31:1]` 當 VA[63:33]。host 軟體（`data_channel.hpp`）以 4K 模式的配置寫入。", None),
+         "送出的 RETH 位址 = `vaddr << 7`，再接上 `PAGE_MSB[31:1]` 當 VA[63:33]。", None),
         ("4K 模式（HOLOLINK_top 使用）", "", [
             (0x00, "`DP_QP`", "[23:0]<br/>[24]<br/>[31:25]", "目的 QP（CoE 時 [5:0] 是 channel）<br/>1722B 模式（`sensor_is_1722b`）<br/>`threshold_idx`：line 長度的 log2（byte），決定何時標 line end"),
             (0x04, "`DP_RKEY`", "[31:0]", "RETH 的 R_Key"),

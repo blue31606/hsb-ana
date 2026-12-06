@@ -8,7 +8,7 @@ IEEE 1588 / gPTP 的 slave 時鐘，整個 IP 一份。
 
 從 host 收 PTP 訊息（Sync、Follow_Up、Delay_Resp、Pdelay 類），量測與 master 的時間差與路徑延遲，再以數位 PLL 調整本地計時器的頻率；首次同步時直接載入 master 時間。輸出秒、奈秒與 PPS，供時間戳與其他模組使用。Delay_Req / Pdelay_Req 經 `eth_pkt` 送出。
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv)（516 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/ptp/ptp_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv)（516 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 
@@ -132,29 +132,6 @@ PTP 鎖定流程的控制旗標。`pps_det` 是一個 3 位移位暫存器：每
 
 ## 運作細節
 
-| 檔案 | 行數 | 功能 |
-|---|---|---|
-| [`ptp_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv) | 515 | 頂層、暫存器、首次同步控制 |
-| [`ptp_pkg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_pkg.sv) | 60 | 常數 |
-| [`ptp_ingress.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv) | 227 | 去 L2 header、HIF → PTP 跨時脈、攤平 |
-| [`ptp_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_parser.sv) | 125 | 解析 PTP header 與 body |
-| [`ptp_sync.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_sync.sv) | 131 | Sync / Follow_Up 配對，取 t1、t2 |
-| [`ptp_dly.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_dly.sv) | 439 | Delay_Req / Pdelay 收送與時間戳 |
-| [`ptp_calc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv) | 357 | offset 與 mean delay 計算 |
-| [`dpll.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/dpll.sv) | 112 | PI 迴路濾波器 |
-| [`ptp_timer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_timer.sv) | 207 | 本地計時器、PPS、內部延遲補償 |
-| [`ptp_egress.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_egress.sv) | 113 | TX 封包輸出 |
-
-實例：[`HOLOLINK_top.sv#L689`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L689)（`EXT_PTP` 未定義時）。### 參數
-
-| 參數 | 傳入 | 說明 |
-|---|---|---|
-| `HIF_CLK_FREQ` | `HIF_CLK_FREQ` | 用來算 HIF 端的內部延遲 |
-| `PTP_CLK_FREQ` | `PTP_CLK_FREQ` | 計時器時脈；決定每拍的奈秒增量 |
-| `AXI_DWIDTH` | `HOST_WIDTH` | |
-| `NUM_HOST` | `HOST_IF_INST` | 只有 host 0 接到 PTP，其他埠綁 0 |
-| `W_USER` | 17 | 收到封包的 VLAN 資訊 |
-
 `ptp_pkg` 常數：`W_DLY = W_OFM = W_FA = 24`（offset、delay、頻率調整都是 24-bit 有號數），`W_FRAC_NS = 24`（奈秒的小數位數）。
 
 ### 介面
@@ -169,9 +146,7 @@ PTP 鎖定流程的控制旗標。`pps_det` 是一個 3 位移位暫存器：每
 | out | `o_pps` | PTP | 奈秒進位到秒時的一拍脈衝 |
 | out | `o_ptp_en_sync_rx` | PTP | 已在 DPLL 啟用後收到 Sync → `bootp` 的 `hsb_stat[0]` |
 
-### 行為
-
-#### 接收（`ptp_ingress`、`ptp_parser`）
+### 接收（`ptp_ingress`、`ptp_parser`）
 
 1. `axis_drop` 去掉 14 byte Ethernet header（VLAN 已由 `rx_parser` 移除）。
 2. 雙時脈 `axis_buffer` 跨到 PTP 時脈，深度依時脈比與寬度決定（16 / 8 / 32 / 64 / 128）。
@@ -189,7 +164,7 @@ PTP 鎖定流程的控制旗標。`pps_det` 是一個 3 位移位暫存器：每
 6. 只辨識 Sync（0）、Pdelay_Req（2）、Pdelay_Resp（3）、Follow_Up（8）、Delay_Resp（9）、Pdelay_Resp_Follow_Up（A）。**Announce、Signaling、Management 都被忽略，沒有 BMCA**：HSB 會跟隨 domain 內任何送 Sync 的 master。
 7. correctionField 只取 byte 8–13（64-bit 欄位的高 48 bit = 整數奈秒，捨去 16 bit 小數），`twoStepFlag` = flags bit 9（[ptp_parser.sv#L71–L81](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_parser.sv#L71-L81)）。
 
-#### 接收時間戳
+### 接收時間戳
 
 **RX 時間戳不是在 MAC 取的。** `ptp_sync` 與 `ptp_dly` 在 `ptp_parser` 判定訊息有效的那一拍，直接取樣 `ptp_timer` 的 `{sec, nano_sec}`（[`ptp_sync.sv#L80`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_sync.sv#L80)）。這一拍已經經過 `rx_parser` 的 store-and-forward、IPv4 檢查、`axis_drop`、跨時脈 FIFO 與 `axis_to_vec`。
 
@@ -205,11 +180,11 @@ dly_asymm_tot = NUM_CLK_DLY_ASYMM_PTP × ptp_inc + NUM_CLK_DLY_ASYMM_HIF × hif_
 
 它是固定的拍數估計，不包含 MAC 內部延遲與 FIFO 佔用量變化。剩下的誤差用 `ptp_ctrl_dly`（軟體設定的不對稱補償，預設 `0x38` = 56 ns）修正。
 
-#### 傳送時間戳
+### 傳送時間戳
 
 TX 時間戳取在 PTP 封包的 `tlast` 被 `eth_pkt` 仲裁器接受時（`eth_pkt.o_ptp_val`），經 `pulse_sync` 跨到 PTP 時脈後取樣計時器（[`ptp_dly.sv#L349–L365`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_dly.sv#L349-L365)）。這和 MAC 實際送出 SFD 的時間也有固定差距。
 
-#### Sync 處理（`ptp_sync`）
+### Sync 處理
 
 狀態機 `IDLE ⇄ SYNC`：
 
@@ -223,7 +198,7 @@ TX 時間戳取在 PTP 封包的 `tlast` 被 `eth_pkt` 仲裁器接受時（`eth
 
 Follow_Up 相符的條件是 sequenceId、sourcePortIdentity 的 clockIdentity 與 portNumber 都與 Sync 相同（[ptp_sync.sv#L110–L117](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_sync.sv#L110-L117)）。`dly_req` 只在 E2E 模式觸發 Delay_Req（每個 Sync 一次）。
 
-#### 延遲量測（`ptp_dly`）
+### 延遲量測
 
 **E2E（profile 0）**：每個 Sync 後送一個 Delay_Req（dest `01:1B:19:00:00:00`，44 byte message、60 byte 封包）。TX 時間戳為 t1'；收到 Delay_Resp 且 sequenceId 與 requestingPortIdentity（本機 clockIdentity、portNumber）都相符時（`is_src_resp_match`，[ptp_dly.sv#L225](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_dly.sv#L225)），receiveTimestamp 為 t2'，`dly_ld`。sequenceId 從 0 開始，每次送出 Delay_Req / Pdelay_Req 加 1（[ptp_dly.sv#L244–L260](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_dly.sv#L244-L260)）。
 
@@ -261,7 +236,7 @@ sequenceDiagram
 
 本機 clockIdentity = `{MAC[47:24], 0xFFFE, MAC[23:0]}`，portNumber = 1。TX 封包所有欄位在 PTP 時脈組好，經 `reg_cdc` 到 HIF 時脈，由 `ptp_egress` 的 `vec_to_axis_dyn_len` 依長度送出。PTP TX 封包的 `tuser = 0`，**不帶 VLAN**。
 
-#### 計算（`ptp_calc`）
+### 計算
 
 兩個獨立的狀態機（[ptp_calc.sv#L181–L336](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_calc.sv#L181-L336)）：Sync 路徑 `IDLE → TS1 → TS2 → SUB → CF_ADD → CORR → ADD_DLY`，Delay 路徑 `IDLE → TS1 → TS2 → SUB_SM → CF_SM →（P2P：TS3 → TS4 → SUB_MS）→ ADD_SM_MS → ABS → MEAN`。每個時間戳先轉成單一奈秒數 `sec[31:0] × 10^9 + ns[29:0]`（共用一組 DSP 乘法，輸入、乘法、輸出各一級暫存器，每個時間戳佔 5 拍（`sync_timer` 從 0 數到 4 才離開）），再取低 `W_OFM = 24` bit 做差。correctionField 以 `{1'b0, cf[23:0]}` 加入，結果存回 24 bit，所以整個運算是 mod 2²⁴。負的 correctionField 的低 24 bit 就是它的二補數，截斷後的結果仍然正確；只有結果超出 ±2²³ ns（約 ±8.4 ms）時才會回捲。
 
@@ -277,7 +252,7 @@ mean_delay    = | (t1' − t2') + cf_dly + (t1 − t2 + cf_sync) | / 2   // E2E
 
 `mean_delay` 經 `moving_avg`（視窗 2^`avg_fact` 筆，最多 8）平滑。RX 方向的內部延遲 `dly_asymm` 只加在 offset 上；不對稱補償 `ptp_ctrl_dly` 由軟體設定。
 
-#### 首次同步與 DPLL
+### 首次同步與 DPLL
 
 `ptp_top` 的首次同步邏輯（[`ptp_top.sv#L226–L273`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv#L226-L273)）：
 
@@ -304,7 +279,7 @@ fa = (ofm >>> g1) + Σ (ofm >>> g2)       // g1 = dpll_cfg1[2:0]、g2 = dpll_cfg
 
 所以預設設定下，µs 級的偏移在數秒內收斂；偏移很大時依賴首次同步（直接設定時間）而不是 DPLL。
 
-#### 計時器（`ptp_timer`）
+### 計時器
 
 - `inc` = 每個 PTP 時脈的奈秒增量，24 bit 小數。預設 `10^9 × 2^24 / PTP_CLK_FREQ`，收到 `fa_adj` 時改成 `default_inc + fa_adj`。**DPLL 只調頻率，不跳時間**（除了首次同步）。
 - 奈秒累加到 10^9 時進位秒並產生 `pps`。用「下下拍」的值（`nano_sec_2inc`）提前一拍比較，比較再拆成高低兩段（`W_GT_BIL_COMP`）。

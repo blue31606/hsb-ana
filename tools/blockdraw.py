@@ -22,7 +22,8 @@ FS_SMALL = 10.5    # edge labels, table cells
 LINE = 1.4
 PAD_X, PAD_Y = 9, 6
 GRID_W = 40       # block widths are multiples of this
-TURN_GAP, TURN_STEP = 24, 14   # a vertical run sits TURN_GAP + k × TURN_STEP left of its channel's right side
+PORT_GAP = 28                   # distance between wire ends on one side of a box
+TURN_GAP, TURN_STEP = 28, 20   # a vertical run sits TURN_GAP + k × TURN_STEP left of its channel's right side
 INSET = 8                       # grid boxes are laid out this much shorter at top and bottom than drawn,
                                 # so a wire end placed at a laid-out corner is still inside the drawn box
 HOP = 4                         # radius of the hop where a horizontal wire crosses a vertical one
@@ -39,6 +40,8 @@ STYLE = {   # kind: fill, stroke, title fill
     "good":  ("#e6f4ea", "#3b7a3b", None),
     "warn":  ("#fdecec", "#cc4444", "#f6c6c6"),
 }
+NODE_ALIAS = {"good": "inst", "note": "inst", "warn": "state"}   # fewer kinds of box in the legend
+EDGE_ALIAS = {"warn": "ctrl"}
 EDGE = {    # kind: color, width, dash
     "bus":  ("#333333", 2.0, None),
     "apb":  ("#2b6cb0", 1.5, None),
@@ -138,6 +141,7 @@ class Panel:
 
     def node(self, nid, title="", lines=(), kind="inst", table=None, url=None, group=None, col=None,
              width=0, align="center", color=None, height=0, stack=False, mark=False, frame=""):
+        kind = NODE_ALIAS.get(kind, kind)
         self.nodes[nid] = Node(nid, kind, title, lines, table, url, group, col, width, align, color, height,
                                stack, mark, frame)
         return nid
@@ -147,6 +151,7 @@ class Panel:
         return gid
 
     def edge(self, a, b, label="", kind="bus", both=False, out="EAST", into="WEST", priority=None, fixed=False):
+        kind = EDGE_ALIAS.get(kind, kind)
         self.edges.append({"a": a, "b": b, "label": label, "kind": kind, "both": both,
                            "out": out, "into": into, "priority": priority, "fixed": fixed})
 
@@ -162,15 +167,17 @@ class Panel:
             "elk.spacing.nodeNode": "28", "elk.layered.spacing.nodeNodeBetweenLayers": "72",
             "elk.layered.spacing.edgeNodeBetweenLayers": "24", "elk.layered.spacing.edgeEdgeBetweenLayers": "14",
             "elk.spacing.edgeEdge": "14", "elk.spacing.edgeNode": "20", "elk.spacing.edgeLabel": "4",
-            "elk.spacing.portPort": "22",
+            "elk.spacing.portPort": str(PORT_GAP),
             "elk.edgeLabels.placement": "CENTER", "elk.layered.edgeLabels.sideSelection": "ALWAYS_UP",
             "elk.padding": "[top=10,left=10,bottom=10,right=10]",
             "elk.separateConnectedComponents": "false",
             "elk.randomSeed": "1",
         }
         if self.grid:
-            opts["elk.spacing.nodeNode"] = str(56 + 2 * INSET)
-            opts["elk.layered.spacing.nodeNodeBetweenLayers"] = "120"      # room for the wire labels
+            opts["elk.spacing.nodeNode"] = str(72 + 2 * INSET)
+            opts["elk.layered.spacing.nodeNodeBetweenLayers"] = "160"      # room for the wire labels
+            opts["elk.spacing.edgeEdge"] = opts["elk.layered.spacing.edgeEdgeBetweenLayers"] = "22"
+            opts["elk.spacing.edgeNode"] = opts["elk.layered.spacing.edgeNodeBetweenLayers"] = "28"
             opts["elk.padding"] = "[top=36,left=10,bottom=10,right=10]"
         if any(n.col is not None for n in self.nodes.values()):
             opts["elk.partitioning.activate"] = "true"
@@ -191,13 +198,13 @@ class Panel:
             e["id"] = f"e{i}"
             if e["a"] == e["b"] and e["out"] == "EAST" and e["into"] == "WEST":
                 e["out"], e["into"] = "SOUTH", "SOUTH"      # self loop drawn under the box
-            if e["kind"] == "sig" and not e.get("fixed"):
-                continue                                      # thin signals attach anywhere
+            if e["kind"] == "sig" and not e.get("fixed") and not self.grid:
+                continue                                      # thin signals attach anywhere (detail diagrams)
             ports[e["a"]].append({"id": f"{e['id']}.s", "layoutOptions": {"elk.port.side": e["out"]}})
             ports[e["b"]].append({"id": f"{e['id']}.t", "layoutOptions": {"elk.port.side": e["into"]}})
         for nid, n in self.nodes.items():
             lo = {"elk.portConstraints": "FIXED_SIDE", "elk.portAlignment.default": "CENTER",
-                  "elk.spacing.portPort": "22"}
+                  "elk.spacing.portPort": str(PORT_GAP)}
             if n.col is not None:
                 lo["elk.partitioning.partition"] = str(n.col)
             if n.kind == "port" and n.col is None:
@@ -212,19 +219,20 @@ class Panel:
                 lo["elk.spacing.portsSurrounding"] = "[top=10,left=0,bottom=10,right=0]"   # no wire on a box's edge
             w = self.widths.get(nid, n.w) + (8 if n.stack else 0)
             h = n.h
-            if self.grid and n.kind != "port":          # many wires on a side make the box taller
+            if self.grid:                               # many wires on a side make the box (or port) taller
                 per_side = {}
                 for pt in ports[nid]:
                     side = pt["layoutOptions"]["elk.port.side"]
                     per_side[side] = per_side.get(side, 0) + 1
-                h = max(h, (max([0] + [c for k, c in per_side.items() if k in ("EAST", "WEST")]) + 1) * 20)
+                most = max([0] + [c for k, c in per_side.items() if k in ("EAST", "WEST")])
+                h = max(h, (most + 1) * PORT_GAP if n.kind != "port" else (most - 1) * PORT_GAP + h)
             if self.grid and n.kind != "port":
                 h = max(h - 2 * INSET, 8)
             holder[n.group]["children"].append(
                 {"id": nid, "width": round(w, 1), "height": round(h + (8 if n.stack else 0), 1), "ports": ports[nid],
                  "layoutOptions": lo})
         for e in self.edges:
-            if e["kind"] == "sig" and not e.get("fixed"):
+            if e["kind"] == "sig" and not e.get("fixed") and not self.grid:
                 je = {"id": e["id"], "sources": [e["a"]], "targets": [e["b"]]}
             else:
                 je = {"id": e["id"], "sources": [f"{e['id']}.s"], "targets": [f"{e['id']}.t"]}
@@ -288,7 +296,7 @@ def draw_node(n, x, y, out, w=None, h=None):
     if n.url:
         out.append(f'<a href="{escape(n.url)}" target="_top">')
     if n.kind == "port":
-        out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{h/2:.1f}" fill="{fill}" stroke="{stroke}"/>')
+        out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{min(h / 2, 13):.1f}" fill="{fill}" stroke="{stroke}"/>')
     elif n.kind == "logic":
         k = 8
         pts = [(x + k, y), (x + w - k, y), (x + w, y + h / 2), (x + w - k, y + h), (x + k, y + h), (x, y + h / 2)]
@@ -544,7 +552,7 @@ def tidy(p, paths, rects, groups):
         a bundle of n wires within the span they would take centred there."""
         r = rects[node]
         n = len(ends.get((node, side), [])) or 1
-        return abs(y - (r[1] + r[3]) / 2) <= max(10, 11 * (n - 1)) + .5
+        return abs(y - (r[1] + r[3]) / 2) <= max(10, PORT_GAP / 2 * (n - 1)) + .5
     # 1. a short jog between two ends that can meet: move one end along its side
     for eid, rec in paths.items():
         pts = rec[0]
@@ -734,10 +742,10 @@ def tidy(p, paths, rects, groups):
 KIND_TEXT = [
     ("state", "狀態或模式（橘色標題列）"), ("table", "表格：欄位、位址、逐拍內容（藍色標題列）"),
     ("hier", "模組（還有子 instance）"), ("inst", "功能方塊"), ("logic", "本層邏輯"),
-    ("good", "動作的結果"), ("warn", "注意事項、例外"), ("note", "說明、資料來源"), ("port", "輸入／輸出"),
+    ("port", "輸入／輸出"),
 ]
 LINE_KIND_TEXT = [("bus", "資料"), ("ctrl", "控制、設定、查表"), ("loop", "狀態轉移、流程順序"),
-                  ("warn", "例外路徑"), ("apb", "APB"), ("sig", "其他訊號")]
+                  ("apb", "APB"), ("sig", "其他訊號")]
 
 
 def auto_legend(panels):

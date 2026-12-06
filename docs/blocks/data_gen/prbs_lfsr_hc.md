@@ -6,7 +6,7 @@
 
 並行 PRBS 產生器：每拍依目前狀態以展開的 XOR 方程式產生 `DATA_WIDTH` 位元的偽隨機序列。
 
-原始碼：[`fpga/nv_hsb_ip/data_gen/prbs_lfsr_hc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/prbs_lfsr_hc.sv)（118 行）。分類：測試・資料產生。
+原始碼：[`fpga/nv_hsb_ip/data_gen/prbs_lfsr_hc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/prbs_lfsr_hc.sv)（118 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

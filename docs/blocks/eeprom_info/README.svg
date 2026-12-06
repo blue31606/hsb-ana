@@ -9,26 +9,26 @@
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/eeprom_info/eeprom_info-logic.md" target="_top">
 <rect x="160.0" y="24.0" width="200.0" height="376.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1"/>
 <text x="260.0" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">eeprom_info</text>
-<text x="260.0" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">控制・暫存器（APB）</text>
+<text x="260.0" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">控制・暫存器・周邊</text>
 <text x="260.0" y="72.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">點方塊：運作說明</text>
 </a>
-<rect x="20.0" y="32.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="20.0" y="32.0" width="80.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="50.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_init</text>
-<rect x="420.0" y="32.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="420.0" y="32.0" width="120.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="480.0" y="50.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB（apb）</text>
-<rect x="420.0" y="80.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="420.0" y="80.0" width="120.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="480.0" y="98.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">eeprom_dval</text>
-<rect x="420.0" y="128.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="420.0" y="128.0" width="160.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="500.0" y="146.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">mac_addr  [47:0]</text>
-<rect x="420.0" y="176.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="420.0" y="176.0" width="120.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="480.0" y="194.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">ip_addr  [31:0]</text>
-<rect x="420.0" y="224.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="420.0" y="224.0" width="120.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="480.0" y="242.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">ip_addr_vld</text>
-<rect x="420.0" y="272.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="420.0" y="272.0" width="160.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="500.0" y="290.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">board_version  [159:0]</text>
-<rect x="420.0" y="320.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="420.0" y="320.0" width="120.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="480.0" y="338.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">board_sn  [55:0]</text>
-<rect x="420.0" y="368.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="420.0" y="368.0" width="160.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="500.0" y="386.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">eeprom_crc_err</text>
 <path d="M100.0,48.0 L160.0,48.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
 <path d="M360.0,48.0 L420.0,48.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
@@ -42,11 +42,11 @@
 <line x1="14" y1="428.0" x2="586.0" y2="428.0" stroke="#dddddd"/>
 <text x="14.0" y="448.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="439" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>
-<text x="98.0" y="451.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制・暫存器（APB）</text>
-<rect x="224.98160000000001" y="439" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="265.0" y="451.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠（同一個 bus 合成一個）</text>
-<path d="M416.86080000000004,447 L448.86080000000004,447" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<text x="456.9" y="451.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
+<text x="98.0" y="451.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制・暫存器・周邊</text>
+<rect x="214.28" y="439" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="254.3" y="451.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠（同一個 bus 合成一個）</text>
+<path d="M406.15920000000006,447 L438.15920000000006,447" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<text x="446.2" y="451.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
 <path d="M58,469 L90,469" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
 <text x="98.0" y="473.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
 </svg>

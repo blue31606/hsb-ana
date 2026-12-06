@@ -2,9 +2,15 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](README.md) › [`ctrl_bus_evt_int`](ctrl_bus_evt_int.md) › [`ctrl_bus_evt_fsm`](ctrl_bus_evt_fsm.md) › **暫存器**
 
+## 概要
+
+`ctrl_bus_evt_fsm` 的 APB 暫存器：`u_config_ram`（s_apb_ram）。基底：`0x00002000`（事件序列 RAM（APB RAM 1））。每個 instance 一節：先列位址對照表（位址、名稱、讀寫類型、reset 值、位元欄位與接到的訊號），RAM 則列內容配置與使用端接線。
+## 圖
+
 [![暫存器](ctrl_bus_evt_fsm-regs.svg)](ctrl_bus_evt_fsm-regs.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
+
 
 ## `u_config_ram`（s_apb_ram）
 
@@ -39,7 +45,7 @@ APB 可讀寫的 RAM：1024 字 × 32 bit，APB 寫入、使用端用 `i_addr` �
 | `i_wr_en` | `ram_wr_en` |
 | `i_rd_en` | `ram_rd_en` |
 
-## 在暫存器總表中的位置
+## 相關
 
 取自[暫存器總表](../system/registers.md)。多實例的區塊列實例 0 的位址。
 

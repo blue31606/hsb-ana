@@ -6,7 +6,7 @@
 
 單拍脈衝跨時脈：來源端每個脈衝把一個電位翻轉，翻轉後的電位經同步器送到目的端，目的端偵測變化還原成單拍脈衝。
 
-原始碼：[`fpga/nv_hsb_ip/misc/pulse_sync.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/pulse_sync.sv)（101 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/misc/pulse_sync.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/pulse_sync.sv)（101 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

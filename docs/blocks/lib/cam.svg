@@ -5,22 +5,22 @@
 </defs>
 <rect width="680" height="276" fill="#ffffff"/>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/cam-logic.md" target="_top">
-<rect x="240.0" y="24.0" width="200.0" height="184.0" rx="4" fill="#ece4f7" stroke="#6b4c9a" stroke-width="1"/>
+<rect x="240.0" y="24.0" width="200.0" height="184.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1"/>
 <text x="340.0" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">cam</text>
-<text x="340.0" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">周邊介面</text>
+<text x="340.0" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">控制・暫存器・周邊</text>
 <text x="340.0" y="72.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">點方塊：運作說明</text>
 </a>
-<rect x="100.0" y="32.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="100.0" y="32.0" width="80.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="140.0" y="50.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_wr</text>
-<rect x="100.0" y="80.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="100.0" y="80.0" width="80.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="140.0" y="98.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_del</text>
-<rect x="20.0" y="128.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="20.0" y="128.0" width="160.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="100.0" y="146.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_data  [W_DATA-1:0]</text>
-<rect x="20.0" y="176.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="20.0" y="176.0" width="160.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="100.0" y="194.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_key  [W_KEY-1:0]</text>
-<rect x="500.0" y="32.0" width="160.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="500.0" y="32.0" width="160.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="580.0" y="50.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_data  [W_DATA-1:0]</text>
-<rect x="500.0" y="80.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="500.0" y="80.0" width="120.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="560.0" y="98.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_data_val</text>
 <path d="M180.0,48.0 L240.0,48.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
 <path d="M180.0,96.0 L240.0,96.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
@@ -30,10 +30,10 @@
 <path d="M440.0,96.0 L500.0,96.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
 <line x1="14" y1="236.0" x2="666.0" y2="236.0" stroke="#dddddd"/>
 <text x="14.0" y="256.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="247" width="34" height="16" rx="3" fill="#ece4f7" stroke="#6b4c9a"/>
-<text x="98.0" y="259.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">周邊介面</text>
-<rect x="159.68" y="247" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="199.7" y="259.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠（同一個 bus 合成一個）</text>
-<path d="M351.55920000000003,255 L383.55920000000003,255" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
-<text x="391.6" y="259.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
+<rect x="58" y="247" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>
+<text x="98.0" y="259.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制・暫存器・周邊</text>
+<rect x="214.28" y="247" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="254.3" y="259.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠（同一個 bus 合成一個）</text>
+<path d="M406.15920000000006,255 L438.15920000000006,255" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<text x="446.2" y="259.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
 </svg>

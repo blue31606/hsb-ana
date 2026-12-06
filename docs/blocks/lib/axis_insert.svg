@@ -9,16 +9,16 @@
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_insert-logic.md" target="_top">
 <rect x="360.0" y="24.0" width="200.0" height="136.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
 <text x="460.0" y="42.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">axis_insert</text>
-<text x="460.0" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">封包資料路徑</text>
+<text x="460.0" y="57.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">資料路徑・緩衝</text>
 <text x="460.0" y="72.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">點方塊：運作說明</text>
 </a>
-<rect x="20.0" y="32.0" width="280.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="20.0" y="32.0" width="280.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="160.0" y="50.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_insert_data  [INSERT_WIDTH-1:0]</text>
-<rect x="220.0" y="80.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="220.0" y="80.0" width="80.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="260.0" y="98.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_enable</text>
-<rect x="180.0" y="128.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="180.0" y="128.0" width="120.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="240.0" y="146.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_*</text>
-<rect x="620.0" y="32.0" width="120.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="620.0" y="32.0" width="120.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="680.0" y="50.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_tx_*</text>
 <path d="M300.0,48.0 L360.0,48.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
 <path d="M300.0,96.0 L360.0,96.0" fill="none" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
@@ -27,11 +27,11 @@
 <line x1="14" y1="188.0" x2="746.0" y2="188.0" stroke="#dddddd"/>
 <text x="14.0" y="208.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="199" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>
-<text x="98.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
-<rect x="181.51999999999998" y="199" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="221.5" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠（同一個 bus 合成一個）</text>
-<path d="M373.3992,207 L405.3992,207" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="413.4" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<path d="M452.584,207 L484.584,207" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
-<text x="492.6" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
+<text x="98.0" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">資料路徑・緩衝</text>
+<rect x="192.44" y="199" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="232.4" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠（同一個 bus 合成一個）</text>
+<path d="M384.3192,207 L416.3192,207" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="424.3" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<path d="M463.504,207 L495.504,207" stroke="#777777" stroke-width="1.2" marker-end="url(#arr_pin)"/>
+<text x="503.5" y="211.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
 </svg>

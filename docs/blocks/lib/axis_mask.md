@@ -6,7 +6,7 @@
 
 對封包開頭前 `MASK_CYCLES` 拍的資料套用遮罩（OR / AND / XOR），用於 ICRC 計算時把不參與的欄位設為固定值。
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_mask.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_mask.sv)（124 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_mask.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_mask.sv)（124 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

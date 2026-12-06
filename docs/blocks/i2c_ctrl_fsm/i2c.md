@@ -6,7 +6,7 @@
 
 I2C byte 層控制器：一次處理一個 byte，產生 START / STOP、逐位元收送資料與 ACK，以 open-drain 致能驅動 SCL / SDA，並支援 clock stretching。
 
-原始碼：[`fpga/nv_hsb_ip/i2c/i2c.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c.sv)（305 行）。分類：周邊介面。
+原始碼：[`fpga/nv_hsb_ip/i2c/i2c.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c.sv)（305 行）。分類：控制・暫存器・周邊。
 
 ## 方塊圖
 

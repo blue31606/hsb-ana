@@ -6,7 +6,7 @@
 
 處理 Sync / Follow_Up，位於 `ptp_top` 內。記下本地接收時間 t2 與 master 送出時間 t1（one-step 取自 Sync、two-step 取自 Follow_Up），首次同步時要求 `ptp_timer` 直接載入時間；E2E 模式下觸發 Delay_Req。
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_sync.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_sync.sv)（132 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/ptp/ptp_sync.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_sync.sv)（132 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

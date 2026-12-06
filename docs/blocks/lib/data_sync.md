@@ -6,7 +6,7 @@
 
 多級同步器：每個位元一條 `SYNC_DEPTH` 級的移位暫存器，帶合成屬性讓工具把它們放在一起、不做最佳化，用於單一位元或 Gray code 跨時脈。
 
-原始碼：[`fpga/nv_hsb_ip/misc/data_sync.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/data_sync.sv)（63 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/misc/data_sync.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/data_sync.sv)（63 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

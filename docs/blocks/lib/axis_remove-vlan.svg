@@ -8,28 +8,28 @@
 <rect width="1124" height="585" fill="#ffffff"/>
 <text x="14.0" y="28.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">1. rx_parser 去掉 VLAN：REMOVE_OFFSET 96 bit、REMOVE_WIDTH 32 bit（byte 12–15）</text>
 <line x1="14" y1="35.0" x2="1109.6" y2="35.0" stroke="#c9daf2" stroke-width="1.5"/>
-<rect x="140.0" y="52.0" width="160.0" height="48.0" rx="24.0" fill="#eeeeee" stroke="#888888"/>
+<rect x="140.0" y="52.0" width="160.0" height="48.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="220.0" y="70.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">buf_axis_*</text>
 <text x="220.0" y="85.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">u_axis_inp_buffer 讀出</text>
 <polygon points="28.0,128.0 292.0,128.0 300.0,152.0 292.0,176.0 28.0,176.0 20.0,152.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="160.0" y="146.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">i_enable = buf_is_vlan &amp;&amp; !buf_is_btx</text>
 <text x="160.0" y="161.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">封包第一拍鎖進 pkt_enable</text>
-<rect x="492.4" y="55.0" width="240.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="495.4" y="58.0" width="234.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<text x="612.4" y="73.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_vlan_remove（axis_remove）</text>
-<text x="612.4" y="88.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">存 R_CYCLES 拍，拼接時跳過 byte 12–15</text>
-<text x="612.4" y="103.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">未啟用：資料直接通過</text>
-<rect x="903.6" y="71.0" width="200.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="1003.6" y="89.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">buf_rmv_axis_* → 分流</text>
+<rect x="492.4" y="58.0" width="240.0" height="64.0" rx="4" fill="#e8f0fb" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="495.4" y="61.0" width="234.0" height="58.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<text x="612.4" y="76.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_vlan_remove（axis_remove）</text>
+<text x="612.4" y="91.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">存 R_CYCLES 拍，拼接時跳過 byte 12–15</text>
+<text x="612.4" y="106.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222222">未啟用：資料直接通過</text>
+<rect x="903.6" y="74.0" width="200.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1003.6" y="92.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">buf_rmv_axis_* → 分流</text>
 <path d="M300.0,76.0 L492.4,76.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M300.0,152.0 L468.4,152.0 L468.4,98.0 L492.4,98.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
-<path d="M732.4,87.0 L903.6,87.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M300.0,152.0 L464.4,152.0 L464.4,104.0 L492.4,104.0" fill="none" stroke="#b07a00" stroke-width="1.4" marker-end="url(#arr_ctrl)"/>
+<path d="M732.4,90.0 L903.6,90.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <rect x="316.0" y="67.7" width="39.2" height="16.7" fill="#ffffff"/>
 <text x="325.0" y="80.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
 <rect x="316.0" y="143.7" width="60.4" height="16.7" fill="#ffffff"/>
 <text x="325.0" y="156.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b07a00">i_enable</text>
-<rect x="748.4" y="78.7" width="39.2" height="16.7" fill="#ffffff"/>
-<text x="757.4" y="91.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<rect x="748.4" y="81.7" width="39.2" height="16.7" fill="#ffffff"/>
+<text x="757.4" y="94.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
 <text x="14.0" y="218.0" font-size="14" font-weight="bold" text-anchor="start" fill="#1f3a60">2. 64 bit 逐拍（S_REG_FILL → S_REG → S_REG_FIRST → S_REG_STEADY → S_REG_LAST）</text>
 <line x1="14" y1="225.0" x2="1109.6" y2="225.0" stroke="#c9daf2" stroke-width="1.5"/>
 <rect x="20.0" y="242.0" width="502.6" height="125.2" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1"/>

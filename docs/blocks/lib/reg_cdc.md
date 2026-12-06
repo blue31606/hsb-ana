@@ -6,7 +6,7 @@
 
 多位元值的跨時脈：四相握手，來源端鎖存值並送出請求，目的端收到請求後取值並回確認，一次傳一個完整的值。
 
-原始碼：[`fpga/nv_hsb_ip/misc/reg_cdc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/reg_cdc.sv)（89 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/misc/reg_cdc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/reg_cdc.sv)（89 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

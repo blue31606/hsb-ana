@@ -6,7 +6,7 @@
 
 封包 header 的產生器，位於 `dp_pkt_top` 內。依 header 類型（RoCE、CoE 等）選擇 header 內容與長度，在 payload 之前以 AXIS 送出；送出期間 `o_busy` 為 1。
 
-原始碼：[`fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv)（253 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv)（253 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

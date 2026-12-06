@@ -6,7 +6,7 @@
 
 `vec_to_axis` 的可變長度版本：啟動時鎖存資料與 byte 長度，依長度決定送幾拍與最後一拍的 `tkeep`。
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/vec_to_axis_dyn_len.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/vec_to_axis_dyn_len.sv)（121 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/lib_axis/vec_to_axis_dyn_len.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/vec_to_axis_dyn_len.sv)（121 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

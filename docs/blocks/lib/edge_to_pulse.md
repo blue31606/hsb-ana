@@ -6,7 +6,7 @@
 
 偵測輸入的上升沿，輸出單拍脈衝。
 
-原始碼：[`fpga/nv_hsb_ip/misc/edge_to_pulse.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/edge_to_pulse.sv)（81 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/misc/edge_to_pulse.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/edge_to_pulse.sv)（81 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

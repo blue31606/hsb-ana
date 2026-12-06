@@ -25,7 +25,6 @@ flowchart LR
   HSB <--> PERI
 ```
 
-host 軟體裡已經有 SIF TX 的使用者：JESD（`src/hololink/core/jesd.cpp` 寫 `0x0120_0000` 啟用 TX）與 I2S。
 
 ## 2. 頂層方塊圖
 
@@ -210,7 +209,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  HOST(["host 軟體<br/>UDP 8192"]) --> RXP[["rx_parser<br/>依 dest UDP 埠分類"]]
+  HOST(["host<br/>UDP 8192"]) --> RXP[["rx_parser<br/>依 dest UDP 埠分類"]]
   RXP -- "LS 8-bit" --> ARB["rx_ls_parser<br/>H 埠輪流"]
   ARB --> ECB["ecb_rdwr_ctrl<br/>解析命令・序號"]
   ARB --> BOOTP["bootp<br/>（1 份，內部服務 H 個埠）"]
@@ -302,7 +301,7 @@ APB master 有 4 個：
 
 | Master | 來源 |
 |---|---|
-| `m_apb[0]` | ECB（host 軟體） |
+| `m_apb[0]` | ECB |
 | `m_apb[1]` | `sys_init` |
 | `m_apb[2]` | `eeprom_info` |
 | `m_apb[3]` | `ctrl_bus_evt`（事件觸發的暫存器序列） |

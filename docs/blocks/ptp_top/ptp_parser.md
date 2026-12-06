@@ -6,7 +6,7 @@
 
 解析 PTP 訊息，位於 `ptp_top` 內。依 messageType 分出 Sync、Follow_Up、Delay_Resp、Pdelay 類訊息，取出時間戳、correctionField、sequenceId 與 source port，檢查 domain 與 profile 後送給 `ptp_sync` / `ptp_dly`。
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_parser.sv)（126 行）。分類：時間・同步・reset。
+原始碼：[`fpga/nv_hsb_ip/ptp/ptp_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_parser.sv)（126 行）。分類：時間・跨時脈・reset。
 
 ## 方塊圖
 

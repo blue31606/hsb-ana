@@ -6,7 +6,7 @@
 
 Batcher odd-even merge 排序網路，在 `packetizer` 中當作可程式化的置換網路：依每級的選擇訊號交換相鄰元素，把 `SORT_RESOLUTION` 位元的單位重新排列。每 `PIPE_DEPTH` 級插一級暫存器。
 
-原始碼：[`fpga/nv_hsb_ip/packetizer/odd_even_gen.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/odd_even_gen.sv)（91 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/packetizer/odd_even_gen.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/odd_even_gen.sv)（91 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 

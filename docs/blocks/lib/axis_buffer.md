@@ -6,7 +6,7 @@
 
 通用的 AXIS 封包緩衝：輸入端寬度轉換 → FIFO（單時脈或雙時脈）→ 輸出暫存 → 輸出端寬度轉換。可選擇存滿整包才送（`WAIT2SEND`）、封包間延遲（`LATENCY_CNT`）、無背壓模式。
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_buffer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv)（535 行）。分類：緩衝・記憶體。
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_buffer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv)（535 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
@@ -133,18 +133,6 @@ FIFO 讀出端的暫存級（可設定是否有 skid buffer）。
 機制專頁：
 
 - [路徑與 WAIT2SEND](axis_buffer-path.md)：寬度只在兩端轉換（輸入端放寬、輸出端縮窄），中間 FIFO 可單時脈或跨時脈
-
-### `axis_buffer`
-
-| 參數 | 說明 |
-|---|---|
-| `IN_DWIDTH` / `OUT_DWIDTH` | 兩端寬度；中間 FIFO 寬度取較大者 |
-| `BUF_DEPTH` | FIFO entry 數（向上取 2 的冪次） |
-| `WAIT2SEND` | 1 = 整包進入後才輸出 |
-| `DUAL_CLOCK` | 1 = `dc_fifo_stub`，0 = `sc_fifo` |
-| `NO_BACKPRESSURE` | 1 = 輸入永遠 `tready` |
-| `ALMOST_FULL_DEPTH` | `o_fifo_afull` 門檻 |
-| `LATENCY_CNT` | > 0 時控制封包間的固定延遲（未分析） |
 
 - FIFO 裡 `tkeep` 存成最高有效 byte 的 index，假設 `tkeep` 是連續低位 1。
 - `WAIT2SEND`：輸入端每寫入一個 `tlast` 計數 + 1，雙時脈時以 Gray code 經 2 級同步器送到輸出端；計數不同代表有完整封包可讀。送出 `tlast` 的那一拍不預讀，所以封包間至少一拍空檔。

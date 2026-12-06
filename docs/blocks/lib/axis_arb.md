@@ -6,7 +6,7 @@
 
 AXIS 封包仲裁器：多路輸入以封包為單位仲裁成一路輸出，並帶出來源索引。仲裁方式由 `ARB_TYPE` 選擇輪流或優先權；每一路可選擇加輸入暫存。
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_arb.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv)（169 行）。分類：封包資料路徑。
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_arb.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv)（169 行）。分類：資料路徑・緩衝。
 
 ## 方塊圖
 
