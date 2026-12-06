@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -53,6 +55,22 @@ reset 時 `gpio_o` = `GPIO_RESET_VALUE`（`HOLOLINK_def.svh`），`gpio_t` = 0�
 | `GPIO_RST_VAL` | `'0` |  |
 | `SYNC_CLK` | `0` |  |
 | `UUID_VAL` | `'0` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `UUID_VAL`
+
+`UUID_VAL != 0` 時，狀態暫存器 `uuid_0`～`uuid_3` 依序為 `UUID_VAL` 的 [31:0]、[63:32]、[95:64]、[127:96]；`UUID_VAL = 0` 時這四個暫存器不被指定（維持狀態暫存器的預設值）。
+
+只有宣告、assign 或 always 的分支：
+
+- `UUID_VAL != '0`：[L115–L120](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/glb_ctrl/glb_ctrl_top.sv#L115-L120)
+
+設定值：
+
+- `UUID_VAL` 預設 `'0`
 
 ## 各 instance 的設定
 

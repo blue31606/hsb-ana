@@ -12,6 +12,8 @@ Data Plane 封包器。上半是全系統共用的一份：`axis_sif_arb`（rrar
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -405,6 +407,108 @@ Frame CRC（[L207–L249](https://github.com/nvidia-holoscan/holoscan-sensor-bri
 | `MTU` | `1500` |  |
 | `BUFFER_4K_REG` | `0` |  |
 | `SYNC_CLK` | `0` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `BUFFER_4K_REG`
+
+決定 config RAM 每個 sensor 16 個 word 的排列與 RoCE buffer 的定址方式（完整對照見本頁「暫存器」的 config RAM 表）：
+
+| 值 | RTL 行為 |
+|---|---|
+| `1` | config RAM 讀取位址重排表一（`w_cfg_ram_addr[3:0]`：0→6、1→4、2→2、3→3、4→0、5→1、6→5、7→A、8→B、9→8、A→9、B→D）；buffer 以 `roce_buf_start + roce_buf_inc × buf_ptr` 計算位址，`buf_ptr` 在 `roce_buf_ptr_start`～`roce_buf_ptr_end`（word 7）之間循環，最多 4096 個 buffer；write-immediate 為 `{psn[19:0], buf_ptr[11:0]}`；`DUMP_CLK_CYCLES = 7`。 |
+| `0` | 重排表二（0→6、1→0、2→C、3→2+buf_ptr[1:0]、4→1、5→7、…）；4 個 buffer 的位址各佔一個 word，由 `roce_buf_mask[3:0]` 選擇下一個啟用的 buffer；write-immediate 為 `{psn[23:0], 6'h0, buf_ptr[1:0]}`；`DUMP_CLK_CYCLES = 5`。 |
+
+模組預設 `0`；`HOLOLINK_top` 傳入 `1`（`HOLOLINK_top.sv` L1561）。
+
+只有宣告、assign 或 always 的分支：
+
+- `BUFFER_4K_REG`：[L271–L285](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L271-L285)、[L478–L496](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L478-L496)
+- 以上條件都不成立（`else`）：[L286–L299](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L286-L299)、[L497–L512](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L497-L512)
+
+設定值：
+
+- `BUFFER_4K_REG` 預設 `0`
+- `HOLOLINK_top` 的 `u_dp_pkt_top` 傳入 `1`
+
+### `W_DATA`
+
+| 條件 | RTL 行為 |
+|---|---|
+| `W_DATA >= 512` | 產生 `cycle_32byte = (roce_buf_len == 32)`：buffer 長度為 32 byte 時，以單一拍完成封包，DMA 長度固定 32，header 使用 `*_TKEEP_32B`。其他寬度 `cycle_32byte = 0`。 |
+| `W_DATA <= 16` | header 與資料直接各自成拍（`dwh = hdr_axis_tdata`、`dwd = dp_axis_tdata_r`）。 |
+| 其他（`W_DATA > 16`） | header 最後一拍與資料第一拍合併：依 `hif_is_1722b`（COE）、`hif_is_data_wr_imm`（RoCE write-immediate）或一般 RoCE 選擇對應的 pad 寬度拼接。 |
+
+只有宣告、assign 或 always 的分支：
+
+- `W_DATA >= 512`：[L970–L979](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L970-L979)
+- 以上條件都不成立（`else`）：[L980–L982](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L980-L982)、[L1462–L1469](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1462-L1469)
+- `W_DATA <= 16`：[L1458–L1461](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1458-L1461)
+
+設定值：
+
+- `W_DATA` 預設 `64`
+- `HOLOLINK_top` 的 `u_dp_pkt_top` 傳入 ``HOST_WIDTH`
+
+### `WIDE_DATA`
+
+`WIDE_DATA = (W_DATA > 512)`。
+
+| 值 | RTL 行為 |
+|---|---|
+| `1` | `round_cur_pkt_len = 0`：封包長度換算成 page 數時不做進位。 |
+| `0` | `round_cur_pkt_len = |cur_pkt_len[0 +: CYCLES_TO_PAGES]`：長度低位不為 0 就多算一個 page。 |
+
+只有宣告、assign 或 always 的分支：
+
+- `WIDE_DATA`：[L1044–L1046](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1044-L1046)
+- 以上條件都不成立（`else`）：[L1046–L1048](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1046-L1048)
+
+### `N_INPT`
+
+| 條件 | RTL 行為 |
+|---|---|
+| `N_INPT > 16` | 每個 host 的輸出（含 tlast、tuser、ICRC enable）先經過一級 `axis_reg` 再進 ICRC。 |
+| 其他 | 直接連線，沒有額外暫存。 |
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `N_INPT > 16` | `u_axis_reg`（axis_reg） | [L1525–L1538](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1525-L1538) |
+
+只有宣告、assign 或 always 的分支：
+
+- 以上條件都不成立（`else`）：[L1539–L1547](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1539-L1547)
+
+設定值：
+
+- `N_INPT` 預設 `2`
+- `HOLOLINK_top` 的 `u_dp_pkt_top` 傳入 `TOTAL_VP_WIDTH`
+
+### `ASSERT_ON`
+
+定義時產生 assertion 相關邏輯（如 `axis_checker` instance 或 SVA），只用於驗證；未定義時這些邏輯不存在。各板級 `HOLOLINK_def.svh` 都未定義。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 定義了 `ASSERT_ON` | `assert_dp_pkt_input_axis`（axis_checker）、`assert_dp_pkt_output_axis`（axis_checker） | [L1592–L1685](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1592-L1685) |
+
+設定值：
+
+- `ASSERT_ON`：各板級都未定義
+
+### `SIMULATION`
+
+模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SIMULATION`：[L1605–L1607](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1605-L1607)、[L1666–L1668](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1666-L1668)
+
+設定值：
+
+- `SIMULATION`：各板級都未定義
 
 ## 各 instance 的設定
 

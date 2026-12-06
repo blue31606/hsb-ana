@@ -12,6 +12,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -274,6 +276,54 @@ Reset 值來自 [`RST_VAL`（L164）](https://github.com/nvidia-holoscan/holosca
 | `ENABLE_ROCE_ACK` | `0` |  |
 | `VLAN_DISABLE` | `0` |  |
 | `SYNC_CLK` | `0` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `VLAN_DISABLE`
+
+| 值 | RTL 行為 |
+|---|---|
+| `0` | 以 byte 12–13 是否為 `0x8100` 判斷 VLAN（`is_vlan`），VLAN 時 Ethernet / IP 欄位全部往後取 4 byte；header 長度 `HDR_BYTES` 含 4 byte VLAN。buffer 之後的 `axis_remove`（`u_vlan_remove`，offset 96、寬 32 位元）在 `buf_is_vlan && !buf_is_btx` 時把 VLAN tag 從資料流中移除。 |
+| `1` | `is_vlan = 0`、`vlan_tci = 0`，欄位固定從無 VLAN 的位置取；`HDR_BYTES` 不含 VLAN；沒有 `axis_remove`，buffer 輸出直接往下游。 |
+
+`HOLOLINK_top` 傳入 `VLAN_DISABLE`：定義了 `DISABLE_VLAN` 時為 1，否則 0。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 以上條件都不成立（`else`） | `u_vlan_remove`（axis_remove） | [L745–L770](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L745-L770) |
+
+只有宣告、assign 或 always 的分支：
+
+- `VLAN_DISABLE`：[L242–L245](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L242-L245)、[L739–L745](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L739-L745)
+- 以上條件都不成立（`else`）：[L245–L248](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L245-L248)
+
+設定值：
+
+- `VLAN_DISABLE` 預設 `0`
+- `HOLOLINK_top` 的 `rx_parser` 傳入 `VLAN_DISABLE`
+
+### `ENABLE_ROCE_ACK`
+
+| 值 | RTL 行為 |
+|---|---|
+| `1` | 產生 `roce_ack`（QP RAM 掛在 `i_apb_m2s_qp_ram`）：對 RoCE RC write / send 產生 ACK 封包從 `o_ack_axis_*` 送出；`bth_tx_opcode_match` 同時接受 UC send 與 RC write / send。 |
+| `0` | ACK 輸出全部為 0，QP RAM 的 APB 回應為 0；`bth_tx_opcode_match` 只接受 UC send。 |
+
+`HOLOLINK_top` 只有在定義了 `SIF_TX_ROCE_RC_ENABLE` 時才傳入 `ENABLE_ROCE_ACK = 1`，否則使用預設 `0`。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `ENABLE_ROCE_ACK` | `u_roce_ack`（roce_ack） | [L600–L644](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L600-L644) |
+
+只有宣告、assign 或 always 的分支：
+
+- 以上條件都不成立（`else`）：[L645–L654](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L645-L654)
+
+設定值：
+
+- `ENABLE_ROCE_ACK` 預設 `0`
 
 ## 各 instance 的設定
 

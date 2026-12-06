@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -28,6 +30,31 @@
 | `DWIDTH` | `64` |  |
 | `W_USER` | `1` |  |
 | `W_KEEP` | `DWIDTH/8` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `DWIDTH` / `HDR_DATA_BITS` / `HDR_WIDTH`
+
+| 條件 | header 與資料的拼接 |
+|---|---|
+| `HDR_WIDTH < DWIDTH` | header 與第一段資料在同一拍：`{資料低位, header}`。 |
+| `HDR_DATA_BITS != DWIDTH`（header 多拍且最後一拍未滿） | 前幾拍純 header，最後一拍 `{資料低位, header 剩餘}`，之後資料需錯位拼接。 |
+| `HDR_DATA_BITS == DWIDTH` | header 最後一拍剛好填滿，下一拍起資料不需錯位（`APPEND_DATA_EVEN`）。 |
+
+只有宣告、assign 或 always 的分支：
+
+- `HDR_WIDTH < DWIDTH`：[L102–L109](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_hdr.sv#L102-L109)
+- `HDR_DATA_BITS != DWIDTH`：[L110–L118](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_hdr.sv#L110-L118)
+- 以上條件都不成立（`else`）：[L119–L125](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_hdr.sv#L119-L125)
+
+設定值：
+
+- `DWIDTH` 預設 `64`
+- `rx_ls_parser` 的 `u_axis_hdr` 傳入 `AXI_LS_DWIDTH`
+- `HDR_WIDTH` 預設 `224`
+- `rx_ls_parser` 的 `u_axis_hdr` 傳入 `336`
 
 ## 各 instance 的設定
 

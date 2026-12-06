@@ -12,6 +12,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -49,6 +51,49 @@ FIFO 大小（[L24–L30](https://github.com/nvidia-holoscan/holoscan-sensor-bri
 | `DYNAMIC_VP` | `0` |  |
 | `CTRL_WIDTH` | `1` |  |
 | `MTU` | `1500` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `DYNAMIC_VP`
+
+| 值 | RTL 行為 |
+|---|---|
+| `1`（Dynamic VP） | `ctrl = {len, start}`：每拍從 `din` 的 `start × RESOLUTION` 位置取 `len × RESOLUTION` 位元，左移接到累積中的資料後面（`cnt` 記錄已累積位元數）；累積滿 `VP_SIZE` 才寫一筆到 FIFO，超出的部分留在 `vp_buffer` 給下一筆。 |
+| `0`（Static VP） | `ctrl = {select, commit}`：`commit` 為 1 時把 `din[select × VP_SIZE +: VP_SIZE]` 整段寫入 FIFO；每筆寫入大小固定為 `VP_SIZE`。 |
+
+兩種模式後面的 `axis_buffer`（雙時脈、`NO_BACKPRESSURE = 1`）與 tlast 計數相同。`HOLOLINK_top` 傳入 `PACK_DYN_VP = 0`；`packetizer_top` 的 bypass 路徑也固定 `DYNAMIC_VP = 0`。
+
+只有宣告、assign 或 always 的分支：
+
+- `DYNAMIC_VP==1`：[L60–L147](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L60-L147)
+- 以上條件都不成立（`else`）：[L148–L172](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L148-L172)
+
+設定值：
+
+- `DYNAMIC_VP` 預設 `0`
+- `packetizer` 的 `vp_inst` 傳入 `DYNAMIC_VP`
+- `packetizer_static` 的 `u_vp` 傳入 `0`
+- `packetizer_top` 的 `bypass_vp` 傳入 `0`
+
+### `DSP_SHIFT`
+
+只在 `DYNAMIC_VP = 1` 時有作用，決定左移器的實作：
+
+| 值 | RTL 行為 |
+|---|---|
+| `1` | 低 4 位移量用乘法 `din × 2^shift[3:0]`（對應到 DSP），高位移量用 16 位元一步的移位。 |
+| `0` | 先用 `select` 取出 `din` 中 `2 × VP_SIZE` 寬的一段，再用一般移位器移 `shift[$clog2(VP_SIZE):0]`。 |
+
+只有宣告、assign 或 always 的分支：
+
+- `DSP_SHIFT == 1`：[L82–L90](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L82-L90)
+- 以上條件都不成立（`else`）：[L91–L96](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L91-L96)
+
+設定值：
+
+- `DSP_SHIFT` 預設 `1`
 
 ## 各 instance 的設定
 

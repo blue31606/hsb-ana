@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
 ## 說明
@@ -31,6 +33,35 @@
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
 | `DATA_WIDTH` | `8` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `DATA_WIDTH`
+
+依 `DATA_WIDTH`（8 / 16 / 32 / 64）選擇一組展開後的 XOR 方程式計算 `lfsr_c`，每拍處理 `DATA_WIDTH` 位元；只有列出的寬度有實作。
+
+只有宣告、assign 或 always 的分支：
+
+- `DATA_WIDTH==8`：[L35–L68](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L35-L68)
+- `DATA_WIDTH==16`：[L69–L102](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L69-L102)
+- `DATA_WIDTH==32`：[L103–L136](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L103-L136)
+- `DATA_WIDTH==64`：[L137–L170](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L137-L170)
+- `DATA_WIDTH==128`：[L171–L204](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L171-L204)
+- `DATA_WIDTH==256`：[L205–L238](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L205-L238)
+- `DATA_WIDTH==288`：[L239–L272](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L239-L272)
+- `DATA_WIDTH==416`：[L273–L306](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L273-L306)
+- `DATA_WIDTH==512`：[L307–L340](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L307-L340)
+- `DATA_WIDTH==544`：[L341–L374](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L341-L374)
+- `DATA_WIDTH==1024`：[L375–L408](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L375-L408)
+- 以上條件都不成立（`else`）：[L409–L411](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv#L409-L411)
+
+設定值：
+
+- `DATA_WIDTH` 預設 `8`
+- `dp_pkt` 的 `frame_crc_inst` 傳入 `W_DATA`
+- `roce_icrc` 的 `eth_crc_inst` 傳入 `W_DATA/W_KEEP*(i+1)`
 
 ## 各 instance 的設定
 

@@ -35,7 +35,7 @@ from collections import defaultdict, OrderedDict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blocks_notes import RAM_MAPS, LOGIC_TABLES, DETAIL_MORE, MODULE_MORE, DETAIL_POINTS, NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
+from blocks_notes import RAM_MAPS, LOGIC_TABLES, DETAIL_MORE, MODULE_MORE, DETAIL_POINTS, COND_NOTES, LOGIC_MORE, NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
 from blockdraw import Panel, render_all, available  # noqa: E402
 from blocks_detail import DETAILS, PACK  # noqa: E402
 
@@ -121,6 +121,9 @@ class Inst:
         self.conns, self.line, self.ctx, self.pos = conns, line, ctx, pos
 
 
+UNMASKED = {}       # id(masked text) -> the text with comments blanked but strings kept
+
+
 def parse(files):
     mods = OrderedDict()
     texts = {}
@@ -129,6 +132,7 @@ def parse(files):
         # comments are blanked (not removed) so that line numbers stay exact
         text = mask_strings(blank_comments(raw))
         texts[f] = text
+        UNMASKED[id(text)] = blank_comments(raw)      # same offsets, string literals kept
         for m in re.finditer(r"\bmodule\s+(\w+)\s*", text):
             name = m.group(1)
             i = m.end()
@@ -184,7 +188,8 @@ def context_at(text, start, pos):
     for m in tok.finditer(text, start, pos):
         g = m.group(0)
         if m.group(1):
-            stack.append({"kind": "ifdef", "label": ("" if m.group(1) == "ifdef" else "!") + m.group(2)})
+            stack.append({"kind": "ifdef", "label": ("" if m.group(1) == "ifdef" else "!") + m.group(2),
+                          "line": text.count("\n", 0, m.start()) + 1})
         elif m.group(3):
             for k in range(len(stack) - 1, -1, -1):
                 if stack[k]["kind"] == "ifdef":
@@ -199,7 +204,7 @@ def context_at(text, start, pos):
                     break
         elif g.startswith("begin"):
             before = text[max(start, m.start() - 400):m.start()]
-            item = {"kind": "block", "label": m.group(5) or ""}
+            item = {"kind": "block", "label": m.group(5) or "", "line": text.count("\n", 0, m.start()) + 1}
             fm = re.search(r"\bfor\s*\(([^;]*);([^;]*);[^)]*\)\s*$", before)
             if fm:
                 item["kind"] = "for"
@@ -212,7 +217,9 @@ def context_at(text, start, pos):
                     close = balanced(before, im.end() - 1)
                     if not before[close:].strip():
                         item["kind"] = "if"
-                        item["cond"] = " ".join(before[im.end():close - 1].split()).replace("`", "")
+                        base = max(start, m.start() - 400)
+                        src = UNMASKED.get(id(text), text)[base:m.start()]     # keep "STRING" literals
+                        item["cond"] = " ".join(src[im.end():close - 1].split()).replace("`", "")
                 if item["kind"] == "block" and re.search(r"\belse\s*$", before):
                     item["kind"] = "else"
             stack.append(item)
@@ -529,6 +536,10 @@ def ctx_text(ctx):
         else:
             out.append(f"`ifdef {c['label']}`".replace("`ifdef !", "`ifndef "))
     return "；".join(out)
+
+
+def mdesc(s):
+    return s.replace("|", "\\|")
 
 
 def esc(s):
@@ -1278,7 +1289,8 @@ def sub_pages(mod, mods, pages, crumbs):
         tup = ("TABLE", parts["rows_t"], parts["summ"])
         what = "・".join(b["label"].split("<br/>")[1:])
         tables = LOGIC_TABLES.get((name, b["id"] if b["id"] != "logic" else "default"), [])
-        tmd = []
+        more = LOGIC_MORE.get((name, b["id"] if b["id"] != "logic" else "default"))
+        tmd = [relink(more.strip(), lp), ""] if more else []
         for ttl, rows in tables:
             hdr = [c.lstrip("*") for c in rows[0]]
             tmd += [f"### {ttl}", "", "| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)] + \
@@ -1376,7 +1388,7 @@ def sub_pages(mod, mods, pages, crumbs):
                         if (bits, sig) in seen:
                             continue
                         seen.add((bits, sig))
-                        sigmd = (f"[`{esc(sig[2:])}`]({URL}{src}#L{ln})" if ln else "") if sig.startswith(("→", "←")) else sig
+                        sigmd = (f"[`{mdesc(sig[2:])}`]({URL}{src}#L{ln})" if ln else "") if sig.startswith(("→", "←")) else sig
                         if sig.startswith(("→", "←")):
                             sigmd = f"`{w['word']}` " + sig[:2] + sigmd
                         nm = f"`{w['name']}`" if w["name"] else f"`{w['word']}`"
@@ -1430,7 +1442,7 @@ def sub_pages(mod, mods, pages, crumbs):
                         extra.append(p2)
                     panels.extend(extra)
                     trows = "done"
-                md += ["使用端的接線：", "", "| 埠 | 接到 |", "|---|---|"] + [f"| `{k}` | `{esc(v)}` |" for k, v in conns] + [""]
+                md += ["使用端的接線：", "", "| 埠 | 接到 |", "|---|---|"] + [f"| `{k}` | `{mdesc(v)}` |" for k, v in conns] + [""]
                 if trows is None:
                     trows = [["*埠", "接到"]] + [[k, v[:48]] for k, v in conns]
             if trows != "done":
@@ -1483,6 +1495,8 @@ def render(mod, mods, pages, crumbs):
             f"要自由縮放與點擊換頁，下載 [`viewer.html`]({link(page, Path('viewer.html'))}) 用瀏覽器開啟。", ""]
     panel = block_panel(mod, drawn, edges, note, labels, pages) if drawn else symbol_panel(mod, pages)
     out += ["## 方塊圖", ""] + figure(page.stem, f"{mod.name} block view")
+    if branch_chains(mod):
+        out += ["圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。", ""]
     if not drawn:
         out += ["沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。", ""]
     rows = []
@@ -1514,14 +1528,15 @@ def render(mod, mods, pages, crumbs):
     params = module_params(mod)
     if params:
         out += ["## 參數", "", "| 參數 | 預設值 | 原始碼註解 |", "|---|---|---|"] + \
-               [f"| `{n}` | `{esc(v)}` | {esc(c)} |" for n, v, c in params] + [""]
+               [f"| `{n}` | `{mdesc(v)}` | {mdesc(c)} |" for n, v, c in params] + [""]
     uses = [(m, i) for m in mods.values() for i in m.insts if i.mod is mod and m.name in pages]
     over = [(m, i, inst_params(i)) for m, i in uses]
+    out += branch_section(mod, page, params, over)
     if any(o for *_, o in over):
         out += ["## 各 instance 的設定", "", "上層實例化時覆寫的參數（沒列的用預設值）：", "",
                 "| 上層 | instance | 覆寫的參數 |", "|---|---|---|"] + \
                [f"| [`{m.name}`]({link(page, pages[m.name])}) | [`{i.name}`]({URL}{rel_src(m)}#L{i.line}) | " +
-                ("、".join(f"`{k} = {esc(v)}`" for k, v in o.items()) or "（全部預設）") + " |" for m, i, o in over] + [""]
+                ("、".join(f"`{k} = {mdesc(v)}`" for k, v in o.items()) or "（全部預設）") + " |" for m, i, o in over] + [""]
     if mod.insts:
         out += ["## Instance", ""]
         if wide:
@@ -1577,9 +1592,94 @@ def render(mod, mods, pages, crumbs):
     return "\n".join(out), panel
 
 
+BOARDS = {}         # board folder -> {"define": {name: value}, "param": {name: rhs}} from HOLOLINK_def.svh
+
+
+def board_defs(up):
+    out = {}
+    for f in sorted((Path(up) / "fpga").rglob("HOLOLINK_def.svh")):
+        rel = f.relative_to(Path(up) / "fpga")
+        board = rel.parts[1] if len(rel.parts) > 1 else rel.parts[0]
+        t = blank_comments(f.read_text(errors="replace"))
+        d = {m.group(1): (m.group(2) or "").strip() for m in re.finditer(r"`define\s+(\w+)[ \t]*([^\n]*)", t)}
+        p = {}
+        for m in re.finditer(r"\blocalparam\b[^;=]*?\b(\w+)\s*(?:\[[^\]]*\]\s*)*=\s*([^;]+);", t):
+            p[m.group(1)] = re.sub(r"\s+", " ", m.group(2)).strip()
+        out[board] = {"define": d, "param": p, "file": str(Path("fpga") / rel)}
+    return out
+
+
+def branch_chains(mod):
+    """Generate-if chains and `ifdef chains of a module body: [{kind, items: [(cond, a, z)]}]
+    (cond None = else; lines a..z of each branch)."""
+    t, raw = mod.text, UNMASKED.get(id(mod.text), mod.text)
+    st0 = text_module_start(mod)
+    line = lambda p: t.count("\n", 0, p) + 1
+    procs = [(a, z) for a, z, kw in statements(mod) if kw.startswith("always")]
+    for m in re.finditer(r"\b(function|task|initial)\b", t[st0:mod.end]):
+        e = re.search(r"\bend" + m.group(1) + r"\b|\bend\b", t[st0 + m.end():mod.end])
+        if e:
+            procs.append((line(st0 + m.start()), line(st0 + m.end() + e.end())))
+    inproc = lambda ln: any(a <= ln <= z for a, z in procs)
+
+    def match_end(p):                         # p: position right after `begin`
+        depth = 1
+        for tk in re.finditer(r"\b(begin|end)\b", t[p:mod.end]):
+            depth += 1 if tk.group(1) == "begin" else -1
+            if depth == 0:
+                return p + tk.end()
+        return mod.end
+    chains, seen = [], set()
+    for m in re.finditer(r"\bif\s*\(", t[st0:mod.end]):
+        p = st0 + m.start()
+        if p in seen or re.search(r"\belse\s*$", t[max(st0, p - 20):p]) or inproc(line(p)):
+            continue
+        items, q = [], p
+        while True:
+            pm = re.match(r"if\s*\(", t[q:])
+            if pm:
+                close = balanced(t, q + pm.end() - 1)
+                bm = re.match(r"\s*begin\b", t[close:])
+                if not bm:
+                    break
+                cond = " ".join(raw[q + pm.end():close - 1].split()).replace("`", "")
+                seen.add(q)
+                e = match_end(close + bm.end())
+                items.append((cond, line(q), line(e)))
+            else:
+                bm = re.match(r"begin\b", t[q:])
+                e = match_end(q + bm.end())
+                items.append((None, line(q), line(e)))
+                break
+            em = re.match(r"\s*else\s+", t[e:])
+            if not em:
+                break
+            q = e + em.end()
+            if not re.match(r"if\s*\(|begin\b", t[q:]):
+                break
+        if items:
+            chains.append({"kind": "if", "items": items})
+    # `ifdef chains
+    stack = []
+    for m in re.finditer(r"`(ifdef|ifndef|elsif|else|endif)\b\s*(\w*)", t[st0:mod.end]):
+        p, kw, nm = st0 + m.start(), m.group(1), m.group(2)
+        if kw in ("ifdef", "ifndef"):
+            stack.append({"kind": "ifdef", "items": [(("!" if kw == "ifndef" else "") + nm, line(p), None)]})
+        elif stack and kw in ("elsif", "else"):
+            c = stack[-1]
+            c["items"][-1] = c["items"][-1][:2] + (line(p),)
+            c["items"].append((nm if kw == "elsif" else None, line(p), None))
+        elif stack and kw == "endif":
+            c = stack.pop()
+            c["items"][-1] = c["items"][-1][:2] + (line(p),)
+            chains.append(c)
+    chains.sort(key=lambda c: c["items"][0][1])
+    return chains
+
+
 def module_params(mod):
     """[(name, default, comment)] of the module's #( ... ) header; comment from the source line."""
-    t, raw = mod.text, RAW.get(mod.path, mod.text)
+    t, raw = UNMASKED.get(id(mod.text), mod.text), RAW.get(mod.path, mod.text)
     m = re.search(r"\bmodule\s+" + re.escape(mod.name) + r"\b\s*(?:import[^;]*;\s*)*#\s*\(", t)
     if not m:
         return []
@@ -1607,7 +1707,7 @@ def module_params(mod):
 
 def inst_params(inst):
     """Parameter overrides written at an instance: {name: value}."""
-    t = inst.parent.text
+    t = UNMASKED.get(id(inst.parent.text), inst.parent.text)
     pm = re.match(re.escape(inst.mod.name) + r"\s*#\s*\(", t[inst.pos:])
     out = {}
     if pm:
@@ -1617,6 +1717,72 @@ def inst_params(inst):
             if m:
                 out[m.group(1)] = re.sub(r"\s+", " ", m.group(2)).strip()
     return out
+
+
+def branch_section(mod, page, params, over):
+    """## 條件分支：every generate-if / `ifdef in the module, grouped by the parameter or macro that
+    selects it: what each branch contains, and the values that select it (module default, what
+    each parent passes, and the board HOLOLINK_def.svh files)."""
+    chains = branch_chains(mod)
+    if not chains:
+        return []
+    src, pnames = rel_src(mod), {n for n, _, _ in params}
+    dflt = {n: v for n, v, _ in params}
+    groups = OrderedDict()
+    for c in chains:
+        names = tuple(sorted(n for n in set(re.findall(r"[A-Za-z_]\w*", re.sub(r'"[^"]*"', " ", " ".join(x[0] or "" for x in c["items"]))))
+                             if len(n) > 1 and n not in ("TRUE", "FALSE")))
+        groups.setdefault((c["kind"], names), []).append(c)
+    lnk = lambda a, z: f"[L{a}–L{z}]({URL}{src}#L{a}-L{z})"
+    md = ["## 條件分支", "",
+          "RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。", ""]
+    for (kind, names), cs in groups.items():
+        md += [f"### " + (" / ".join(f"`{n}`" for n in names) or f"`{cs[0]['items'][0][0]}`（generate 迴圈內）"), ""]
+        note = COND_NOTES.get((mod.name, "/".join(names))) or \
+            next((COND_NOTES[(mod.name, n)] for n in names if (mod.name, n) in COND_NOTES), None) or \
+            next((COND_NOTES[(None, n)] for n in names if (None, n) in COND_NOTES), None)
+        if note:
+            md += [relink(note, page), ""]
+        elif os.environ.get("COND_MISSING"):
+            print("MISSING", mod.name, names, file=sys.stderr)
+        rows, rest = [], OrderedDict()
+        for c in cs:
+            for cond, a, z in c["items"]:
+                if kind == "ifdef":
+                    cd = (f"未定義 `{cond[1:]}`" if cond.startswith("!") else f"定義了 `{cond}`") if cond else \
+                        ("`else`：未定義 " + c["items"][0][0] if not c["items"][0][0].startswith("!") else "`else`：定義了 " + c["items"][0][0][1:])
+                else:
+                    cd = f"`{cond}`" if cond else "以上條件都不成立（`else`）"
+                insts = [i for i in mod.insts if a <= i.line <= (z or a)]
+                if insts:
+                    rows.append(f"| {cd} | " + "、".join(f"`{i.name}`（{i.mod.name}）" for i in insts) + f" | {lnk(a, z)} |")
+                else:
+                    rest.setdefault(cd, []).append(lnk(a, z))
+        if rows:
+            md += ["| 條件 | 包含的 instance | 原始碼 |", "|---|---|---|"] + rows + [""]
+        if rest:
+            md += ["只有宣告、assign 或 always 的分支：", ""] + [f"- {cd}：" + "、".join(v) for cd, v in rest.items()] + [""]
+        vals = []
+        for n in names:
+            if n in pnames:
+                vals.append(f"`{n}` 預設 `{mdesc(dflt[n])}`")
+                for m, i, o in over:
+                    if n in o:
+                        v = o[n]
+                        line = f"`{m.name}` 的 `{i.name}` 傳入 `{mdesc(v)}`"
+                        ref = re.match(r"(\w+)", v)
+                        per = [(bd, BOARDS[bd]["param"][ref.group(1)]) for bd in BOARDS if ref and ref.group(1) in BOARDS[bd]["param"]]
+                        if per:
+                            line += "；各板級：" + "、".join(f"{bd} `{mdesc(x)}`" for bd, x in per)
+                        vals.append(line)
+            elif kind == "ifdef" and BOARDS:
+                on = [bd for bd in BOARDS if n in BOARDS[bd]["define"]]
+                off = [bd for bd in BOARDS if n not in BOARDS[bd]["define"]]
+                vals.append(f"`{n}`：" + ("定義於 " + "、".join(bd + (f"（`{BOARDS[bd]['define'][n]}`）" if BOARDS[bd]["define"][n] else "") for bd in on) if on else "各板級都未定義") +
+                            ("；未定義於 " + "、".join(off) if on and off else ""))
+        if vals:
+            md += ["設定值：", ""] + [f"- {v}" for v in vals] + [""]
+    return md
 
 
 def reading_page():
@@ -1774,6 +1940,8 @@ def build(up):
     crumbs = breadcrumbs(mods, pages)
     REGS.clear()
     REGS.update(register_tables())
+    BOARDS.clear()
+    BOARDS.update(board_defs(up))
     PKG.clear()
     RAW.clear()
     RAW.update({f: f.read_text(errors="replace") for f in files})

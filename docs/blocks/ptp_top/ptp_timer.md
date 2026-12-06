@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
 ## 細節
@@ -31,6 +33,23 @@ PTP 本地時鐘：`{sec, nano_sec}`，奈秒帶 `W_FRAC_NS` 位小數。每拍�
 | `AXI_DWIDTH` | `64` |  |
 | `W_DLY` | `32` |  |
 | `W_FA` | `32` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `SIMULATION`
+
+模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SIMULATION`：[L58–L60](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_timer.sv#L58-L60)
+- `else`：未定義 SIMULATION：[L60–L62](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_timer.sv#L60-L62)
+
+設定值：
+
+- `SIMULATION`：各板級都未定義
 
 ## 各 instance 的設定
 

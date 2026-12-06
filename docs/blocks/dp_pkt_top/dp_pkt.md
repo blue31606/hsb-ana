@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -30,6 +32,19 @@ dp_pkt 的封包長度控制與 CRC 接力。(1) 每次 `i_pkt_len_en`（header 
 | `W_INPT` | `$clog2(N_INPT) + 1` |  |
 | `MTU` | `1500` |  |
 | `W_CNT` | `$clog2(MTU)+1` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `WIDE_DATA`
+
+`WIDE_DATA = 1` 時封包長度換算 page 數不進位；`0` 時長度低位不為 0 就多算一個 page。
+
+只有宣告、assign 或 always 的分支：
+
+- `WIDE_DATA`：[L187–L189](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv#L187-L189)
+- 以上條件都不成立（`else`）：[L189–L191](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv#L189-L191)
 
 ## 各 instance 的設定
 

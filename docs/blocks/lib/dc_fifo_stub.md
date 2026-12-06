@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 運作
 
 `dc_fifo_generic` 的包裝：把埠名改成 `wren` / `wrdin` / `rden` / `rddout` 等，並把非同步 reset `rst` 固定為 0（只用兩端各自的同步 reset）。模擬時加上溢位 / 讀空的 assertion。被 `axis_buffer`、`axis_buffer_tx`、`streaming_cdc` 用作跨時脈 FIFO；指標與旗標的運作見 [`dc_fifo_generic`](../lib/dc_fifo_generic.md)。
@@ -22,7 +24,23 @@
 | `FIFO_DEPTH` | `512` |  |
 | `ALMOST_FULL` | `FIFO_DEPTH-4` |  |
 | `ALMOST_EMPTY` | `4` |  |
-| `MEM_STYLE` | `#quot; #quot;` | #quot;LUT#quot;#124;#quot;BLOCK#quot; |
+| `MEM_STYLE` | `"LUT"` | "LUT"\|"BLOCK" |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `ASSERT_ON`
+
+定義時產生 assertion 相關邏輯（如 `axis_checker` instance 或 SVA），只用於驗證；未定義時這些邏輯不存在。各板級 `HOLOLINK_def.svh` 都未定義。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `ASSERT_ON`：[L79–L86](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_stub.sv#L79-L86)
+
+設定值：
+
+- `ASSERT_ON`：各板級都未定義
 
 ## 各 instance 的設定
 
@@ -30,10 +48,10 @@
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
-| [`axis_buffer`](axis_buffer.md) | [`axis_buffer_cdc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L149) | `DATA_WIDTH = FIFO_DWIDTH`、`FIFO_DEPTH = BUF_DEPTH`、`ALMOST_FULL = ALMOST_FULL_DEPTH`、`ALMOST_EMPTY = ALMOST_EMPTY_DEPTH`、`MEM_STYLE = #quot; #quot;` |
+| [`axis_buffer`](axis_buffer.md) | [`axis_buffer_cdc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L149) | `DATA_WIDTH = FIFO_DWIDTH`、`FIFO_DEPTH = BUF_DEPTH`、`ALMOST_FULL = ALMOST_FULL_DEPTH`、`ALMOST_EMPTY = ALMOST_EMPTY_DEPTH`、`MEM_STYLE = "BLOCK"` |
 | [`axis_buffer`](axis_buffer.md) | [`latency_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L393) | `DATA_WIDTH = LATENCY_CNT_WIDTH`、`FIFO_DEPTH = 8` |
 | [`streaming_cdc`](streaming_cdc.md) | [`u_dc_fifo_stub`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv#L122) | `DATA_WIDTH = DATA_WIDTH`、`ALMOST_FULL = 7`、`FIFO_DEPTH = 16` |
-| [`axis_buffer_tx`](../tx_stream_buffer/axis_buffer_tx.md) | [`axis_buffer_cdc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L164) | `DATA_WIDTH = FIFO_DWIDTH`、`FIFO_DEPTH = BUF_DEPTH`、`ALMOST_FULL = ALMOST_FULL_DEPTH`、`ALMOST_EMPTY = ALMOST_EMPTY_DEPTH`、`MEM_STYLE = #quot; #quot;` |
+| [`axis_buffer_tx`](../tx_stream_buffer/axis_buffer_tx.md) | [`axis_buffer_cdc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L164) | `DATA_WIDTH = FIFO_DWIDTH`、`FIFO_DEPTH = BUF_DEPTH`、`ALMOST_FULL = ALMOST_FULL_DEPTH`、`ALMOST_EMPTY = ALMOST_EMPTY_DEPTH`、`MEM_STYLE = "BLOCK"` |
 
 ## Instance
 

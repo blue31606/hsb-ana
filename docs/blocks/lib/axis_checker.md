@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
 ## 細節
@@ -39,6 +41,134 @@
 | `WWIDTH` | `2*BWIDTH` |  |
 | `DWWIDTH` | `2*WWIDTH` |  |
 | `QWIDTH` | `8*BWIDTH` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `STBL_CHECK`
+
+為 1 時檢查 tvalid 為 1 而 tready 為 0 時，下一拍 tvalid / tlast / tdata / tkeep / tuser 不變。
+
+只有宣告、assign 或 always 的分支：
+
+- `STBL_CHECK`：[L54–L75](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv#L54-L75)
+
+設定值：
+
+- `STBL_CHECK` 預設 `1`
+- `dp_pkt_top` 的 `assert_dp_pkt_input_axis` 傳入 `1`
+- `dp_pkt_top` 的 `assert_dp_pkt_output_axis` 傳入 `1`
+- `eth_pkt` 的 `assert_input_axis` 傳入 `1`
+- `eth_pkt` 的 `assert_output_axis` 傳入 `1`
+- `ptp_egress` 的 `assert_output_axis` 傳入 `1`
+- `ptp_ingress` 的 `assert_input_axis` 傳入 `1`
+- `HOLOLINK_top` 的 `assert_sif_input_axis` 傳入 `1`
+- `HOLOLINK_top` 的 `assert_sif_output_axis` 傳入 `1`
+- `HOLOLINK_top` 的 `assert_hif_input_axis` 傳入 `1`
+- `HOLOLINK_top` 的 `assert_hif_output_axis` 傳入 `1`
+
+### `NLST_BT_B2B`
+
+為 1 時檢查封包中間（非 tlast）tvalid 連續、tkeep 全 1，tlast 拍的 tkeep 非 0 且為連續低位元。
+
+只有宣告、assign 或 always 的分支：
+
+- `NLST_BT_B2B`：[L76–L81](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv#L76-L81)
+
+設定值：
+
+- `NLST_BT_B2B` 預設 `1`
+- `dp_pkt_top` 的 `assert_dp_pkt_input_axis` 傳入 `0`
+- `dp_pkt_top` 的 `assert_dp_pkt_output_axis` 傳入 `1`
+- `eth_pkt` 的 `assert_input_axis` 傳入 `1`
+- `eth_pkt` 的 `assert_output_axis` 傳入 `1`
+- `ptp_egress` 的 `assert_output_axis` 傳入 `1`
+- `ptp_ingress` 的 `assert_input_axis` 傳入 `1`
+- `HOLOLINK_top` 的 `assert_sif_input_axis` 傳入 `0`
+- `HOLOLINK_top` 的 `assert_sif_output_axis` 傳入 `1`
+- `HOLOLINK_top` 的 `assert_hif_input_axis` 傳入 `0`
+- `HOLOLINK_top` 的 `assert_hif_output_axis` 傳入 `1`
+
+### `FV_ASSERT_ON`
+
+定義時加入形式驗證用的 assumption / assertion。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `FV_ASSERT_ON`：[L100–L109](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv#L100-L109)
+
+設定值：
+
+- `FV_ASSERT_ON`：各板級都未定義
+
+### `AXI_TKEEP` / `MIN_PKTL_CHK` / `PKT_MIN_LENGTH`
+
+`MIN_PKTL_CHK` 為 1 且一拍寬度小於 `PKT_MIN_LENGTH` 時，檢查封包長度不小於 `PKT_MIN_LENGTH` byte。
+
+只有宣告、assign 或 always 的分支：
+
+- `MIN_PKTL_CHK && (AXI_TKEEP < PKT_MIN_LENGTH)`：[L102–L108](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv#L102-L108)
+
+設定值：
+
+- `MIN_PKTL_CHK` 預設 `1`
+- `dp_pkt_top` 的 `assert_dp_pkt_input_axis` 傳入 `0`
+- `dp_pkt_top` 的 `assert_dp_pkt_output_axis` 傳入 `1`
+- `eth_pkt` 的 `assert_input_axis` 傳入 `0`
+- `eth_pkt` 的 `assert_output_axis` 傳入 `0`
+- `ptp_egress` 的 `assert_output_axis` 傳入 `1`
+- `ptp_ingress` 的 `assert_input_axis` 傳入 `0`
+- `HOLOLINK_top` 的 `assert_sif_input_axis` 傳入 `0`
+- `HOLOLINK_top` 的 `assert_sif_output_axis` 傳入 `0`
+- `HOLOLINK_top` 的 `assert_hif_input_axis` 傳入 `0`
+- `HOLOLINK_top` 的 `assert_hif_output_axis` 傳入 `0`
+- `PKT_MIN_LENGTH` 預設 `64`
+
+### `AXI_TKEEP` / `MAX_PKTL_CHK` / `PKT_MAX_LENGTH`
+
+`MAX_PKTL_CHK` 為 1 且一拍寬度小於 `PKT_MAX_LENGTH` 時，檢查封包長度不大於 `PKT_MAX_LENGTH` byte。
+
+只有宣告、assign 或 always 的分支：
+
+- `MAX_PKTL_CHK && (AXI_TKEEP < PKT_MAX_LENGTH)`：[L110–L116](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv#L110-L116)
+
+設定值：
+
+- `MAX_PKTL_CHK` 預設 `0`
+- `dp_pkt_top` 的 `assert_dp_pkt_input_axis` 傳入 `0`
+- `dp_pkt_top` 的 `assert_dp_pkt_output_axis` 傳入 `1`
+- `eth_pkt` 的 `assert_input_axis` 傳入 `0`
+- `eth_pkt` 的 `assert_output_axis` 傳入 `0`
+- `ptp_egress` 的 `assert_output_axis` 傳入 `1`
+- `ptp_ingress` 的 `assert_input_axis` 傳入 `0`
+- `HOLOLINK_top` 的 `assert_sif_input_axis` 傳入 `0`
+- `HOLOLINK_top` 的 `assert_sif_output_axis` 傳入 `0`
+- `HOLOLINK_top` 的 `assert_hif_input_axis` 傳入 `0`
+- `HOLOLINK_top` 的 `assert_hif_output_axis` 傳入 `1`
+- `PKT_MAX_LENGTH` 預設 `4096`
+- `dp_pkt_top` 的 `assert_dp_pkt_input_axis` 傳入 `MTU`
+- `dp_pkt_top` 的 `assert_dp_pkt_output_axis` 傳入 `MTU`
+- `eth_pkt` 的 `assert_input_axis` 傳入 ``HOST_MTU`
+- `eth_pkt` 的 `assert_output_axis` 傳入 ``HOST_MTU`
+- `ptp_egress` 的 `assert_output_axis` 傳入 `68`
+- `ptp_ingress` 的 `assert_input_axis` 傳入 ``HOST_MTU`
+- `HOLOLINK_top` 的 `assert_sif_input_axis` 傳入 ``HOST_MTU`
+- `HOLOLINK_top` 的 `assert_sif_output_axis` 傳入 ``HOST_MTU`
+- `HOLOLINK_top` 的 `assert_hif_input_axis` 傳入 ``HOST_MTU`
+- `HOLOLINK_top` 的 `assert_hif_output_axis` 傳入 ``HOST_MTU`
+
+### `SIMULATION`
+
+模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。
+
+只有宣告、assign 或 always 的分支：
+
+- `SIMULATION`：[L117–L123](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv#L117-L123)
+
+設定值：
+
+- `SIMULATION` 預設 `0`
 
 ## 各 instance 的設定
 

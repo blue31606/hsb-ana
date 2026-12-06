@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 說明
 
 ### `reset_gen`
@@ -36,6 +38,44 @@ flowchart LR
 |---|---|---|
 | `NUM_SENSOR_RX` | `2` |  |
 | `NUM_SENSOR_TX` | `1` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `NUM_SENSOR_RX`
+
+`> 0` 時為每個 sensor RX 時脈產生一個 `reset_sync`（以 `i_sys_rst` 非同步、`o_apb_rst` 同步），輸出 `o_sif_rx_rst[i]`；`0` 時 `o_sif_rx_rst = 0`。`HOLOLINK_top` 傳入 `SENSOR_RX_IF_INST`（未定義時 1）。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `NUM_SENSOR_RX > 0` | `u_sif_rx_rst`（reset_sync） | [L61–L75](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reset_gen/reset_gen.sv#L61-L75) |
+
+只有宣告、assign 或 always 的分支：
+
+- 以上條件都不成立（`else`）：[L75–L77](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reset_gen/reset_gen.sv#L75-L77)
+
+設定值：
+
+- `NUM_SENSOR_RX` 預設 `2`
+- `HOLOLINK_top` 的 `u_rst_gen` 傳入 `NUM_SENSOR_RX`
+
+### `NUM_SENSOR_TX`
+
+`> 0` 時為每個 sensor TX 時脈產生一個 `reset_sync`，輸出 `o_sif_tx_rst[i]`；`0` 時 `o_sif_tx_rst = 0`。`HOLOLINK_top` 傳入 `SENSOR_TX_IF_INST`（未定義時 0）。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `NUM_SENSOR_TX > 0` | `u_sif_tx_rst`（reset_sync） | [L81–L95](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reset_gen/reset_gen.sv#L81-L95) |
+
+只有宣告、assign 或 always 的分支：
+
+- 以上條件都不成立（`else`）：[L95–L97](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reset_gen/reset_gen.sv#L95-L97)
+
+設定值：
+
+- `NUM_SENSOR_TX` 預設 `1`
+- `HOLOLINK_top` 的 `u_rst_gen` 傳入 `NUM_SENSOR_TX`
 
 ## 各 instance 的設定
 

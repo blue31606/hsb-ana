@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -71,6 +73,69 @@ flowchart TB
 | `W_OFSET` | `8` | offset address width |
 | `W_SW` | `4` |  |
 | `MERGE_COMPLETER_SIG` | `1` | Merge Completer (pserr, prdata, pready) signals to reduce LUT |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `N_MPORT`
+
+`N_MPORT == 1` 時 master 索引固定為 0，直接把該 master 的請求依位址轉給對應 slave；多個 master 時需經仲裁選出 `apb_midx`。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 以上條件都不成立（`else`） | `rrarb_inst`（rrarb） | [L75–L173](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_switch.sv#L75-L173) |
+
+只有宣告、assign 或 always 的分支：
+
+- `N_MPORT == 1`：[L57–L74](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_switch.sv#L57-L74)
+
+設定值：
+
+- `N_MPORT` 預設 `1`
+- `apb_intc_top` 的 `u_apb_switch` 傳入 `N_MPORT`
+- `apb_intc_top` 的 `u_apb_switch_int` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_peri` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_roce` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_glb` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_sensor_txrx` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_sensor_rx_ch` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_sensor_rx` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_sensor_tx_ch` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_sensor_tx` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_host_ch` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_host` 傳入 `1`
+
+### `MERGE_COMPLETER_SIG` / `N_MPORT`
+
+| 條件 | 回應訊號的產生方式 |
+|---|---|
+| `MERGE_COMPLETER_SIG` | 所有 slave 的 `pserr / pready / prdata` 以 OR 合併（未被選中的 slave 回應為 0）。 |
+| `N_MPORT != 1`（且不合併） | 依目前 slave `apb_sidx` 與狀態機選擇回應；timeout 時 `pserr = 1`、`pready = 1`、`prdata = 32'hBADADD12`。 |
+
+只有宣告、assign 或 always 的分支：
+
+- `MERGE_COMPLETER_SIG`：[L187–L202](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_switch.sv#L187-L202)
+- `N_MPORT != 1`：[L203–L210](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_switch.sv#L203-L210)
+- 以上條件都不成立（`else`）：[L211–L217](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_switch.sv#L211-L217)
+
+設定值：
+
+- `MERGE_COMPLETER_SIG` 預設 `1`
+- `apb_intc_top` 的 `u_apb_switch` 傳入 `0`
+- `N_MPORT` 預設 `1`
+- `apb_intc_top` 的 `u_apb_switch` 傳入 `N_MPORT`
+- `apb_intc_top` 的 `u_apb_switch_int` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_peri` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_roce` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_glb` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_sensor_txrx` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_sensor_rx_ch` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_sensor_rx` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_sensor_tx_ch` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_sensor_tx` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_host_ch` 傳入 `1`
+- `apb_intc_top` 的 `u_apb_switch_host` 傳入 `1`
 
 ## 各 instance 的設定
 

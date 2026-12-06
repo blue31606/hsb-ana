@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -59,6 +61,88 @@
 | `NO_BACKPRESSURE` | `0` |  |
 | `OUT_W_USER` | `W_USER` |  |
 | `USER_LAST_BEAT_MASK` | `'0` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `DUAL_CLOCK`
+
+| 值 | RTL 行為 |
+|---|---|
+| `1` | FIFO 用 `dc_fifo_stub`（`in_clk` 寫、`out_clk` 讀）；`WAIT2SEND` 的封包計數以 Gray code 跨時脈同步；`LATENCY_CNT` 的延遲值也經一個深度 8 的 `dc_fifo_stub` 傳遞。 |
+| `0` | FIFO 用 `sc_fifo`，讀寫都在 `in_clk`；封包計數與延遲值直接比較，不需同步。 |
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `DUAL_CLOCK == 1` | `axis_buffer_cdc`（dc_fifo_stub） | [L141–L170](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L141-L170) |
+| `DUAL_CLOCK == 0` | `axis_buffer_sc`（sc_fifo） | [L171–L196](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L171-L196) |
+| `DUAL_CLOCK == 1` | `u_pkt_cnt_sync`（data_sync） | [L283–L312](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L283-L312) |
+| `DUAL_CLOCK == 1` | `latency_buffer`（dc_fifo_stub）、`u_latency_cdc`（reg_cdc） | [L389–L428](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L389-L428) |
+| `DUAL_CLOCK == 0` | `latency_buffer`（sc_fifo） | [L429–L450](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L429-L450) |
+
+只有宣告、assign 或 always 的分支：
+
+- 以上條件都不成立（`else`）：[L313–L316](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L313-L316)
+
+設定值：
+
+- `DUAL_CLOCK` 預設 `0`
+- `data_gen` 的 `u_axis_buffer` 傳入 `0`
+- `ecb_rdwr_ctrl` 的 `u_axis_buffer` 傳入 `0`
+- `virtual_port` 的 `axis_buffer` 傳入 `1`
+- `ptp_ingress` 的 `u_axis_buffer` 傳入 `1`
+- `bridge_pkt_proc` 的 `u_axis_sif_tx_buffer` 傳入 `1`
+- `HOLOLINK_top` 的 `u_axis_sif_rx_buffer` 傳入 `1`
+
+### `WAIT2SEND`
+
+| 值 | RTL 行為 |
+|---|---|
+| 非 0 | 寫端計數已寫入的 tlast（`in_pkt_cnt`），讀端計數已送出的封包（`out_pkt_cnt`）；兩者不同才 `clear_to_send = 1`，也就是 FIFO 內有完整封包才開始讀；送完最後一拍時不預取下一包。 |
+| `0` | `clear_to_send = 1`，FIFO 非空就讀。 |
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `WAIT2SEND` | `u_pkt_cnt_sync`（data_sync） | [L255–L317](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L255-L317) |
+
+只有宣告、assign 或 always 的分支：
+
+- 以上條件都不成立（`else`）：[L318–L320](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L318-L320)
+
+設定值：
+
+- `WAIT2SEND` 預設 `0`
+- `data_gen` 的 `u_axis_buffer` 傳入 `0`
+- `ecb_rdwr_ctrl` 的 `u_axis_buffer` 傳入 `1`
+- `virtual_port` 的 `axis_buffer` 傳入 `0`
+- `roce_ack` 的 `u_axis_out_buffer` 傳入 `0`
+- `bridge_pkt_proc` 的 `u_axis_hif_rx_buffer` 傳入 `1`
+- `bridge_pkt_proc` 的 `u_axis_hif_tx_buffer` 傳入 `1`
+- `bridge_pkt_proc` 的 `u_axis_sif_tx_buffer` 傳入 `1`
+- `rx_ls_parser` 的 `u_axis_buffer` 傳入 `1`
+- `rx_parser` 的 `u_axis_inp_buffer` 傳入 `1`
+- `rx_parser` 的 `u_axis_out_buffer` 傳入 `0`
+- `HOLOLINK_top` 的 `u_axis_sif_rx_buffer` 傳入 `1`
+
+### `LATENCY_CNT`
+
+| 條件 | RTL 行為 |
+|---|---|
+| `LATENCY_CNT > 0` | 封包間插入延遲：寫端記錄每包起點的偏移，讀端每包送完後 `wait_latency = 1`，`latency_cnt` 數到 `LATENCY_CNT`（加上偏移）才放行下一包。 |
+| `0` | `wait_latency = 0`，不延遲。 |
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `LATENCY_CNT > 0` | `latency_buffer`（dc_fifo_stub）、`u_latency_cdc`（reg_cdc）、`latency_buffer`（sc_fifo） | [L347–L451](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L347-L451) |
+
+只有宣告、assign 或 always 的分支：
+
+- 以上條件都不成立（`else`）：[L452–L454](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L452-L454)
+
+設定值：
+
+- `LATENCY_CNT` 預設 `0`
 
 ## 各 instance 的設定
 

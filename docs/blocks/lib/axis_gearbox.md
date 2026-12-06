@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
 ## 運作
@@ -33,6 +35,46 @@ AXI-Stream 寬度轉換。
 | `DOUT_WIDTH` | `32` |  |
 | `W_USER` | `1` |  |
 | `USER_LAST_BEAT_MASK` | `'0` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `DIN_WIDTH` / `DOUT_WIDTH`
+
+| 條件 | RTL 行為 |
+|---|---|
+| `DOUT_WIDTH == DIN_WIDTH` | 直接連線。 |
+| `DOUT_WIDTH > DIN_WIDTH` | 放大：累積多拍輸入組成一拍輸出。 |
+| `DOUT_WIDTH < DIN_WIDTH` | 縮小：一拍輸入拆成多拍輸出。 |
+
+只有宣告、assign 或 always 的分支：
+
+- `DOUT_WIDTH == DIN_WIDTH`：[L51–L60](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_gearbox.sv#L51-L60)
+- `DOUT_WIDTH > DIN_WIDTH`：[L65–L205](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_gearbox.sv#L65-L205)
+- 以上條件都不成立（`else`）：[L210–L342](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_gearbox.sv#L210-L342)
+
+設定值：
+
+- `DIN_WIDTH` 預設 `8`
+- `axis_buffer` 的 `u_axis_in_gearbox` 傳入 `IN_DWIDTH`
+- `axis_buffer` 的 `u_axis_out_gearbox` 傳入 `CENTER_WIDTH`
+- `axis_buffer_tx` 的 `u_axis_in_gearbox` 傳入 `IN_DWIDTH`
+- `axis_buffer_tx` 的 `u_axis_out_gearbox` 傳入 `CENTER_WIDTH`
+- `DOUT_WIDTH` 預設 `32`
+- `axis_buffer` 的 `u_axis_in_gearbox` 傳入 `CENTER_WIDTH`
+- `axis_buffer` 的 `u_axis_out_gearbox` 傳入 `OUT_DWIDTH`
+- `axis_buffer_tx` 的 `u_axis_in_gearbox` 傳入 `CENTER_WIDTH`
+- `axis_buffer_tx` 的 `u_axis_out_gearbox` 傳入 `OUT_DWIDTH`
+
+### `EVEN_MULTIPLE`
+
+寬度為整數倍時（`EVEN_MULTIPLE`），以比例 `MW_RATIO` 與計數器 `cnt` 直接定位每拍的位置；非整數倍時改用位元累積緩衝處理餘數。
+
+只有宣告、assign 或 always 的分支：
+
+- `EVEN_MULTIPLE`：[L66–L111](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_gearbox.sv#L66-L111)、[L211–L244](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_gearbox.sv#L211-L244)
+- 以上條件都不成立（`else`）：[L115–L204](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_gearbox.sv#L115-L204)、[L248–L341](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_gearbox.sv#L248-L341)
 
 ## 各 instance 的設定
 

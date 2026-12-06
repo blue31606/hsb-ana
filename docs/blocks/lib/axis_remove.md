@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -30,6 +32,85 @@
 | `REMOVE_WIDTH` | `32` |  |
 | `REG` | `1` |  |
 | `W_USER` | `4` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `REMOVE_IS_ENCAPSULATED` / `REMOVE_IS_FIRST_CYCLE` / `REMOVE_IS_MULTI_CYCLE`
+
+這組 generate 依移除欄位在資料拍中的位置選擇各狀態的資料拼接方式。相關 localparam：
+
+| localparam | 定義 |
+|---|---|
+| `REMOVE_IS_EVEN_START` | `BIT_OFFSET == 0`：欄位從某拍的 bit 0 開始 |
+| `REMOVE_IS_EVEN_FILL` | `(BIT_OFFSET + REMOVE_WIDTH) % AXI_DWIDTH == 0`：欄位結束於拍邊界 |
+| `REMOVE_IS_ENCAPSULATED` | 欄位完全在一拍內且不從 bit 0 開始 |
+| `REMOVE_IS_MULTI_CYCLE` | 欄位跨越超過一拍 |
+| `REMOVE_IS_FIRST_CYCLE` | `REMOVE_OFFSET < AXI_DWIDTH`：欄位在第一拍 |
+| `REMOVE_FITS_IN_FIRST_CYCLE` | 在第一拍且不跨拍 |
+| `REMOVE_ENDS_ON_CYCLE_BOUNDARY` | 移除後的剩餘位元剛好對齊拍邊界 |
+
+本組：欄位在第一拍、完全被包住且不跨拍時，`d_reg_fill` 由前一拍去掉欄位後的前後兩段拼成；其他情況直接用暫存的最後一拍。
+
+只有宣告、assign 或 always 的分支：
+
+- `REMOVE_IS_FIRST_CYCLE && REMOVE_IS_ENCAPSULATED && !REMOVE_IS_MULTI_CYCLE`：[L183–L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L183-L185)
+- 以上條件都不成立（`else`）：[L185–L187](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L185-L187)
+
+### `REMOVE_ENDS_ON_CYCLE_BOUNDARY` / `REMOVE_IS_EVEN_START`
+
+穩定狀態（`S_REG_STEADY`）的資料：欄位從 bit 0 開始且結束於拍邊界時直接用輸入；只有結束於拍邊界時用前一拍的剩餘部分；否則把輸入低位與前一拍剩餘部分拼接。
+
+只有宣告、assign 或 always 的分支：
+
+- `REMOVE_ENDS_ON_CYCLE_BOUNDARY && REMOVE_IS_EVEN_START`：[L189–L191](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L189-L191)
+- `REMOVE_ENDS_ON_CYCLE_BOUNDARY`：[L191–L193](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L191-L193)
+- 以上條件都不成立（`else`）：[L193–L195](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L193-L195)
+
+### `REMOVE_IS_EVEN_FILL` / `REMOVE_IS_EVEN_START` / `REMOVE_IS_MULTI_CYCLE`
+
+第一拍（`S_REG_FIRST`）的資料：欄位從 bit 0 開始時等同穩定狀態；欄位結束於拍邊界且不跨拍時為 `{輸入接續部分, 前一拍欄位前的位元}`；其他情況用一般的 `d_reg`。
+
+只有宣告、assign 或 always 的分支：
+
+- `REMOVE_IS_EVEN_START`：[L200–L202](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L200-L202)
+- `REMOVE_IS_EVEN_FILL && !REMOVE_IS_MULTI_CYCLE`：[L202–L204](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L202-L204)
+- 以上條件都不成立（`else`）：[L204–L206](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L204-L206)
+
+### `REMOVE_IS_ENCAPSULATED` / `REMOVE_IS_MULTI_CYCLE`
+
+欄位被包在一拍內且不跨拍時，`S_REG_FIRST_ENCAP` 的資料為 `{輸入低位, 欄位之後的位元, 欄位之前的位元}`；其他情況用一般的 `d_reg`。
+
+只有宣告、assign 或 always 的分支：
+
+- `REMOVE_IS_ENCAPSULATED && !REMOVE_IS_MULTI_CYCLE`：[L208–L210](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L208-L210)
+- 以上條件都不成立（`else`）：[L210–L212](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L210-L212)
+
+### `REMOVE_FITS_IN_FIRST_CYCLE`
+
+欄位在第一拍且不跨拍時，在該拍直接把 `i_axis_rx_tdata[BIT_OFFSET +: REMOVE_WIDTH]` 存入 `r_removed_data`；其他情況逐拍收集被移除的資料。
+
+只有宣告、assign 或 always 的分支：
+
+- `REMOVE_FITS_IN_FIRST_CYCLE`：[L238–L254](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L238-L254)
+- 以上條件都不成立（`else`）：[L255–L270](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L255-L270)
+
+### `REG`
+
+`REG = 1` 時輸出再經一級暫存器；`0` 時直接輸出。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `REG` | `u_axis_reg`（axis_reg） | [L382–L410](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L382-L410) |
+
+只有宣告、assign 或 always 的分支：
+
+- 以上條件都不成立（`else`）：[L410–L418](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L410-L418)
+
+設定值：
+
+- `REG` 預設 `1`
 
 ## 各 instance 的設定
 

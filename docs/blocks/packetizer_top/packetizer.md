@@ -12,6 +12,8 @@ programmable 模式（`PACKETIZER_ENABLE = 1`）的資料路徑。輸入先存�
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -72,6 +74,46 @@ bypass 的副作用：`VP_SIZE < DIN_WIDTH` 時，bypass beat 只把 `din[VP_SIZ
 | `MIXED_VP_SIZE` | `1` |  |
 | `MTU` | `1500` |  |
 | `W_USER` | `1` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `SORT_ENABLE`
+
+| 值 | RTL 行為 |
+|---|---|
+| `1` | 每個 cycle（`NUM_CYCLES` 個）產生一個 `odd_even_gen` 排序網路；`sort_sel` 取自 schedule RAM 的第 2 個欄位。輸出每個 `SORT_RESOLUTION` 寬的區段由 `cycle_sel`（RAM 第 1 個欄位）決定：`0` 清為 0，`n` 取第 `n-1` 個 cycle 的排序結果；`tuser[0]`（bypass）時直接取第 0 個排序器的輸出。 |
+| `0` | 不產生排序器，`sort_dout` 只是 `sort_din[0]` 打一拍。 |
+
+`packetizer_top` 傳入的是 `SORT_ENABLE_INT = (SORT_RESOLUTION == DIN_WIDTH) ? 0 : SORT_ENABLE`：解析度等於整個輸入寬度時排序沒有意義，排序器不產生。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `SORT_ENABLE == 1` | `sort_inst`（odd_even_gen） | [L194–L218](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L194-L218) |
+
+只有宣告、assign 或 always 的分支：
+
+- 以上條件都不成立（`else`）：[L219–L223](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L219-L223)
+
+設定值：
+
+- `SORT_ENABLE` 預設 `1`
+- `packetizer_top` 的 `packetizer_inst` 傳入 `SORT_ENABLE_INT`
+
+### `CTRL_WIDTH_VP` / `W_USER`
+
+`CTRL_WIDTH_VP == 2` 且 `W_USER > 2` 時，每個 VP 的寫入選擇改由 `tuser[3:2]` 等於 VP 編號決定；否則由 schedule RAM 的 VP 欄位決定，`duplicate` 為 1 時所有 VP 都寫入。兩者在 `bp_wr_en` 時都寫 VP0。
+
+只有宣告、assign 或 always 的分支：
+
+- `(CTRL_WIDTH_VP == 2) && (W_USER > 2)`：[L239–L242](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L239-L242)
+- 以上條件都不成立（`else`）：[L243–L247](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer.sv#L243-L247)
+
+設定值：
+
+- `W_USER` 預設 `1`
+- `packetizer_top` 的 `packetizer_inst` 傳入 `W_USER`
 
 ## 各 instance 的設定
 

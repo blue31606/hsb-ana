@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -45,6 +47,31 @@ RTL 沒有補償這段延遲；`dp_pkt_top` 的 metadata 與 CoE 時間戳都取
 | `DATA_WIDTH` | `64` |  |
 | `SRC_FREQ` | `100000000` |  |
 | `DST_FREQ` | `100000000` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `DST_FREQ` / `SRC_FREQ`
+
+| 條件 | RTL 行為 |
+|---|---|
+| `SRC_FREQ <= DST_FREQ` | 目的端不慢於來源端：只要目的端 ready（已同步）且 FIFO 未 almost-full，`src_valid` 每拍為 1。 |
+| `SRC_FREQ > DST_FREQ` | 來源端較快：以相位累加器 `phase_accumulator + PHASE_INCREMENT` 的進位作為 `src_valid`，限制寫入速率不超過目的端；不 ready 時累加器清 0。 |
+
+只有宣告、assign 或 always 的分支：
+
+- `SRC_FREQ <= DST_FREQ`：[L54–L64](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv#L54-L64)
+- 以上條件都不成立（`else`）：[L65–L82](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv#L65-L82)
+
+設定值：
+
+- `DST_FREQ` 預設 `100000000`
+- `HOLOLINK_top` 的 `u_ptp_hif_cdc` 傳入 ``HIF_CLK_FREQ`
+- `HOLOLINK_top` 的 `u_ptp_apb_cdc` 傳入 ``APB_CLK_FREQ`
+- `SRC_FREQ` 預設 `100000000`
+- `HOLOLINK_top` 的 `u_ptp_hif_cdc` 傳入 ``PTP_CLK_FREQ`
+- `HOLOLINK_top` 的 `u_ptp_apb_cdc` 傳入 ``PTP_CLK_FREQ`
 
 ## 各 instance 的設定
 

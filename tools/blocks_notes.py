@@ -754,3 +754,389 @@ DETAIL_POINTS = {
         "`o_removed_data` 在 `rx_parser` 中沒有接出；VLAN TCI 由 `rx_parser` 另外從 header 取出（`r_vlan_tci`）。",
     ],
 }
+
+
+# What each value of a condition selects, written from the RTL: (module, parameter or macro) -> markdown.
+COND_NOTES = {}
+
+COND_NOTES.update({
+    # ---- packetizer_top ----
+    ("packetizer_top", "PACKETIZER_ENABLE"): """\
+`PACKETIZER_ENABLE` 在 RTL 中有三個值，各自產生不同的資料路徑：
+
+| 值 | 產生的 generate block | 資料路徑 | 排程（ld_arr / max_addr / latency）來源 |
+|---|---|---|---|
+| `0` | `gen_bypass_vp` ＋ `gen_sw_schedule` | 每個 VP 一個 `virtual_port`，`VP_SIZE = DIN_WIDTH`、`CTRL_WIDTH = 1`、`DYNAMIC_VP = 0`；`ctrl` 直接接 `pack_dvalid`，每拍整個 `DIN_WIDTH` 字寫入 VP FIFO。`dvalid_vp[0] = pack_dvalid`，其餘 VP 只有在 `duplicate`（`pack_ctrl` bit 17）為 1 時才收到同一份資料。沒有排序網路，也沒有 SORT / CLEAR / VP RAM。 | 暫存器：`reg_ld_arr = pack_ctrl[15:0]`、`reg_max_addr = pack_ctrl[23:20]`、`reg_latency = pack_ctrl[27:24]` |
+| `1`（非 0 且非 2） | `gen_pack_inst` ＋ `gen_sw_schedule` | `packetizer`：schedule RAM 驅動的 odd-even 排序網路（`SORT_ENABLE_INT`）、CLEAR 欄位與 VP 選擇；每個 row 由 RAM 決定要把哪幾段位元送到哪個 VP。`SORT_ENABLE_INT = (SORT_RESOLUTION == DIN_WIDTH) ? 0 : SORT_ENABLE`。 | 同上，暫存器 |
+| `2` | `gen_static_pack_inst` ＋ `gen_static_schedule` | `packetizer_static`：沒有 pattern RAM，排序網路由固定 catalog 決定；`static_pattern_index[5:0]`（`pack_scratch[7:0]`）選 pattern，`PATTERN_MASK` 可在合成時刪掉不用的 pattern。 | 由 catalog 查表；在 `PACK_IDLE` 收到第一拍時鎖存，整個傳輸期間維持；不支援的 ID（ID 0 或被 mask 掉）→ `buf_bypass = 1`，排程改為 `ld_arr = 16'hFFFF`、`max_addr = 0`、`latency = 0`（每個 row 讀一拍） |
+
+三種模式共用的部分：輸入 `axis_buffer`、`pack_ctrl` bit 28（`bypass_packetizer = !bit28`）與 `tuser[0]` 的 bypass 判斷、pack FSM。
+
+`HOLOLINK_top` 以 `SIF_RX_PACKETIZER_EN[i]` 傳入；`SIF_RX_PACKETIZER_EN[i]` 為 0 時，`HOLOLINK_top` 同時把 `VP_COUNT` 設為 1、`VP_SIZE` 設為 32、`SORT_RESOLUTION` 設為 2、`NUM_CYCLES` 設為 1（`HOLOLINK_top.sv` L1465–L1471），為非 0 時使用 `SIF_RX_VP_COUNT` / `SIF_RX_VP_SIZE` / `SIF_RX_SORT_RESOLUTION` / `SIF_RX_NUM_CYCLES[i]`。""",
+    ("packetizer", "SORT_ENABLE"): """\
+| 值 | RTL 行為 |
+|---|---|
+| `1` | 每個 cycle（`NUM_CYCLES` 個）產生一個 `odd_even_gen` 排序網路；`sort_sel` 取自 schedule RAM 的第 2 個欄位。輸出每個 `SORT_RESOLUTION` 寬的區段由 `cycle_sel`（RAM 第 1 個欄位）決定：`0` 清為 0，`n` 取第 `n-1` 個 cycle 的排序結果；`tuser[0]`（bypass）時直接取第 0 個排序器的輸出。 |
+| `0` | 不產生排序器，`sort_dout` 只是 `sort_din[0]` 打一拍。 |
+
+`packetizer_top` 傳入的是 `SORT_ENABLE_INT = (SORT_RESOLUTION == DIN_WIDTH) ? 0 : SORT_ENABLE`：解析度等於整個輸入寬度時排序沒有意義，排序器不產生。""",
+    ("virtual_port", "DYNAMIC_VP"): """\
+| 值 | RTL 行為 |
+|---|---|
+| `1`（Dynamic VP） | `ctrl = {len, start}`：每拍從 `din` 的 `start × RESOLUTION` 位置取 `len × RESOLUTION` 位元，左移接到累積中的資料後面（`cnt` 記錄已累積位元數）；累積滿 `VP_SIZE` 才寫一筆到 FIFO，超出的部分留在 `vp_buffer` 給下一筆。 |
+| `0`（Static VP） | `ctrl = {select, commit}`：`commit` 為 1 時把 `din[select × VP_SIZE +: VP_SIZE]` 整段寫入 FIFO；每筆寫入大小固定為 `VP_SIZE`。 |
+
+兩種模式後面的 `axis_buffer`（雙時脈、`NO_BACKPRESSURE = 1`）與 tlast 計數相同。`HOLOLINK_top` 傳入 `PACK_DYN_VP = 0`；`packetizer_top` 的 bypass 路徑也固定 `DYNAMIC_VP = 0`。""",
+    ("virtual_port", "DSP_SHIFT"): """\
+只在 `DYNAMIC_VP = 1` 時有作用，決定左移器的實作：
+
+| 值 | RTL 行為 |
+|---|---|
+| `1` | 低 4 位移量用乘法 `din × 2^shift[3:0]`（對應到 DSP），高位移量用 16 位元一步的移位。 |
+| `0` | 先用 `select` 取出 `din` 中 `2 × VP_SIZE` 寬的一段，再用一般移位器移 `shift[$clog2(VP_SIZE):0]`。 |""",
+    ("packetizer_static", "ENABLED_PATTERNS"): """\
+`packetizer_static` 對 64 個 pattern ID 各產生一個 generate block：
+
+| 條件 | 產生的邏輯 |
+|---|---|
+| `pat_id == 0` 或 `ENABLED_PATTERNS[pat_id] = 1`，且 catalog 的 `PATTERN_ROWS == 0` | `gen_bypass`：輸出直接等於 `sorter_din` 的第一個字。 |
+| 同上，`PATTERN_ROWS > 0` | `gen_routed`：每個 row、每個輸出位元由 catalog 的 `SELECT` 指定來源位元（`gen_route`）；超過 row 數或 `SELECT` 超出範圍的位元填 0（`gen_clear`）。輸出 row 由 `pattern_cycle_pipe` 選。 |
+| `ENABLED_PATTERNS[pat_id] = 0` | `gen_disabled`：輸出固定為 0。 |
+
+`ENABLED_PATTERNS` = catalog 提供的 pattern 與 `PATTERN_MASK` 的交集；`HOLOLINK_top` 以 `SIF_RX_PCK_PATTERNS`（未定義時為全 1）傳入 `PATTERN_MASK`。""",
+    # ---- dp_pkt_top ----
+    ("dp_pkt_top", "BUFFER_4K_REG"): """\
+決定 config RAM 每個 sensor 16 個 word 的排列與 RoCE buffer 的定址方式（完整對照見本頁「暫存器」的 config RAM 表）：
+
+| 值 | RTL 行為 |
+|---|---|
+| `1` | config RAM 讀取位址重排表一（`w_cfg_ram_addr[3:0]`：0→6、1→4、2→2、3→3、4→0、5→1、6→5、7→A、8→B、9→8、A→9、B→D）；buffer 以 `roce_buf_start + roce_buf_inc × buf_ptr` 計算位址，`buf_ptr` 在 `roce_buf_ptr_start`～`roce_buf_ptr_end`（word 7）之間循環，最多 4096 個 buffer；write-immediate 為 `{psn[19:0], buf_ptr[11:0]}`；`DUMP_CLK_CYCLES = 7`。 |
+| `0` | 重排表二（0→6、1→0、2→C、3→2+buf_ptr[1:0]、4→1、5→7、…）；4 個 buffer 的位址各佔一個 word，由 `roce_buf_mask[3:0]` 選擇下一個啟用的 buffer；write-immediate 為 `{psn[23:0], 6'h0, buf_ptr[1:0]}`；`DUMP_CLK_CYCLES = 5`。 |
+
+模組預設 `0`；`HOLOLINK_top` 傳入 `1`（`HOLOLINK_top.sv` L1561）。""",
+    ("dp_pkt_top", "WIDE_DATA"): """\
+`WIDE_DATA = (W_DATA > 512)`。
+
+| 值 | RTL 行為 |
+|---|---|
+| `1` | `round_cur_pkt_len = 0`：封包長度換算成 page 數時不做進位。 |
+| `0` | `round_cur_pkt_len = |cur_pkt_len[0 +: CYCLES_TO_PAGES]`：長度低位不為 0 就多算一個 page。 |""",
+    ("dp_pkt_top", "N_INPT"): """\
+| 條件 | RTL 行為 |
+|---|---|
+| `N_INPT > 16` | 每個 host 的輸出（含 tlast、tuser、ICRC enable）先經過一級 `axis_reg` 再進 ICRC。 |
+| 其他 | 直接連線，沒有額外暫存。 |""",
+    # ---- rx_parser / eth_pkt ----
+    ("rx_parser", "VLAN_DISABLE"): """\
+| 值 | RTL 行為 |
+|---|---|
+| `0` | 以 byte 12–13 是否為 `0x8100` 判斷 VLAN（`is_vlan`），VLAN 時 Ethernet / IP 欄位全部往後取 4 byte；header 長度 `HDR_BYTES` 含 4 byte VLAN。buffer 之後的 `axis_remove`（`u_vlan_remove`，offset 96、寬 32 位元）在 `buf_is_vlan && !buf_is_btx` 時把 VLAN tag 從資料流中移除。 |
+| `1` | `is_vlan = 0`、`vlan_tci = 0`，欄位固定從無 VLAN 的位置取；`HDR_BYTES` 不含 VLAN；沒有 `axis_remove`，buffer 輸出直接往下游。 |
+
+`HOLOLINK_top` 傳入 `VLAN_DISABLE`：定義了 `DISABLE_VLAN` 時為 1，否則 0。""",
+    ("rx_parser", "ENABLE_ROCE_ACK"): """\
+| 值 | RTL 行為 |
+|---|---|
+| `1` | 產生 `roce_ack`（QP RAM 掛在 `i_apb_m2s_qp_ram`）：對 RoCE RC write / send 產生 ACK 封包從 `o_ack_axis_*` 送出；`bth_tx_opcode_match` 同時接受 UC send 與 RC write / send。 |
+| `0` | ACK 輸出全部為 0，QP RAM 的 APB 回應為 0；`bth_tx_opcode_match` 只接受 UC send。 |
+
+`HOLOLINK_top` 只有在定義了 `SIF_TX_ROCE_RC_ENABLE` 時才傳入 `ENABLE_ROCE_ACK = 1`，否則使用預設 `0`。""",
+    ("eth_pkt", "VLAN_DISABLE"): """\
+| 值 | RTL 行為 |
+|---|---|
+| `0` | 仲裁後的封包經 `axis_insert` 插入 4 byte VLAN tag：`{16'h8100, tuser[15:0]}`；是否插入由 `tuser[16]` 決定。 |
+| `1` | 仲裁輸出直接接到 `o_axis_*`，不插入 VLAN。 |""",
+    # ---- HOLOLINK_top macros ----
+    ("HOLOLINK_top", "REG_INST"): """\
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義（值 N） | 頂層有 `o_apb_psel[N-1:0]` 等 APB 埠，內部 APB 匯流排接出給使用者的 N 個 register 區塊；`NUM_REG_INST = N`。 |
+| 未定義 | 沒有這組埠，內部回應 `pready / prdata / pserr` 綁 0；`NUM_REG_INST = 0`。 |""",
+    ("HOLOLINK_top", "ENUM_EEPROM"): """\
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義 | 產生 `eeprom_info`：開機後經 I2C 讀 EEPROM，提供 MAC 位址、board 版本 / 序號、base IP 與 CRC 檢查結果；APB master 2 由它使用。 |
+| 未定義 | 頂層多出 `i_mac_addr`、`i_board_sn`、`i_enum_vld` 三個輸入；`dev_mac_addr` 直接由 `i_mac_addr` 打一拍，序號取 `i_board_sn`，base IP 為 0，`eeprom_ip_addr_vld = 0`。 |""",
+    ("HOLOLINK_top", "SENSOR_RX_IF_INST"): """\
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義（值 N） | 頂層有 N 組 sensor RX 埠；產生 N 個 `packetizer_top`、`dp_pkt_top`，以及（定義 `SIF_RX_DATA_GEN` 時）N 個 `data_gen`；`reset_gen` 產生 N 個 `o_sif_rx_rst`。 |
+| 未定義 | `NUM_SENSOR_RX = 1` 作為宣告寬度，`sif_rx_clk = 0`；不產生 packetizer / dp_pkt，`dp_axis_*` 全為 0，sensor RX 與 config RAM 的 APB 回應為 0。 |""",
+    ("HOLOLINK_top", "SENSOR_TX_IF_INST"): """\
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義（值 N） | 頂層有 N 組 sensor TX 埠；產生 `sensor_tx_pkt_proc`、N 個 `tx_stream_buffer` 與 `pause_gen`；`rx_parser` 的 `N_QP = N`，`stx_is_ready` 來自 `tx_stream_buffer`。 |
+| 未定義 | `NUM_SENSOR_TX = 0`、`stx_is_ready = 1`；pause 輸出與 sensor TX 的 APB 回應綁 0。 |""",
+    ("HOLOLINK_top", "SPI_INST"): "定義時產生 `spi_ctrl_fsm`（`PERI_RAM_DEPTH` 有定義時傳入 `RAM_DEPTH`）並接出 SPI 埠；未定義時該 APB 位置的 `pready / prdata / pserr` 綁 0。",
+    ("HOLOLINK_top", "I2C_INST"): "定義時產生 `i2c_ctrl_fsm`（`PERI_RAM_DEPTH` 有定義時傳入 `RAM_DEPTH`）並接出 I2C 埠；未定義時該 APB 位置的回應綁 0。",
+    ("HOLOLINK_top", "UART_INST"): "定義時產生 `uart_ctrl_fsm` 並接出 UART 埠；未定義時該 APB 位置的回應綁 0。",
+    ("HOLOLINK_top", "PERI_RAM_DEPTH"): "定義時把值傳給 `spi_ctrl_fsm` / `i2c_ctrl_fsm` 的 `RAM_DEPTH`；未定義時兩者使用各自的預設深度。",
+    ("HOLOLINK_top", "EXT_PTP"): """\
+| 狀態 | RTL 行為 |
+|---|---|
+| 未定義 | 產生 `ptp_top`：內部 PTP 時鐘，頂層輸出 `o_ptp_sec`、`o_ptp_nanosec`、`o_pps`；PTP 封包經 `ptp_tx_axis_*` 送出。 |
+| 定義 | 不產生 `ptp_top`；頂層改為輸入 `i_ptp_sec`、`i_ptp_nanosec`，直接作為內部時間；`ptp_frac_nano_sec = 0`；`pps` 由 `i_ptp_sec[0]` 變化產生一拍脈衝；PTP TX 與其 APB 回應綁 0。 |""",
+    ("HOLOLINK_top", "SYNC_CLK_HIF_APB"): "定義時 `localparam SYNC_CLK_HIF_APB = 1`，否則 0；傳給 `dp_pkt_top` 的 `SYNC_CLK`，表示 host 時脈與 APB 時脈同源。",
+    ("HOLOLINK_top", "SYNC_CLK_HIF_PTP"): "定義時 `localparam SYNC_CLK_HIF_PTP = 1`，否則 0，表示 host 時脈與 PTP 時脈同源。",
+    ("HOLOLINK_top", "DISABLE_VLAN"): "定義時 `localparam VLAN_DISABLE = 1`，否則 0；傳給每個 `rx_parser` 與 `eth_pkt` 的 `VLAN_DISABLE`（各值的行為見這兩個模組頁）。",
+    ("HOLOLINK_top", "N_INIT_REG"): """\
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義（值 N） | 產生 `sys_init`：開機後依 `init_reg` 表經 APB master 1 寫入 N 筆暫存器，完成後 `sys_init_done = 1`。 |
+| 未定義 | APB master 1 綁 0；`sys_init_done` 在 APB reset 解除後下一拍就變 1。 |""",
+    ("HOLOLINK_top", "BRIDGE_IF_INST"): """\
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義 | Bridge 模式：產生 `axis_buffer`（sensor RX 緩衝）、`routing_table`、`bridge_pkt_proc`，sensor 介面與 host 之間做封包轉送；不產生 `data_gen`、`packetizer_top`、`dp_pkt_top`、sensor TX 路徑；`ptp_tx_axis_tvalid_gated = 0`。 |
+| 未定義 | 一般模式：sensor RX 走 packetizer → dp_pkt，sensor TX 走 `sensor_tx_pkt_proc` → `tx_stream_buffer`；bridge 輸出 `btx_axis_*` 綁 0、`brx_axis_tready = 1`；PTP TX 只接到 host 0。 |""",
+    ("HOLOLINK_top", "SIF_RX_DATA_GEN"): """\
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義 | 每個 sensor RX 產生一個 `data_gen`；`sen_rx_data_gen_axis_mux[i]`（`data_gen` 的暫存器）為 1 時，packetizer 的輸入改接 `data_gen` 輸出，否則接 `i_sif_axis_*`。 |
+| 未定義 | `sen_rx_data_gen_axis_mux = 0`，packetizer 輸入固定為 `i_sif_axis_*`；data_gen 的 APB 回應綁 0。 |""",
+    ("HOLOLINK_top", "SIF_RX_PCK_PATTERNS"): "定義時以其值作為每個 sensor RX 的 `PACK_PATTERN_MASKS`，否則全部為 64 位元全 1；傳給 `packetizer_top` 的 `PATTERN_MASK`，只在 `PACKETIZER_ENABLE = 2` 時使用。",
+    ("HOLOLINK_top", "SIF_TX_ROCE_RC_ENABLE"): "定義時傳給 `rx_parser` `ENABLE_ROCE_ACK = 1`（產生 `roce_ack`），否則不傳入、使用預設 0。",
+    ("HOLOLINK_top", "DISABLE_COE"): """\
+決定 `dp_pkt_top` 的 `DIS_COE`（經 `REMOVE_COE` 巨集）：
+
+| 狀態 | `REMOVE_COE` | `dp_pkt_top` 行為 |
+|---|---|---|
+| 未定義 `SIMULATION` 且定義 `DISABLE_COE` | `1` | COE header 輸入綁 0，header type 的 bit 0 固定為 0（只產生 RoCE 類 header）。 |
+| 其他 | `0` | 依 config RAM 選擇 RoCE 或 COE header。 |""",
+    ("HOLOLINK_top", "DATAPATH_WIDTH"): "`SIF_RX_WIDTH[i]` 小於 `DATAPATH_WIDTH` 時，`data_gen` 輸出的 tdata / tkeep 高於 `SIF_RX_WIDTH[i]` 的部分補 0。",
+    # ---- lib ----
+    ("axis_arb", "ARB_TYPE"): """\
+| 值 | RTL 行為 |
+|---|---|
+| `"ROUND_ROBIN"` | 產生 `rrarb`：輪流授權，`gnt_idx` 由仲裁器直接輸出。 |
+| 其他（如 `"PRIORITY"`） | 產生 `priority_arb`：編號小的輸入優先；`gnt_idx` 由 one-hot `gnt` 轉換成索引。 |
+
+兩種仲裁器都在封包進行中（`pkt_active`）保持授權，直到 tlast；`STICKY_EN` 傳給兩者。""",
+    ("axis_arb", "REG"): "`REG[i] = 1` 時第 i 個輸入先經 `axis_reg`（`SKID[i]` 決定是否有 skid buffer）再進仲裁；`REG[i] = 0` 時直接連線。",
+    ("axis_buffer", "DUAL_CLOCK"): """\
+| 值 | RTL 行為 |
+|---|---|
+| `1` | FIFO 用 `dc_fifo_stub`（`in_clk` 寫、`out_clk` 讀）；`WAIT2SEND` 的封包計數以 Gray code 跨時脈同步；`LATENCY_CNT` 的延遲值也經一個深度 8 的 `dc_fifo_stub` 傳遞。 |
+| `0` | FIFO 用 `sc_fifo`，讀寫都在 `in_clk`；封包計數與延遲值直接比較，不需同步。 |""",
+    ("axis_buffer", "WAIT2SEND"): """\
+| 值 | RTL 行為 |
+|---|---|
+| 非 0 | 寫端計數已寫入的 tlast（`in_pkt_cnt`），讀端計數已送出的封包（`out_pkt_cnt`）；兩者不同才 `clear_to_send = 1`，也就是 FIFO 內有完整封包才開始讀；送完最後一拍時不預取下一包。 |
+| `0` | `clear_to_send = 1`，FIFO 非空就讀。 |""",
+    ("axis_buffer", "LATENCY_CNT"): """\
+| 條件 | RTL 行為 |
+|---|---|
+| `LATENCY_CNT > 0` | 封包間插入延遲：寫端記錄每包起點的偏移，讀端每包送完後 `wait_latency = 1`，`latency_cnt` 數到 `LATENCY_CNT`（加上偏移）才放行下一包。 |
+| `0` | `wait_latency = 0`，不延遲。 |""",
+    ("axis_buffer_tx", "DUAL_CLOCK"): "`1` 時 FIFO 用 `dc_fifo_stub`（雙時脈），`0` 時用 `sc_fifo`（單時脈）。`tx_stream_buffer` 傳入 `DUAL_CLOCK = 1`。",
+    ("data_sync", "RST_SYNC"): """\
+| 值 | RTL 行為 |
+|---|---|
+| `"TRUE"` | 同步器暫存器使用同步 reset：`always @(posedge clk)` 內判斷 `rst`。 |
+| 其他（`"FALSE"`） | 非同步 reset：`always @(posedge clk or posedge rst)`。 |
+
+兩者都是 `SYNC_DEPTH` 級移位，reset 值為 `RESET_VALUE`。""",
+    ("reset_gen", "NUM_SENSOR_RX"): "`> 0` 時為每個 sensor RX 時脈產生一個 `reset_sync`（以 `i_sys_rst` 非同步、`o_apb_rst` 同步），輸出 `o_sif_rx_rst[i]`；`0` 時 `o_sif_rx_rst = 0`。`HOLOLINK_top` 傳入 `SENSOR_RX_IF_INST`（未定義時 1）。",
+    ("reset_gen", "NUM_SENSOR_TX"): "`> 0` 時為每個 sensor TX 時脈產生一個 `reset_sync`，輸出 `o_sif_tx_rst[i]`；`0` 時 `o_sif_tx_rst = 0`。`HOLOLINK_top` 傳入 `SENSOR_TX_IF_INST`（未定義時 0）。",
+    # ---- generic macros ----
+    (None, "ASSERT_ON"): "定義時產生 assertion 相關邏輯（如 `axis_checker` instance 或 SVA），只用於驗證；未定義時這些邏輯不存在。各板級 `HOLOLINK_def.svh` 都未定義。",
+    (None, "SIMULATION"): "模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。",
+})
+
+COND_NOTES.update({
+    ("glb_ctrl_top", "UUID_VAL"): "`UUID_VAL != 0` 時，狀態暫存器 `uuid_0`～`uuid_3` 依序為 `UUID_VAL` 的 [31:0]、[63:32]、[95:64]、[127:96]；`UUID_VAL = 0` 時這四個暫存器不被指定（維持狀態暫存器的預設值）。",
+    ("eeprom_info", "DV_REDUCED"): "定義時 `SCALE_TIMERS_BY = 11`，否則 0；用於縮短內部計時器（如 `FIVE_MS_CNT` 等等待時間）以加快模擬。",
+    ("eth_pkt", "W_DATA"): """\
+決定 PTP Delay_Req 偵測（`o_del_req_val`）從輸出資料的哪個位置取欄位：
+
+| 條件 | RTL 行為 |
+|---|---|
+| `W_DATA == 64` | EtherType 在 `tdata[47:32]`、message type 在 `tdata[51:48]`（第 2 拍），配合 `sop_r`。 |
+| `W_DATA >= 128` | EtherType 在 byte 12–13、message type 在 byte 14 的低 4 位（第 1 拍），配合 `sop`。 |
+| 其他 | `is_ptp_del_req = 0`、`o_del_req_val = 0`。 |
+
+兩者都要求輸出來源索引 `out_idx == 4`。""",
+    ("dp_pkt_top", "W_DATA"): """\
+| 條件 | RTL 行為 |
+|---|---|
+| `W_DATA >= 512` | 產生 `cycle_32byte = (roce_buf_len == 32)`：buffer 長度為 32 byte 時，以單一拍完成封包，DMA 長度固定 32，header 使用 `*_TKEEP_32B`。其他寬度 `cycle_32byte = 0`。 |
+| `W_DATA <= 16` | header 與資料直接各自成拍（`dwh = hdr_axis_tdata`、`dwd = dp_axis_tdata_r`）。 |
+| 其他（`W_DATA > 16`） | header 最後一拍與資料第一拍合併：依 `hif_is_1722b`（COE）、`hif_is_data_wr_imm`（RoCE write-immediate）或一般 RoCE 選擇對應的 pad 寬度拼接。 |""",
+    ("apb_intc_top", "N_SENSOR_TX"): "`N_SENSOR_TX > 0` 時產生一個 `apb_switch`（1 master → `N_SENSOR_TX` slave）把 sensor TX 位址區分給各通道；`0` 時 `o_apb_m2s_sen_tx` 全部為 0。",
+    ("apb_intc_top", "N_EXT_APB"): "`N_EXT_APB > 0` 時第一層 switch 的第 1～`N_EXT_APB` 個輸出接到頂層的使用者 APB 埠（`o_apb_psel[i]` 各自一條，其餘訊號取第 0 個），回應來自 `i_apb_pready / prdata / pserr`；`0` 時使用者 APB 輸出全部為 0。",
+    ("streaming_cdc", "DST_FREQ/SRC_FREQ"): """\
+| 條件 | RTL 行為 |
+|---|---|
+| `SRC_FREQ <= DST_FREQ` | 目的端不慢於來源端：只要目的端 ready（已同步）且 FIFO 未 almost-full，`src_valid` 每拍為 1。 |
+| `SRC_FREQ > DST_FREQ` | 來源端較快：以相位累加器 `phase_accumulator + PHASE_INCREMENT` 的進位作為 `src_valid`，限制寫入速率不超過目的端；不 ready 時累加器清 0。 |""",
+    ("s_apb_reg", "SAME_CLK/SYNC_CLK"): """\
+每個 control / status 暫存器依時脈關係產生不同的跨域方式：
+
+| 條件 | control（APB → `i_pclk`） | status（`i_pclk` → APB） |
+|---|---|---|
+| `SAME_CLK` | 直接連線 | 直接連線 |
+| `SYNC_CLK`（非 `SAME_CLK`） | 在 `i_pclk` 打一拍（reset 值 `RST_VAL`） | 在 `i_aclk` 打一拍 |
+| 其他 | `reg_cdc`，以 `reg_wdval` 為更新事件 | `reg_cdc`，每拍更新（`i_a_val = 1`） |""",
+    ("axis_to_vec", "AXI_DWIDTH/DATA_WIDTH"): "`DATA_WIDTH < AXI_DWIDTH` 時向量只取第一拍的低 `DATA_WIDTH` 位，位元組數由該範圍的 tkeep 計數；否則由多拍資料累積成向量。",
+    ("vec_to_axis", "REG_DATA"): "`REG_DATA = 1` 時，在 `AXI_IDLE` 狀態把輸入向量鎖存到 `r_data`，之後各拍從鎖存值切出；`0` 時直接使用輸入向量。",
+    ("axis_drop", "DWIDTH/VAL_BITS"): "`VAL_BITS == DWIDTH`（保留部分剛好是整拍）時，狀態機在丟棄 `DROP_CYCLES` 拍後進入 `STATE_SEND_EVEN` 直接輸出輸入資料；否則需把前後兩拍拼接後輸出。",
+    ("lfsr_hc", "DATA_WIDTH"): "依 `DATA_WIDTH`（8 / 16 / 32 / 64）選擇一組展開後的 XOR 方程式計算 `lfsr_c`，每拍處理 `DATA_WIDTH` 位元；只有列出的寬度有實作。",
+    ("prbs_lfsr_hc", "DATA_WIDTH"): "依 `DATA_WIDTH` 選擇一組展開後的 PRBS XOR 方程式，每拍產生 `DATA_WIDTH` 位元；只有列出的寬度有實作。",
+    ("sc_fifo", "RST_SYNC"): "`\"TRUE\"` 時指標、計數與旗標暫存器使用同步 reset（`always @(posedge clk)`），否則使用非同步 reset。",
+    ("sc_fifo", "BUF_DEPTH/MEM_STYLE"): """\
+| 條件 | 記憶體 |
+|---|---|
+| `MEM_STYLE == "LUT"`，或 `"AUTO"` 且 `BUF_DEPTH < 128` | `DISTRIBUTED_RAM`：`lut_mem` |
+| `MEM_STYLE == "BLOCK"`，或 `"AUTO"` 且 `BUF_DEPTH >= 128` | `BLOCK_RAM`：`blk_mem` |""",
+    ("dc_fifo_generic", "RST_SYNC"): "`\"TRUE\"` 時產生 `cdc_reset_handshake`：兩端 reset 互相握手完成後才 `wr_init_done / rd_init_done`；指標與旗標用同步 reset，指標同步器 `data_sync` 也用同步 reset。其他值時 init_done 固定為 1，暫存器用非同步 reset。",
+    ("dc_fifo_generic", "BUF_DEPTH/FIFO_DEPTH/MEM_STYLE"): "與 `sc_fifo` 相同：`MEM_STYLE` 為 `\"LUT\"` 或 `\"AUTO\"` 且深度小於 128 時用分散式 RAM，`\"BLOCK\"` 或 `\"AUTO\"` 且深度不小於 128 時用 block RAM。",
+    ("dp_ram", "MEM_STYLE"): "`MEM_STYLE == \"LUT\"` 時 A、B 兩埠使用 `lut_mem`，`\"BLOCK\"` 時使用 `blk_mem`。",
+    ("dp_ram", "RAM_TYPE"): "`RAM_TYPE == \"TRUE\"`（true dual-port）時 B 埠可讀可寫；其他值時 B 埠只讀（simple dual-port）。",
+    ("apb_switch", "N_MPORT"): "`N_MPORT == 1` 時 master 索引固定為 0，直接把該 master 的請求依位址轉給對應 slave；多個 master 時需經仲裁選出 `apb_midx`。",
+    ("apb_switch", "MERGE_COMPLETER_SIG/N_MPORT"): """\
+| 條件 | 回應訊號的產生方式 |
+|---|---|
+| `MERGE_COMPLETER_SIG` | 所有 slave 的 `pserr / pready / prdata` 以 OR 合併（未被選中的 slave 回應為 0）。 |
+| `N_MPORT != 1`（且不合併） | 依目前 slave `apb_sidx` 與狀態機選擇回應；timeout 時 `pserr = 1`、`pready = 1`、`prdata = 32'hBADADD12`。 |""",
+    ("rrarb", "PORT_EN"): "SVA 區塊：`PORT_EN[r] = 1` 的輸入才檢查請求會撤銷、授權鎖定等 assertion。",
+    ("rrarb", "STICKY_EN"): "SVA 區塊：`STICKY_EN = 0` 時額外檢查「有授權必有請求」。",
+    ("priority_arb", "PORT_EN"): "SVA 區塊：`PORT_EN[r] = 1` 的輸入才檢查請求會撤銷、授權鎖定等 assertion。",
+    ("priority_arb", "STICKY_EN"): "SVA 區塊：`STICKY_EN = 0` 時額外檢查「有授權必有請求」。",
+    ("axis_checker", "STBL_CHECK"): "為 1 時檢查 tvalid 為 1 而 tready 為 0 時，下一拍 tvalid / tlast / tdata / tkeep / tuser 不變。",
+    ("axis_checker", "NLST_BT_B2B"): "為 1 時檢查封包中間（非 tlast）tvalid 連續、tkeep 全 1，tlast 拍的 tkeep 非 0 且為連續低位元。",
+    ("axis_checker", "FV_ASSERT_ON"): "定義時加入形式驗證用的 assumption / assertion。",
+    ("axis_checker", "AXI_TKEEP/MIN_PKTL_CHK/PKT_MIN_LENGTH"): "`MIN_PKTL_CHK` 為 1 且一拍寬度小於 `PKT_MIN_LENGTH` 時，檢查封包長度不小於 `PKT_MIN_LENGTH` byte。",
+    ("axis_checker", "AXI_TKEEP/MAX_PKTL_CHK/PKT_MAX_LENGTH"): "`MAX_PKTL_CHK` 為 1 且一拍寬度小於 `PKT_MAX_LENGTH` 時，檢查封包長度不大於 `PKT_MAX_LENGTH` byte。",
+    ("axis_gearbox", "DIN_WIDTH/DOUT_WIDTH"): """\
+| 條件 | RTL 行為 |
+|---|---|
+| `DOUT_WIDTH == DIN_WIDTH` | 直接連線。 |
+| `DOUT_WIDTH > DIN_WIDTH` | 放大：累積多拍輸入組成一拍輸出。 |
+| `DOUT_WIDTH < DIN_WIDTH` | 縮小：一拍輸入拆成多拍輸出。 |""",
+    ("axis_gearbox", "EVEN_MULTIPLE"): "寬度為整數倍時（`EVEN_MULTIPLE`），以比例 `MW_RATIO` 與計數器 `cnt` 直接定位每拍的位置；非整數倍時改用位元累積緩衝處理餘數。",
+    ("axis_hdr", "DWIDTH/HDR_DATA_BITS/HDR_WIDTH"): """\
+| 條件 | header 與資料的拼接 |
+|---|---|
+| `HDR_WIDTH < DWIDTH` | header 與第一段資料在同一拍：`{資料低位, header}`。 |
+| `HDR_DATA_BITS != DWIDTH`（header 多拍且最後一拍未滿） | 前幾拍純 header，最後一拍 `{資料低位, header 剩餘}`，之後資料需錯位拼接。 |
+| `HDR_DATA_BITS == DWIDTH` | header 最後一拍剛好填滿，下一拍起資料不需錯位（`APPEND_DATA_EVEN`）。 |""",
+    ("packetizer", "CTRL_WIDTH_VP/W_USER"): "`CTRL_WIDTH_VP == 2` 且 `W_USER > 2` 時，每個 VP 的寫入選擇改由 `tuser[3:2]` 等於 VP 編號決定；否則由 schedule RAM 的 VP 欄位決定，`duplicate` 為 1 時所有 VP 都寫入。兩者在 `bp_wr_en` 時都寫 VP0。",
+    ("odd_even_gen", "PIPE_DEPTH/SORT_DEPTH"): "排序網路每 `PIPE_DEPTH` 級（或 `SORT_DEPTH == 1` 時每級）插入一級暫存器，資料、bypass 與選擇訊號一起打拍；其餘級為組合邏輯。",
+    ("dp_pkt", "WIDE_DATA"): "`WIDE_DATA = 1` 時封包長度換算 page 數不進位；`0` 時長度低位不為 0 就多算一個 page。",
+    ("packetizer_static", "PATTERN_ROWS"): "見上一節 `ENABLED_PATTERNS`：catalog 的 `PATTERN_ROWS == 0` 產生 bypass，否則產生逐位元的路由。",
+    ("packetizer_static", "FLAT_DIN_WIDTH/PATTERN_ROWS/SELECT/row"): "見上一節 `ENABLED_PATTERNS`：在 row 數內且 `SELECT < FLAT_DIN_WIDTH` 的輸出位元接到 `sorter_din[SELECT]`，其餘填 0。",
+    ("axis_remove", "REMOVE_IS_ENCAPSULATED/REMOVE_IS_FIRST_CYCLE/REMOVE_IS_MULTI_CYCLE"): """\
+這組 generate 依移除欄位在資料拍中的位置選擇各狀態的資料拼接方式。相關 localparam：
+
+| localparam | 定義 |
+|---|---|
+| `REMOVE_IS_EVEN_START` | `BIT_OFFSET == 0`：欄位從某拍的 bit 0 開始 |
+| `REMOVE_IS_EVEN_FILL` | `(BIT_OFFSET + REMOVE_WIDTH) % AXI_DWIDTH == 0`：欄位結束於拍邊界 |
+| `REMOVE_IS_ENCAPSULATED` | 欄位完全在一拍內且不從 bit 0 開始 |
+| `REMOVE_IS_MULTI_CYCLE` | 欄位跨越超過一拍 |
+| `REMOVE_IS_FIRST_CYCLE` | `REMOVE_OFFSET < AXI_DWIDTH`：欄位在第一拍 |
+| `REMOVE_FITS_IN_FIRST_CYCLE` | 在第一拍且不跨拍 |
+| `REMOVE_ENDS_ON_CYCLE_BOUNDARY` | 移除後的剩餘位元剛好對齊拍邊界 |
+
+本組：欄位在第一拍、完全被包住且不跨拍時，`d_reg_fill` 由前一拍去掉欄位後的前後兩段拼成；其他情況直接用暫存的最後一拍。""",
+    ("axis_remove", "REMOVE_ENDS_ON_CYCLE_BOUNDARY/REMOVE_IS_EVEN_START"): "穩定狀態（`S_REG_STEADY`）的資料：欄位從 bit 0 開始且結束於拍邊界時直接用輸入；只有結束於拍邊界時用前一拍的剩餘部分；否則把輸入低位與前一拍剩餘部分拼接。",
+    ("axis_remove", "REMOVE_IS_EVEN_FILL/REMOVE_IS_EVEN_START/REMOVE_IS_MULTI_CYCLE"): "第一拍（`S_REG_FIRST`）的資料：欄位從 bit 0 開始時等同穩定狀態；欄位結束於拍邊界且不跨拍時為 `{輸入接續部分, 前一拍欄位前的位元}`；其他情況用一般的 `d_reg`。",
+    ("axis_remove", "REMOVE_IS_ENCAPSULATED/REMOVE_IS_MULTI_CYCLE"): "欄位被包在一拍內且不跨拍時，`S_REG_FIRST_ENCAP` 的資料為 `{輸入低位, 欄位之後的位元, 欄位之前的位元}`；其他情況用一般的 `d_reg`。",
+    ("axis_remove", "REMOVE_FITS_IN_FIRST_CYCLE"): "欄位在第一拍且不跨拍時，在該拍直接把 `i_axis_rx_tdata[BIT_OFFSET +: REMOVE_WIDTH]` 存入 `r_removed_data`；其他情況逐拍收集被移除的資料。",
+    ("axis_remove", "REG"): "`REG = 1` 時輸出再經一級暫存器；`0` 時直接輸出。",
+    ("axis_insert", "OFFSET_NEXT_CYCLE"): """\
+相關 localparam（與 `axis_remove` 對稱）：`INSERT_IS_EVEN_START`（`BIT_OFFSET == 0`）、`INSERT_IS_EVEN_FILL`（插入後結束於拍邊界）、`INSERT_IS_ENCAPSULATED`（插入欄位在一拍內且不從 bit 0 開始）、`INSERT_IS_MULTI_CYCLE`（跨多拍）、`OFFSET_NEXT_CYCLE`（插入後原資料往下一拍錯位的位元數）。
+
+本組：`OFFSET_NEXT_CYCLE == 0` 時插入後資料不錯位，`d_reg_data` 直接用前一拍；否則為 `{輸入低 OFFSET_NEXT_CYCLE 位, 前一拍高位}`。""",
+    ("axis_insert", "INSERT_IS_EVEN_FILL/INSERT_IS_EVEN_START/INSERT_IS_MULTI_CYCLE"): "決定插入開始拍與整拍插入：不從 bit 0 開始且（結束於拍邊界或跨多拍）時 `d_data_insert = {插入資料低位, 原資料 BIT_OFFSET 以下}`；跨多拍或（從 bit 0 開始且結束於拍邊界）時 `d_insert_full` 逐拍取插入資料的整拍；跨多拍且兩端都不對齊時 `d_insert_last` 為 `{輸入低位, 插入資料最後一段}`。其他情況為原資料。",
+    ("axis_insert", "INSERT_IS_EVEN_START"): "插入從 bit 0 開始時，`d_insert_data = {輸入低 LAST_BITS 位, 插入資料最高 LAST_BITS 位}`；否則為原資料。",
+    ("axis_insert", "INSERT_IS_ENCAPSULATED/INSERT_IS_MULTI_CYCLE"): "插入欄位在一拍內且不跨拍時，該拍為 `{原資料高位, 插入資料, 原資料 BIT_OFFSET 以下}`；其他情況為原資料。",
+    ("axis_to_vec", ""): "在 `D_CYCLES` 個 `data_buffer` 的 generate 迴圈中：第 0 個 buffer 只在 `cnt == 0` 時載入新資料，不受 `clear_r` 影響；其餘 buffer 在 `clear_r` 時清 0，否則在 `cnt == i` 時載入。",
+})
+
+
+# Longer mechanism text for logic pages: (module, logic id or "default") -> markdown.
+LOGIC_MORE = {}
+
+_E = "https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/"
+LOGIC_MORE.update({
+    ("eth_pkt", "default"): f"""\
+本層邏輯圍繞仲裁器 `u_data_cmd_arb`（`axis_arb`，`ARB_TYPE = "PRIORITY"`，`SKID = 5'b01011`）的前後。
+
+### 輸入 0 的背靠背間隔（[L98–L108]({_E}eth_pkt/eth_pkt.sv#L98-L108)）
+
+`data0_tlast_r` 在輸入 0 的 tlast 成交後拉高一拍（且不連續兩拍）。這一拍中，輸入 0 的 `tvalid` 送進仲裁器前被遮掉（`i_axis_tvalid_mux[0] = tvalid[0] & ~data0_tlast_r`），回給上游的 `tready[0]` 也被遮掉。結果是輸入 0 每個封包結束後至少空一拍，仲裁器可在這一拍改選其他輸入。
+
+### PTP 送出通知（[L136–L149]({_E}eth_pkt/eth_pkt.sv#L136-L149)）
+
+仲裁輸出的封包最後一拍成交、且來源索引 `arb_idx == 1` 時，`o_ptp_val` 拉高一拍。
+
+### 下游停滯時丟棄（[L157–L193]({_E}eth_pkt/eth_pkt.sv#L157-L193)）
+
+| 訊號 | 行為 |
+|---|---|
+| `tready_cnt` | 暫存級 `u_arb_axis_reg` 的 ready（`w_arb_axis_tready`）為 0 時每拍加 1，數到全 1 後停住；ready 為 1 時清 0。寬度 16 位（`SIMULATION` 時 12 位）。 |
+| `drop_pkt` | `tready_cnt` 為全 1 時下一拍為 1。 |
+| `arb_axis_tready` | `drop_pkt` 為 1 時強制為 1：仲裁器輸出持續被接受，但資料不進暫存級，等於丟棄。 |
+| `sop` / `sop_r` | 追蹤輸出端是否在封包第一拍；`sop_r` 是延一拍的版本，供 64 位元資料寬度的 Delay_Req 偵測使用。 |
+| `o_pkt_inc` | 暫存級接受一個封包的最後一拍時拉高一拍（送出封包計數）。 |
+
+### 輸出
+
+仲裁輸出經 `u_arb_axis_reg` 暫存，來源索引一起帶著（`arb_pipe[0]`）。之後依 `VLAN_DISABLE` 直接輸出或插入 VLAN tag（見模組頁「條件分支」）；`o_del_req_val` 依資料寬度從輸出資料判斷 PTP Delay_Req。""",
+    ("sensor_tx_pkt_proc", "default"): f"""\
+### 前處理（每個 host 埠一份，[L72–L118]({_E}sensor_tx/sensor_tx_pkt_proc.sv#L72-L118)）
+
+1. `stx_axis_drop`（`axis_drop`）：丟掉封包開頭 `HDR_BYTES` byte 的 header（Ethernet / IP / UDP / BTH）。`i_dest_info[56:49]`（目的 QP 的 [8:1]）放在 `tuser` 跟著資料走，下游 `tready` 固定 1。
+2. `stx_axis_drop_tail`（`axis_drop_tail`）：丟掉封包最後 4 byte（ICRC），`tuser` 一樣跟著走。
+
+### 分流（本層邏輯，[L125–L148]({_E}sensor_tx/sensor_tx_pkt_proc.sv#L125-L148)）
+
+每個 sensor TX 輸出 `i` 是一個 `always_comb`：預設全 0；逐一檢查每個 host 埠 `j`，若 `raw_axis_tuser[j] == i + 1` 且 `raw_axis_tvalid[j]`，就把該 host 埠的 tvalid / tdata / tlast / tkeep 接到輸出 `i`（`tuser` 輸出為 0）。迴圈中後面的 `j` 會覆蓋前面的，所以多個 host 埠同時送往同一個 sensor 時取編號最大者。
+
+| QP[8:1] | 送往 |
+|---|---|
+| 1 | sensor TX 0 |
+| 2 | sensor TX 1 |
+| … | … |
+| 0 或大於 `NUM_SENSOR` | 不送往任何輸出 |
+
+沒有 tready 回壓：輸出的 tready 不影響前處理。""",
+    ("tx_stream_buffer", "default"): f"""\
+### 控制暫存器欄位（[L184–L192]({_E}sensor_tx/tx_stream_buffer.sv#L184-L192)）
+
+| 欄位 | 名稱 | 作用 |
+|---|---|---|
+| `ctrl_reg[0][0]` | `tx_data_output_ena` | 允許輸出；為 0 時 seen 旗標、水位與溢位記錄全部清除 |
+| `ctrl_reg[0][1]` | `pause_ena` | 允許產生 pause |
+| `ctrl_reg[0][2]` | `prog_thresh_ena` | 上升沿時載入軟體門檻 |
+| `ctrl_reg[0][4]` | `stat_rst` | 清除水位與溢位記錄 |
+| `ctrl_reg[0][8]` | `dbg_ena_output` | 同步到 sensor 時脈後直接放行 FIFO 輸出 |
+| `ctrl_reg[1]` / `[2]` | `sw_almost_full_thresh` / `sw_almost_empty_thresh` | 軟體門檻 |
+| `ctrl_reg[3]` | `host_pause_mapping` | 哪些 host 埠收到 pause |
+| `ctrl_reg[4][15:0]` | pause quanta | 寫過（值改變過）之後 `o_pause_quanta` 用這個值，否則為 `16'hFFFF` |
+
+### 門檻與旗標（`i_hif_clk`，[L196–L237]({_E}sensor_tx/tx_stream_buffer.sv#L196-L237)）
+
+- 門檻 reset 值：almost-full = `FIFO_DEPTH × 3/4`，almost-empty = `FIFO_DEPTH / 4`；`prog_thresh_ena` 上升沿時換成軟體值。
+- `buffer_afull = buffer_count >= almost_full_thresh`，`buffer_aempty = buffer_count <= almost_empty_thresh`（各打一拍）。
+- `afull_seen`：輸出允許期間第一次到 almost-full 後保持 1，直到 `tx_data_output_ena` 清 0；經 `u_afull_seen_sync` 同步到 sensor 時脈。
+
+### 預填（[L146]({_E}sensor_tx/tx_stream_buffer.sv#L146)）
+
+`axis_buffer_tx_tready = (afull_seen_sync & i_axis_tready) || dbg_ena_output_sync`：FIFO 第一次填到 almost-full 之前不讀出（預填），之後依 sensor 端 `tready` 讀出；debug 位元可直接放行。
+
+### Pause 遲滯（[L258–L276]({_E}sensor_tx/tx_stream_buffer.sv#L258-L276)）
+
+`pause_ena` 時：`buffer_afull` → `pause = 1`；`buffer_aempty` → `pause = 0`；介於兩門檻之間保持原值。`o_eth_pause = pause` 送到 `host_pause_mapping` 為 1 的 host 埠，`o_stx_is_ready = !pause` 回給 `rx_parser`。
+
+### 統計（[L278–L325]({_E}sensor_tx/tx_stream_buffer.sv#L278-L325)）
+
+| 狀態暫存器 | 內容 |
+|---|---|
+| `stat_reg[0]` | `high_watermark`：輸出允許後 `buffer_count` 的最大值 |
+| `stat_reg[1]` | `low_watermark`：`afull_seen` 之後的最小值；計數歸 0 時重設為全 1 |
+| `stat_reg[2]` | `{{saw_overflow, saw_underflow}}`：`afull_seen` 之後計數到達 `FIFO_DEPTH-1` / 0 |
+
+另有 `second_cnt`：APB 時脈下每 `HALF_SECOND` 拍翻轉一次 `heartbeat`。""",
+})

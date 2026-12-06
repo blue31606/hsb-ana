@@ -12,6 +12,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -120,6 +122,78 @@ assign ins_vlan        = reg_axis_tuser[16];
 | `W_USER` | `17` |  |
 | `VLAN_DISABLE` | `0` |  |
 | `SYNC_CLK` | `0` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `SIMULATION`
+
+模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SIMULATION`：[L163–L165](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L163-L165)、[L329–L331](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L329-L331)、[L364–L366](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L364-L366)
+- `else`：未定義 SIMULATION：[L165–L167](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L165-L167)
+
+設定值：
+
+- `SIMULATION`：各板級都未定義
+
+### `VLAN_DISABLE`
+
+| 值 | RTL 行為 |
+|---|---|
+| `0` | 仲裁後的封包經 `axis_insert` 插入 4 byte VLAN tag：`{16'h8100, tuser[15:0]}`；是否插入由 `tuser[16]` 決定。 |
+| `1` | 仲裁輸出直接接到 `o_axis_*`，不插入 VLAN。 |
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 以上條件都不成立（`else`） | `u_vlan_add`（axis_insert）、`u_ins_axis_reg`（axis_reg） | [L239–L297](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L239-L297) |
+
+只有宣告、assign 或 always 的分支：
+
+- `VLAN_DISABLE`：[L231–L239](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L231-L239)
+
+設定值：
+
+- `VLAN_DISABLE` 預設 `0`
+- `HOLOLINK_top` 的 `u_eth_pkt` 傳入 `VLAN_DISABLE`
+
+### `W_DATA`
+
+決定 PTP Delay_Req 偵測（`o_del_req_val`）從輸出資料的哪個位置取欄位：
+
+| 條件 | RTL 行為 |
+|---|---|
+| `W_DATA == 64` | EtherType 在 `tdata[47:32]`、message type 在 `tdata[51:48]`（第 2 拍），配合 `sop_r`。 |
+| `W_DATA >= 128` | EtherType 在 byte 12–13、message type 在 byte 14 的低 4 位（第 1 拍），配合 `sop`。 |
+| 其他 | `is_ptp_del_req = 0`、`o_del_req_val = 0`。 |
+
+兩者都要求輸出來源索引 `out_idx == 4`。
+
+只有宣告、assign 或 always 的分支：
+
+- `W_DATA == 64`：[L301–L304](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L301-L304)
+- `W_DATA >= 128`：[L305–L308](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L305-L308)
+- 以上條件都不成立（`else`）：[L309–L312](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L309-L312)
+
+設定值：
+
+- `W_DATA` 預設 `64`
+- `HOLOLINK_top` 的 `u_eth_pkt` 傳入 ``HOST_WIDTH`
+
+### `ASSERT_ON`
+
+定義時產生 assertion 相關邏輯（如 `axis_checker` instance 或 SVA），只用於驗證；未定義時這些邏輯不存在。各板級 `HOLOLINK_def.svh` 都未定義。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 定義了 `ASSERT_ON` | `assert_input_axis`（axis_checker）、`assert_output_axis`（axis_checker） | [L316–L381](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L316-L381) |
+
+設定值：
+
+- `ASSERT_ON`：各板級都未定義
 
 ## 各 instance 的設定
 

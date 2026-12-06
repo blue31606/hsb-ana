@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -33,6 +35,41 @@
 | `N_SENSOR_TX_MOD` | `1` |  |
 | `N_HOST` | `2` |  |
 | `N_HOST_MOD` | `4` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `N_SENSOR_TX`
+
+`N_SENSOR_TX > 0` 時產生一個 `apb_switch`（1 master → `N_SENSOR_TX` slave）把 sensor TX 位址區分給各通道；`0` 時 `o_apb_m2s_sen_tx` 全部為 0。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `N_SENSOR_TX>0` | `u_apb_switch_sensor_tx_ch`（apb_switch）、`u_apb_switch_sensor_tx`（apb_switch） | [L346–L383](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L346-L383) |
+
+只有宣告、assign 或 always 的分支：
+
+- 以上條件都不成立（`else`）：[L384–L386](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L384-L386)
+
+設定值：
+
+- `N_SENSOR_TX` 預設 `0`
+- `HOLOLINK_top` 的 `u_apb_intc` 傳入 `NUM_SENSOR_TX`
+
+### `N_EXT_APB`
+
+`N_EXT_APB > 0` 時第一層 switch 的第 1～`N_EXT_APB` 個輸出接到頂層的使用者 APB 埠（`o_apb_psel[i]` 各自一條，其餘訊號取第 0 個），回應來自 `i_apb_pready / prdata / pserr`；`0` 時使用者 APB 輸出全部為 0。
+
+只有宣告、assign 或 always 的分支：
+
+- `N_EXT_APB>0`：[L446–L478](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L446-L478)
+- 以上條件都不成立（`else`）：[L478–L484](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv#L478-L484)
+
+設定值：
+
+- `N_EXT_APB` 預設 `2`
+- `HOLOLINK_top` 的 `u_apb_intc` 傳入 `NUM_REG_INST`
 
 ## 各 instance 的設定
 

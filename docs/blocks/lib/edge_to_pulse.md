@@ -22,7 +22,7 @@
 |---|---|---|
 | `WIDTH` | `1` |  |
 | `PULSE_WIDTH` | `1` |  |
-| `EDGE_TYPE` | `#quot; #quot;` | #quot;RISING#quot; #124; #quot;FALLING#quot; #124; #quot;BOTH#quot; |
+| `EDGE_TYPE` | `"RISING"` | "RISING" \| "FALLING" \| "BOTH" |
 
 ## 各 instance 的設定
 
@@ -30,7 +30,7 @@
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
-| [`uart_ctrl_fsm`](../uart_ctrl_fsm/README.md) | [`uart_int_pulse_gen`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart_ctrl_fsm.sv#L500) | `WIDTH = 5`、`PULSE_WIDTH = 1`、`EDGE_TYPE = #quot; #quot;` |
+| [`uart_ctrl_fsm`](../uart_ctrl_fsm/README.md) | [`uart_int_pulse_gen`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart_ctrl_fsm.sv#L500) | `WIDTH = 5`、`PULSE_WIDTH = 1`、`EDGE_TYPE = "RISING"` |
 
 ## 埠
 

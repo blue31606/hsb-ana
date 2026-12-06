@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -107,6 +109,23 @@ two-step 透明時鐘：把 Sync 與 Delay_Req 在 bridge 內停留的時間（r
 | `FREQ` | `156250000` | clock period in Hz |
 | `HOST_MTU` | `4000` |  |
 | `SYNC_CLK` | `0` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `SIMULATION`
+
+模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SIMULATION`：[L631–L633](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L631-L633)
+- `else`：未定義 SIMULATION：[L633–L635](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L633-L635)
+
+設定值：
+
+- `SIMULATION`：各板級都未定義
 
 ## 各 instance 的設定
 

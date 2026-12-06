@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
 ## 細節
@@ -31,6 +33,25 @@
 | `W_USER` | `1` |  |
 | `PADDED_WIDTH` | `DATA_WIDTH` |  |
 | `REG_DATA` | `1` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `REG_DATA`
+
+`REG_DATA = 1` 時，在 `AXI_IDLE` 狀態把輸入向量鎖存到 `r_data`，之後各拍從鎖存值切出；`0` 時直接使用輸入向量。
+
+只有宣告、assign 或 always 的分支：
+
+- `REG_DATA`：[L67–L71](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/vec_to_axis.sv#L67-L71)
+- 以上條件都不成立（`else`）：[L72–L74](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/vec_to_axis.sv#L72-L74)
+
+設定值：
+
+- `REG_DATA` 預設 `1`
+- `ctrl_bus_evt_int` 的 `int_to_axis` 傳入 `0`
+- `arp_ping_pkt_proc` 的 `hdr_to_axis` 傳入 `0`
 
 ## 各 instance 的設定
 

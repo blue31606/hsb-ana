@@ -5,9 +5,9 @@
 </defs>
 <rect width="1134" height="468" fill="#ffffff"/>
 <rect x="12.0" y="131.0" width="216.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="20.0" y="144.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if RST_SYNC == &quot; &quot;</text>
+<text x="20.0" y="144.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if RST_SYNC == &quot;TRUE&quot;</text>
 <rect x="945.7" y="24.0" width="176.0" height="183.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="953.7" y="37.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if RST_SYNC == &quot; &quot;</text>
+<text x="953.7" y="37.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if RST_SYNC == &quot;TRUE&quot;</text>
 <rect x="945.7" y="232.0" width="176.0" height="183.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
 <text x="953.7" y="245.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">else</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/dc_fifo_generic-logic.md" target="_top">

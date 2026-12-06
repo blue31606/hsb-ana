@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -28,10 +30,51 @@
 | `N_INPT` | `2` | Number of AXI stream inputs |
 | `W_DATA` | `64` | Width of AXI stream interfaces in bits, byte align |
 | `W_USER` | `1` |  |
-| `ARB_TYPE` | `#quot; #quot;` | ROUND_ROBIN or PRIORITY |
+| `ARB_TYPE` | `"ROUND_ROBIN"` | ROUND_ROBIN or PRIORITY |
 | `SKID` | `'1` |  |
 | `REG` | `'1` |  |
 | `STICKY_EN` | `0` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `REG`
+
+`REG[i] = 1` 時第 i 個輸入先經 `axis_reg`（`SKID[i]` 決定是否有 skid buffer）再進仲裁；`REG[i] = 0` 時直接連線。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `REG[i]` | `u_in_axis_reg`（axis_reg） | [L61–L75](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L61-L75) |
+
+只有宣告、assign 或 always 的分支：
+
+- 以上條件都不成立（`else`）：[L76–L83](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L76-L83)
+
+設定值：
+
+- `REG` 預設 `'1`
+
+### `ARB_TYPE`
+
+| 值 | RTL 行為 |
+|---|---|
+| `"ROUND_ROBIN"` | 產生 `rrarb`：輪流授權，`gnt_idx` 由仲裁器直接輸出。 |
+| 其他（如 `"PRIORITY"`） | 產生 `priority_arb`：編號小的輸入優先；`gnt_idx` 由 one-hot `gnt` 轉換成索引。 |
+
+兩種仲裁器都在封包進行中（`pkt_active`）保持授權，直到 tlast；`STICKY_EN` 傳給兩者。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `ARB_TYPE == "ROUND_ROBIN"` | `axis_arb`（rrarb） | [L115–L127](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L115-L127) |
+| 以上條件都不成立（`else`） | `axis_arb`（priority_arb） | [L128–L148](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L128-L148) |
+
+設定值：
+
+- `ARB_TYPE` 預設 `"ROUND_ROBIN"`
+- `eth_pkt` 的 `u_data_cmd_arb` 傳入 `"PRIORITY"`
+- `rx_ls_parser` 的 `u_inp_axis_arb` 傳入 `"ROUND_ROBIN"`
+- `rx_ls_parser` 的 `u_out_axis_arb` 傳入 `"ROUND_ROBIN"`
 
 ## 各 instance 的設定
 
@@ -39,16 +82,16 @@
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
-| [`eth_pkt`](../eth_pkt/README.md) | [`u_data_cmd_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L117) | `N_INPT = N_INPT`、`W_DATA = W_DATA`、`W_USER = W_USER`、`ARB_TYPE = #quot; #quot;`、`SKID = 5'b01011` |
-| [`rx_ls_parser`](../rx_ls_parser/README.md) | [`u_inp_axis_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L151) | `N_INPT = NUM_HOST`、`W_DATA = AXI_LS_DWIDTH`、`W_USER = AXI_UWIDTH+NUM_LS_RX_INST`、`ARB_TYPE = #quot; #quot;`、`SKID = '1` |
-| [`rx_ls_parser`](../rx_ls_parser/README.md) | [`u_out_axis_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L363) | `N_INPT = NUM_LS_TX_INST`、`W_DATA = AXI_LS_DWIDTH`、`W_USER = W_NUM_HOST+AXI_UWIDTH`、`ARB_TYPE = #quot; #quot;`、`SKID = '1` |
+| [`eth_pkt`](../eth_pkt/README.md) | [`u_data_cmd_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L117) | `N_INPT = N_INPT`、`W_DATA = W_DATA`、`W_USER = W_USER`、`ARB_TYPE = "PRIORITY"`、`SKID = 5'b01011` |
+| [`rx_ls_parser`](../rx_ls_parser/README.md) | [`u_inp_axis_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L151) | `N_INPT = NUM_HOST`、`W_DATA = AXI_LS_DWIDTH`、`W_USER = AXI_UWIDTH+NUM_LS_RX_INST`、`ARB_TYPE = "ROUND_ROBIN"`、`SKID = '1` |
+| [`rx_ls_parser`](../rx_ls_parser/README.md) | [`u_out_axis_arb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L363) | `N_INPT = NUM_LS_TX_INST`、`W_DATA = AXI_LS_DWIDTH`、`W_USER = W_NUM_HOST+AXI_UWIDTH`、`ARB_TYPE = "ROUND_ROBIN"`、`SKID = '1` |
 
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |
 |---|---|---|---|
 | `u_in_axis_reg` | [`axis_reg`](axis_reg.md) | for（i<N_INPT）；if（REG[i]） | [L62](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L62-L65) |
-| `axis_arb` | [`rrarb`](rrarb.md) | if（ARB_TYPE == " "） | [L116](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L116-L119) |
+| `axis_arb` | [`rrarb`](rrarb.md) | if（ARB_TYPE == "ROUND_ROBIN"） | [L116](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L116-L119) |
 | `axis_arb` | [`priority_arb`](priority_arb.md) | else | [L129](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L129-L132) |
 | `u_in_axis_reg` | [`axis_reg`](axis_reg.md) |  | [L155](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_arb.sv#L155-L157) |
 

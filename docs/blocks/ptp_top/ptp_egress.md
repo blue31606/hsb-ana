@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -26,10 +28,38 @@ PTP 送出路徑的輸出接線：把內部 `ptp_tx_axis_*` 直接接到 `o_axis
 |---|---|---|
 | `AXI_DWIDTH` | `64` |  |
 | `NUM_HOST` | `2` |  |
-| `W_NUM_HOST` | `NUM_HOST#gt;1 ? $clog2(NUM_HOST) : 1` |  |
+| `W_NUM_HOST` | `NUM_HOST>1 ? $clog2(NUM_HOST) : 1` |  |
 | `KEEP_WIDTH` | `AXI_DWIDTH/8` |  |
 | `PTP_EGRESS_WIDTH` | `64*8` |  |
 | `W_USER` | `17` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `ASSERT_ON`
+
+定義時產生 assertion 相關邏輯（如 `axis_checker` instance 或 SVA），只用於驗證；未定義時這些邏輯不存在。各板級 `HOLOLINK_def.svh` 都未定義。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 定義了 `ASSERT_ON` | `assert_output_axis`（axis_checker） | [L86–L111](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_egress.sv#L86-L111) |
+
+設定值：
+
+- `ASSERT_ON`：各板級都未定義
+
+### `SIMULATION`
+
+模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SIMULATION`：[L94–L96](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_egress.sv#L94-L96)
+
+設定值：
+
+- `SIMULATION`：各板級都未定義
 
 ## 各 instance 的設定
 

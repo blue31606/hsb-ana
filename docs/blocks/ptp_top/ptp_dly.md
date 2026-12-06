@@ -26,7 +26,7 @@
 |---|---|---|
 | `PTP_EGRESS_WIDTH` | `64*8` |  |
 | `NUM_HOST` | `2` |  |
-| `W_NUM_HOST` | `NUM_HOST#gt;1 ? $clog2(NUM_HOST) : 1` |  |
+| `W_NUM_HOST` | `NUM_HOST>1 ? $clog2(NUM_HOST) : 1` |  |
 
 ## 各 instance 的設定
 

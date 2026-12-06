@@ -29,7 +29,7 @@
 | `MASK_WIDTH` | `32` |  |
 | `DWIDTH` | `64` |  |
 | `W_KEEP` | `DWIDTH/8` |  |
-| `OP` | `#quot; #quot;` |  |
+| `OP` | `"OR"` |  |
 
 ## 各 instance 的設定
 
@@ -37,8 +37,8 @@
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
-| [`roce_icrc`](roce_icrc.md) | [`axis_mask_data`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L123) | `MASK_WIDTH = 64*6`、`DWIDTH = W_DATA`、`OP = #quot; #quot;` |
-| [`bridge_pkt_proc`](../bridge_pkt_proc/README.md) | [`axis_ptp_mask`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L651) | `MASK_WIDTH = 224`、`DWIDTH = AXI_DWIDTH`、`OP = #quot; #quot;` |
+| [`roce_icrc`](roce_icrc.md) | [`axis_mask_data`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L123) | `MASK_WIDTH = 64*6`、`DWIDTH = W_DATA`、`OP = "OR"` |
+| [`bridge_pkt_proc`](../bridge_pkt_proc/README.md) | [`axis_ptp_mask`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L651) | `MASK_WIDTH = 224`、`DWIDTH = AXI_DWIDTH`、`OP = "OR"` |
 
 ## 埠
 

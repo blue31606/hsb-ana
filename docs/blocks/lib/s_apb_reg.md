@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -56,6 +58,46 @@ APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下，寫入且位址合
 | `SYNC_CLK` | `0` |  |
 | `SAME_CLK` | `0` |  |
 | `RST_VAL` | `'0` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `SAME_CLK` / `SYNC_CLK`
+
+每個 control / status 暫存器依時脈關係產生不同的跨域方式：
+
+| 條件 | control（APB → `i_pclk`） | status（`i_pclk` → APB） |
+|---|---|---|
+| `SAME_CLK` | 直接連線 | 直接連線 |
+| `SYNC_CLK`（非 `SAME_CLK`） | 在 `i_pclk` 打一拍（reset 值 `RST_VAL`） | 在 `i_aclk` 打一拍 |
+| 其他 | `reg_cdc`，以 `reg_wdval` 為更新事件 | `reg_cdc`，每拍更新（`i_a_val = 1`） |
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 以上條件都不成立（`else`） | `u_ctrl_cdc`（reg_cdc） | [L172–L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L172-L185) |
+| 以上條件都不成立（`else`） | `u_ctrl_cdc`（reg_cdc） | [L202–L215](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L202-L215) |
+
+只有宣告、assign 或 always 的分支：
+
+- `SAME_CLK`：[L159–L161](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L159-L161)、[L192–L194](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L192-L194)
+- `SYNC_CLK`：[L161–L172](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L161-L172)、[L194–L202](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L194-L202)
+
+設定值：
+
+- `SAME_CLK` 預設 `0`
+- `i2c_ctrl_fsm` 的 `u_reg_map` 傳入 `1`
+- `spi_ctrl_fsm` 的 `u_reg_map` 傳入 `1`
+- `uart_ctrl_fsm` 的 `u_reg_map` 傳入 `1`
+- `SYNC_CLK` 預設 `0`
+- `ctrl_bus_evt_int` 的 `u_reg_map` 傳入 `SYNC_CLK`
+- `dp_pkt_top` 的 `u_reg_map` 傳入 `SYNC_CLK`
+- `ecb_rdwr_ctrl` 的 `u_reg_map` 傳入 `SYNC_CLK`
+- `eth_pkt` 的 `u_reg_map` 傳入 `SYNC_CLK`
+- `glb_ctrl_top` 的 `u_reg_map` 傳入 `SYNC_CLK`
+- `ptp_top` 的 `u_reg_map` 傳入 `SYNC_CLK`
+- `bridge_pkt_proc` 的 `u_reg_map` 傳入 `SYNC_CLK`
+- `rx_parser` 的 `u_reg_map` 傳入 `SYNC_CLK`
 
 ## 各 instance 的設定
 

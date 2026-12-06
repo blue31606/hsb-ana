@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
 ## 說明
@@ -39,6 +41,26 @@
 | `DWIDTH` | `64` |  |
 | `W_KEEP` | `DWIDTH/8` |  |
 | `W_USER` | `1` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `DWIDTH` / `VAL_BITS`
+
+`VAL_BITS == DWIDTH`（保留部分剛好是整拍）時，狀態機在丟棄 `DROP_CYCLES` 拍後進入 `STATE_SEND_EVEN` 直接輸出輸入資料；否則需把前後兩拍拼接後輸出。
+
+只有宣告、assign 或 always 的分支：
+
+- `VAL_BITS == DWIDTH`：[L118–L123](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_drop.sv#L118-L123)
+- 以上條件都不成立（`else`）：[L124–L131](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_drop.sv#L124-L131)
+
+設定值：
+
+- `DWIDTH` 預設 `64`
+- `ptp_ingress` 的 `ptp_axis_drop` 傳入 `AXI_DWIDTH`
+- `roce_icrc` 的 `axis_drop_hdr` 傳入 `W_DATA`
+- `sensor_tx_pkt_proc` 的 `stx_axis_drop` 傳入 `AXI_DWIDTH`
 
 ## 各 instance 的設定
 

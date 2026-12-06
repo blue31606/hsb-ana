@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -41,8 +43,60 @@
 | `ALMOST_FULL` | `FIFO_DEPTH-4` |  |
 | `ALMOST_EMPTY` | `4` |  |
 | `SYNC_DEPTH` | `2` |  |
-| `RST_SYNC` | `#quot; #quot;` | #quot;TRUE#quot;#124;#quot;FALSE#quot; |
-| `MEM_STYLE` | `#quot; #quot;` | #quot;LUT#quot;#124;#quot;BLOCK#quot; |
+| `RST_SYNC` | `"TRUE"` | "TRUE"\|"FALSE" |
+| `MEM_STYLE` | `"BLOCK"` | "LUT"\|"BLOCK" |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `RST_SYNC`
+
+`"TRUE"` 時產生 `cdc_reset_handshake`：兩端 reset 互相握手完成後才 `wr_init_done / rd_init_done`；指標與旗標用同步 reset，指標同步器 `data_sync` 也用同步 reset。其他值時 init_done 固定為 1，暫存器用非同步 reset。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `RST_SYNC == "TRUE"` | `u_cdc_reset_handshake`（cdc_reset_handshake） | [L73–L82](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L73-L82) |
+| `RST_SYNC == "TRUE"` | `rd_ptr_sync_inst`（data_sync）、`wr_ptr_sync_inst`（data_sync） | [L208–L230](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L208-L230) |
+| 以上條件都不成立（`else`） | `rd_ptr_sync_inst`（data_sync）、`wr_ptr_sync_inst`（data_sync） | [L231–L253](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L231-L253) |
+
+只有宣告、assign 或 always 的分支：
+
+- 以上條件都不成立（`else`）：[L83–L86](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L83-L86)、[L122–L135](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L122-L135)、[L173–L188](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L173-L188)、[L286–L299](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L286-L299)、[L325–L338](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L325-L338)
+- `RST_SYNC == "TRUE"`：[L108–L121](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L108-L121)、[L157–L172](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L157-L172)、[L272–L285](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L272-L285)、[L311–L324](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L311-L324)
+
+設定值：
+
+- `RST_SYNC` 預設 `"TRUE"`
+
+### `SIMULATION`
+
+模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SIMULATION`：[L98–L103](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L98-L103)
+
+設定值：
+
+- `SIMULATION`：各板級都未定義
+
+### `BUF_DEPTH` / `FIFO_DEPTH` / `MEM_STYLE`
+
+與 `sc_fifo` 相同：`MEM_STYLE` 為 `"LUT"` 或 `"AUTO"` 且深度小於 128 時用分散式 RAM，`"BLOCK"` 或 `"AUTO"` 且深度不小於 128 時用 block RAM。
+
+只有宣告、assign 或 always 的分支：
+
+- `((BUF_DEPTH < 128) && (MEM_STYLE == "AUTO")) || MEM_STYLE == "LUT"`：[L357–L369](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L357-L369)
+- `((FIFO_DEPTH >= 128) && (MEM_STYLE == "AUTO")) || MEM_STYLE == "BLOCK"`：[L370–L382](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L370-L382)
+- 以上條件都不成立（`else`）：[L383–L394](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L383-L394)
+
+設定值：
+
+- `FIFO_DEPTH` 預設 `512`
+- `dc_fifo_stub` 的 `u_dc_fifo` 傳入 `FIFO_DEPTH`
+- `MEM_STYLE` 預設 `"BLOCK"`
+- `dc_fifo_stub` 的 `u_dc_fifo` 傳入 `MEM_STYLE`
 
 ## 各 instance 的設定
 
@@ -56,9 +110,9 @@
 
 | Instance | Module | 所在區塊 | 原始碼 |
 |---|---|---|---|
-| `u_cdc_reset_handshake` | [`cdc_reset_handshake`](cdc_reset_handshake.md) | if（RST_SYNC == " "） | [L74](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L74) |
-| `rd_ptr_sync_inst` | [`data_sync`](data_sync.md) | if（RST_SYNC == " "） | [L209](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L209-L213) |
-| `wr_ptr_sync_inst` | [`data_sync`](data_sync.md) | if（RST_SYNC == " "） | [L220](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L220-L224) |
+| `u_cdc_reset_handshake` | [`cdc_reset_handshake`](cdc_reset_handshake.md) | if（RST_SYNC == "TRUE"） | [L74](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L74) |
+| `rd_ptr_sync_inst` | [`data_sync`](data_sync.md) | if（RST_SYNC == "TRUE"） | [L209](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L209-L213) |
+| `wr_ptr_sync_inst` | [`data_sync`](data_sync.md) | if（RST_SYNC == "TRUE"） | [L220](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L220-L224) |
 | `rd_ptr_sync_inst` | [`data_sync`](data_sync.md) | else | [L232](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L232-L236) |
 | `wr_ptr_sync_inst` | [`data_sync`](data_sync.md) | else | [L243](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L243-L247) |
 

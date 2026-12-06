@@ -12,6 +12,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -186,6 +188,40 @@ flowchart LR
 | `PACKETIZER_ENABLE` | `0` |  |
 | `W_USER` | `1` |  |
 | `PATTERN_MASK` | `{64{1'b1}}` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `PACKETIZER_ENABLE`
+
+`PACKETIZER_ENABLE` 在 RTL 中有三個值，各自產生不同的資料路徑：
+
+| 值 | 產生的 generate block | 資料路徑 | 排程（ld_arr / max_addr / latency）來源 |
+|---|---|---|---|
+| `0` | `gen_bypass_vp` ＋ `gen_sw_schedule` | 每個 VP 一個 `virtual_port`，`VP_SIZE = DIN_WIDTH`、`CTRL_WIDTH = 1`、`DYNAMIC_VP = 0`；`ctrl` 直接接 `pack_dvalid`，每拍整個 `DIN_WIDTH` 字寫入 VP FIFO。`dvalid_vp[0] = pack_dvalid`，其餘 VP 只有在 `duplicate`（`pack_ctrl` bit 17）為 1 時才收到同一份資料。沒有排序網路，也沒有 SORT / CLEAR / VP RAM。 | 暫存器：`reg_ld_arr = pack_ctrl[15:0]`、`reg_max_addr = pack_ctrl[23:20]`、`reg_latency = pack_ctrl[27:24]` |
+| `1`（非 0 且非 2） | `gen_pack_inst` ＋ `gen_sw_schedule` | `packetizer`：schedule RAM 驅動的 odd-even 排序網路（`SORT_ENABLE_INT`）、CLEAR 欄位與 VP 選擇；每個 row 由 RAM 決定要把哪幾段位元送到哪個 VP。`SORT_ENABLE_INT = (SORT_RESOLUTION == DIN_WIDTH) ? 0 : SORT_ENABLE`。 | 同上，暫存器 |
+| `2` | `gen_static_pack_inst` ＋ `gen_static_schedule` | `packetizer_static`：沒有 pattern RAM，排序網路由固定 catalog 決定；`static_pattern_index[5:0]`（`pack_scratch[7:0]`）選 pattern，`PATTERN_MASK` 可在合成時刪掉不用的 pattern。 | 由 catalog 查表；在 `PACK_IDLE` 收到第一拍時鎖存，整個傳輸期間維持；不支援的 ID（ID 0 或被 mask 掉）→ `buf_bypass = 1`，排程改為 `ld_arr = 16'hFFFF`、`max_addr = 0`、`latency = 0`（每個 row 讀一拍） |
+
+三種模式共用的部分：輸入 `axis_buffer`、`pack_ctrl` bit 28（`bypass_packetizer = !bit28`）與 `tuser[0]` 的 bypass 判斷、pack FSM。
+
+`HOLOLINK_top` 以 `SIF_RX_PACKETIZER_EN[i]` 傳入；`SIF_RX_PACKETIZER_EN[i]` 為 0 時，`HOLOLINK_top` 同時把 `VP_COUNT` 設為 1、`VP_SIZE` 設為 32、`SORT_RESOLUTION` 設為 2、`NUM_CYCLES` 設為 1（`HOLOLINK_top.sv` L1465–L1471），為非 0 時使用 `SIF_RX_VP_COUNT` / `SIF_RX_VP_SIZE` / `SIF_RX_SORT_RESOLUTION` / `SIF_RX_NUM_CYCLES[i]`。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `PACKETIZER_ENABLE == 2` | `packetizer_static_inst`（packetizer_static） | [L480–L516](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L480-L516) |
+| `PACKETIZER_ENABLE` | `packetizer_inst`（packetizer） | [L517–L555](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L517-L555) |
+| 以上條件都不成立（`else`） | `bypass_vp`（virtual_port） | [L556–L586](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L556-L586) |
+
+只有宣告、assign 或 always 的分支：
+
+- `PACKETIZER_ENABLE == 2`：[L270–L312](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L270-L312)
+- 以上條件都不成立（`else`）：[L313–L318](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L313-L318)
+
+設定值：
+
+- `PACKETIZER_ENABLE` 預設 `0`
+- `HOLOLINK_top` 的 `packetizer_top_inst` 傳入 `SIF_RX_PACKETIZER_EN[i]`；各板級：cpnx100-eth-sensor-bridge `{0 , 1 , 1 }`、mfp200-eth-sensor-bridge `{0 , 0 }`、mipi_cpnx_ref_design `'{default:1}`、rfsoc-pynq `'{default:'0}`、s10_sensor_bridge `'{default:'1}`
 
 ## 各 instance 的設定
 

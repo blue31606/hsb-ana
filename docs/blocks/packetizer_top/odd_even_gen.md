@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
 ## 細節
@@ -31,6 +33,26 @@
 | `SORT_DEPTH` | `21` |  |
 | `RESOLUTION` | `1` |  |
 | `SEL_WIDTH` | `543` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `PIPE_DEPTH` / `SORT_DEPTH`
+
+排序網路每 `PIPE_DEPTH` 級（或 `SORT_DEPTH == 1` 時每級）插入一級暫存器，資料、bypass 與選擇訊號一起打拍；其餘級為組合邏輯。
+
+只有宣告、assign 或 always 的分支：
+
+- `(q%PIPE_DEPTH)==(PIPE_DEPTH-1) || (SORT_DEPTH==1)`：[L67–L73](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/odd_even_gen.sv#L67-L73)
+- 以上條件都不成立（`else`）：[L74–L78](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/odd_even_gen.sv#L74-L78)
+
+設定值：
+
+- `PIPE_DEPTH` 預設 `3`
+- `packetizer` 的 `sort_inst` 傳入 `SORT_PIPE_DEPTH`
+- `SORT_DEPTH` 預設 `21`
+- `packetizer` 的 `sort_inst` 傳入 `SORT_DEPTH`
 
 ## 各 instance 的設定
 

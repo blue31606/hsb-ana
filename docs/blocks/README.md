@@ -8,6 +8,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -49,6 +51,351 @@ Bridge 模式（`BRIDGE_IF_INST`）、測試資料產生器（`SIF_RX_DATA_GEN`�
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
 | `BUILD_REV` | `48'h0` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `REG_INST`
+
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義（值 N） | 頂層有 `o_apb_psel[N-1:0]` 等 APB 埠，內部 APB 匯流排接出給使用者的 N 個 register 區塊；`NUM_REG_INST = N`。 |
+| 未定義 | 沒有這組埠，內部回應 `pready / prdata / pserr` 綁 0；`NUM_REG_INST = 0`。 |
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `REG_INST`：[L34–L44](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L34-L44)、[L169–L171](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L169-L171)、[L604–L613](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L604-L613)
+- `else`：未定義 REG_INST：[L171–L173](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L171-L173)、[L613–L617](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L613-L617)
+
+設定值：
+
+- `REG_INST`：定義於 cpnx100-eth-sensor-bridge（`8`）、mfp200-eth-sensor-bridge（`1`）、mipi_cpnx_ref_design（`8`）、rfsoc-pynq（`8`）、s10_sensor_bridge（`8`）
+
+### `ENUM_EEPROM`
+
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義 | 產生 `eeprom_info`：開機後經 I2C 讀 EEPROM，提供 MAC 位址、board 版本 / 序號、base IP 與 CRC 檢查結果；APB master 2 由它使用。 |
+| 未定義 | 頂層多出 `i_mac_addr`、`i_board_sn`、`i_enum_vld` 三個輸入；`dev_mac_addr` 直接由 `i_mac_addr` 打一拍，序號取 `i_board_sn`，base IP 為 0，`eeprom_ip_addr_vld = 0`。 |
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 定義了 `ENUM_EEPROM` | `u_eeprom_info`（eeprom_info） | [L820–L852](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L820-L852) |
+
+只有宣告、assign 或 always 的分支：
+
+- 未定義 `ENUM_EEPROM`：[L48–L52](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L48-L52)
+- `else`：未定義 ENUM_EEPROM：[L852–L871](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L852-L871)
+
+設定值：
+
+- `ENUM_EEPROM`：定義於 cpnx100-eth-sensor-bridge、mfp200-eth-sensor-bridge、mipi_cpnx_ref_design、s10_sensor_bridge；未定義於 rfsoc-pynq
+
+### `SENSOR_RX_IF_INST`
+
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義（值 N） | 頂層有 N 組 sensor RX 埠；產生 N 個 `packetizer_top`、`dp_pkt_top`，以及（定義 `SIF_RX_DATA_GEN` 時）N 個 `data_gen`；`reset_gen` 產生 N 個 `o_sif_rx_rst`。 |
+| 未定義 | `NUM_SENSOR_RX = 1` 作為宣告寬度，`sif_rx_clk = 0`；不產生 packetizer / dp_pkt，`dp_axis_*` 全為 0，sensor RX 與 config RAM 的 APB 回應為 0。 |
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 定義了 `SENSOR_RX_IF_INST` | `u_sen_rx_data_gen`（data_gen） | [L1336–L1428](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1336-L1428) |
+| 定義了 `SENSOR_RX_IF_INST` | `packetizer_top_inst`（packetizer_top）、`u_dp_pkt_top`（dp_pkt_top） | [L1436–L1599](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1436-L1599) |
+| 定義了 `SENSOR_RX_IF_INST` | `assert_sif_input_axis`（axis_checker） | [L1793–L1825](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1793-L1825) |
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SENSOR_RX_IF_INST`：[L57–L68](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L57-L68)、[L184–L195](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L184-L195)
+- `else`：未定義 SENSOR_RX_IF_INST：[L195–L206](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L195-L206)、[L1599–L1613](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1599-L1613)
+
+設定值：
+
+- `SENSOR_RX_IF_INST`：定義於 cpnx100-eth-sensor-bridge（`3`）、mfp200-eth-sensor-bridge（`2`）、mipi_cpnx_ref_design（`2`）、rfsoc-pynq（`4`）、s10_sensor_bridge（`1`）
+
+### `SENSOR_TX_IF_INST`
+
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義（值 N） | 頂層有 N 組 sensor TX 埠；產生 `sensor_tx_pkt_proc`、N 個 `tx_stream_buffer` 與 `pause_gen`；`rx_parser` 的 `N_QP = N`，`stx_is_ready` 來自 `tx_stream_buffer`。 |
+| 未定義 | `NUM_SENSOR_TX = 0`、`stx_is_ready = 1`；pause 輸出與 sensor TX 的 APB 回應綁 0。 |
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 定義了 `SENSOR_TX_IF_INST` | `u_sensor_tx_pkt_proc`（sensor_tx_pkt_proc）、`u_tx_stream_buffer`（tx_stream_buffer）、`u_pause_gen`（pause_gen） | [L1639–L1760](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1639-L1760) |
+| 定義了 `SENSOR_TX_IF_INST` | `assert_sif_output_axis`（axis_checker） | [L1827–L1863](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1827-L1863) |
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SENSOR_TX_IF_INST`：[L70–L81](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L70-L81)、[L208–L219](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L208-L219)、[L370–L372](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L370-L372)、[L390–L392](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L390-L392)
+- `else`：未定義 SENSOR_TX_IF_INST：[L219–L229](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L219-L229)、[L372–L375](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L372-L375)、[L1760–L1768](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1760-L1768)
+
+設定值：
+
+- `SENSOR_TX_IF_INST`：定義於 cpnx100-eth-sensor-bridge（`1`）、rfsoc-pynq（`4`）、s10_sensor_bridge（`1`）；未定義於 mfp200-eth-sensor-bridge、mipi_cpnx_ref_design
+
+### `SPI_INST`
+
+定義時產生 `spi_ctrl_fsm`（`PERI_RAM_DEPTH` 有定義時傳入 `RAM_DEPTH`）並接出 SPI 埠；未定義時該 APB 位置的 `pready / prdata / pserr` 綁 0。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 定義了 `SPI_INST` | `spi_ctrl_inst`（spi_ctrl_fsm） | [L1036–L1074](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1036-L1074) |
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SPI_INST`：[L107–L114](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L107-L114)
+- `else`：未定義 SPI_INST：[L1074–L1080](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1074-L1080)
+
+設定值：
+
+- `SPI_INST`：定義於 cpnx100-eth-sensor-bridge（`2`）、mfp200-eth-sensor-bridge（`1`）、mipi_cpnx_ref_design（`1`）、rfsoc-pynq（`1`）、s10_sensor_bridge（`2`）
+
+### `I2C_INST`
+
+定義時產生 `i2c_ctrl_fsm`（`PERI_RAM_DEPTH` 有定義時傳入 `RAM_DEPTH`）並接出 I2C 埠；未定義時該 APB 位置的回應綁 0。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 定義了 `I2C_INST` | `i2c_ctrl_inst`（i2c_ctrl_fsm） | [L1086–L1125](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1086-L1125) |
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `I2C_INST`：[L115–L121](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L115-L121)
+- `else`：未定義 I2C_INST：[L1125–L1131](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1125-L1131)
+
+設定值：
+
+- `I2C_INST`：定義於 cpnx100-eth-sensor-bridge（`4`）、mfp200-eth-sensor-bridge（`3`）、mipi_cpnx_ref_design（`4`）、rfsoc-pynq（`1`）、s10_sensor_bridge（`2`）
+
+### `UART_INST`
+
+定義時產生 `uart_ctrl_fsm` 並接出 UART 埠；未定義時該 APB 位置的回應綁 0。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 定義了 `UART_INST` | `uart_ctrl_inst`（uart_ctrl_fsm） | [L1136–L1158](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1136-L1158) |
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `UART_INST`：[L122–L129](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L122-L129)
+- `else`：未定義 UART_INST：[L1158–L1161](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1158-L1161)
+
+設定值：
+
+- `UART_INST`：定義於 cpnx100-eth-sensor-bridge（`1`）；未定義於 mfp200-eth-sensor-bridge、mipi_cpnx_ref_design、rfsoc-pynq、s10_sensor_bridge
+
+### `EXT_PTP`
+
+| 狀態 | RTL 行為 |
+|---|---|
+| 未定義 | 產生 `ptp_top`：內部 PTP 時鐘，頂層輸出 `o_ptp_sec`、`o_ptp_nanosec`、`o_pps`；PTP 封包經 `ptp_tx_axis_*` 送出。 |
+| 定義 | 不產生 `ptp_top`；頂層改為輸入 `i_ptp_sec`、`i_ptp_nanosec`，直接作為內部時間；`ptp_frac_nano_sec = 0`；`pps` 由 `i_ptp_sec[0]` 變化產生一拍脈衝；PTP TX 與其 APB 回應綁 0。 |
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 未定義 `EXT_PTP` | `u_ptp_top`（ptp_top） | [L689–L742](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L689-L742) |
+
+只有宣告、assign 或 always 的分支：
+
+- 未定義 `EXT_PTP`：[L144–L148](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L144-L148)
+- `else`：定義了 EXT_PTP：[L148–L151](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L148-L151)、[L742–L767](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L742-L767)
+
+設定值：
+
+- `EXT_PTP`：各板級都未定義
+
+### `SYNC_CLK_HIF_APB`
+
+定義時 `localparam SYNC_CLK_HIF_APB = 1`，否則 0；傳給 `dp_pkt_top` 的 `SYNC_CLK`，表示 host 時脈與 APB 時脈同源。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SYNC_CLK_HIF_APB`：[L157–L159](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L157-L159)
+- `else`：未定義 SYNC_CLK_HIF_APB：[L159–L161](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L159-L161)
+
+設定值：
+
+- `SYNC_CLK_HIF_APB`：各板級都未定義
+
+### `SYNC_CLK_HIF_PTP`
+
+定義時 `localparam SYNC_CLK_HIF_PTP = 1`，否則 0，表示 host 時脈與 PTP 時脈同源。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SYNC_CLK_HIF_PTP`：[L163–L165](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L163-L165)
+- `else`：未定義 SYNC_CLK_HIF_PTP：[L165–L167](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L165-L167)
+
+設定值：
+
+- `SYNC_CLK_HIF_PTP`：各板級都未定義
+
+### `DISABLE_VLAN`
+
+定義時 `localparam VLAN_DISABLE = 1`，否則 0；傳給每個 `rx_parser` 與 `eth_pkt` 的 `VLAN_DISABLE`（各值的行為見這兩個模組頁）。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `DISABLE_VLAN`：[L175–L177](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L175-L177)
+- `else`：未定義 DISABLE_VLAN：[L177–L179](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L177-L179)
+
+設定值：
+
+- `DISABLE_VLAN`：各板級都未定義
+
+### `SIF_TX_ROCE_RC_ENABLE`
+
+定義時傳給 `rx_parser` `ENABLE_ROCE_ACK = 1`（產生 `roce_ack`），否則不傳入、使用預設 0。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SIF_TX_ROCE_RC_ENABLE`：[L393–L395](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L393-L395)
+
+設定值：
+
+- `SIF_TX_ROCE_RC_ENABLE`：各板級都未定義
+
+### `N_INIT_REG`
+
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義（值 N） | 產生 `sys_init`：開機後依 `init_reg` 表經 APB master 1 寫入 N 筆暫存器，完成後 `sys_init_done = 1`。 |
+| 未定義 | APB master 1 綁 0；`sys_init_done` 在 APB reset 解除後下一拍就變 1。 |
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 定義了 `N_INIT_REG` | `u_sys_init`（sys_init） | [L538–L552](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L538-L552) |
+
+只有宣告、assign 或 always 的分支：
+
+- `else`：未定義 N_INIT_REG：[L552–L562](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L552-L562)
+
+設定值：
+
+- `N_INIT_REG`：定義於 cpnx100-eth-sensor-bridge（`22`）、mfp200-eth-sensor-bridge（`1`）、mipi_cpnx_ref_design（`16`）、rfsoc-pynq（`1`）、s10_sensor_bridge（`2`）
+
+### `BRIDGE_IF_INST`
+
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義 | Bridge 模式：產生 `axis_buffer`（sensor RX 緩衝）、`routing_table`、`bridge_pkt_proc`，sensor 介面與 host 之間做封包轉送；不產生 `data_gen`、`packetizer_top`、`dp_pkt_top`、sensor TX 路徑；`ptp_tx_axis_tvalid_gated = 0`。 |
+| 未定義 | 一般模式：sensor RX 走 packetizer → dp_pkt，sensor TX 走 `sensor_tx_pkt_proc` → `tx_stream_buffer`；bridge 輸出 `btx_axis_*` 綁 0、`brx_axis_tready = 1`；PTP TX 只接到 host 0。 |
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 定義了 `BRIDGE_IF_INST` | `u_axis_sif_rx_buffer`（axis_buffer）、`u_routing_table`（routing_table）、`u_bridge_pkt_proc`（bridge_pkt_proc） | [L1168–L1320](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1168-L1320) |
+| 未定義 `BRIDGE_IF_INST` | `u_sen_rx_data_gen`（data_gen） | [L1335–L1429](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1335-L1429) |
+| 未定義 `BRIDGE_IF_INST` | `packetizer_top_inst`（packetizer_top）、`u_dp_pkt_top`（dp_pkt_top） | [L1435–L1615](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1435-L1615) |
+| 未定義 `BRIDGE_IF_INST` | `u_sensor_tx_pkt_proc`（sensor_tx_pkt_proc）、`u_tx_stream_buffer`（tx_stream_buffer）、`u_pause_gen`（pause_gen） | [L1638–L1769](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1638-L1769) |
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `BRIDGE_IF_INST`：[L680–L682](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L680-L682)
+- `else`：未定義 BRIDGE_IF_INST：[L682–L687](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L682-L687)、[L1320–L1330](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1320-L1330)
+- `else`：定義了 BRIDGE_IF_INST：[L1615–L1633](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1615-L1633)、[L1769–L1785](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1769-L1785)
+
+設定值：
+
+- `BRIDGE_IF_INST`：各板級都未定義
+
+### `PERI_RAM_DEPTH`
+
+定義時把值傳給 `spi_ctrl_fsm` / `i2c_ctrl_fsm` 的 `RAM_DEPTH`；未定義時兩者使用各自的預設深度。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `PERI_RAM_DEPTH`：[L1056–L1058](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1056-L1058)、[L1106–L1108](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1106-L1108)
+
+設定值：
+
+- `PERI_RAM_DEPTH`：各板級都未定義
+
+### `SIMULATION`
+
+模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SIMULATION`：[L1139–L1141](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1139-L1141)、[L1806–L1808](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1806-L1808)、[L1844–L1846](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1844-L1846)、[L1881–L1883](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1881-L1883)、[L1911–L1913](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1911-L1913)
+- `else`：未定義 SIMULATION：[L1141–L1143](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1141-L1143)
+- 未定義 `SIMULATION`：[L1545–L1551](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1545-L1551)
+- `else`：定義了 SIMULATION：[L1551–L1553](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1551-L1553)
+
+設定值：
+
+- `SIMULATION`：各板級都未定義
+
+### `SIF_RX_DATA_GEN`
+
+| 狀態 | RTL 行為 |
+|---|---|
+| 定義 | 每個 sensor RX 產生一個 `data_gen`；`sen_rx_data_gen_axis_mux[i]`（`data_gen` 的暫存器）為 1 時，packetizer 的輸入改接 `data_gen` 輸出，否則接 `i_sif_axis_*`。 |
+| 未定義 | `sen_rx_data_gen_axis_mux = 0`，packetizer 輸入固定為 `i_sif_axis_*`；data_gen 的 APB 回應綁 0。 |
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 定義了 `SIF_RX_DATA_GEN` | `u_sen_rx_data_gen`（data_gen） | [L1372–L1407](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1372-L1407) |
+
+只有宣告、assign 或 always 的分支：
+
+- `else`：未定義 SIF_RX_DATA_GEN：[L1407–L1427](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1407-L1427)
+
+設定值：
+
+- `SIF_RX_DATA_GEN`：定義於 rfsoc-pynq；未定義於 cpnx100-eth-sensor-bridge、mfp200-eth-sensor-bridge、mipi_cpnx_ref_design、s10_sensor_bridge
+
+### `DATAPATH_WIDTH` / `SIF_RX_WIDTH`
+
+`SIF_RX_WIDTH[i]` 小於 `DATAPATH_WIDTH` 時，`data_gen` 輸出的 tdata / tkeep 高於 `SIF_RX_WIDTH[i]` 的部分補 0。
+
+只有宣告、assign 或 always 的分支：
+
+- `SIF_RX_WIDTH[i] != DATAPATH_WIDTH`：[L1399–L1402](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1399-L1402)
+
+### `SIF_RX_PCK_PATTERNS`
+
+定義時以其值作為每個 sensor RX 的 `PACK_PATTERN_MASKS`，否則全部為 64 位元全 1；傳給 `packetizer_top` 的 `PATTERN_MASK`，只在 `PACKETIZER_ENABLE = 2` 時使用。
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `SIF_RX_PCK_PATTERNS`：[L1451–L1453](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1451-L1453)
+- `else`：未定義 SIF_RX_PCK_PATTERNS：[L1453–L1455](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1453-L1455)
+
+設定值：
+
+- `SIF_RX_PCK_PATTERNS`：各板級都未定義
+
+### `DISABLE_COE`
+
+決定 `dp_pkt_top` 的 `DIS_COE`（經 `REMOVE_COE` 巨集）：
+
+| 狀態 | `REMOVE_COE` | `dp_pkt_top` 行為 |
+|---|---|---|
+| 未定義 `SIMULATION` 且定義 `DISABLE_COE` | `1` | COE header 輸入綁 0，header type 的 bit 0 固定為 0（只產生 RoCE 類 header）。 |
+| 其他 | `0` | 依 config RAM 選擇 RoCE 或 COE header。 |
+
+只有宣告、assign 或 always 的分支：
+
+- 定義了 `DISABLE_COE`：[L1546–L1548](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1546-L1548)
+- `else`：未定義 DISABLE_COE：[L1548–L1550](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1548-L1550)
+
+設定值：
+
+- `DISABLE_COE`：定義於 s10_sensor_bridge（`1`）；未定義於 cpnx100-eth-sensor-bridge、mfp200-eth-sensor-bridge、mipi_cpnx_ref_design、rfsoc-pynq
+
+### `ASSERT_ON`
+
+定義時產生 assertion 相關邏輯（如 `axis_checker` instance 或 SVA），只用於驗證；未定義時這些邏輯不存在。各板級 `HOLOLINK_def.svh` 都未定義。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| 定義了 `ASSERT_ON` | `assert_sif_input_axis`（axis_checker）、`assert_sif_output_axis`（axis_checker）、`assert_hif_input_axis`（axis_checker）、`assert_hif_output_axis`（axis_checker） | [L1791–L1931](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1791-L1931) |
+
+設定值：
+
+- `ASSERT_ON`：各板級都未定義
 
 ## Instance
 

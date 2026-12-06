@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -37,6 +39,45 @@
 | `DOUT_WIDTH` | `64` |  |
 | `MTU` | `1500` |  |
 | `PATTERN_MASK` | `{64{1'b1}}` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `ENABLED_PATTERNS` / `pat_id`
+
+`packetizer_static` 對 64 個 pattern ID 各產生一個 generate block：
+
+| 條件 | 產生的邏輯 |
+|---|---|
+| `pat_id == 0` 或 `ENABLED_PATTERNS[pat_id] = 1`，且 catalog 的 `PATTERN_ROWS == 0` | `gen_bypass`：輸出直接等於 `sorter_din` 的第一個字。 |
+| 同上，`PATTERN_ROWS > 0` | `gen_routed`：每個 row、每個輸出位元由 catalog 的 `SELECT` 指定來源位元（`gen_route`）；超過 row 數或 `SELECT` 超出範圍的位元填 0（`gen_clear`）。輸出 row 由 `pattern_cycle_pipe` 選。 |
+| `ENABLED_PATTERNS[pat_id] = 0` | `gen_disabled`：輸出固定為 0。 |
+
+`ENABLED_PATTERNS` = catalog 提供的 pattern 與 `PATTERN_MASK` 的交集；`HOLOLINK_top` 以 `SIF_RX_PCK_PATTERNS`（未定義時為全 1）傳入 `PATTERN_MASK`。
+
+只有宣告、assign 或 always 的分支：
+
+- `(pat_id == 0) || ENABLED_PATTERNS[pat_id]`：[L165–L194](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L165-L194)
+- 以上條件都不成立（`else`）：[L195–L197](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L195-L197)
+
+### `PATTERN_ROWS`
+
+見上一節 `ENABLED_PATTERNS`：catalog 的 `PATTERN_ROWS == 0` 產生 bypass，否則產生逐位元的路由。
+
+只有宣告、assign 或 always 的分支：
+
+- `PATTERN_ROWS == 0`：[L170–L172](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L170-L172)
+- 以上條件都不成立（`else`）：[L173–L193](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L173-L193)
+
+### `FLAT_DIN_WIDTH` / `PATTERN_ROWS` / `SELECT` / `row`
+
+見上一節 `ENABLED_PATTERNS`：在 row 數內且 `SELECT < FLAT_DIN_WIDTH` 的輸出位元接到 `sorter_din[SELECT]`，其餘填 0。
+
+只有宣告、assign 或 always 的分支：
+
+- `(row < PATTERN_ROWS) && (SELECT < FLAT_DIN_WIDTH)`：[L183–L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L183-L185)
+- 以上條件都不成立（`else`）：[L186–L188](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L186-L188)
 
 ## 各 instance 的設定
 

@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
 ## 運作
@@ -21,6 +23,25 @@ PRBS31 產生器的一步（純組合邏輯）：多項式 x³¹ + x²⁸ + 1，
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
 | `DATA_WIDTH` | `8` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `DATA_WIDTH`
+
+依 `DATA_WIDTH` 選擇一組展開後的 PRBS XOR 方程式，每拍產生 `DATA_WIDTH` 位元；只有列出的寬度有實作。
+
+只有宣告、assign 或 always 的分支：
+
+- `DATA_WIDTH==8`：[L35–L67](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/prbs_lfsr_hc.sv#L35-L67)
+- `DATA_WIDTH==16`：[L68–L100](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/prbs_lfsr_hc.sv#L68-L100)
+- 以上條件都不成立（`else`）：[L101–L103](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/prbs_lfsr_hc.sv#L101-L103)
+
+設定值：
+
+- `DATA_WIDTH` 預設 `8`
+- `data_gen` 的 `u_prbs_lfsr_hc` 傳入 `GEN_DWIDTH`
 
 ## 各 instance 的設定
 

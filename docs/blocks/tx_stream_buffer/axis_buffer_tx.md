@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 ## 細節
 
 | 頁面 | 內容 |
@@ -29,6 +31,24 @@ TX 方向的封包緩衝控制（與 axis_buffer 類似但較簡化）。(1) `gb
 | `BUF_DEPTH` | `256` |  |
 | `DUAL_CLOCK` | `0` |  |
 | `W_USER` | `1` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `DUAL_CLOCK`
+
+`1` 時 FIFO 用 `dc_fifo_stub`（雙時脈），`0` 時用 `sc_fifo`（單時脈）。`tx_stream_buffer` 傳入 `DUAL_CLOCK = 1`。
+
+| 條件 | 包含的 instance | 原始碼 |
+|---|---|---|
+| `DUAL_CLOCK == 1` | `axis_buffer_cdc`（dc_fifo_stub） | [L157–L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L157-L185) |
+| `DUAL_CLOCK == 0` | `axis_buffer_sc`（sc_fifo） | [L186–L212](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L186-L212) |
+
+設定值：
+
+- `DUAL_CLOCK` 預設 `0`
+- `tx_stream_buffer` 的 `u_axis_tx_buffer` 傳入 `1`
 
 ## 各 instance 的設定
 

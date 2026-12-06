@@ -10,6 +10,8 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
+圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
 
 ## 細節
@@ -34,6 +36,43 @@
 |---|---|---|
 | `AXI_DWIDTH` | `64` |  |
 | `DATA_WIDTH` | `288` |  |
+
+## 條件分支
+
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+
+### `i == 0`（generate 迴圈內）
+
+在 `D_CYCLES` 個 `data_buffer` 的 generate 迴圈中：第 0 個 buffer 只在 `cnt == 0` 時載入新資料，不受 `clear_r` 影響；其餘 buffer 在 `clear_r` 時清 0，否則在 `cnt == i` 時載入。
+
+只有宣告、assign 或 always 的分支：
+
+- `i == 0`：[L70–L79](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L70-L79)
+- 以上條件都不成立（`else`）：[L80–L94](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L80-L94)
+
+### `AXI_DWIDTH` / `DATA_WIDTH`
+
+`DATA_WIDTH < AXI_DWIDTH` 時向量只取第一拍的低 `DATA_WIDTH` 位，位元組數由該範圍的 tkeep 計數；否則由多拍資料累積成向量。
+
+只有宣告、assign 或 always 的分支：
+
+- `DATA_WIDTH < AXI_DWIDTH`：[L177–L180](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L177-L180)
+- 以上條件都不成立（`else`）：[L181–L186](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv#L181-L186)
+
+設定值：
+
+- `AXI_DWIDTH` 預設 `64`
+- `bootp` 的 `axis_to_ciaddr` 傳入 `AXI_DWIDTH`
+- `ptp_ingress` 的 `axis_to_ptp` 傳入 `AXI_DWIDTH`
+- `routing_table` 的 `axis_to_destmac` 傳入 `W_DATA`
+- `arp_ping_pkt_proc` 的 `axis_to_ciaddr` 傳入 `AXI_DWIDTH`
+- `rx_parser` 的 `axis_to_hdr` 傳入 `AXI_DWIDTH`
+- `DATA_WIDTH` 預設 `288`
+- `bootp` 的 `axis_to_ciaddr` 傳入 `496`
+- `ptp_ingress` 的 `axis_to_ptp` 傳入 `PTP_INGRESS_WIDTH`
+- `routing_table` 的 `axis_to_destmac` 傳入 `128`
+- `arp_ping_pkt_proc` 的 `axis_to_ciaddr` 傳入 `HDR_BYTES*8`
+- `rx_parser` 的 `axis_to_hdr` 傳入 `HDR_BYTES*8`
 
 ## 各 instance 的設定
 
