@@ -1,180 +1,166 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2043" height="844" viewBox="0 0 2043 844" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="2043" height="830" viewBox="0 0 2043 830" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_apb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b6cb0"/></marker>
 <marker id="arr_apb_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b6cb0"/></marker>
 <marker id="arr_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
-<rect width="2043" height="844" fill="#ffffff"/>
-<rect x="479.6" y="256.0" width="216.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="487.6" y="269.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if N_SENSOR_TX&gt;0</text>
-<rect x="991.6" y="233.0" width="224.0" height="95.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="999.6" y="246.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if N_SENSOR_TX&gt;0</text>
-<rect x="20.0" y="111.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="60.0" y="129.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
+<rect width="2043" height="830" fill="#ffffff"/>
+<rect x="479.6" y="242.0" width="216.0" height="79.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="487.6" y="255.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if N_SENSOR_TX&gt;0</text>
+<rect x="991.6" y="219.0" width="224.0" height="95.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="999.6" y="232.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if N_SENSOR_TX&gt;0</text>
+<rect x="20.0" y="127.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="60.0" y="145.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_intc_top-logic.md" target="_top">
-<polygon points="495.6,192.0 679.6,192.0 687.6,208.0 679.6,224.0 495.6,224.0 487.6,208.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="587.6" y="210.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<polygon points="495.6,178.0 679.6,178.0 687.6,194.0 679.6,210.0 495.6,210.0 487.6,194.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="587.6" y="196.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_switch.md" target="_top">
-<rect x="999.6" y="129.0" width="200.0" height="60.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="1002.6" y="132.0" width="194.0" height="54.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="1099.6" y="153.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch</text>
-<text x="1099.6" y="168.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
+<rect x="999.6" y="135.0" width="200.0" height="60.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="1002.6" y="138.0" width="194.0" height="54.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="1099.6" y="159.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch</text>
+<text x="1099.6" y="174.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_ff.md" target="_top">
-<rect x="1475.2" y="146.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1"/>
-<text x="1535.2" y="164.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_ff_lvl2</text>
-<text x="1535.2" y="179.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_ff</text>
+<rect x="1475.2" y="152.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1"/>
+<text x="1535.2" y="170.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_ff_lvl2</text>
+<text x="1535.2" y="185.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_ff</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_switch.md" target="_top">
-<rect x="1862.8" y="146.0" width="160.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="1865.8" y="149.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="1942.8" y="164.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_int</text>
-<text x="1942.8" y="179.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
+<rect x="1862.8" y="152.0" width="160.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="1865.8" y="155.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="1942.8" y="170.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_int</text>
+<text x="1942.8" y="185.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_switch.md" target="_top">
-<rect x="999.6" y="489.0" width="200.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="1002.6" y="492.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="1099.6" y="507.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_peri</text>
-<text x="1099.6" y="522.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
+<rect x="999.6" y="475.0" width="200.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="1002.6" y="478.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="1099.6" y="493.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_peri</text>
+<text x="1099.6" y="508.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_switch.md" target="_top">
-<rect x="487.6" y="724.0" width="200.0" height="60.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="490.6" y="727.0" width="194.0" height="54.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="587.6" y="748.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_roce</text>
-<text x="587.6" y="763.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
+<rect x="487.6" y="710.0" width="200.0" height="60.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="490.6" y="713.0" width="194.0" height="54.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="587.6" y="734.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_roce</text>
+<text x="587.6" y="749.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_switch.md" target="_top">
-<rect x="999.6" y="705.0" width="200.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="1002.6" y="708.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="1099.6" y="723.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_glb</text>
-<text x="1099.6" y="738.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
+<rect x="999.6" y="691.0" width="200.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="1002.6" y="694.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="1099.6" y="709.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_glb</text>
+<text x="1099.6" y="724.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_switch.md" target="_top">
-<rect x="20.0" y="285.0" width="200.0" height="60.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="23.0" y="288.0" width="194.0" height="54.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="120.0" y="309.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_sensor_txrx</text>
-<text x="120.0" y="324.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
+<rect x="20.0" y="271.0" width="200.0" height="60.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="23.0" y="274.0" width="194.0" height="54.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="120.0" y="295.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_sensor_txrx</text>
+<text x="120.0" y="310.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_switch.md" target="_top">
-<rect x="487.6" y="597.0" width="200.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="490.6" y="600.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="587.6" y="615.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_sensor_rx_ch</text>
-<text x="587.6" y="630.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
+<rect x="487.6" y="583.0" width="200.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="490.6" y="586.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="587.6" y="601.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_sensor_rx_ch</text>
+<text x="587.6" y="616.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_switch.md" target="_top">
-<rect x="1007.6" y="585.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f"/>
-<rect x="1003.6" y="589.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f"/>
-<rect x="999.6" y="593.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="1002.6" y="596.0" width="194.0" height="50.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="1099.6" y="615.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_sensor_rx</text>
-<text x="1099.6" y="630.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
+<rect x="1007.6" y="571.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f"/>
+<rect x="1003.6" y="575.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f"/>
+<rect x="999.6" y="579.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="1002.6" y="582.0" width="194.0" height="50.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="1099.6" y="601.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_sensor_rx</text>
+<text x="1099.6" y="616.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_switch.md" target="_top">
-<rect x="487.6" y="280.0" width="200.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="490.6" y="283.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="587.6" y="298.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_sensor_tx_ch</text>
-<text x="587.6" y="313.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
+<rect x="487.6" y="266.0" width="200.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="490.6" y="269.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="587.6" y="284.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_sensor_tx_ch</text>
+<text x="587.6" y="299.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_switch.md" target="_top">
-<rect x="1007.6" y="257.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f"/>
-<rect x="1003.6" y="261.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f"/>
-<rect x="999.6" y="265.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="1002.6" y="268.0" width="194.0" height="50.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="1099.6" y="287.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_sensor_tx</text>
-<text x="1099.6" y="302.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
+<rect x="1007.6" y="243.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f"/>
+<rect x="1003.6" y="247.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f"/>
+<rect x="999.6" y="251.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="1002.6" y="254.0" width="194.0" height="50.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="1099.6" y="273.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_sensor_tx</text>
+<text x="1099.6" y="288.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_switch.md" target="_top">
-<rect x="487.6" y="384.0" width="200.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="490.6" y="387.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="587.6" y="402.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_host_ch</text>
-<text x="587.6" y="417.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
+<rect x="487.6" y="370.0" width="200.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="490.6" y="373.0" width="194.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="587.6" y="388.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_host_ch</text>
+<text x="587.6" y="403.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/apb_switch.md" target="_top">
-<rect x="1007.6" y="369.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f"/>
-<rect x="1003.6" y="373.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f"/>
-<rect x="999.6" y="377.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="1002.6" y="380.0" width="194.0" height="50.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="1099.6" y="399.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_host</text>
-<text x="1099.6" y="414.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
+<rect x="1007.6" y="355.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f"/>
+<rect x="1003.6" y="359.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f"/>
+<rect x="999.6" y="363.0" width="200.0" height="56.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="1002.6" y="366.0" width="194.0" height="50.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="1099.6" y="385.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_apb_switch_host</text>
+<text x="1099.6" y="400.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">apb_switch</text>
 </a>
-<rect x="1862.8" y="602.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="1902.8" y="620.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
-<rect x="1862.8" y="50.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="1902.8" y="68.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">其他</text>
-<path d="M1199.6,170.0 L1475.2,170.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M1199.6,148.0 L1451.2,148.0 L1451.2,66.0 L1862.8,66.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M1595.2,170.0 L1862.8,170.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M1207.6,293.0 L1838.8,293.0 L1838.8,610.0 L1862.8,610.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M687.6,408.0 L999.6,408.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M1207.6,405.0 L1824.8,405.0 L1824.8,610.0 L1862.8,610.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M1199.6,513.0 L1810.8,513.0 L1810.8,615.0 L1862.8,615.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M687.6,743.0 L975.6,743.0 L975.6,729.0 L999.6,729.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M687.6,765.0 L1824.8,765.0 L1824.8,626.0 L1862.8,626.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M1199.6,729.0 L1810.8,729.0 L1810.8,626.0 L1862.8,626.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M220.0,326.0 L449.6,326.0 L449.6,621.0 L487.6,621.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M220.0,304.0 L487.6,304.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M687.6,621.0 L999.6,621.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M1207.6,621.0 L1862.8,621.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M687.6,304.0 L999.6,304.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M100.0,127.0 L975.6,127.0 L975.6,148.0 L999.6,148.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M687.6,200.0 L961.6,200.0 L961.6,170.0 L999.6,170.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M687.6,216.0 L975.6,216.0 L975.6,282.0 L999.6,282.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="1215.6" y="161.7" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="1224.6" y="174.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="1215.6" y="139.7" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="1224.6" y="152.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="1611.2" y="161.7" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="1620.2" y="174.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="1223.6" y="284.6" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="1232.6" y="297.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="703.6" y="399.6" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="712.6" y="412.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="1223.6" y="396.6" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="1232.6" y="409.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="1215.6" y="504.6" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="1224.6" y="517.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="703.6" y="734.6" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="712.6" y="747.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="703.6" y="756.6" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="712.6" y="769.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="1215.6" y="720.6" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="1224.6" y="733.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="236.0" y="317.6" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="245.0" y="330.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="236.0" y="295.6" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="245.0" y="308.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="703.6" y="612.6" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="712.6" y="625.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="1223.6" y="612.6" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="1232.6" y="625.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="703.6" y="295.6" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="712.6" y="308.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="116.0" y="118.7" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="125.0" y="131.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="703.6" y="191.7" width="84.0" height="16.7" fill="#ffffff"/>
-<text x="712.6" y="204.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">apb_timeout</text>
-<rect x="793.6" y="207.7" width="84.0" height="16.7" fill="#ffffff"/>
-<text x="802.6" y="220.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">apb_timeout</text>
-<line x1="14" y1="804.0" x2="2028.8" y2="804.0" stroke="#dddddd"/>
-<text x="14.0" y="824.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="815" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>
-<text x="98.0" y="827.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制・暫存器（APB）</text>
-<rect x="224.98160000000001" y="815" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="227.98160000000001" y="818" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
-<text x="265.0" y="827.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：有子模組（可點）</text>
-<rect x="409.1016" y="812" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>
-<rect x="406.1016" y="815" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>
-<rect x="403.1016" y="818" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>
-<text x="443.1" y="827.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">疊框：多份</text>
-<rect x="515.7016" y="813" width="34" height="20" rx="4" fill="none" stroke="#888888" stroke-dasharray="5,3"/>
-<text x="555.7" y="827.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">虛線框：條件編譯</text>
-<polygon points="666.0616,815 690.0616,815 695.0616,823 690.0616,831 666.0616,831 661.0616,823" fill="#fff3d6" stroke="#b07a00"/>
-<text x="701.1" y="827.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
-<rect x="762.7416000000001" y="815" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="802.7" y="827.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠</text>
-<path d="M831.6616,823 L863.6616,823" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<text x="871.7" y="827.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
-<path d="M911.2832000000001,823 L943.2832000000001,823" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<text x="951.3" y="827.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
+<rect x="1862.8" y="588.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1902.8" y="606.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
+<rect x="1862.8" y="56.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1902.8" y="74.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">其他</text>
+<path d="M1199.6,176.0 L1475.2,176.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M1199.6,154.0 L1451.2,154.0 L1451.2,72.0 L1862.8,72.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M1595.2,176.0 L1862.8,176.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M1207.6,279.0 L1838.8,279.0 L1838.8,596.0 L1862.8,596.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M687.6,394.0 L999.6,394.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M1207.6,391.0 L1824.8,391.0 L1824.8,596.0 L1862.8,596.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M1199.6,499.0 L1810.8,499.0 L1810.8,601.0 L1862.8,601.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M687.6,729.0 L975.6,729.0 L975.6,715.0 L999.6,715.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M687.6,751.0 L1824.8,751.0 L1824.8,612.0 L1862.8,612.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M1199.6,715.0 L1810.8,715.0 L1810.8,612.0 L1862.8,612.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M220.0,312.0 L449.6,312.0 L449.6,607.0 L487.6,607.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M220.0,290.0 L487.6,290.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M687.6,607.0 L999.6,607.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M1207.6,607.0 L1862.8,607.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M687.6,290.0 L999.6,290.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M100.0,143.0 L975.6,143.0 L975.6,154.0 L999.6,154.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M687.6,186.0 L975.6,186.0 L975.6,176.0 L999.6,176.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M687.6,202.0 L961.6,202.0 L961.6,268.0 L999.6,268.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="1215.6" y="167.7" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="1224.6" y="180.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="1215.6" y="145.7" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="1224.6" y="158.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="1611.2" y="167.7" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="1620.2" y="180.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="703.6" y="385.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="712.6" y="398.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="703.6" y="720.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="712.6" y="733.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="236.0" y="303.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="245.0" y="316.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="236.0" y="281.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="245.0" y="294.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="703.6" y="598.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="712.6" y="611.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="703.6" y="281.6" width="39.6" height="16.7" fill="#ffffff"/>
+<text x="712.6" y="294.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
+<rect x="703.6" y="177.7" width="84.0" height="16.7" fill="#ffffff"/>
+<text x="712.6" y="190.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">apb_timeout</text>
+<rect x="793.6" y="193.7" width="84.0" height="16.7" fill="#ffffff"/>
+<text x="802.6" y="206.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">apb_timeout</text>
+<line x1="14" y1="790.0" x2="2028.8" y2="790.0" stroke="#dddddd"/>
+<text x="14.0" y="810.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="801" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>
+<text x="98.0" y="813.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制・暫存器（APB）</text>
+<rect x="224.98160000000001" y="801" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="227.98160000000001" y="804" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="265.0" y="813.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：有子模組（可點）</text>
+<rect x="409.1016" y="798" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>
+<rect x="406.1016" y="801" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>
+<rect x="403.1016" y="804" width="28" height="13" rx="2" fill="#ffffff" stroke="#555555"/>
+<text x="443.1" y="813.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">疊框：多份</text>
+<rect x="515.7016" y="799" width="34" height="20" rx="4" fill="none" stroke="#888888" stroke-dasharray="5,3"/>
+<text x="555.7" y="813.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">虛線框：條件編譯</text>
+<polygon points="666.0616,801 690.0616,801 695.0616,809 690.0616,817 666.0616,817 661.0616,809" fill="#fff3d6" stroke="#b07a00"/>
+<text x="701.1" y="813.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
+<rect x="762.7416000000001" y="801" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="802.7" y="813.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠</text>
+<path d="M831.6616,809 L863.6616,809" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<text x="871.7" y="813.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
+<path d="M911.2832000000001,809 L943.2832000000001,809" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="951.3" y="813.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
 </svg>

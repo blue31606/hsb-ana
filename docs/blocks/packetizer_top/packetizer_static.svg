@@ -1,36 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1345" height="160" viewBox="0 0 1345 160" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1021" height="160" viewBox="0 0 1021 160" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 </defs>
-<rect width="1345" height="160" fill="#ffffff"/>
+<rect width="1021" height="160" fill="#ffffff"/>
 <rect x="20.0" y="56.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="74.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">din_*</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/packetizer_static-logic.md" target="_top">
-<polygon points="381.1,52.0 485.1,52.0 493.1,72.0 485.1,92.0 381.1,92.0 373.1,72.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="433.1" y="74.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<polygon points="228.0,52.0 332.0,52.0 340.0,72.0 332.0,92.0 228.0,92.0 220.0,72.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="280.0" y="74.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/virtual_port.md" target="_top">
-<rect x="834.2" y="36.0" width="120.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
-<rect x="830.2" y="40.0" width="120.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
-<rect x="826.2" y="44.0" width="120.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="829.2" y="47.0" width="114.0" height="50.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<path d="M932.2,45.0 H942.2 q3,0 3,3 V55.0 Z" fill="#3d5f8f"/>
-<text x="886.2" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_vp</text>
-<text x="886.2" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">virtual_port</text>
+<rect x="681.1" y="36.0" width="120.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
+<rect x="677.1" y="40.0" width="120.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
+<rect x="673.1" y="44.0" width="120.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="676.1" y="47.0" width="114.0" height="50.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<path d="M779.1,45.0 H789.1 q3,0 3,3 V55.0 Z" fill="#3d5f8f"/>
+<text x="733.1" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_vp</text>
+<text x="733.1" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">virtual_port</text>
 </a>
-<rect x="1245.0" y="56.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="1285.0" y="74.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
-<path d="M493.1,72.0 L826.2,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M954.2,72.0 L1245.0,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M100.0,72.0 L373.1,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<rect x="509.1" y="63.6" width="105.1" height="16.7" fill="#ffffff"/>
-<text x="518.1" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_pipe_*</text>
-<rect x="970.2" y="63.6" width="62.8" height="16.7" fill="#ffffff"/>
-<text x="979.2" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="116.0" y="63.6" width="45.1" height="16.7" fill="#ffffff"/>
-<text x="125.0" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
-<line x1="14" y1="120.0" x2="1331.0" y2="120.0" stroke="#dddddd"/>
+<rect x="921.1" y="56.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="961.1" y="74.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
+<path d="M340.0,72.0 L673.1,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M801.1,72.0 L921.1,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,72.0 L220.0,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<rect x="356.0" y="63.6" width="105.1" height="16.7" fill="#ffffff"/>
+<text x="365.0" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_pipe_*</text>
+<line x1="14" y1="120.0" x2="1007.1" y2="120.0" stroke="#dddddd"/>
 <text x="14.0" y="140.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="131" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>
 <text x="98.0" y="143.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>

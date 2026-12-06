@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2657" height="266" viewBox="0 0 2657 266" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="2339" height="260" viewBox="0 0 2339 260" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_apb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b6cb0"/></marker>
 <marker id="arr_apb_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b6cb0"/></marker>
@@ -7,90 +7,84 @@
 <marker id="arr_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
-<rect width="2657" height="266" fill="#ffffff"/>
+<rect width="2339" height="260" fill="#ffffff"/>
 <rect x="20.0" y="56.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="74.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
-<rect x="20.0" y="166.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="60.0" y="184.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_vlan_*</text>
+<rect x="20.0" y="160.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="60.0" y="178.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_vlan_*</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_parser/roce_ack-logic.md" target="_top">
-<polygon points="831.1,63.0 935.1,63.0 943.1,83.0 935.1,103.0 831.1,103.0 823.1,83.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="883.1" y="85.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
+<polygon points="683.5,63.0 787.5,63.0 795.5,83.0 787.5,103.0 683.5,103.0 675.5,83.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="735.5" y="85.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/sc_fifo.md" target="_top">
-<rect x="1269.3" y="152.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
-<text x="1349.3" y="170.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">err_fifo</text>
-<text x="1349.3" y="185.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">sc_fifo</text>
+<rect x="1121.7" y="152.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1"/>
+<text x="1201.7" y="170.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">err_fifo</text>
+<text x="1201.7" y="185.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">sc_fifo</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/vec_to_axis.md" target="_top">
-<rect x="1269.3" y="48.0" width="160.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
-<text x="1349.3" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">roce_ack_to_axis</text>
-<text x="1349.3" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">vec_to_axis</text>
+<rect x="1121.7" y="48.0" width="160.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<text x="1201.7" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">roce_ack_to_axis</text>
+<text x="1201.7" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">vec_to_axis</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_parser/roce_ack-regs.md" target="_top">
-<rect x="367.6" y="48.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
-<rect x="370.6" y="51.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
-<text x="427.6" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_host_qp_ram</text>
-<text x="427.6" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">s_apb_ram</text>
+<rect x="220.0" y="48.0" width="120.0" height="48.0" rx="4" fill="#e6f3dc" stroke="#4f7f2f" stroke-width="1.4"/>
+<rect x="223.0" y="51.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#4f7f2f" stroke-width="0.8"/>
+<text x="280.0" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_host_qp_ram</text>
+<text x="280.0" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">s_apb_ram</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/roce_icrc.md" target="_top">
-<rect x="1710.7" y="48.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="1713.7" y="51.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<text x="1770.7" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_roce_icrc</text>
-<text x="1770.7" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">roce_icrc</text>
+<rect x="1563.1" y="48.0" width="120.0" height="48.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="1566.1" y="51.0" width="114.0" height="42.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<text x="1623.1" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_roce_icrc</text>
+<text x="1623.1" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">roce_icrc</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_buffer.md" target="_top">
-<rect x="2106.2" y="48.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1.4"/>
-<rect x="2109.2" y="51.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#2f7d73" stroke-width="0.8"/>
-<path d="M2252.2,49.0 H2262.2 q3,0 3,3 V59.0 Z" fill="#2f7d73"/>
-<text x="2186.2" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_out_buffer</text>
-<text x="2186.2" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_buffer</text>
+<rect x="1958.6" y="48.0" width="160.0" height="48.0" rx="4" fill="#dcf2ee" stroke="#2f7d73" stroke-width="1.4"/>
+<rect x="1961.6" y="51.0" width="154.0" height="42.0" rx="3" fill="none" stroke="#2f7d73" stroke-width="0.8"/>
+<path d="M2104.6,49.0 H2114.6 q3,0 3,3 V59.0 Z" fill="#2f7d73"/>
+<text x="2038.6" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">u_axis_out_buffer</text>
+<text x="2038.6" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">axis_buffer</text>
 </a>
-<rect x="2557.0" y="56.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="2597.0" y="74.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
-<path d="M943.1,72.0 L1269.3,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1429.3,72.0 L1710.7,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1830.7,72.0 L2106.2,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M2266.2,72.0 L2557.0,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M100.0,72.0 L367.6,72.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<path d="M100.0,182.0 L799.1,182.0 L799.1,94.0 L823.1,94.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M943.1,94.0 L1245.3,94.0 L1245.3,176.0 L1269.3,176.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M487.6,72.0 L823.1,72.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="959.1" y="63.6" width="98.2" height="16.7" fill="#ffffff"/>
-<text x="968.1" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">vlan_tuser_r_*</text>
-<rect x="1445.3" y="63.6" width="53.4" height="16.7" fill="#ffffff"/>
-<text x="1454.3" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">resp_*</text>
-<rect x="1846.7" y="63.6" width="47.5" height="16.7" fill="#ffffff"/>
-<text x="1855.7" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">crc_*</text>
-<rect x="2282.2" y="63.6" width="62.8" height="16.7" fill="#ffffff"/>
-<text x="2291.2" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="116.0" y="63.6" width="39.6" height="16.7" fill="#ffffff"/>
-<text x="125.0" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#2b6cb0">APB</text>
-<rect x="116.0" y="173.7" width="60.4" height="16.7" fill="#ffffff"/>
-<text x="125.0" y="186.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">i_vlan_*</text>
-<rect x="959.1" y="85.7" width="70.2" height="16.7" fill="#ffffff"/>
-<text x="968.1" y="98.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">pkt_err…</text>
-<rect x="503.6" y="63.6" width="107.5" height="16.7" fill="#ffffff"/>
-<text x="512.6" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">host_qp_rd_valid</text>
-<line x1="14" y1="226.0" x2="2643.0" y2="226.0" stroke="#dddddd"/>
-<text x="14.0" y="246.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
-<rect x="58" y="237" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>
-<text x="98.0" y="249.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制・暫存器（APB）</text>
-<rect x="224.98160000000001" y="237" width="34" height="16" rx="3" fill="#dcf2ee" stroke="#2f7d73"/>
-<text x="265.0" y="249.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">緩衝・記憶體</text>
-<rect x="348.5016" y="237" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>
-<text x="388.5" y="249.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
-<rect x="472.0216" y="237" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="475.0216" y="240" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
-<text x="512.0" y="249.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：有子模組（可點）</text>
-<rect x="650.1415999999999" y="237" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/><path d="M672.1415999999999,238 H680.1415999999999 q3,0 3,3 V246 Z" fill="#555555"/>
-<text x="690.1" y="249.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">三角：有細節頁</text>
-<polygon points="789.5816,237 813.5816,237 818.5816,245 813.5816,253 789.5816,253 784.5816,245" fill="#fff3d6" stroke="#b07a00"/>
-<text x="824.6" y="249.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
-<rect x="886.2616" y="237" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
-<text x="926.3" y="249.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠</text>
-<path d="M955.1816,245 L987.1816,245" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<text x="995.2" y="249.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<path d="M1034.3663999999999,245 L1066.3663999999999,245" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
-<text x="1074.4" y="249.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
-<path d="M1113.9879999999998,245 L1145.9879999999998,245" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<text x="1154.0" y="249.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
+<rect x="2238.6" y="56.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="2278.6" y="74.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
+<path d="M795.5,72.0 L1121.7,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1281.7,72.0 L1563.1,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M1683.1,72.0 L1958.6,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M2118.6,72.0 L2238.6,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,72.0 L220.0,72.0" fill="none" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<path d="M100.0,176.0 L651.5,176.0 L651.5,94.0 L675.5,94.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M795.5,94.0 L1097.7,94.0 L1097.7,176.0 L1121.7,176.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M340.0,72.0 L675.5,72.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="811.5" y="63.6" width="98.2" height="16.7" fill="#ffffff"/>
+<text x="820.5" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">vlan_tuser_r_*</text>
+<rect x="1297.7" y="63.6" width="53.4" height="16.7" fill="#ffffff"/>
+<text x="1306.7" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">resp_*</text>
+<rect x="1699.1" y="63.6" width="47.5" height="16.7" fill="#ffffff"/>
+<text x="1708.1" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">crc_*</text>
+<rect x="811.5" y="85.7" width="70.2" height="16.7" fill="#ffffff"/>
+<text x="820.5" y="98.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">pkt_err…</text>
+<rect x="356.0" y="63.6" width="107.5" height="16.7" fill="#ffffff"/>
+<text x="365.0" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">host_qp_rd_valid</text>
+<line x1="14" y1="220.0" x2="2324.6" y2="220.0" stroke="#dddddd"/>
+<text x="14.0" y="240.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
+<rect x="58" y="231" width="34" height="16" rx="3" fill="#e6f3dc" stroke="#4f7f2f"/>
+<text x="98.0" y="243.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">控制・暫存器（APB）</text>
+<rect x="224.98160000000001" y="231" width="34" height="16" rx="3" fill="#dcf2ee" stroke="#2f7d73"/>
+<text x="265.0" y="243.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">緩衝・記憶體</text>
+<rect x="348.5016" y="231" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>
+<text x="388.5" y="243.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
+<rect x="472.0216" y="231" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555" stroke-width="1.4"/><rect x="475.0216" y="234" width="28" height="10" rx="2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<text x="512.0" y="243.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">雙框：有子模組（可點）</text>
+<rect x="650.1415999999999" y="231" width="34" height="16" rx="3" fill="#ffffff" stroke="#555555"/><path d="M672.1415999999999,232 H680.1415999999999 q3,0 3,3 V240 Z" fill="#555555"/>
+<text x="690.1" y="243.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">三角：有細節頁</text>
+<polygon points="789.5816,231 813.5816,231 818.5816,239 813.5816,247 789.5816,247 784.5816,239" fill="#fff3d6" stroke="#b07a00"/>
+<text x="824.6" y="243.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">本層邏輯</text>
+<rect x="886.2616" y="231" width="34" height="16" rx="8" fill="#eeeeee" stroke="#888888"/>
+<text x="926.3" y="243.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠</text>
+<path d="M955.1816,239 L987.1816,239" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<text x="995.2" y="243.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
+<path d="M1034.3663999999999,239 L1066.3663999999999,239" stroke="#2b6cb0" stroke-width="1.5" marker-end="url(#arr_apb)"/>
+<text x="1074.4" y="243.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">APB</text>
+<path d="M1113.9879999999998,239 L1145.9879999999998,239" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="1154.0" y="243.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
 </svg>

@@ -75,8 +75,6 @@
 <text x="1558.7" y="112.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">mskr_axis_*</text>
 <rect x="661.0" y="196.7" width="72.2" height="16.7" fill="#ffffff"/>
 <text x="670.0" y="209.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">del_axis_*</text>
-<rect x="1123.6" y="207.7" width="80.5" height="16.7" fill="#ffffff"/>
-<text x="1132.6" y="220.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_tx_*</text>
 <rect x="152.0" y="177.3" width="137.0" height="16.7" fill="#ffffff" fill-opacity="0.85"/>
 <text x="155.0" y="189.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">drp_valid_*、i_axis_rx_*</text>
 <rect x="295.0" y="185.3" width="60.2" height="16.7" fill="#ffffff" fill-opacity="0.85"/>

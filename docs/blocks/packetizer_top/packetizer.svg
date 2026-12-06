@@ -1,57 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1425" height="272" viewBox="0 0 1425 272" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1101" height="294" viewBox="0 0 1101 294" font-family="&#x27;Noto Sans CJK TC&#x27;,&#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif">
 <defs>
 <marker id="arr_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 <marker id="arr_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
-<rect width="1425" height="272" fill="#ffffff"/>
-<rect x="858.2" y="124.0" width="184.0" height="95.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
-<text x="866.2" y="137.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if SORT_ENABLE == 1</text>
+<rect width="1101" height="294" fill="#ffffff"/>
+<rect x="705.1" y="124.0" width="184.0" height="95.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
+<text x="713.1" y="137.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if SORT_ENABLE == 1</text>
 <rect x="20.0" y="67.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="85.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">din_*</text>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/packetizer-prog.md" target="_top">
-<polygon points="381.1,63.0 525.1,63.0 533.1,83.0 525.1,103.0 381.1,103.0 373.1,83.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="453.1" y="85.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">輸入歷史 din_pipe</text>
+<polygon points="228.0,63.0 372.0,63.0 380.0,83.0 372.0,103.0 228.0,103.0 220.0,83.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="300.0" y="85.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">輸入歷史 din_pipe</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/packetizer-prog.md" target="_top">
-<polygon points="381.1,179.0 525.1,179.0 533.1,195.0 525.1,211.0 381.1,211.0 373.1,195.0" fill="#fff3d6" stroke="#b07a00"/>
-<text x="453.1" y="197.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">設定 RAM</text>
+<polygon points="228.0,179.0 372.0,179.0 380.0,195.0 372.0,211.0 228.0,211.0 220.0,195.0" fill="#fff3d6" stroke="#b07a00"/>
+<text x="300.0" y="197.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">設定 RAM</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/odd_even_gen.md" target="_top">
-<rect x="874.2" y="148.0" width="160.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
-<rect x="870.2" y="152.0" width="160.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
-<rect x="866.2" y="156.0" width="160.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
-<text x="946.2" y="178.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">sort_inst</text>
-<text x="946.2" y="193.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">odd_even_gen</text>
+<rect x="721.1" y="148.0" width="160.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
+<rect x="717.1" y="152.0" width="160.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
+<rect x="713.1" y="156.0" width="160.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1"/>
+<text x="793.1" y="178.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">sort_inst</text>
+<text x="793.1" y="193.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">odd_even_gen</text>
 </a>
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/virtual_port.md" target="_top">
-<rect x="874.2" y="36.0" width="160.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
-<rect x="870.2" y="40.0" width="160.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
-<rect x="866.2" y="44.0" width="160.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1.4"/>
-<rect x="869.2" y="47.0" width="154.0" height="50.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
-<path d="M1012.2,45.0 H1022.2 q3,0 3,3 V55.0 Z" fill="#3d5f8f"/>
-<text x="946.2" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">vp_inst</text>
-<text x="946.2" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">virtual_port</text>
+<rect x="721.1" y="36.0" width="160.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
+<rect x="717.1" y="40.0" width="160.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f"/>
+<rect x="713.1" y="44.0" width="160.0" height="56.0" rx="4" fill="#dfeafa" stroke="#3d5f8f" stroke-width="1.4"/>
+<rect x="716.1" y="47.0" width="154.0" height="50.0" rx="3" fill="none" stroke="#3d5f8f" stroke-width="0.8"/>
+<path d="M859.1,45.0 H869.1 q3,0 3,3 V55.0 Z" fill="#3d5f8f"/>
+<text x="793.1" y="66.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">vp_inst</text>
+<text x="793.1" y="81.8" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777777">virtual_port</text>
 </a>
-<rect x="1325.0" y="56.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
-<text x="1365.0" y="74.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
-<path d="M533.1,72.0 L866.2,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M1034.2,72.0 L1325.0,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M100.0,83.0 L373.1,83.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
-<path d="M533.1,94.0 L828.2,94.0 L828.2,173.0 L866.2,173.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<path d="M533.1,195.0 L866.2,195.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<rect x="549.1" y="63.6" width="105.1" height="16.7" fill="#ffffff"/>
-<text x="558.1" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_pipe_*</text>
-<rect x="1050.2" y="63.6" width="62.8" height="16.7" fill="#ffffff"/>
-<text x="1059.2" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">o_axis_*</text>
-<rect x="116.0" y="74.7" width="45.1" height="16.7" fill="#ffffff"/>
-<text x="125.0" y="87.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_*</text>
-<rect x="549.1" y="85.7" width="73.7" height="16.7" fill="#ffffff"/>
-<text x="558.1" y="98.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">sort_din…</text>
-<rect x="549.1" y="186.7" width="62.8" height="16.7" fill="#ffffff"/>
-<text x="558.1" y="199.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">sort_sel</text>
-<line x1="14" y1="232.0" x2="1411.0" y2="232.0" stroke="#dddddd"/>
+<rect x="1001.1" y="56.0" width="80.0" height="32.0" rx="16.0" fill="#eeeeee" stroke="#888888"/>
+<text x="1041.1" y="74.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">o_axis_*</text>
+<path d="M380.0,72.0 L713.1,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M881.1,72.0 L1001.1,72.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M100.0,83.0 L220.0,83.0" fill="none" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
+<path d="M380.0,94.0 L675.1,94.0 L675.1,173.0 L713.1,173.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<path d="M380.0,195.0 L713.1,195.0" fill="none" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<rect x="396.0" y="63.6" width="105.1" height="16.7" fill="#ffffff"/>
+<text x="405.0" y="76.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">din_tlast_pipe_*</text>
+<rect x="396.0" y="85.7" width="73.7" height="16.7" fill="#ffffff"/>
+<text x="405.0" y="98.4" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">sort_din…</text>
+<rect x="396.0" y="186.7" width="62.8" height="16.7" fill="#ffffff"/>
+<text x="405.0" y="199.3" font-size="10.5" font-weight="normal" text-anchor="start" fill="#9a9a9a">sort_sel</text>
+<line x1="14" y1="232.0" x2="1087.1" y2="232.0" stroke="#dddddd"/>
 <text x="14.0" y="252.0" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>
 <rect x="58" y="243" width="34" height="16" rx="3" fill="#dfeafa" stroke="#3d5f8f"/>
 <text x="98.0" y="255.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">封包資料路徑</text>
@@ -71,6 +67,6 @@
 <text x="893.7" y="255.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">埠</text>
 <path d="M922.64,251 L954.64,251" stroke="#333333" stroke-width="2.0" marker-end="url(#arr_bus)"/>
 <text x="962.6" y="255.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">axis</text>
-<path d="M1001.8248,251 L1033.8247999999999,251" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
-<text x="1041.8" y="255.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
+<path d="M58,273 L90,273" stroke="#9a9a9a" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arr_sig)"/>
+<text x="98.0" y="277.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333333">其他訊號</text>
 </svg>

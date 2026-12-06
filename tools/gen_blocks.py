@@ -712,6 +712,9 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         if k[0] == "OUT" and nid[k] in wired:
             main.node(nid[k], k[1], kind="port")
     for a, b, lab, kind, both in wires:
+        ends = [main.nodes[x] for x in (a, b) if x in main.nodes and main.nodes[x].kind == "port"]
+        if any(lab == pn.title for pn in ends):
+            lab = ""                    # the port box already says it: i_hif_axis_* ──▶
         main.edge(a, b, lab, kind, both=both, priority=10 if kind in ("bus", "ctrl") else None)
     panels = [p for p in (main, rest) if p.nodes]
     kinds_used = {w[3] for w in wires}
@@ -1608,7 +1611,7 @@ def reading_page():
         "同一側有多條線時以中央為準、上下對稱排開（間距 22 px）。兩端都在中央附近而能對齊時畫成直線；"
         "要換列時先水平直走，到目標那一欄前的通道才轉彎（垂直段放在通道右側 24 px 處，同一通道再有別的線就每條往左 14 px），"
         "最後短短一段進入方塊。兩條線交叉時，水平線以小半圓跳過垂直線，表示兩者沒有相連。"
-        "標籤直接寫在線上：線在文字前後斷開（──── tx_axis_* ───▶），放在線從來源出發的那一段；那一段放不下（會壓到別的線、方塊或標籤）時才改放在線的上方或下方。",
+        "標籤直接寫在線上：線在文字前後斷開（──── tx_axis_* ───▶），放在線從來源出發的那一段；線的名稱和它連到的埠相同時不再重複標示；那一段放不下（會壓到別的線、方塊或標籤）時才改放在線的上方或下方。",
         "",
         "| 線 | 意思 |",
         "|---|---|",
