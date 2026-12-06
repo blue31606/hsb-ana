@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_parser`](../rx_parser/README.md) › [`sc_fifo`](sc_fifo.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`sc_fifo`](sc_fifo.md)。
+
+## 概要
 
 單時脈 FIFO：`wr_en = wr & ~full` 時寫 `mem[wr_ptr]`、指標前進；`rd_en = rd & ~empty` 時讀出 `dout`，下一拍 `dval`。`count` 是目前筆數；`full` / `empty` / `afull` / `aempty` 都是暫存器輸出，由「下一拍的筆數」加上這拍是否還在讀寫算出，不會有組合路徑。依參數選擇記憶體樣式（LUT / block RAM / 一般）與同步或非同步 reset。`over` / `under` 標出滿時寫、空時讀的錯誤請求。
 
@@ -15,7 +17,9 @@
 | ← | `其他（輸入埠）` | `din` |
 | → | `其他（輸出埠）` | `aempty`、`afull`、`count`、`dout`、`dval`、`empty`、`full` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L45   logic [DATA_WIDTH-1:0] mem     [BUF_DEPTH];
@@ -30,9 +34,7 @@ L165  logic [ADDR_WIDTH-2:0] wr_ptr;
 L166  logic [ADDR_WIDTH-2:0] rd_ptr;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/sc_fifo.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/sc_fifo.sv)）
 
 ```systemverilog
 L68     always @ (posedge clk) begin

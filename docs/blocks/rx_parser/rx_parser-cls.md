@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_parser`](README.md) › **欄位抽取・分類・IPv4 checksum**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）：is_stx・is_ls・is_ptp・is_btx
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形），is_stx・is_ls・is_ptp・is_btx。回到模組頁：[`rx_parser`](README.md)。
+
+## 概要
 
 從封包開頭（`axis_to_vec` 取前 58 byte）抽出 Ethernet、VLAN、IPv4、UDP、BTH 欄位，計算 IPv4 header checksum，把封包分類成 `is_stx`（感測器 TX）、`is_ls`（控制）、`is_ptp`、`is_btx`（bridge）等旗標，寫進 metadata FIFO。
 
@@ -18,7 +20,9 @@
 | → | `ipv4_buffer` | `parser_ipv4_chksum_iserr`、`proc_pipeline` |
 | → | `其他（輸出埠）` | `o_ptp_sync_msg` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L156  logic                                 parser_ipv4_chksum_iserr;
@@ -29,9 +33,7 @@ L474  logic is_stx;
 L489  logic [AXI_HDR_WIDTH-1:0] hdr_din;
 ```
 
-## 原始碼
-
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv)）：
+**用到上面訊號的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv)）
 
 ```systemverilog
 L287  always_ff @(posedge host_clk) begin

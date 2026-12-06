@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`pause_gen`](../pause_gen/README.md) › [`vec_to_axis`](vec_to_axis.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`vec_to_axis`](vec_to_axis.md)。
+
+## 概要
 
 把一個固定長度的向量送成 AXI-Stream 封包。`trigger` 上升沿啟動：資料佔 `D_CYCLES` 拍，必要時再補 `P_CYCLES - D_CYCLES` 拍 padding。狀態機 AXI_SEND（送資料，下游 ready 才前進）→ AXI_PAD（補零）→ AXI_PAD_LAST / AXI_LAST（最後一拍拉 `tlast`，`tkeep` 用參數 `TKEEP_VAL`）→ AXI_IDLE。`is_busy` 從觸發那拍到最後一拍被接受為止都是 1，上層據此避免重複觸發。
 
@@ -16,7 +18,9 @@
 | → | `其他（輸出埠）` | `is_busy` |
 | → | `o_axis_tx_*（輸出埠）` | `o_axis_tx_tkeep`、`o_axis_tx_tlast`、`o_axis_tx_tvalid` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L57   logic [D_CYCLES*AXI_DWIDTH-1:0] r_data;
@@ -27,9 +31,7 @@ L61   logic                           r_is_busy;
 L77   logic is_last;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/vec_to_axis.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/vec_to_axis.sv)）
 
 ```systemverilog
 L68       always_ff @(posedge clk) begin

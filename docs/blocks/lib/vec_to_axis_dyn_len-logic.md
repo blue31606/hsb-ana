@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`ptp_top`](../ptp_top/README.md) › [`ptp_egress`](../ptp_top/ptp_egress.md) › [`vec_to_axis_dyn_len`](vec_to_axis_dyn_len.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`vec_to_axis_dyn_len`](vec_to_axis_dyn_len.md)。
+
+## 概要
 
 長度可變版本的 vec_to_axis：`trigger` 上升沿時鎖存 `data`、`tuser` 與 `byte_len`，算出要送幾拍（`r_d_cycles`，不足一拍算一拍）與最後一拍的 `tkeep`（`~('1 << byte_len 的餘數)`）。之後每拍送 `r_data` 的第 `cnt` 段，最後一拍拉 `tlast`；長度剛好是整拍倍數時最後一拍 `tkeep` 全 1。`tuser` 整包都帶著觸發時的值，`is_busy` 表示正在送。
 
@@ -16,7 +18,9 @@
 | → | `其他（輸出埠）` | `is_busy` |
 | → | `o_axis_tx_*（輸出埠）` | `o_axis_tx_tdata`、`o_axis_tx_tkeep`、`o_axis_tx_tlast`、`o_axis_tx_tuser`、`o_axis_tx_tvalid` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L52   logic [D_CYCLES*AXI_DWIDTH-1:0] r_data;
@@ -32,9 +36,7 @@ L61   logic                           extra_cycle;
 L62   logic [AXI_TKEEP_WIDTH-1:0]     byte_len_rem;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/vec_to_axis_dyn_len.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/vec_to_axis_dyn_len.sv)）
 
 ```systemverilog
 L63   assign byte_len_rem = AXI_TKEEP_WIDTH'(byte_len);

@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`tx_stream_buffer`](README.md) › **門檻・預填・pause 遲滯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）：afull_seen
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形），afull_seen。回到模組頁：[`tx_stream_buffer`](README.md)。
+
+## 概要
 
 緩衝門檻、預填與 pause 遲滯：FIFO 高於門檻時發出 pause 請求，低於下限才解除（`afull_seen`）。
 
@@ -17,7 +19,9 @@
 | → | `其他（輸出埠）` | `o_stx_is_ready` |
 | → | `u_sensor_tx_data_regs` | `stat_reg` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L65   logic [31:0]                    ctrl_reg [N_CTRL_REG];
@@ -53,9 +57,7 @@ L94   logic                           stat_rst;
 L338  logic [15:0] quanta_reg;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv)）
 
 ```systemverilog
 L100  always_ff @(posedge i_apb_clk) begin

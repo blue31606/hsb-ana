@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`data_gen`](README.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`data_gen`](README.md)。
+
+## 概要
 
 測試資料產生器的狀態機（`i_sif_clk`）。IDLE：在 PPS 同步模式下等 `pps` 且已致能才開始，否則等致能位元的上升沿。GEN_DATA：用 `output_div_cnt` 累加 `output_div` 做速率分頻——累加器最高位翻轉（`div_msb != div_msb_r`）時才送一拍（`output_ena`），每送一拍 `data_gen_counter` 加 `W_KEEP` byte；計數達 `data_gen_size` 且非連續模式時送 `tlast` 進 DONE；致能被關掉時也立即送 `tlast` 收尾。DONE 等下游接受後回 IDLE。PRBS 模式下 `crc`（31 bit LFSR，種子 `prbs_seed`，在致能上升沿載入）每送一拍前進一次，輸出取 `crc_next` 的反相當資料；`tkeep` 在送資料時全 1，`tuser` 固定 0。
 
@@ -18,7 +20,9 @@
 | → | `u_prbs_lfsr_hc` | `crc` |
 | → | `u_s_data_gen_apb_reg` | `stat_reg` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L46   logic [31:0]            ctrl_reg  [sen_rx_data_gen_nctrl];
@@ -56,9 +60,7 @@ L216  logic [30:0]           crc;
 L217  logic [30:0]           crc_next;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/data_gen.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/data_gen.sv)）
 
 ```systemverilog
 L49   assign stat_reg = '{default:0};

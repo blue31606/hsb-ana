@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](../rx_ls_parser/README.md) › [`axis_hdr`](axis_hdr.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`axis_hdr`](axis_hdr.md)。
+
+## 概要
 
 在封包前面插入 header 的控制。封包第一拍（`i_axis_rx_tvalid && !is_packet`）時把 `i_hdr` 鎖進 `hdr`，並把 `is_packet` 設起來直到該包的 `tlast` 被接受；`r_axis_tuser` 在 FSM 啟動時取第一拍的 `tuser`。`append_state` 在下游 ready 時前進，`cnt` 計算目前送到 header 的第幾拍（回 IDLE 時清 0）。因為 header 讓資料往後錯位，原封包的 `tlast` 可能落在多出來的一拍：在非 HDR / IDLE 狀態看到輸入 `tlast` 就設 `tlast_flag`，並把錯位後的最後一拍 `tkeep`（`tkeep_final` 的上半）存在 `r_tkeep`，供多出的尾拍使用。
 
@@ -14,7 +16,9 @@
 |---|---|---|
 | ← | `其他（輸入埠）` | `i_hdr` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L52   logic [W_KEEP*2-1:0] tkeep_final;   //tkeep for final 2 cycles
@@ -36,9 +40,7 @@ L97   logic                  start_fsm_buf;
 L98   logic                  is_packet;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_hdr.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_hdr.sv)）
 
 ```systemverilog
 L72   always_ff @(posedge clk) begin

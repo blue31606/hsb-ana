@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`ptp_top`](README.md) › [`dpll`](dpll.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`dpll`](dpll.md)。
+
+## 概要
 
 數位 PLL 的迴路濾波器（PI 控制器）。輸入是相位誤差 `i_pd`；比例路徑把誤差算術右移 `cfg_gain_1` 位（`g1_pd`），積分路徑右移 `cfg_gain_2` 位後累加到 `acc_g2_pd`。兩者相加成頻率調整量 `o_fa`（比例 + 積分），在 `i_pd_vld` 後兩拍輸出並拉 `o_fa_vld`。`cfg_gain_x_en` 為 0 時對應路徑輸出 0（關閉積分時累加器也被清 0）。增益是 2 的冪次，用移位實作，不需乘法器。
 
@@ -15,7 +17,9 @@
 | ← | `其他（輸入埠）` | `cfg_gain_1`、`cfg_gain_1_en`、`cfg_gain_2`、`cfg_gain_2_en`、`i_pd`、`i_pd_vld` |
 | → | `其他（輸出埠）` | `o_fa`、`o_fa_vld` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L39   logic                   pd_vld;
@@ -34,9 +38,7 @@ L83   logic                   fa_vld;
 L84   logic signed [W_FA-1:0] fa;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/dpll.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/dpll.sv)）
 
 ```systemverilog
 L42   assign pd_vld = i_pd_vld;

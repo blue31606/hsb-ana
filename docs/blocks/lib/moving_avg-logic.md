@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`ptp_top`](../ptp_top/README.md) › [`ptp_calc`](../ptp_top/ptp_calc.md) › [`moving_avg`](moving_avg.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`moving_avg`](moving_avg.md)。
+
+## 概要
 
 2^N 點滑動平均（N = `i_cfg_avg_fact`）。每個輸入樣本先加進累加和 `data_sum_r`，同時寫進延遲 FIFO `dly_buffer`。收滿 2^N 個樣本後（`is_cnt`）每來一個新樣本：SUM 狀態讀出 FIFO 最舊的樣本，AVG 狀態把它取負放進 `data_reg`（下一拍從和中扣掉），並輸出 `avg_data = data_sum_r >> N`；SUB 狀態結束這一輪。改變 N 時清空和與 FIFO 重新累積；N = 0 時直接輸出輸入值。
 
@@ -17,7 +19,9 @@
 | → | `dly_buffer` | `data_reg`、`fifo_rden`、`fifo_wren` |
 | → | `其他（輸出埠）` | `o_data`、`o_data_vld` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L34   logic [W_DATA+AVG_DEPTH_BITS-1:0] data_sum;
@@ -36,9 +40,7 @@ L47   logic                             fifo_rst;
 L48   logic [               W_DATA-1:0] fifo_rddata;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/moving_avg.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/moving_avg.sv)）
 
 ```systemverilog
 L52   assign is_cnt = (avg_cnt == data_cnt) ? 1'b1 : 1'b0;

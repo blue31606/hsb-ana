@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`spi_ctrl_fsm`](README.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`spi_ctrl_fsm`](README.md)。
+
+## 概要
 
 SPI 交易層：把軟體寫在 data buffer 裡的一筆交易（命令長度、寫入長度、讀取長度、turnaround 長度）拆成一連串 byte 命令交給 `spi`。`fsm_start` 時若設定合法就開始（`busy`，同時放在狀態暫存器 bit 0），否則設 `cmd_err`。狀態依序 SPI_CMD（送命令 / 位址 byte）→ SPI_WRITE（寫入資料 byte）→ SPI_TURN（需要時插入 turnaround）→ SPI_READ（讀取 byte）→ SPI_DONE，每個 byte 完成（`cmd_ack` 上升）才前進，`transaction_cnt` 計數已送的 byte，最後一個 byte 拉 `stop` 讓 CS 拉高。讀到的 byte 依位址低 2 位寫進 32 bit 字的對應 byte（`db_wr_data`），交易進行中 data buffer 由本 FSM 使用，閒置時才給 APB 存取。
 
@@ -17,7 +19,9 @@ SPI 交易層：把軟體寫在 data buffer 裡的一筆交易（命令長度、
 | → | `其他（輸出埠）` | `o_busy` |
 | → | `spi` | `read`、`start`、`stop`、`turnaround`、`write` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L39   logic [31:0] ctrl_reg [5];
@@ -61,9 +65,7 @@ L219  logic        turnaround     ;
 L220  logic        stop           ;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv)）
 
 ```systemverilog
 L100  assign fsm_start         = ctrl_reg[0][0];

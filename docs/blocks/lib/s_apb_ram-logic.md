@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`dp_pkt_top`](../dp_pkt_top/README.md) › [`s_apb_ram`](s_apb_ram.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`s_apb_ram`](s_apb_ram.md)。
+
+## 概要
 
 APB 可存取的 RAM，同時給使用端讀寫。APB 端（`i_aclk`）把 `psel & penable` 轉成一拍的 `reg_wren` / `reg_rden`，並鎖存位址與寫入值；這兩個脈衝經 `u_wr_en_sync` / `u_rd_en_sync` 同步到使用端時脈（`i_pclk`）。使用端時脈下 RAM 只有一個埠，所以 APB 存取優先：同步後的 APB 讀寫那一拍，RAM 位址、資料、致能都改用 APB 的值；這時 `o_rd_data_valid` 為 0，使用端的讀取被擋下，之後再用 `addr_prev` 重讀一次。APB 讀值暫存在 `reg_rdata_q`，經 `u_rdy_sync` 回到 APB 時脈當 `pready`；位址超過 `R_CTRL` 時讀值是 `0xBADADD12`。
 
@@ -18,7 +20,9 @@ APB 可存取的 RAM，同時給使用端讀寫。APB 端（`i_aclk`）把 `psel
 | → | `u_rdy_sync` | `reg_rdy_prev` |
 | → | `u_wr_en_sync` | `reg_wren` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L45   logic [W_OFST-1:0] reg_addr;
@@ -41,9 +45,7 @@ L105  logic reg_rden_sync;
 L157  logic [W_COFST-1:0] addr_prev;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv)）
 
 ```systemverilog
 L61   always_ff @(posedge i_aclk) begin

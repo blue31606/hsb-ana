@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`ptp_top`](README.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`ptp_top`](README.md)。
+
+## 概要
 
 PTP 鎖定流程的控制旗標。`pps_det` 是一個 3 位移位暫存器：每個 PPS 移入 1，收到 Sync（`sync_ld`）就清 0——連續 3 個 PPS 都沒收到 Sync（`pps_det[2]`）視為失鎖。`latch_sync` / `latch_dly` 在 DPLL 致能的上升沿或失鎖時拉起，表示「下一個 Sync / Delay 結果要拿來重新粗同步」；用掉後清 0。`first_sync_rx` / `first_dly_rx` 記錄是否收到過 Sync / Delay 結果，`*_dpll_en` 版本表示 DPLL 致能後是否已完成第一次，失鎖或關閉 DPLL 時清除。`first_sync_rx_dpll_en` 輸出成 `o_ptp_en_sync_rx`，這四個旗標也放在狀態暫存器 `ptp_sync_stat` 供軟體查詢。
 
@@ -17,7 +19,9 @@ PTP 鎖定流程的控制旗標。`pps_det` 是一個 3 位移位暫存器：每
 | → | `u_ptp_timer` | `latch_sync` |
 | → | `其他（輸出埠）` | `o_ptp_en_sync_rx` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L74   logic                  ptp_rx_vld;
@@ -94,9 +98,7 @@ L222  logic       dpll_en_posedge;
 L275  logic tx_ts_vld_sync;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv)）
 
 ```systemverilog
 L90   assign       two_step = flag[9];

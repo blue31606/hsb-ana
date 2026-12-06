@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`eth_pkt`](README.md) › **DP 間隔・MAC 逾時・統計**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`eth_pkt`](README.md)。
+
+## 概要
 
 Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。
 
@@ -16,7 +18,9 @@ Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。
 | → | `其他（輸出埠）` | `o_pkt_inc`、`o_ptp_val` |
 | → | `u_reg_map` | `stat_reg` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L54   logic [31:0] ctrl_reg [eth_pkt_nctrl];
@@ -62,9 +66,7 @@ L350    logic [31:0] fv_axis_out_byt_cnt;
 L351    logic [31:0] fv_axis_out_byt_cnt_nxt;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv)）
 
 ```systemverilog
 L57   assign stat_reg[eth_pkt_stat-stat_ofst] = '{default:0};

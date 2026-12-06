@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`routing_table`](../routing_table/README.md) › [`cam`](cam.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`cam`](cam.md)。
+
+## 概要
 
 小型 CAM（內容定址記憶體）。查詢是組合邏輯：逐一比對每個有效項目（`VALID_IDX` 位元為 1）的 key 與 `i_key`，命中就給出 `match_val` 與項目編號 `match_idx`（多個命中時取最後一個）；結果打一拍後輸出成 `o_data_val` 與 `o_data`。寫入（`i_wr`）也打一拍：若找得到空位（`empty_val`）且 key 不存在（`!match_val_reg`），把 `{valid, data, key}` 寫進空位；key 已存在就不寫（不更新）。`i_del` 且命中時把該項目清 0。容量由 `DEPTH` 決定，滿了之後新的 key 不會被寫入。
 
@@ -15,7 +17,9 @@
 | ← | `其他（輸入埠）` | `i_data`、`i_del`、`i_key`、`i_wr` |
 | → | `其他（輸出埠）` | `o_data`、`o_data_val` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L38   logic [RAM_W_DATA-1:0] ram [DEPTH];
@@ -32,9 +36,7 @@ L50   logic [W_DATA-1:0]     data_reg;
 L51   logic [W_KEY-1:0]      key_reg;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/cam.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/cam.sv)）
 
 ```systemverilog
 L54   always_comb begin

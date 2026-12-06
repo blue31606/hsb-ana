@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_parser`](README.md) › **讀出控制・分流**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）：hdr_ready → hdr_rden
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形），hdr_ready → hdr_rden。回到模組頁：[`rx_parser`](README.md)。
+
+## 概要
 
 讀出控制：metadata FIFO 有資料（`hdr_ready`）時讀一筆（`hdr_rden`），依分類把資料 FIFO 的封包送往對應的出口（`rx_ls_parser`、PTP、`sensor_tx_pkt_proc`、bridge、`eth_pkt`）。
 
@@ -22,7 +24,9 @@
 | → | `fcs_buffer` | `hdr_rden` |
 | → | `o_stx_axis_*（輸出埠）` | `o_stx_axis_tuser` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L312  logic                                 ipv4_empty;
@@ -34,9 +38,7 @@ L473  logic hdr_empty;
 L596  logic ack_empty;
 ```
 
-## 原始碼
-
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv)）：
+**用到上面訊號的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv)）
 
 ```systemverilog
 L325  always_ff @(posedge host_clk) begin

@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](../rx_ls_parser/README.md) › [`roce_icrc`](roce_icrc.md) › [`axis_ftr`](axis_ftr.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`axis_ftr`](axis_ftr.md)。
+
+## 概要
 
 決定要附加在封包尾端的 footer 位元組怎麼對齊。最後一個 beat（`tlast`）且 `i_ftr_en` 時，footer 依該 beat 已用的 byte 數 `idx` 左移 `idx×8` bit，接在資料後面；若同一 beat 放不下，狀態機進 `APPEND_FTR`，下一拍再把剩下的部分右移 `r_idx×8` bit 送出（多出一個 beat）。
 
@@ -14,7 +16,9 @@
 |---|---|---|
 | ← | `其他（輸入埠）` | `i_ftr` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L51   logic [NXT_KEEP_W-1:0]     tkeep_final;   //tkeep track for first cycle of ftr+tlast
@@ -30,9 +34,7 @@ L74   logic                   data_not_zero;
 L75   logic                   data_not_zero_cmb;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_ftr.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_ftr.sv)）
 
 ```systemverilog
 L54   assign tkeep_final = (TKEEP_VAL | (i_axis_rx_tkeep << FTR_BYTES));

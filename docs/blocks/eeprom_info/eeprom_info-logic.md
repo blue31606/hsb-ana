@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`eeprom_info`](README.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`eeprom_info`](README.md)。
+
+## 概要
 
 開機時透過 I2C 從板上 EEPROM 讀出板資訊。讀取期間（`state != SEQ_DONE`）APB 主端由本模組的 `eth_apb_m2s` 控制，讀完才交還給系統（`sys_apb_m2s`）。每次 APB 讀回成功（`penable && pready`）時，依目前讀到的 EEPROM byte 位置 `byte_cntr` 把資料（小端序，逐 byte 反轉）放進對應欄位：0x14–0x27 是 `board_version`（20 byte），0x3C 是 `ip_addr`，0x40 的值等於 0x17 時 `ip_addr_vld` 才成立，0x44–0x49 是 `mac_addr`，0x4A–0x50 是 `board_sn`。未讀到前各欄位用 reset 預設值（例如 MAC `CA:FE:C0:FF:EE:00`）。`eeprom_crc_err` 在 EEPROM 內容的 CRC 檢查不為 0 時成立。
 
@@ -15,7 +17,9 @@
 | → | `其他（輸出埠）` | `board_sn`、`board_version`、`eeprom_crc_err`、`ip_addr`、`ip_addr_vld`、`mac_addr` |
 | → | `APB（輸出埠）` | `o_apb_m2s` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L60   logic [W_DATA-1:0] eth_data;
@@ -38,9 +42,7 @@ L87   logic                           init_en;
 L287    logic [7:0] odd;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sys_init/eeprom_info.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sys_init/eeprom_info.sv)）
 
 ```systemverilog
 L67   assign sys_apb_m2s = 0;

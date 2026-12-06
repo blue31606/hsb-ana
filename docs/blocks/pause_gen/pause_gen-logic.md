@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`pause_gen`](README.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`pause_gen`](README.md)。
+
+## 概要
 
 產生 Ethernet PAUSE 訊框的控制。`i_start` 上升時（且目前不忙）IDLE → LOAD → CNT_QUANTA：`en_pause` 拉起，由 `pause_to_axis` 送出 PAUSE 封包，並倒數 pause quanta，數完到 DONE。`i_start` 下降沿時進 RESUME_TRAFFIC：再送一次（quanta = 0 的）PAUSE 讓對方立即恢復傳送。另外統計每秒送了幾次 PAUSE：`heartbeat`（每秒一次的脈衝）經三級同步，上升沿時把 `pause_cnt` 存到 `pause_per_sec_cnt` 並歸零；每次離開 IDLE 就加一。
 
@@ -16,7 +18,9 @@
 | → | `pause_to_axis` | `en_pause` |
 | → | `o_axis_*（輸出埠）` | `o_axis_tuser` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L44   logic [PAUSE_WIDTH-1:0] pause_pkt;
@@ -39,9 +43,7 @@ L199  logic        idle_reg             /* synthesis noprune */;
 L222  logic [15:0]    lowest_pause_quanta /* synthesis noprune */;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/pause_gen.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/pause_gen.sv)）
 
 ```systemverilog
 L53   assign dest_mac = 48'h0180_C200_0001;

@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`uart_ctrl_fsm`](README.md) › [`uart`](uart.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`uart`](uart.md)。
+
+## 概要
 
 UART 收發核心。鮑率：`baud_counter` 每 `baud_div + 1` 拍產生一個 `baud_tick`，每個位元佔 `OVERSAMPLE` 個 tick（過取樣）。發送（`tx_en`）：TX_IDLE 線路保持 1；有資料（`tx_valid`）時依 `data_width`（5–8 bit）截取資料、算好同位元（`parity_mode`：無 / 奇 / 偶）與停止位長度，依序送 TX_START（0）→ TX_DATA（LSB 先送）→ TX_PARITY（有啟用才送）→ TX_STOP（1，長度依 `stop_bits_mode`）。接收有自己的鮑率計數器：偵測到起始位的下降沿就把計數器對齊（預設 2，補償兩級同步延遲），之後在每個位元中間取樣（可選 glitch filter：在一個視窗內多數決），檢查同位元與停止位，結果輸出 `rx_data` / `rx_valid` 以及 `rx_parity_error`、`rx_frame_error`、`glitch_error`。`loopback_en` 時 TX 直接接回 RX 供自我測試，`rts_n` / `cts` 提供硬體流量控制。
 
@@ -15,7 +17,9 @@ UART 收發核心。鮑率：`baud_counter` 每 `baud_div + 1` 拍產生一個 `
 | ← | `其他（輸入埠）` | `baud_div`、`data_width`、`glitch_data_bit_majority`、`glitch_filter_en`、`glitch_start_bit_majority`、`glitch_window_width`、`loopback_en`、`parity_mode`、`rts_n`、`rx_en` …（共 15） |
 | → | `其他（輸出埠）` | `glitch_error`、`rx_data`、`rx_frame_error`、`rx_parity_error`、`rx_valid`、`uart_tx` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L61   logic rts_n_q, rts_n_q2;
@@ -54,9 +58,7 @@ L346  logic rx_bit_value;  // Unified signal: the sampled/voted bit value
 L459  logic uart_rx_input;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart.sv)）
 
 ```systemverilog
 L67   always_ff @(posedge clk) begin

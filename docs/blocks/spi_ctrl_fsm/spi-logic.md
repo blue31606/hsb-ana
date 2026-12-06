@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`spi_ctrl_fsm`](README.md) › [`spi`](spi.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`spi`](spi.md)。
+
+## 概要
 
 SPI 位元組層控制器，支援 single / dual / quad（`spi_width` 0 / 1 / 2）與四種 SPI mode（CPOL / CPHA）。IDLE 收到 `start` 時鎖存這個 byte 的命令（讀 / 寫 / 是否結束、寬度、分頻 `prescaler`），拉低選定目標的 `CS_N`，SCK 停在 CPOL 電位，並先把第一筆資料放上 SDIO。CS_SETUP 固定等兩個 SCK 週期才開始時脈。之後 SEND / WAIT 兩個狀態交替翻轉 SCK（每 `prescaler + 1` 拍一次）：SEND 邊緣上把寫入資料左移、讀取時從 SDIO 取樣進 `rRdData`（每次 1 / 2 / 4 bit）；WAIT 邊緣上送出下一段寫入資料。一個 byte（`rSentCnt` 到 8）結束時：若是結束命令就拉高 CS 回 IDLE；若要求 turnaround（例如讀取前的 dummy cycle），進 TURNAROUND 空轉 `turnaround_len` 個時脈並放開 SDIO；否則立即接著下一個 byte（`cmd_ack` 通知上層），CS 保持低。讀滿一個 byte 時拉 `rd_data_valid`。
 
@@ -15,7 +17,9 @@ SPI 位元組層控制器，支援 single / dual / quad（`spi_width` 0 / 1 / 2�
 | ← | `其他（輸入埠）` | `SDIO_in`、`prescaler`、`read`、`spi_mode`、`spi_width`、`start`、`stop`、`targ_sel`、`turnaround`、`turnaround_len` …（共 12） |
 | → | `其他（輸出埠）` | `CS_N`、`SCK`、`SDIO_en`、`SDIO_out`、`busy`、`cmd_ack`、`rd_data`、`rd_data_valid` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L65   reg  [`STATE_SPI_WIDTH-1:0]      rSpiState;
@@ -38,9 +42,7 @@ L96   reg [3:0]                    rPreScaler;
 L97   reg [2:0]                    incr;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv)）
 
 ```systemverilog
 L114  always_comb begin

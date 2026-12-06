@@ -1174,9 +1174,9 @@ def sub_pages(mod, mods, pages, crumbs):
             rows_t.append(["→" if a == key else "←", who, "、".join(nets[:6]) + (f" …（共 {len(nets)}）" if len(nets) > 6 else "")])
             rows.append(f"| {'→' if a == key else '←'} | `{who}` | " + "、".join(f"`{x}`" for x in nets[:10]) +
                         (f" …（共 {len(nets)}）" if len(nets) > 10 else "") + " |")
-        out_lines = []
+        out_lines, code_lines = [], []
         if rows:
-            out_lines += ["## 訊號", "", "→ 表示由這段邏輯送出，← 表示送進來。", "", "| 方向 | 對象 | 訊號 |", "|---|---|---|"] + rows + [""]
+            out_lines += ["| 方向 | 對象 | 訊號 |", "|---|---|---|"] + rows + [""]
         allnets = set()
         for (a, b), lst in edges.items():
             if key in (a, b):
@@ -1187,16 +1187,16 @@ def sub_pages(mod, mods, pages, crumbs):
         decl = [x for x in keep if x[2] in ("logic", "wire", "reg")]
         body = [x for x in keep if x[2] not in ("logic", "wire", "reg")]
         if decl:
-            out_lines += ["## 宣告", "", "```systemverilog"] + [f"L{a:<5}" + lines[a - 1].rstrip() for a, z, _ in decl] + ["```", ""]
+            code_lines += ["**宣告**", "", "```systemverilog"] + [f"L{a:<5}" + lines[a - 1].rstrip() for a, z, _ in decl] + ["```", ""]
         if body:
             what = "本模組全部的 assign / always" if alone else "用到上面訊號的 assign / always"
-            out_lines += ["## 原始碼", "", f"{what}，逐行列出（[原始檔]({URL}{src})）：", "", "```systemverilog"]
+            code_lines += [f"**{what}**（[原始檔]({URL}{src})）", "", "```systemverilog"]
             for a, z, _ in body:
-                out_lines += [f"L{n:<5}" + lines[n - 1].rstrip() for n in range(a, z + 1)] + [""]
-            out_lines[-1:] = ["```", ""]
+                code_lines += [f"L{n:<5}" + lines[n - 1].rstrip() for n in range(a, z + 1)] + [""]
+            code_lines[-1:] = ["```", ""]
             if cut:
-                out_lines += [f"（只列前 {300 if alone else 120} 行，其餘見原始檔。）", ""]
-            out_lines += ["行號連結：" + "、".join(f"[L{a}]({URL}{src}#L{a}-L{z})" for a, z, _ in body[:40]), ""]
+                code_lines += [f"（只列前 {300 if alone else 120} 行，其餘見原始檔。）", ""]
+            code_lines += ["行號連結：" + "、".join(f"[L{a}]({URL}{src}#L{a}-L{z})" for a, z, _ in body[:40]), ""]
         summ = []
         for a, z, kw in body:
             text = " ".join(lines[a - 1:z])
@@ -1207,8 +1207,7 @@ def sub_pages(mod, mods, pages, crumbs):
                     tg.append(n)
             what = "always_ff" if kw == "always_ff" else "always_comb" if kw == "always_comb" else kw
             summ.append([f"L{a}" + (f"–L{z}" if z > a else ""), what, "、".join(tg[:5]) + (f" …（共 {len(tg)}）" if len(tg) > 5 else "")])
-        out_lines.append(("TABLE", rows_t, summ))
-        return out_lines
+        return {"sig": out_lines, "code": code_lines, "rows_t": rows_t, "summ": summ}
 
     def relations(lid):
         rows = []
@@ -1219,20 +1218,37 @@ def sub_pages(mod, mods, pages, crumbs):
                 op = logic_path(name, other, pages)
                 who = f"[{lab_o}]({op.name})" if op else f"`{lab_o}`"
                 rows.append(f"| {who} | {lab} |")
-        return (["## 與其他邏輯的關係", "", "| 對象 | 關係 |", "|---|---|"] + rows + [""]) if rows else []
+        return (["| 對象 | 關係 |", "|---|---|"] + rows + [""]) if rows else []
+
+    def compose(title, kind, path, overview, fig, how, sig, code, rel):
+        """Every detail and logic page has the same chapters, in this order; empty ones are left out."""
+        demote = lambda ls: [("#" + l) if l.startswith("#") else l for x in ls for l in str(x).split("\n")]
+        md = [f"# `{name}`：{title}", "", "位置：" + " › ".join(trail + [f"**{title}**"]), "",
+              f"{kind}。回到模組頁：[`{name}`]({page_of.name})。", ""]
+        for head, body in (("概要", overview), ("圖", fig), ("運作", demote(how)), ("訊號", sig),
+                           ("原始碼", code), ("相關", rel)):
+            if body and any(str(x).strip() for x in body):
+                md += [f"## {head}", ""] + body + ([""] if body[-1] != "" else [])
+        return "\n".join(md).rstrip() + "\n"
+    page_of = pages[name]
 
     for d in note.get("details", []):
         path = detail_path(name, d, pages)
-        md = [f"# `{name}`：{d['title']}", "", "位置：" + " › ".join(trail + [f"**{d['title']}**"]), "",
-              relink(d["text"], path), ""] + figure(path.stem, d["title"])
         more = DETAIL_MORE.get((name, d["slug"]))
-        if more:
-            md += [relink(more.strip(), path), ""]
-        for k, b in labels.items():
-            if logic_desc(name, b["id"]) == f"detail:{d['slug']}" and any(k in e for e in edges):
-                sig = [l for l in signals(b["id"]) if not isinstance(l, tuple)]
-                if sig:
-                    md += [f"## {b['label'].split('<br/>')[0]}", ""] + [l.replace("## ", "### ", 1) if l.startswith("## ") else l for l in sig]
+        how = [relink(more.strip(), path), ""] if more else []
+        sig, code, rel = [], [], []
+        blocks = [(k, b) for k, b in labels.items()
+                  if logic_desc(name, b["id"]) == f"detail:{d['slug']}" and any(k in e for e in edges)]
+        for k, b in blocks:
+            parts = signals(b["id"])
+            bt = b["label"].split("<br/>")[0]
+            if parts["sig"]:
+                sig += ([f"### {bt}", ""] if len(blocks) > 1 else []) + parts["sig"]
+            if parts["code"]:
+                code += ([f"### {bt}", ""] if len(blocks) > 1 else []) + parts["code"]
+            rel += relations(b["id"])
+        if sig:
+            sig = ["→ 表示由這段邏輯送出，← 表示送進來。", ""] + sig
         for parent, kids in SUB_OF.items():          # logic of a parent module explained here
             if name in kids and parent in pages:
                 pm = mods[parent]
@@ -1240,28 +1256,28 @@ def sub_pages(mod, mods, pages, crumbs):
                 pedges, plabels = split_logic(pedges, NOTES.get(parent, {}))
                 for k, b in plabels.items():
                     if logic_desc(parent, b["id"]) == f"detail:{d['slug']}" and any(k in e for e in pedges):
-                        md += [f"## {b['label'].split('<br/>')[0]}（`{parent}`）", "",
-                               f"這段邏輯在上層 [`{parent}`]({link(path, pages[parent])})。", ""]
-        out[path] = ("\n".join(md).rstrip() + "\n", d)
+                        rel += [f"- 本頁也說明上層 [`{parent}`]({link(path, pages[parent])}) 的「{b['label'].split('<br/>')[0]}」。", ""]
+        out[path] = (compose(d["title"], "細節頁：方塊圖上這個模組的一段機制", path,
+                          [relink(d["text"], path), ""], figure(path.stem, d["title"]), how, sig, code, rel), d)
     for k, b in labels.items():
         lp = logic_path(name, b["id"], pages)
         desc = logic_desc(name, b["id"])
         if not lp or desc.startswith("detail:") or not logic_used(k, b, edges, note):
             continue
         title = b["label"].split("<br/>")[0]
-        sig = signals(b["id"])
-        tup = next((l for l in sig if isinstance(l, tuple)), ("TABLE", [], []))
-        sig = [l for l in sig if not isinstance(l, tuple)]
+        parts = signals(b["id"])
+        tup = ("TABLE", parts["rows_t"], parts["summ"])
         what = "・".join(b["label"].split("<br/>")[1:])
         tables = LOGIC_TABLES.get((name, b["id"] if b["id"] != "logic" else "default"), [])
         tmd = []
         for ttl, rows in tables:
             hdr = [c.lstrip("*") for c in rows[0]]
-            tmd += [f"## {ttl}", "", "| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)] + \
+            tmd += [f"### {ttl}", "", "| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)] + \
                    ["| " + " | ".join(f"`{c}`" if (j == 0 and c.startswith("[")) else c for j, c in enumerate(r)) + " |" for r in rows[1:]] + [""]
-        md = [f"# `{name}`：{title}", "", "位置：" + " › ".join(trail + [f"**{title}**"]), "",
-              "本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）" + (f"：{what}" if what else "。"), ""] + \
-             ([relink(desc, lp), ""] if desc else []) + tmd + sig + relations(b["id"])
+        sig = (["→ 表示由這段邏輯送出，← 表示送進來。", ""] + parts["sig"]) if parts["sig"] else []
+        md = compose(title, "本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）" + (f"，{what}" if what else ""), lp,
+                  [relink(desc, lp), ""] if desc else [], [], [l.replace("### ", "## ", 1) if l.startswith("### ") else l for l in tmd],
+                  sig, parts["code"], relations(b["id"]))
         figs_l = []
         if desc:                                    # the explanation itself, so the viewer shows what it does
             plain = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", desc).replace("`", "").replace("**", "")
@@ -1297,7 +1313,7 @@ def sub_pages(mod, mods, pages, crumbs):
             p.node("t", "", table=[["*方向", "對象", "訊號"]] + tup[1], kind="table")
             figs_l.append(p)
         p = figs_l
-        out[lp] = ("\n".join(md).rstrip() + "\n", None)        # text only: the viewer shows the page itself
+        out[lp] = (md, None)        # text only: the viewer shows the page itself
     rp = regs_path(name, pages)
     if rp:
         blocks, regs = REGS.get(name, ([], []))
@@ -1646,6 +1662,9 @@ def reading_page():
         "[`tools/gen_blocks.py`](../../../tools/gen_blocks.py) 從固定 commit 的原始碼產生。"
         "細節頁的檔名一律是 `<模組>-<短名>.md`（例如 `dp_pkt_top-fsm`、`eth_pkt-vlan`、`axis_reg-skid`），"
         "暫存器頁是 `<模組>-regs.md`，標題是「`模組`：短名」。",
+        "",
+        "**細節頁與本層邏輯頁的章節一律是**：概要 → 圖（細節頁才有）→ 運作（機制、欄位表、逐拍例子）→ 訊號 → 原始碼 → 相關；"
+        "沒有內容的章節省略，所以順序永遠相同。",
         "",
         "**本層邏輯頁**（`<模組>-<id>.md`，點黃色六角形）：每個六角形都有，列出進出訊號、相關宣告，"
         "以及用到這些訊號的 assign / always 原始碼全文（附行號連結）；有人工說明的放在最前面。",

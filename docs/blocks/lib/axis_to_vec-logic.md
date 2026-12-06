@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_parser`](../rx_parser/README.md) › [`axis_to_vec`](axis_to_vec.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`axis_to_vec`](axis_to_vec.md)。
+
+## 概要
 
 把一個 AXI-Stream 封包收成一個寬向量。第 `cnt` 拍的資料寫進 `data_buffer[cnt]`，`byte_cnt` 累加 `tkeep` 的 1 數。狀態機：`A2V_IDLE` 收資料；收滿 `D_CYCLES` 拍或看到 `tlast` 時，向量完成並拉 `o_valid`——`A2V_WAIT`（滿了但封包還沒完）或 `A2V_HOLD`（封包結束，等使用端）；使用端處理完回 `i_done` 後清除 buffer 回 IDLE；若使用端在封包還沒結束時就 done，進 `A2V_DONE` 丟掉其餘 beat 直到 `tlast`。封包短到第一拍就是 `tlast` 且 `i_done` 已成立時走 `early_pkt` 捷徑。`o_busy` 表示向量還沒被消化。
 
@@ -16,7 +18,9 @@
 | ← | `其他（輸入埠）` | `i_done` |
 | → | `其他（輸出埠）` | `o_busy`、`o_byte_cnt`、`o_data`、`o_valid` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L42   logic [CNT_WIDTH-1:0]         byte_cnt;
@@ -32,9 +36,7 @@ L64   logic [AXI_DWIDTH-1:0]            data_buffer [D_CYCLES];
 L65   logic [(D_CYCLES*AXI_DWIDTH)-1:0] w_data;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv)）
 
 ```systemverilog
 L71       always_ff @(posedge clk) begin

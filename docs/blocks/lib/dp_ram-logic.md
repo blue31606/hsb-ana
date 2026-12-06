@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`spi_ctrl_fsm`](../spi_ctrl_fsm/README.md) › [`dp_ram`](dp_ram.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`dp_ram`](dp_ram.md)。
+
+## 概要
 
 雙埠 RAM 的行為模型，依參數選三種記憶體樣式（`lut_mem` 分散式、`blk_mem` block RAM、`mem` 一般）與兩種結構：TDP（真雙埠，A、B 各自時脈、各自可寫）或 SDP（簡單雙埠，A 寫、B 讀，同用 `clk_a`）。每個埠在 `en` 時讀出（read-first：同拍寫入時讀到舊值），寫入由 `we` 控制；讀出延遲一拍（`rd_data_*` 暫存）。
 
@@ -15,7 +17,9 @@
 | ← | `其他（輸入埠）` | `addr_a`、`addr_b`、`din_a`、`din_b`、`en_a`、`en_b`、`we_a`、`we_b` |
 | → | `其他（輸出埠）` | `dout_a`、`dout_b` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L39   logic [DATA_WIDTH-1:0] mem     [RAM_DEPTH];
@@ -23,9 +27,7 @@ L47   logic [DATA_WIDTH-1:0] rd_data_a;
 L89   logic [DATA_WIDTH-1:0] rd_data_b;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv)）
 
 ```systemverilog
 L51       always @ (posedge clk_a) begin : port_a

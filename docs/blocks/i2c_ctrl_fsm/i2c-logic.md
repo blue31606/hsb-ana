@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`i2c_ctrl_fsm`](README.md) › [`i2c`](i2c.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`i2c`](i2c.md)。
+
+## 概要
 
 I2C 位元組層控制器（一次一個 byte）。時脈：`clk_div_cnt` 分頻產生 `tick`，每個 I2C 位元分成四相（`pcnt` 0–3），SCL 在第 1、3 相改變，SDA 在 tick 時更新，所以 SDA 永遠在 SCL 為低時切換。狀態機 IDLE 依命令（`start` / `read` / `write` / `stop`）進 START、RESTART（已在 busy 中又要 start）、WRITE、READ 或 STOP；WRITE / READ 以 `idx` 從第 7 位數到第 0 位，每位元四相，讀取時在每位元取樣 `sda_i` 存入 `dout_r`；之後進 ACK（讀取時可選 ACK_STRETCH 延長）——寫入時取樣從端的 ACK 成 `ack_out`，讀取時送出 `ack_in`。從端拉住 SCL（clock stretching，`scl_oen && !scl_i`）時分頻計數暫停。`timeout_cnt` 在 SDA / SCL 被拉低或 busy 時累加，達到 `i2c_scl_timeout` 就設 arbitration lost（`al`），立即回 IDLE。
 
@@ -15,7 +17,9 @@ I2C 位元組層控制器（一次一個 byte）。時脈：`clk_div_cnt` 分頻
 | ← | `其他（輸入埠）` | `ack_in`、`ack_stretch`、`din`、`i2c_scl_timeout`、`read`、`scl_i`、`sda_i`、`start`、`stop`、`write` |
 | → | `其他（輸出埠）` | `ack_out`、`cmd_ack`、`dout`、`i2c_al`、`i2c_busy`、`idle`、`scl_o`、`scl_oen`、`sda_o`、`sda_oen` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L66   logic [7:0]  din_r;
@@ -38,9 +42,7 @@ L82   logic        peri_stretch;
 L83   logic        peri_stretch_r;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c.sv)）
 
 ```systemverilog
 L85   always_ff @(posedge clk) begin

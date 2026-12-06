@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`ptp_top`](README.md) › [`ptp_egress`](ptp_egress.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`ptp_egress`](ptp_egress.md)。
+
+## 概要
 
 PTP 送出路徑的輸出接線：把內部 `ptp_tx_axis_*` 直接接到 `o_axis_*`（`tuser` 固定 0），下游的 `tready` 回接給內部，`o_ptp_egress_busy` 取自封包產生器的 busy。實際組封包的邏輯在 `vec_to_axis` 子模組裡。
 
@@ -14,7 +16,9 @@ PTP 送出路徑的輸出接線：把內部 `ptp_tx_axis_*` 直接接到 `o_axis
 |---|---|---|
 | → | `o_axis_*（輸出埠）` | `o_axis_tuser` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L47   logic                      axis_is_busy;
@@ -25,9 +29,7 @@ L52   logic                      ptp_tx_axis_tlast;
 L53   logic                      ptp_tx_axis_tready;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_egress.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_egress.sv)）
 
 ```systemverilog
 L76   assign o_axis_tvalid = ptp_tx_axis_tvalid;

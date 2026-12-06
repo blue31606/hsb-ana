@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`apb_intc_top`](apb_intc_top.md) › [`apb_switch`](apb_switch.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`apb_switch`](apb_switch.md)。
+
+## 概要
 
 APB 一對多（以及可選的多對一）交換。目標從端由位址高位決定：`apb_sidx = paddr[W_OFSET+W_SW-1:W_OFSET]`，超出 `N_SPORT` 時不選任何從端；送給從端的 `paddr` 只保留低 `W_OFSET` 位。有多個主端時由 `rrarb_inst` 輪流授權（`apb_midx`），單主端時固定為 0。暫存版本的狀態機：IDLE 看到授權的 `psel` 就鎖存位址與資料並選中從端 → REQUESTED 拉 `penable` 等 `pready`（或逾時 / 主端放棄）→ 清掉輸出 → DELAY 等 10 拍再回 IDLE（讓同一主端有時間排下一筆，維持仲裁）。回應方向把選中從端的 `pready` / `prdata` / `pserr` 送回；`i_apb_timeout` 時強制回 `pready`、`pserr` 與讀值 `0xBADADD12`。
 
@@ -18,7 +20,9 @@ APB 一對多（以及可選的多對一）交換。目標從端由位址高位�
 | → | `rrarb_inst` | `IDLE`、`apb_midx_req_onehot`、`state` |
 | → | `APB（輸出埠）` | `o_apb_m2s` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L44   logic                 apb_pready;
@@ -32,9 +36,7 @@ L79     logic [N_MPORT-1:0] apb_midx_grant_onehot;
 L80     logic [3:0]         delay_cnt;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_switch.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_switch.sv)）
 
 ```systemverilog
 L58     assign apb_midx = 0;

@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`packetizer_top`](README.md) › [`packetizer`](packetizer.md) › [`odd_even_gen`](odd_even_gen.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`odd_even_gen`](odd_even_gen.md)。
+
+## 概要
 
 只有兩行接線：把輸入的 `sel`（目前是奇數還是偶數行）與 `bypass` 放進延遲管線的第 0 級（`selq[0]`、`bq[0]`），後面的級數在 generate 迴圈裡逐拍往後推，讓這兩個控制訊號與資料的管線延遲對齊。
 
@@ -14,7 +16,9 @@
 |---|---|---|
 | ← | `其他（輸入埠）` | `bypass`、`sel` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L34   logic [D_WIDTH-1:0]      d [SORT_DEPTH-1:0];
@@ -23,9 +27,7 @@ L36   logic [SEL_WIDTH-1:0]    selq [SORT_DEPTH+1:0];
 L37   logic [SORT_DEPTH-1+1:0] bq;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/odd_even_gen.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/odd_even_gen.sv)）
 
 ```systemverilog
 L39   always_comb begin

@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`dp_pkt_top`](README.md) › [`dp_pkt_ts`](dp_pkt_ts.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`dp_pkt_ts`](dp_pkt_ts.md)。
+
+## 概要
 
 PTP 時間戳的收集與分配。多個來源的時間戳先排進 `u_reg_fifo`；FIFO 不空時取出一筆，把它的請求位元（`req`）交給 `u_priority_arb`，依優先權逐一服務：每次授權（`gnt`）就把時間戳寫進 `u_dp_ram` 中該輸入的位置（`ram_wr_addr = gnt_idx`）並清掉該請求，全部服務完才彈出 FIFO。RAM 每個輸入有兩格（ping-pong）：`wr_ptr[j]` 每寫一次前進，讀取端（`i_ram_rd`、`i_ptp_sel` 指定輸入）用 `rd_ptr[j]` 前進，兩個指標的最低位（`lsb_wr` / `lsb_rd`）組成 RAM 位址，讓寫入與讀出可以交錯而不覆蓋。
 
@@ -19,7 +21,9 @@ PTP 時間戳的收集與分配。多個來源的時間戳先排進 `u_reg_fifo`
 | → | `u_reg_fifo` | `fifo_rd` |
 | → | `u_dp_ram` | `lsb_rd`、`lsb_wr`、`ram_wr`、`ram_wr_addr` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L41   logic              fifo_rd;
@@ -43,9 +47,7 @@ L145  logic [1:0] wr_ptr [N_INPT-1:0];
 L175  logic [W_PTP-1:0] ram_rd_data;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_ts.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_ts.sv)）
 
 ```systemverilog
 L67   assign {req,ptp} = fifo_dout;

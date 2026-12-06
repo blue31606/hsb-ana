@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`packetizer_top`](README.md) › **輸入接收・SOF 偵測・背壓**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）：pkt_active・last_buf・pack_tready
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形），pkt_active・last_buf・pack_tready。回到模組頁：[`packetizer_top`](README.md)。
+
+## 概要
 
 接收 SIF 的 beat：偵測 frame 的第一拍（SOF）、追蹤 `pkt_active` 與 `last_buf`（已進入 VP 的 frame 結尾數），VP FIFO 快滿時拉低 `pack_tready` 停止讀入。
 
@@ -18,7 +20,9 @@
 | ← | `packetizer_inst` | `w_vp_almost_full`、`w_vp_is_empty` |
 | ← | `bypass_vp` | `w_vp_almost_full`、`w_vp_is_empty` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L200  logic        out_is_last_sync;
@@ -26,9 +30,7 @@ L333  logic [VP_COUNT-1:0]        w_vp_almost_full;
 L334  logic [VP_COUNT-1:0]        w_vp_is_empty;
 ```
 
-## 原始碼
-
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv)）：
+**用到上面訊號的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv)）
 
 ```systemverilog
 L202  always_ff @(posedge i_sclk) begin
@@ -137,7 +139,7 @@ L597  assign pack_tready   = !(|w_vp_almost_full);
 
 行號連結：[L202](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L202-L219)、[L221](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L221-L221)、[L267](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L267-L267)、[L373](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L373-L401)、[L406](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L406-L452)、[L597](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L597-L597)
 
-## 與其他邏輯的關係
+## 相關
 
 | 對象 | 關係 |
 |---|---|

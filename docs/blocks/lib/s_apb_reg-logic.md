@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_parser`](../rx_parser/README.md) › [`s_apb_reg`](s_apb_reg.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`s_apb_reg`](s_apb_reg.md)。
+
+## 概要
 
 APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下，寫入且位址合法（`!reg_addrerr`）時把 `reg_wdata` 寫進 `reg_ctrl[reg_addr]`，同時 `reg_wdval` 拉一拍；reset 值來自參數 `RST_VAL` 的每 32 bit。`reg_ready` 在任何讀寫後一拍回應 APB。控制值再送到 `u_ctrl_cdc` 搬到使用端時脈（`i_pclk`）；同時脈設定下則直接用 `reg_ctrl_q` 打一拍輸出成 `o_ctrl`。
 
@@ -14,7 +16,9 @@ APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下，寫入且位址合
 |---|---|---|
 | → | `u_ctrl_cdc` | `reg_ctrl`、`reg_wdval` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L46   logic [W_DATA-1:0] reg_ctrl [N_CTRL];
@@ -36,9 +40,7 @@ L130  logic reg_addr_ro;
 L133  logic reg_addr_inside;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv)）
 
 ```systemverilog
 L61   assign reg_addr_new = (reg_addr >= R_CTRL) ? (reg_addr - R_CTRL) : reg_addr;

@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`sys_init`](README.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`sys_init`](README.md)。
+
+## 概要
 
 開機初始化的觸發與完成旗標：`i_init` 的上升沿產生 `init_en`（一旦拉起就保持），啟動 `u_reg_init`（m_apb_reg）依序寫入初始暫存器表；`u_reg_init` 回報 `init_done` 後，`o_done` 被設起並保持到 reset。
 
@@ -17,7 +19,9 @@
 | → | `u_reg_init` | `init_en` |
 | → | `其他（輸出埠）` | `o_done` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L41   logic       init_q;
@@ -29,9 +33,7 @@ L69   logic              init_done;
 L94   logic done;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sys_init/sys_init.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sys_init/sys_init.sv)）
 
 ```systemverilog
 L44   always_ff @(posedge i_aclk) begin

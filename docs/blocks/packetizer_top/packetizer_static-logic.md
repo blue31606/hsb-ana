@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`packetizer_top`](README.md) › [`packetizer_static`](packetizer_static.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`packetizer_static`](packetizer_static.md)。
+
+## 概要
 
 固定樣式（static pattern）的 packetizer。`pattern_select` 經 `fixed_pattern_map()` 查表，得到該樣式的參數：需要的列數、每列是否讀取新輸入的 `pattern_ld_arr`、最大列號 `pattern_max_addr`、延遲 `pattern_latency`；樣式不在 `ENABLED_PATTERNS` 或查無此樣式時 `pattern_supported` 為 0。輸入資料在 `adv_pipe`（有資料且未被 stall，或處於 wait）時推進 `NUM_CYCLES` 級的歷史管線 `din_pipe`，`sort_dout` 依樣式從這些歷史拍中挑出位元組重新排列（bypass 時樣式 0 = 不排列）。`din_valid` / `din_tlast` / `pattern_cycle` 各延遲兩拍與排序結果對齊，`vp_ctrl` 標出這一拍要寫到哪個虛擬埠（第 0 個，或 `duplicate` 時全部）。與可程式版的差別：樣式寫死在 RTL，不用 RAM。
 
@@ -17,7 +19,9 @@
 | → | `u_vp` | `din_tlast_pipe`、`din_valid_pipe`、`sort_dout`、`vp_ctrl` |
 | → | `其他（輸出埠）` | `pattern_latency`、`pattern_ld_arr`、`pattern_max_addr`、`pattern_supported` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L68       logic [FIXED_PATTERN_MAP_WIDTH-1:0] map;
@@ -37,9 +41,7 @@ L174            logic [DIN_WIDTH-1:0] row_dout [MAX_ROWS];
 L214        logic [CTRL_WIDTH_VP-1:0] vp_ctrl;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv)）
 
 ```systemverilog
 L106    assign input_pattern_map = fixed_pattern_map(DIN_WIDTH, pattern_select);

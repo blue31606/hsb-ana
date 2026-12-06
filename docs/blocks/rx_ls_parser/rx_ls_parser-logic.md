@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](README.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`rx_ls_parser`](README.md)。
+
+## 概要
 
 低速（控制面）回覆封包共用一條輸出路徑，這裡做三件事。(1) 每個產生回覆的子模組（ECB、BOOTP、事件中斷）各自提供目的 host IP 與 payload 長度，依目前送出的來源 `out_axis_idx` 選一組（`hif_ip_addr`、`hdr_pld_len`）給 `u_axis_hdr` 組 IP / UDP header；ARP / ping 回覆自己帶完整 header，所以這兩項填 0。(2) 組好的封包經 `u_axis_buffer` 緩衝後，依封包附帶的 host 索引 `wout_axis_thost_idx` 只把 `tvalid` 送到那一個 host 埠的 `o_axis_tvalid[i]`，並把該埠的 `tready` 接回——資料匯流排對所有埠共用，以 valid 選埠。
 
@@ -18,7 +20,9 @@
 | ← | `u_axis_buffer` | `wout_axis_thost_idx`、`wout_axis_tvalid` |
 | → | `o_axis_*（輸出埠）` | `o_axis_tvalid` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L113  logic [NUM_LS_TX_INST-1:0]         lso_axis_tvalid;
@@ -102,9 +106,7 @@ L592  logic [AXI_UWIDTH-1:0]        wout_axis_tuser;
 L593  logic                         wout_axis_tready;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv)）
 
 ```systemverilog
 L169  assign lsi_axis_vlan     = w_lsi_axis_tuser[AXI_UWIDTH+NUM_LS_RX_INST-1:NUM_LS_RX_INST];

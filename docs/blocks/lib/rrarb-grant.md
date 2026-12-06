@@ -2,13 +2,21 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`routing_table`](../routing_table/README.md) › [`rrarb`](rrarb.md) › **grant 規則**
 
+細節頁：方塊圖上這個模組的一段機制。回到模組頁：[`rrarb`](rrarb.md)。
+
+## 概要
+
 上一拍的持有者 req 還在就繼續給它；不在且 `idle` 時才挑新的：round-robin 從 `ptr` 起找第一個 req（8 個一組分層搜尋），`ptr` 移到這次 grant 的下一個。何時算 `idle` 由使用端決定。
+
+## 圖
 
 [![grant 規則](rrarb-grant.svg)](rrarb-grant.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 舉例（4 個請求者，round-robin）
+## 運作
+
+### 舉例（4 個請求者，round-robin）
 
 | 拍 | req | 上一拍 gnt | idle | 這拍 gnt | 原因 | ptr 之後 |
 |---|---|---|---|---|---|---|

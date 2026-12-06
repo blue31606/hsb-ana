@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`reset_gen`](../reset_gen/README.md) › [`reset_sync`](reset_sync.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`reset_sync`](reset_sync.md)。
+
+## 概要
 
 非同步 assert、同步 deassert 的 reset 同步器：`i_arst_n` 一拉低，所有級立刻進 reset；放開後 `i_srst | ~i_locked`（軟體 reset 或 PLL 尚未鎖定）經 `aasr_rst` → `aasr_rst_q` 兩級，對齊 `i_clk` 才放開 `o_arst_n`。PLL 失鎖時也會重新進 reset。
 
@@ -15,7 +17,9 @@
 | ← | `其他（輸入埠）` | `i_arst_n`、`i_locked` |
 | → | `其他（輸出埠）` | `o_arst_n` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L27   logic aasr_rst;   // async applied sync released active high reset
@@ -26,9 +30,7 @@ L50   reg [1:0] srst   = '1;
 L51   reg [1:0] srst_n = '0;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/reset_sync.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/reset_sync.sv)）
 
 ```systemverilog
 L32   always_ff @(posedge i_clk or negedge i_arst_n) begin

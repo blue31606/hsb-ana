@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`eth_pkt`](../eth_pkt/README.md) › [`axis_insert`](axis_insert.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`axis_insert`](axis_insert.md)。
+
+## 概要
 
 在封包的固定位置（`BIT_OFFSET`）插入 `i_insert_data`。上一拍資料存在 `r_axis_tdata`，輸出每拍依 `data_state` 選一種拼法：`S_DATA` 原樣通過；`S_DATA_INSERT` 是插入點所在的那拍（插入值的前段接在原資料前 `BIT_OFFSET` bit 之後）；插入值很長時 `S_INSERT_FULL` 送整拍插入值、`S_INSERT_LAST` 送插入值的尾段接新資料；之後原資料整體往後錯位，用 `S_REG_DATA`（本拍低位接上拍高位）拼接；插入值完全落在一拍內時用 `S_DATA_INSERT_DATA`（原資料-插入值-原資料）。未致能（`effective_enable` 為 0）時整包原樣通過。
 
@@ -16,7 +18,9 @@
 | ← | `其他（輸入埠）` | `i_insert_data` |
 | → | `o_axis_tx_*（輸出埠）` | `o_axis_tx_tdata` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L73   logic [W_KEEP*2-1:0] tkeep_final;   //tkeep for final 2 cycles
@@ -46,9 +50,7 @@ L148  logic [AXI_DWIDTH-1:0] d_data_insert_data;
 L217  logic is_last_d_cycle;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_insert.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_insert.sv)）
 
 ```systemverilog
 L92   always_ff @(posedge clk) begin

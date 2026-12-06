@@ -2,13 +2,21 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](../rx_ls_parser/README.md) › [`axis_arb`](axis_arb.md) › **封包仲裁**
 
+細節頁：方塊圖上這個模組的一段機制。回到模組頁：[`axis_arb`](axis_arb.md)。
+
+## 概要
+
 每一路可選一級輸入暫存，`pkt_active` 讓仲裁器只在封包之間換人，選中的那一路經輸出 skid 暫存送出，並帶出來源 index。
+
+## 圖
 
 [![封包仲裁](axis_arb-arb.svg)](axis_arb-arb.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 資料路徑
+## 運作
+
+### 資料路徑
 
 1. 每一路輸入可選一級 `axis_reg`（`REG[i]`），切斷時序。
 2. 仲裁器（`ARB_TYPE` 選 rrarb 或 priority_arb）的 `req` = 各路 `tvalid`，`idle` = `!pkt_active`：`pkt_active` 在授權的那一路送第一拍時設起，看到它的 `tlast` 清掉，所以封包中途不換人。

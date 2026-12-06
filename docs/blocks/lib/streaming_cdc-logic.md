@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`streaming_cdc`](streaming_cdc.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`streaming_cdc`](streaming_cdc.md)。
+
+## 概要
 
 固定速率的跨時脈串流：來源端在目的端就緒（`dst_ready` 經 `u_dst_ready_sync` 同步）且 FIFO 未接近滿時寫入。有 `PHASE_INCREMENT` 設定時用相位累加器控制寫入速率：每拍加上增量，進位時才產生一次 `src_valid`，讓寫入速率等於目的端時脈的比例，FIFO 不會累積。目的端只要 FIFO 不空就讀（`fifo_rd_en = !fifo_empty`）。
 
@@ -17,7 +19,9 @@
 | → | `u_dst_ready_sync` | `dst_ready` |
 | → | `u_dc_fifo_stub` | `src_valid` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L46   logic [PRECISION_BITS-1:0] phase_accumulator;
@@ -30,9 +34,7 @@ L115  logic fifo_empty;
 L116  logic fifo_aempty;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv)）
 
 ```systemverilog
 L56       always_ff @(posedge i_src_clk) begin

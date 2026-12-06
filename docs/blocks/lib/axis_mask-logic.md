@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`bridge_pkt_proc`](../bridge_pkt_proc/README.md) › [`axis_mask`](axis_mask.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`axis_mask`](axis_mask.md)。
+
+## 概要
 
 對封包開頭的前 `MASK_CYCLES` 拍套用遮罩：`STATE_MASK` 時每拍把 `i_mask` 的第 `cnt` 段依參數 `OP` 做 OR / AND / XOR 到 `tdata`，`cnt` 每拍加一；數完後（封包還沒結束）進 `STATE_SEND` 原樣通過，看到 `tlast` 回 `STATE_MASK` 並把 `cnt` 清 0，等下一個封包。`i_mask_en` 為 0 時完全不改資料。常用來改寫 header 欄位（例如把某些位元強制成固定值）。
 
@@ -16,16 +18,16 @@
 | ← | `其他（輸入埠）` | `i_mask`、`i_mask_en` |
 | → | `o_axis_tx_*（輸出埠）` | `o_axis_tx_tdata` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L49   logic [MASK_CYCLES*DWIDTH-1:0] mask;
 L63   logic [W_MASK_CYCLES-1:0] cnt;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_mask.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_mask.sv)）
 
 ```systemverilog
 L50   assign mask = {'0,i_mask};

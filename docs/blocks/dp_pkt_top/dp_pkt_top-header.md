@@ -2,13 +2,21 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`dp_pkt_top`](README.md) › **header 組裝**
 
+細節頁：方塊圖上這個模組的一段機制。回到模組頁：[`dp_pkt_top`](README.md)。
+
+## 概要
+
 FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B）、CoE（46 B）、ImmDt 與 metadata 四種向量，位元組反轉後交給唯一一個 `hdr_formation` 依 header 類型逐拍送出；每個 host 埠的 `gen_hdr_mux` 再把 header 與 `dp_pkt` 的 payload 接成一個封包，經 `roce_icrc` 送往 `eth_pkt`。
+
+## 圖
 
 [![header 組裝](dp_pkt_top-header.svg)](dp_pkt_top-header.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## RoCE header（70 byte，`hdr_roce`）
+## 運作
+
+### RoCE header（70 byte，`hdr_roce`）
 
 [dp_pkt_top.sv#L1155–L1170](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1155-L1170)。依 byte 順序：
 
@@ -33,7 +41,7 @@ FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B�
 
 **IPv4 checksum 只算一次**：checksum 用 5 級加法樹算（[L1172–L1188](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1172-L1188)），把來源 / 目的 IP 和 payload 長度與固定欄位的和（常數 `0xC52D`）加總。它只在讀完整段設定的封包（frame 第一包、最後一包、metadata）時算，存進 Eth RAM；frame 中間的資料包直接沿用。這成立的前提是資料包長度固定——`dp_pkt` 每包一律送 `dp_pkt_len` 拍，資料不足時補 0。
 
-## CoE header（46 byte，`hdr_coe`，1722B 模式）
+### CoE header（46 byte，`hdr_coe`，1722B 模式）
 
 [L1256–L1269](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1256-L1269)。不經 IP / UDP，直接是 Ethernet 封包：
 
@@ -51,9 +59,7 @@ FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B�
 
 RTL 中 VLAN 與 line type 欄位被註解掉，VLAN 改由 `eth_pkt` 依 `tuser` 插入。
 
-## header + payload 拼接
-
-### 訊號
+## 訊號
 
 → 表示由這段邏輯送出，← 表示送進來。
 
@@ -63,7 +69,9 @@ RTL 中 VLAN 與 line type 欄位被註解掉，VLAN 改由 `eth_pkt` 依 `tuser
 | ← | `hdr_formation` | `hdr_axis_tdata`、`hdr_axis_tkeep`、`hdr_axis_tlast`、`hdr_axis_tuser`、`hdr_axis_tvalid` |
 | → | `u_axis_reg` | `dout_axis_tdata`、`dout_axis_tkeep`、`dout_axis_tlast`、`dout_axis_tuser`、`dout_axis_tvalid`、`hif_is_1722b` |
 
-### 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L75   logic [N_HOST-1:0] dp_axis_tvalid;
@@ -78,9 +86,7 @@ L576  logic [W_USER-1:0] dout_axis_tuser [N_HOST];
 L577  logic [N_HOST-1:0] dout_axis_tvalid;
 ```
 
-### 原始碼
-
-用到上面訊號的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv)）：
+**用到上面訊號的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv)）
 
 ```systemverilog
 L649  always_ff @(posedge i_pclk) begin

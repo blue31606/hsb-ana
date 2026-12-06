@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](README.md) › [`arp_ping_pkt_proc`](arp_ping_pkt_proc.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`arp_ping_pkt_proc`](arp_ping_pkt_proc.md)。
+
+## 概要
 
 把裝置 MAC 位址 `i_dev_mac_addr` 逐 host 埠打一拍成 `dev_mac_addr`，給 ARP / ICMP 回覆封包的 header 使用（回覆封包的來源 MAC 就是本裝置的 MAC）。打一拍是為了切斷從暫存器到 header 組裝的長路徑。其餘的封包判斷與回覆邏輯在本模組的子模組中。
 
@@ -16,7 +18,9 @@
 | ← | `其他（輸入埠）` | `i_dev_mac_addr` |
 | ← | `u_axis_in_reg` | `in_arp_axis_tvalid` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L51   logic                    in_axis_tvalid;
@@ -54,9 +58,7 @@ L208  logic                  hdr_axis_tready;
 L233  logic hdr_active;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv)）
 
 ```systemverilog
 L87   always_ff @(posedge i_pclk) begin

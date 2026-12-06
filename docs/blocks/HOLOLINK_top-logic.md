@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](README.md) › **頂層 glue**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）：init_done 閘控・MAC 位址・pause 合併
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形），init_done 閘控・MAC 位址・pause 合併。回到模組頁：[`HOLOLINK_top`](README.md)。
+
+## 概要
 
 頂層自己的 always / assign：`init_done` 閘控（初始化完成前擋住部分輸出）、裝置 MAC / IP 位址的組合，以及把各 SIF TX 的 pause 請求合併成每個 host 埠一個。
 
@@ -27,7 +29,9 @@
 | → | `其他（輸出埠）` | `i_ptp_sec`、`o_init_done` |
 | → | `u_init_done_sync` | `init_done` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L187    logic [`SENSOR_RX_IF_INST-1:0] sif_rx_clk;
@@ -170,9 +174,7 @@ L1091   logic                         i2c_sda_en;
 L1092   logic [$clog2(`I2C_INST)-1:0] i2c_bus_en;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv)）
 
 ```systemverilog
 L193    assign sif_rx_clk   = i_sif_rx_clk;

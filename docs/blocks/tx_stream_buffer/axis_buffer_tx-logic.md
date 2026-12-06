@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`tx_stream_buffer`](README.md) › [`axis_buffer_tx`](axis_buffer_tx.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`axis_buffer_tx`](axis_buffer_tx.md)。
+
+## 概要
 
 TX 方向的封包緩衝控制（與 axis_buffer 類似但較簡化）。(1) `gbx_axis_tkcnt` 把 `tkeep` 壓成最後有效 byte 的索引存進 FIFO，讀出時 `reg_axis_tkeep` 還原。(2) 寫入端每寫完一個封包（FIFO 寫入的最後一拍）送一個 `in_pkt_done` 脈衝到讀出端；讀出端以 `pkt_cnt` 記錄 FIFO 中的完整封包數（收到加一、送完減一）。(3) `WAIT2SEND` 模式下只有 `pkt_cnt` 大於 0（或這拍剛收到一包）時 `clear_to_send` 才成立，確保整包到齊才送出，避免送到一半斷流；不啟用時永遠可送。`cdc_tvalid_hold` 在下游沒接受時把 `tvalid` 保持到下一拍。
 
@@ -18,7 +20,9 @@ TX 方向的封包緩衝控制（與 axis_buffer 類似但較簡化）。(1) `gb
 | → | `u_pkt_cnt_sync` | `in_pkt_done` |
 | → | `u_axis_out_gearbox` | `reg_axis_tkeep` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L96   logic                                 gbx_axis_tlast;
@@ -68,9 +72,7 @@ L330  logic   [W_USER-1:0]                w_axis_tx_tuser;
 L331  logic   [(OUT_DWIDTH/8)-1:0]        w_axis_tx_tkeep;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv)）
 
 ```systemverilog
 L211      assign fifo_rdcnt  = fifo_wrcnt;

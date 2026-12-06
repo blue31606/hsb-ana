@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](../rx_ls_parser/README.md) › [`axis_arb`](axis_arb.md) › [`priority_arb`](priority_arb.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`priority_arb`](priority_arb.md)。
+
+## 概要
 
 固定優先權仲裁加上鎖定：`out` 是 `req` 的 find-first（最低位優先）。上一拍的授權 `gnt_d1` 若仍在請求，或 `STICKY_EN` 時匯流排不是 idle，就鎖住沿用 `gnt_d1`；不鎖且非 idle 時輸出 0（等目前封包結束）；idle 時才給新的最高優先請求。換句話說：封包進行中不換人，封包之間才重新比優先權。
 
@@ -15,7 +17,9 @@
 | ← | `其他（輸入埠）` | `idle`、`req` |
 | → | `其他（輸出埠）` | `gnt` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L33   logic [WIDTH-1:0] gnt_d1;   // grant vector from last cycle.
@@ -24,9 +28,7 @@ L36   logic [WIDTH-1:0] out;
 L47   logic             lock;   // set if the granted request from last cycle is still asserted
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/priority_arb.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/priority_arb.sv)）
 
 ```systemverilog
 L38   always_ff @(posedge clk) begin

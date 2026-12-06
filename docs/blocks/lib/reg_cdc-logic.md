@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`axis_buffer`](axis_buffer.md) › [`reg_cdc`](reg_cdc.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`reg_cdc`](reg_cdc.md)。
+
+## 概要
 
 多 bit 暫存器值的握手式跨時脈。A 端：`i_a_val` 時把值鎖進 `a_reg_q`；`a_val_qq` 在偵測到新請求（`a_val_q` 上升）時拉起並保持，直到 B 端回來的 ack（`b2a_ack` 經兩級同步）才放開，同時把值固定在 `a_reg_qq`。B 端把 `a_val_qq` 同步三級，看到它時取 `a_reg_qq`（此時已穩定）輸出到 `o_b_reg`，並以 `o_b_val` 通知。值在握手期間不變，所以多 bit 不會被拆開取樣；代價是兩次更新之間至少要隔一次完整往返。
 
@@ -15,7 +17,9 @@
 | ← | `其他（輸入埠）` | `i_a_reg`、`i_a_val` |
 | → | `其他（輸出埠）` | `o_b_reg`、`o_b_val` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L36   logic             a_val_q;
@@ -28,9 +32,7 @@ L68   logic [2      :0] a2b_val_sync;
 L69   logic [NBITS-1:0] a2b_reg_sync;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/reg_cdc.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/reg_cdc.sv)）
 
 ```systemverilog
 L43   always_ff @(posedge i_a_clk) begin

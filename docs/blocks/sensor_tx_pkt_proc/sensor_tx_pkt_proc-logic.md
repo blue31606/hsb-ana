@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`sensor_tx_pkt_proc`](README.md) › **demux**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）：QP[8:1] == i + 1
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形），QP[8:1] == i + 1。回到模組頁：[`sensor_tx_pkt_proc`](README.md)。
+
+## 概要
 
 依 BTH 的目的 QP 分流：`QP[8:1] == i + 1` 的封包送往第 i 個感測器 TX。
 
@@ -15,7 +17,9 @@
 | ← | `stx_axis_drop_tail` | `raw_axis_tdata`、`raw_axis_tkeep`、`raw_axis_tlast`、`raw_axis_tuser`、`raw_axis_tvalid` |
 | → | `o_axis_*（輸出埠）` | `o_axis_tdata`、`o_axis_tkeep`、`o_axis_tlast`、`o_axis_tuser`、`o_axis_tvalid` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L59   logic   [  NUM_HOST-1:0]           drp_axis_tvalid           ;
@@ -30,9 +34,7 @@ L68   logic   [DEST_USER_WIDTH-1:0]      raw_axis_tuser  [NUM_HOST];
 L69   logic   [KEEP_WIDTH-1:0]           raw_axis_tkeep  [NUM_HOST];
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv)）
 
 ```systemverilog
 L129      always_comb begin

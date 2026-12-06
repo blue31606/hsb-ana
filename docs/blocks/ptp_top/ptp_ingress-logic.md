@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`ptp_top`](README.md) › [`ptp_ingress`](ptp_ingress.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`ptp_ingress`](ptp_ingress.md)。
+
+## 概要
 
 PTP 收進路徑：`axis_to_ptp` 把收到的 PTP 封包收成一個寬向量 `ptp_ingress_data`，這裡把它按 byte 拆成陣列 `o_ptp_ingress_data` 給後續解析。`ptp_done` 固定為 1，表示使用端隨時可接收，向量不會卡住。每收到一個 PTP 訊息（`ptp_ingress_vld`）時把該封包的 `tuser`（時間戳相關旗標）鎖存，輸出成 `o_inp_axis_tuser`。
 
@@ -18,7 +20,9 @@ PTP 收進路徑：`axis_to_ptp` 把收到的 PTP 封包收成一個寬向量 `p
 | → | `其他（輸出埠）` | `o_ptp_ingress_data` |
 | → | `axis_to_ptp` | `ptp_done` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L51   logic [        AXI_DWIDTH-1:0] inp_axis_tdata;
@@ -53,9 +57,7 @@ L83   logic                          ptp_done;
 L185  logic [ W_USER-1:0] axis_tuser;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_ingress.sv)）
 
 ```systemverilog
 L85   assign o_axis_tready    = inp_axis_tready;

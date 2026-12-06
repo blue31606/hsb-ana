@@ -2,7 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`apb_intc_top`](apb_intc_top.md) › **本層邏輯**
 
-本模組自己的 always / assign 邏輯（方塊圖上的黃色六角形）。
+本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形）。回到模組頁：[`apb_intc_top`](apb_intc_top.md)。
+
+## 概要
 
 兩件事。(1) APB 逾時看門狗：`penable` 拉起後 `err_wd_cnt` 每拍加一，數到 256（`err_wd_cnt[8]`）時 `apb_timeout` 成立並停止計數；這個旗標送到每一個 `apb_switch`，讓卡住的存取以錯誤結束，不會把整條 APB 鎖死。請求結束後計數清零。(2) 外部 APB 埠的打包：把 `N_EXT_APB` 個外接從端的 `psel` 拉成輸出向量 `o_apb_psel`，並把外部送回的 `pready`、`prdata`、`pserr` 組回內部的 `apb_s2m_ext` 結構；沒有外接埠的設定下 `o_apb_psel` 固定為 0。
 
@@ -27,7 +29,9 @@
 | → | `u_apb_switch_host` | `apb_timeout` |
 | → | `其他（輸出埠）` | `o_apb_psel` |
 
-## 宣告
+## 原始碼
+
+**宣告**
 
 ```systemverilog
 L79   logic m2s_penable;
@@ -36,9 +40,7 @@ L88   logic [8:0]          err_wd_cnt;
 L461  logic [N_EXT_APB-1:0] apb_psel;
 ```
 
-## 原始碼
-
-本模組全部的 assign / always，逐行列出（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv)）：
+**本模組全部的 assign / always**（[原始檔](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv)）
 
 ```systemverilog
 L80   always_comb begin
