@@ -34,16 +34,6 @@ PTP 時間戳的收集與分配。多個來源的時間戳先排進 `u_reg_fifo`
 |---|---|---|
 | [`dp_pkt_top`](README.md) | [`u_dp_pkt_ts`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L208) | `N_INPT = N_INPT` |
 
-## 注意事項
-
-### DP-10
-
-**低**｜每 VP 4 筆的 SOF 時間戳環狀 RAM 用 2-bit 指標，沒有滿的檢查：第 5 個未讀的 SOF 覆寫最舊的一筆，該 frame 的 metadata 拿到 4 個 frame 之後的時間戳（之後的 frame 不受影響）。前端 `reg_fifo` 滿時不寫入，SOF 遺失
-
-- 觸發條件：一個 VP 累積超過 4 個未送 metadata 的 frame
-- 確認方法：R
-- 建議修正：寫指標追上讀指標時設溢位旗標到狀態暫存器
-
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

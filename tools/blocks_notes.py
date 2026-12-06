@@ -48,8 +48,8 @@ NOTES = {
                      "word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）"
                      "與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。中間封包只讀 "
                      "7 個 word，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊"
-                     "（見 [performance §3](@/system/performance.md#3-hsb-內部的封包間隔逐拍模型)）。紅色是 preempt："
-                     "有 frame 結束待送時放棄資料封包的計算，讓 metadata 先送。"},
+                     "。紅色是 preempt："
+                     "有 frame 結束待送時放棄資料封包的計算，改送 metadata。"},
             {"title": "header 組裝", "slug": "header", "file": "dp_pkt_header",
              "text": "FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B）、CoE（46 B）、ImmDt 與 metadata "
                      "四種向量，位元組反轉後交給唯一一個 `hdr_formation` 依 header 類型逐拍送出；每個 host 埠的 "
@@ -225,7 +225,7 @@ LOGIC_DESC = {
     ("dp_pkt_top", "sts"): "每個 VP 一筆、89 bit 的**狀態 RAM**（分散式 RAM，`sts_ram[N_INPT]`，[L305–L330](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L305-L330)），記住這個 VP 送到哪裡了。"
                            "header FSM 在 IDLE 選出 VP 後，下一拍以 VP 編號讀出（`sts_ram_rden`）；在 STORE 把算好的下一個狀態寫回（`sts_ram_wren`）。"
                            "欄位見下表（讀出 `sts_ram_data` [L405–L413](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L405-L413)、寫回 `sts_ram_wrdata` [L415–L423](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L415-L423)）。"
-                           "幾個關鍵：`vaddr` 以 128 byte page 為單位，是這個 VP 下一包要寫進 host buffer 的位置；"
+                           "`vaddr` 以 128 byte page 為單位，是這個 VP 下一包要寫進 host buffer 的位置；"
                            "新 frame（bit 3 = 0）時 FSM 不用 `vaddr`，改從設定 RAM 算 buffer 起點；frame 結束送 metadata（imm 封包）時 `buf_ptr` 換到下一個 buffer、`frame_num` 加一。"
                            "reset 清 0，所以每個 VP 的第一包一定是新 frame。",
     ("dp_pkt_top", "crcram"): "每個 VP 一筆 32 bit 的 **frame CRC 中間值**（`crc_ram[N_INPT]`，[L332–L353](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L332-L353)）。"
@@ -235,11 +235,11 @@ LOGIC_DESC = {
                               "把算到這一包為止的 CRC（`crc_out`）寫回同一格（[L816](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L816)、[L920](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L920)）。"
                               "frame 最後送 metadata 時讀出最終值，與暫存器 `dp_pkt_crc_xor` 做 XOR 成 `frame_crc`（[L1015](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1015)），放進 metadata 讓 host 檢查資料完整。",
     ("dp_pkt_top", "ethram"): "每個 VP 一筆的 **Ethernet / IPv4 / UDP 標頭快取**（`eth_ram[N_INPT]`，[L355–L378](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L355-L378)），欄位見下表（[L530–L540](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L530-L540)）。"
-                              "目的 MAC、IP、UDP 埠與 VLAN 是設定 RAM 的內容，IPv4 header checksum 則要經過 7 級加法樹才算得出來（[L1188](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1188)）；"
-                              "每一包都重讀、重算會拉長封包之間的空檔。所以 header FSM 只在 frame 第一包把整段設定讀完、算好 checksum，"
+                              "目的 MAC、IP、UDP 埠與 VLAN 是設定 RAM 的內容，IPv4 header checksum 由加法樹算出（[L1188](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1188)）；"
+                              "header FSM 只在 frame 第一包把整段設定讀完、算好 checksum，"
                               "在 CALC 狀態的 `fsm_cnt` = 17 那拍寫進 Eth RAM（[L921](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L921)）；同一個 frame 的中間封包只讀前 7 個設定 word，"
                               "MAC / IP / UDP / checksum / VLAN 直接從這裡讀出（FSM 不在 IDLE 時持續讀，[L926](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L926)）。"
-                              "例外：單包模式（`md_disable`）送 imm 封包時保留舊的 checksum，避免重算。",
+                              "例外：單包模式（`md_disable`）送 imm 封包時保留舊的 checksum。",
     ("packetizer_top", "fsm"): "detail:prog",
     ("packetizer_top", "rx"): "接收 SIF 的 beat：偵測 frame 的第一拍（SOF）、追蹤 `pkt_active` 與 `last_buf`（已進入 VP 的 frame 結尾數），"
                               "VP FIFO 快滿時拉低 `pack_tready` 停止讀入。",
@@ -263,12 +263,12 @@ LOGIC_DESC = {
 # whose logic is not split into named blocks: shown at the top of <module>-logic.md.
 LOGIC_DESC.update({
     ('apb_ff', "default"): '把暫存一拍的 APB 請求（`apb_m2s_q`）逐欄位接到輸出 `o_apb_m2s`：`psel`、`penable`、`paddr`、`pwdata`、`pwrite` 都晚一拍送出，用來切斷 APB 匯流排上的長組合路徑。回應方向（`s2m`）在暫存器那段處理，這裡只做請求側的輸出接線。',
-    ('apb_intc_top', "default"): '兩件事。(1) APB 逾時看門狗：`penable` 拉起後 `err_wd_cnt` 每拍加一，數到 256（`err_wd_cnt[8]`）時 `apb_timeout` 成立並停止計數；這個旗標送到每一個 `apb_switch`，讓卡住的存取以錯誤結束，不會把整條 APB 鎖死。請求結束後計數清零。(2) 外部 APB 埠的打包：把 `N_EXT_APB` 個外接從端的 `psel` 拉成輸出向量 `o_apb_psel`，並把外部送回的 `pready`、`prdata`、`pserr` 組回內部的 `apb_s2m_ext` 結構；沒有外接埠的設定下 `o_apb_psel` 固定為 0。',
+    ('apb_intc_top', "default"): '兩件事。(1) APB 逾時看門狗：`penable` 拉起後 `err_wd_cnt` 每拍加一，數到 256（`err_wd_cnt[8]`）時 `apb_timeout` 成立並停止計數；這個旗標送到每一個 `apb_switch`；逾時時 `apb_switch` 以錯誤結束該筆存取。請求結束後計數清零。(2) 外部 APB 埠的打包：把 `N_EXT_APB` 個外接從端的 `psel` 拉成輸出向量 `o_apb_psel`，並把外部送回的 `pready`、`prdata`、`pserr` 組回內部的 `apb_s2m_ext` 結構；沒有外接埠的設定下 `o_apb_psel` 固定為 0。',
     ('apb_switch', "default"): 'APB 一對多（以及可選的多對一）交換。目標從端由位址高位決定：`apb_sidx = paddr[W_OFSET+W_SW-1:W_OFSET]`，超出 `N_SPORT` 時不選任何從端；送給從端的 `paddr` 只保留低 `W_OFSET` 位。有多個主端時由 `rrarb_inst` 輪流授權（`apb_midx`），單主端時固定為 0。暫存版本的狀態機：IDLE 看到授權的 `psel` 就鎖存位址與資料並選中從端 → REQUESTED 拉 `penable` 等 `pready`（或逾時 / 主端放棄）→ 清掉輸出 → DELAY 等 10 拍再回 IDLE（讓同一主端有時間排下一筆，維持仲裁）。回應方向把選中從端的 `pready` / `prdata` / `pserr` 送回；`i_apb_timeout` 時強制回 `pready`、`pserr` 與讀值 `0xBADADD12`。',
-    ('arp_ping_pkt_proc', "default"): '把裝置 MAC 位址 `i_dev_mac_addr` 逐 host 埠打一拍成 `dev_mac_addr`，給 ARP / ICMP 回覆封包的 header 使用（回覆封包的來源 MAC 就是本裝置的 MAC）。打一拍是為了切斷從暫存器到 header 組裝的長路徑。其餘的封包判斷與回覆邏輯在本模組的子模組中。',
+    ('arp_ping_pkt_proc', "default"): '把裝置 MAC 位址 `i_dev_mac_addr` 逐 host 埠打一拍成 `dev_mac_addr`，給 ARP / ICMP 回覆封包的 header 使用（回覆封包的來源 MAC 就是本裝置的 MAC）。其餘的封包判斷與回覆邏輯在本模組的子模組中。',
     ('axis_arb', "default"): '`pkt_active` 記住「目前得到授權的輸入正在送一個封包」：授權輸入（`gnt_idx`）有 `tvalid` 就設 1，看到同一輸入的 `tlast` 就清 0。這個旗標送回仲裁器（rrarb / priority_arb）當 idle 的反相，讓授權在封包中途不會被換掉——仲裁以封包為單位，而不是以 beat 為單位。',
     ('axis_buffer', "default"): '這段是 axis_buffer 的封包計數與延遲控制。(1) `gbx_axis_tkcnt` 把 gearbox 輸出的 `tkeep` 轉成「最後一個有效 byte 的索引」，跟資料一起存進 FIFO；讀出端再把 `reg_axis_tkcnt` 還原成連續的 `reg_axis_tkeep`（索引以下全 1）——FIFO 裡只存索引，省寬度。(2) 寫入端每寫完一個封包，封包計數（Gray code）`in_pkt_cnt_gray` 打一拍成 `in_pkt_cnt_gray_r` 送到 `u_pkt_cnt_sync` 跨到讀出端；讀出端比較同步後的計數與自己的 `out_pkt_cnt_gray_nxt`，不同就表示有完整封包可讀（`packet_available`），所以輸出一律是整包。(3) `wait_latency` / `latency_cnt`：FIFO 空或剛送完一包時進入等待，計數到 `LATENCY_CNT` 才再開始讀；之後的封包用 `latency_buffer` 存下的偏移（`latency_offset_out`）接續，讓封包之間保持固定延遲。',
-    ('axis_buffer_tx', "default"): 'TX 方向的封包緩衝控制（與 axis_buffer 類似但較簡化）。(1) `gbx_axis_tkcnt` 把 `tkeep` 壓成最後有效 byte 的索引存進 FIFO，讀出時 `reg_axis_tkeep` 還原。(2) 寫入端每寫完一個封包（FIFO 寫入的最後一拍）送一個 `in_pkt_done` 脈衝到讀出端；讀出端以 `pkt_cnt` 記錄 FIFO 中的完整封包數（收到加一、送完減一）。(3) `WAIT2SEND` 模式下只有 `pkt_cnt` 大於 0（或這拍剛收到一包）時 `clear_to_send` 才成立，確保整包到齊才送出，避免送到一半斷流；不啟用時永遠可送。`cdc_tvalid_hold` 在下游沒接受時把 `tvalid` 保持到下一拍。',
+    ('axis_buffer_tx', "default"): 'TX 方向的封包緩衝控制（與 axis_buffer 類似但較簡化）。(1) `gbx_axis_tkcnt` 把 `tkeep` 壓成最後有效 byte 的索引存進 FIFO，讀出時 `reg_axis_tkeep` 還原。(2) 寫入端每寫完一個封包（FIFO 寫入的最後一拍）送一個 `in_pkt_done` 脈衝到讀出端；讀出端以 `pkt_cnt` 記錄 FIFO 中的完整封包數（收到加一、送完減一）。(3) `WAIT2SEND` 模式下只有 `pkt_cnt` 大於 0（或這拍剛收到一包）時 `clear_to_send` 才成立；不啟用時永遠可送。`cdc_tvalid_hold` 在下游沒接受時把 `tvalid` 保持到下一拍。',
     ('axis_checker', "default"): '逐封包計算 byte 數：每個成交的 beat（`tvalid && tready`）把 `tkeep` 裡 1 的個數加進 `byte_count`，遇到 `tlast` 時清為 0 重新開始。`byte_count_nxt` 是加上本拍之後的值，供檢查邏輯在 `tlast` 那拍比對封包長度。只用在模擬 / 除錯檢查。',
     ('axis_drop_tail', "default"): '把每個封包最後 `DROP_BYTES` 個 byte（例如 FCS）去掉。資料先經 `DROP_CYCLES` 級管線延遲（`reg_axis_*`），等到看到輸入的 `tlast` 時就知道尾端在哪：用輸入 `tkeep` 右移 `DROP_MOD` 算出新的最後一拍 `tkeep`（`tkeep_calc`），並由 `tlast_seen` 的移位樣式決定輸出 `tlast` 提早落在哪一拍。若要去掉的 byte 剛好佔滿一整拍（`drop_full_cycle`），那一拍的 `tvalid` 被拿掉，`tlast` 移到前一拍並改用 `tkeep_remaining`。前一包的 `tlast` 還在管線裡時又來新包的 `tlast`，就先記成 `tlast_pending` / `tkeep_pending`，等前一包離開再處理，所以背對背的短封包也正確。',
     ('axis_ftr', "default"): '決定要附加在封包尾端的 footer 位元組怎麼對齊。最後一個 beat（`tlast`）且 `i_ftr_en` 時，footer 依該 beat 已用的 byte 數 `idx` 左移 `idx×8` bit，接在資料後面；若同一 beat 放不下，狀態機進 `APPEND_FTR`，下一拍再把剩下的部分右移 `r_idx×8` bit 送出（多出一個 beat）。',
@@ -281,12 +281,12 @@ LOGIC_DESC.update({
     ('bootp', "default"): '開機時主動宣告自己、並取得 IP 位址。狀態機：`i_init` 後進 BOOTP_REQ，觸發 `bootp_to_axis`（以及帶廠商資訊的 `bootp_vend_to_axis`）送出一個 BOOTP request，依序對每個 host 埠各送一次（`out_host_idx` 輪流）；BOOTP_WAIT 等送完；所有埠都送過後在 BOOTP_RPT 等待，直到 PTP 同步事件（`ptp_sync_vld`，約每秒一次）才再送一輪，同時 `psn` 加一——所以 BOOTP request 也充當週期性的廣播宣告。request 內容（`axis_data`）包含裝置 MAC、目前 IP、每個埠的封包計數 `pkt_cnt` 等。IP 位址 `ciaddr` 的來源：收到 BOOTP reply（opcode 2）時採用 reply 中的 ciaddr；或 EEPROM 讀到有效 IP 時（上升沿），各埠取 EEPROM IP 加上埠號。輸出的 host MAC / IP 固定為全 1（廣播），UDP port 固定 12267 / 12268，payload 長度固定 0x12C。',
     ('bridge_pkt_proc', "default"): 'bridge 模式的本層邏輯，分四部分。(1) host 端目的地查詢：每個 host 埠封包第一拍時發 `mac_req`，把目的 MAC 送 CAM 查詢（`o_mac_addr`）；CAM 回應前若封包已結束（或是單拍封包）就拉低 `hif_axis_tready` 反壓，等回應（`i_dest_val` 上升）才放行。查到的 `dest_info` 若是廣播，只有 `ctrl_reg[0]` 中該埠允許廣播時才送，否則清 0（丟棄）。(2) 輸出仲裁：sensor 與 host 兩組 rrarb 的授權合成 `gnt_idx`（host 優先覆蓋），`sif_tx_busy` / `hif_tx_busy` 記錄各輸出埠是否正在被一個封包佔用，封包結束（`tx_eop`）時清除；host buffer 讀出時用 `dest_buf_rd_active` 從 `dest_buffer` 取出該包的目的地。(3) PTP 駐留時間（transparent clock）：host 側在收到 Sync 時開始計時 `hif_res_time`，SIF 送出 PTP 封包時停止，乘上 `default_inc` 得到 `hif_correction_val`；SIF 側 `sif_res_time` 對 Delay_Req 做相同處理，結果用來修正 PTP 的 correctionField。(4) `r_sif_gnt` 把 SIF 授權延遲 `IS_PTP_DEL` 拍，對齊 `ptp_del_req_buffer` 的判斷結果；狀態暫存器目前固定為 0。',
     ('cam', "default"): '小型 CAM（內容定址記憶體）。查詢是組合邏輯：逐一比對每個有效項目（`VALID_IDX` 位元為 1）的 key 與 `i_key`，命中就給出 `match_val` 與項目編號 `match_idx`（多個命中時取最後一個）；結果打一拍後輸出成 `o_data_val` 與 `o_data`。寫入（`i_wr`）也打一拍：若找得到空位（`empty_val`）且 key 不存在（`!match_val_reg`），把 `{valid, data, key}` 寫進空位；key 已存在就不寫（不更新）。`i_del` 且命中時把該項目清 0。容量由 `DEPTH` 決定，滿了之後新的 key 不會被寫入。',
-    ('cdc_reset_handshake', "default"): '讓跨時脈元件的兩端都確定對方已離開 reset 才開始動作的四步握手。目的端離開 reset 後、看不到來源端 ready 時先送 `dest_ack`；來源端（經同步）看到 ack 就送 `src_ready`；目的端看到 `src_ready` 時設 `dest_ready`（= `o_dst_init_done`）並收回 ack；來源端看到 `dest_ready` 後收回 `src_ready`，並得到自己的 init_done。`src_gate` / `dest_gate` 確保每個步驟只做一次。FIFO、pulse_sync 等用它避免一端還在 reset 時另一端就開始寫或讀。',
+    ('cdc_reset_handshake', "default"): '讓跨時脈元件的兩端都確定對方已離開 reset 才開始動作的四步握手。目的端離開 reset 後、看不到來源端 ready 時先送 `dest_ack`；來源端（經同步）看到 ack 就送 `src_ready`；目的端看到 `src_ready` 時設 `dest_ready`（= `o_dst_init_done`）並收回 ack；來源端看到 `dest_ready` 後收回 `src_ready`，並得到自己的 init_done。`src_gate` / `dest_gate` 確保每個步驟只做一次。`dc_fifo_generic`、`pulse_sync` 等以它的 init_done 作為開始動作的條件。',
     ('ctrl_bus_evt_fsm', "default"): '事件觸發的 APB 指令序列器：某個事件發生時，自動執行預先寫在 `u_config_ram` 裡的一段 APB 讀寫程式。(1) 事件排程：事件向量先進 `u_reg_fifo`；取出一筆後交給 `u_priority_arb` 依優先權逐一授權，`mask` 累積已服務的事件，全部服務完（且 FSM 閒置）才彈出 FIFO。(2) 指令執行（`evt_state`）：SET_ADDR 以事件編號為位址讀 RAM，得到這個事件程式的起始指標（LD_PTR / JUMP）；LD_CMD 讀一個命令字，其中每 2 bit 是一條指令的 opcode（最多 16 條為一組，`seq` 計數）；每條指令依序讀 APB 位址（LD_ADDR，位址全 1 表示程式結束 → APB_DONE）、資料（LD_DATA）、遮罩（LD_MASK），再發 APB 存取（APB_WAIT 等 `pready`）。opcode 有 WRITE（寫入）、READ（讀回並保存）、POLL（反覆讀，直到 `讀值 & 遮罩 == 資料` 才往下，`cnt` 控制重試）與 NOP。(3) 逾時：FSM 不在 IDLE 的時間超過 `i_timeout` 拍就中止回 IDLE，並記下是哪個事件逾時（`evt_vec_timeout`）；APB 回 `pserr` 時同樣中止並報 `o_error`。',
     ('ctrl_bus_evt_int', "default"): '把外部事件訊號（GPIO 等）轉成送給 host 的中斷封包。`evt_vec_sync` 是經過 glitch filter 同步後的事件向量；每個 bit 依設定只偵測上升沿、下降沿或兩者（`rising_mask` / `falling_mask`），偵測到時拉一拍 `int_det` 並把 `int_active` 設起——在軟體清除（`clear_event_mask` 的上升沿）之前同一個 bit 不會重複觸發。有任何事件且 FIFO 未滿就把事件向量寫進 `u_ctrl_evt_fifo`；`int_det & apb_interrupt_en` 另外送給 APB 中斷。讀出狀態機：FIFO 不空時讀一筆（IDLE → TRIG），觸發 `int_to_axis` 送出一個 18 byte 的事件封包，依序對每個 host 埠各送一次（XFER 等送完再換下一埠），全部送完回 IDLE。',
     ('data_gen', "default"): '測試資料產生器的狀態機（`i_sif_clk`）。IDLE：在 PPS 同步模式下等 `pps` 且已致能才開始，否則等致能位元的上升沿。GEN_DATA：用 `output_div_cnt` 累加 `output_div` 做速率分頻——累加器最高位翻轉（`div_msb != div_msb_r`）時才送一拍（`output_ena`），每送一拍 `data_gen_counter` 加 `W_KEEP` byte；計數達 `data_gen_size` 且非連續模式時送 `tlast` 進 DONE；致能被關掉時也立即送 `tlast` 收尾。DONE 等下游接受後回 IDLE。PRBS 模式下 `crc`（31 bit LFSR，種子 `prbs_seed`，在致能上升沿載入）每送一拍前進一次，輸出取 `crc_next` 的反相當資料；`tkeep` 在送資料時全 1，`tuser` 固定 0。',
-    ('data_sync', "default"): '每一個 bit 一條 `SYNC_DEPTH` 級的移位暫存器（`filter_pipe`），輸出取最後一級：標準的多級正反器同步器，給慢變化的單 bit 準靜態訊號跨時脈用。依參數有同步 reset 與非同步 reset 兩種寫法，reset 值是 `RESET_VALUE`。多 bit 匯流排用這個同步時各 bit 可能在不同拍到達，只適合彼此獨立的 bit。',
-    ('dc_fifo_generic', "default"): '雙時脈 FIFO 的指標與旗標邏輯。寫入端：`wr_en = wr & ~full`（且 init_done）時寫 `lut_mem[wr_ptr]`，二進位指標 `wr_bin` 與 Gray 指標 `wr_gray` 同時前進；讀出端同理，`rd_en` 時讀出 `dout`，下一拍 `dval`。Gray 指標經 `wr_ptr_sync_inst` / `rd_ptr_sync_inst` 同步到對方時脈，再以 XOR 還原成二進位（`rd_bin_wrsync`、`wr_bin_rdsync`）算出各自看到的數量 `wrcount` / `rdcount`。`full` / `afull` / `empty` / `aempty` 都是暫存器輸出，用「下一拍的數量」加上本拍是否還在讀寫提前算好；因為對方指標是同步過來的舊值，旗標偏保守（可能晚幾拍才解除），但不會溢位或讀空。`over` / `under` 標出在滿 / 空時的寫入 / 讀取請求。reset 有同步與非同步兩種寫法。',
+    ('data_sync', "default"): '每一個 bit 一條 `SYNC_DEPTH` 級的移位暫存器（`filter_pipe`），輸出取最後一級：標準的多級正反器同步器，給慢變化的單 bit 準靜態訊號跨時脈用。依參數有同步 reset 與非同步 reset 兩種寫法，reset 值是 `RESET_VALUE`。多 bit 值經過時各 bit 可能在不同拍到達。',
+    ('dc_fifo_generic', "default"): '雙時脈 FIFO 的指標與旗標邏輯。寫入端：`wr_en = wr & ~full`（且 init_done）時寫 `lut_mem[wr_ptr]`，二進位指標 `wr_bin` 與 Gray 指標 `wr_gray` 同時前進；讀出端同理，`rd_en` 時讀出 `dout`，下一拍 `dval`。Gray 指標經 `wr_ptr_sync_inst` / `rd_ptr_sync_inst` 同步到對方時脈，再以 XOR 還原成二進位（`rd_bin_wrsync`、`wr_bin_rdsync`）算出各自看到的數量 `wrcount` / `rdcount`。`full` / `afull` / `empty` / `aempty` 都是暫存器輸出，用「下一拍的數量」加上本拍是否還在讀寫提前算好；對方的指標是經同步器延遲後的值。`over` / `under` 標出在滿 / 空時的寫入 / 讀取請求。reset 有同步與非同步兩種寫法。',
     ('dp_pkt', "default"): 'dp_pkt 的封包長度控制與 CRC 接力。(1) 每次 `i_pkt_len_en`（header FSM 決定好要送哪個 VP、送多長）時鎖存授權輸入 `gnt_idx` 與 `pkt_len`，`pkt_active` 拉起，開始從該輸入搬資料；`pkt_cnt` 每拍加一，數到 `pkt_len` 就結束這個封包。(2) 來源資料比預定長度早結束（輸入 `tlast` 先到）時，剩下的拍數用 padding 補滿（`pkt_pad`，不再對上游 ready），並記下 `sif_tlast` 給上層、`unsync` 與補了幾拍（`unsync_cnt`），表示這個 frame 與封包邊界沒對齊。(3) CRC 是跨封包接力計算的：開始一個封包時先載入上次存下的該 VP CRC（`i_crc`，`crc_ld` 延遲兩拍等索引就緒），之後每個非 padding 的有效 beat 用 `frame_crc_inst` 前進；`o_crc` / `o_crc_idx` / `o_crc_valid` 把結果寫回該 VP 的狀態，供下一個封包接續。',
     ('dp_pkt_hdr', "default"): '把封包 header 以 AXI-Stream 送出（header 在資料之前）。依 `i_header_type` 選擇 header 內容與長度：`000` RoCE header；`?01` CoE header；`010` metadata + 立即值（`i_wr_imm`）+ RoCE header；`?11` metadata + CoE header；`100` 立即值 + RoCE header（WRITE with IMM）。每種型式有固定的拍數（`HDR_xx_CYCLES`）與最後一拍 `tkeep`（`HDR_xx_TKEEP`）。`i_trigger` 上升沿啟動：AXI_SEND 每拍送 `hdr` 的第 `cnt` 段，下游 ready 才前進，`is_last` 依型式判斷倒數第二拍以便下一拍拉 `tlast`；AXI_LAST 送完回 IDLE。`tuser` 在觸發時取 `i_tuser`，整個 header 期間保持。',
     ('dp_pkt_ts', "default"): 'PTP 時間戳的收集與分配。多個來源的時間戳先排進 `u_reg_fifo`；FIFO 不空時取出一筆，把它的請求位元（`req`）交給 `u_priority_arb`，依優先權逐一服務：每次授權（`gnt`）就把時間戳寫進 `u_dp_ram` 中該輸入的位置（`ram_wr_addr = gnt_idx`）並清掉該請求，全部服務完才彈出 FIFO。RAM 每個輸入有兩格（ping-pong）：`wr_ptr[j]` 每寫一次前進，讀取端（`i_ram_rd`、`i_ptp_sel` 指定輸入）用 `rd_ptr[j]` 前進，兩個指標的最低位（`lsb_wr` / `lsb_rd`）組成 RAM 位址，讓寫入與讀出可以交錯而不覆蓋。',
@@ -307,10 +307,10 @@ LOGIC_DESC.update({
     ('ptp_egress', "default"): 'PTP 送出路徑的輸出接線：把內部 `ptp_tx_axis_*` 直接接到 `o_axis_*`（`tuser` 固定 0），下游的 `tready` 回接給內部，`o_ptp_egress_busy` 取自封包產生器的 busy。實際組封包的邏輯在 `vec_to_axis` 子模組裡。',
     ('ptp_ingress', "default"): 'PTP 收進路徑：`axis_to_ptp` 把收到的 PTP 封包收成一個寬向量 `ptp_ingress_data`，這裡把它按 byte 拆成陣列 `o_ptp_ingress_data` 給後續解析。`ptp_done` 固定為 1，表示使用端隨時可接收，向量不會卡住。每收到一個 PTP 訊息（`ptp_ingress_vld`）時把該封包的 `tuser`（時間戳相關旗標）鎖存，輸出成 `o_inp_axis_tuser`。',
     ('ptp_sync', "default"): '處理收到的 Sync / Follow_Up 訊息。IDLE 收到 Sync 時記下序號、來源 port / clock ID、本地收到時間 t2（`{i_sec, i_nano_sec}`）與 correctionField。若是 one-step（`flag[9]` two_step 為 0），Sync 本身就帶 t1，立即輸出 `sync_ld` 並發 `dly_req`（觸發送 Delay_Req）。two-step 時進 SYNC 狀態等 Follow_Up：序號、來源 port、clock ID 都與剛才的 Sync 相符才採用它帶的 t1 與 correctionField，然後輸出 `sync_ld` / `dly_req`；等待中又來新的 Sync 就以新的取代。',
-    ('ptp_timer', "default"): 'PTP 本地時鐘：`{sec, nano_sec}`，奈秒帶 `W_FRAC_NS` 位小數。每拍加上增量 `inc`（標稱值加 DPLL 的頻率調整 `i_fa_adj`），所以頻率可以微調。為了時序，提前一拍算好「加兩次增量」的 `nano_sec_2inc_r`，並比較是否超過 10^9（`nano_sec_gt_bil`）：超過時秒數加一、奈秒減 10^9（小數保留），同時輸出一拍 `o_pps`。`i_sync_ts_vld` 時直接把時間設成 `i_sync_ts`（粗同步：秒與奈秒，小數清 0）。`o_dly_asymm_ns` 是累積的非對稱延遲修正取整數奈秒部分。',
+    ('ptp_timer', "default"): 'PTP 本地時鐘：`{sec, nano_sec}`，奈秒帶 `W_FRAC_NS` 位小數。每拍加上增量 `inc`（標稱值加 DPLL 的頻率調整 `i_fa_adj`），所以頻率可以微調。提前一拍算好「加兩次增量」的 `nano_sec_2inc_r`，並比較是否超過 10^9（`nano_sec_gt_bil`）：超過時秒數加一、奈秒減 10^9（小數保留），同時輸出一拍 `o_pps`。`i_sync_ts_vld` 時直接把時間設成 `i_sync_ts`（粗同步：秒與奈秒，小數清 0）。`o_dly_asymm_ns` 是累積的非對稱延遲修正取整數奈秒部分。',
     ('ptp_top', "default"): 'PTP 鎖定流程的控制旗標。`pps_det` 是一個 3 位移位暫存器：每個 PPS 移入 1，收到 Sync（`sync_ld`）就清 0——連續 3 個 PPS 都沒收到 Sync（`pps_det[2]`）視為失鎖。`latch_sync` / `latch_dly` 在 DPLL 致能的上升沿或失鎖時拉起，表示「下一個 Sync / Delay 結果要拿來重新粗同步」；用掉後清 0。`first_sync_rx` / `first_dly_rx` 記錄是否收到過 Sync / Delay 結果，`*_dpll_en` 版本表示 DPLL 致能後是否已完成第一次，失鎖或關閉 DPLL 時清除。`first_sync_rx_dpll_en` 輸出成 `o_ptp_en_sync_rx`，這四個旗標也放在狀態暫存器 `ptp_sync_stat` 供軟體查詢。',
-    ('pulse_sync', "default"): '單拍脈衝跨時脈（toggle 式）：來源端每收到一個 `i_src_pulse` 就把 `src_pulse_reg` 翻轉一次；這個電位經同步器到目的端成 `dst_pulse_sync`，目的端再與前一拍比較（XOR），每次翻轉就產生一拍 `o_dst_pulse`。兩端都要等 `u_cdc_reset_handshake` 回報 init_done 才開始動作，避免 reset 放開時的雜訊被當成脈衝。兩個脈衝間隔太近（小於同步延遲）會合併或遺失。',
-    ('reg_cdc', "default"): '多 bit 暫存器值的握手式跨時脈。A 端：`i_a_val` 時把值鎖進 `a_reg_q`；`a_val_qq` 在偵測到新請求（`a_val_q` 上升）時拉起並保持，直到 B 端回來的 ack（`b2a_ack` 經兩級同步）才放開，同時把值固定在 `a_reg_qq`。B 端把 `a_val_qq` 同步三級，看到它時取 `a_reg_qq`（此時已穩定）輸出到 `o_b_reg`，並以 `o_b_val` 通知。值在握手期間不變，所以多 bit 不會被拆開取樣；代價是兩次更新之間至少要隔一次完整往返。',
+    ('pulse_sync', "default"): '單拍脈衝跨時脈（toggle 式）：來源端每收到一個 `i_src_pulse` 就把 `src_pulse_reg` 翻轉一次；這個電位經同步器到目的端成 `dst_pulse_sync`，目的端再與前一拍比較（XOR），每次翻轉就產生一拍 `o_dst_pulse`。兩端都要等 `u_cdc_reset_handshake` 回報 init_done 才開始動作。兩個脈衝間隔小於同步延遲時，兩次翻轉互相抵消。',
+    ('reg_cdc', "default"): '多 bit 暫存器值的握手式跨時脈。A 端：`i_a_val` 時把值鎖進 `a_reg_q`；`a_val_qq` 在偵測到新請求（`a_val_q` 上升）時拉起並保持，直到 B 端回來的 ack（`b2a_ack` 經兩級同步）才放開，同時把值固定在 `a_reg_qq`。B 端把 `a_val_qq` 同步三級，看到它時取 `a_reg_qq`（此時已穩定）輸出到 `o_b_reg`，並以 `o_b_val` 通知。值在握手期間不變；握手進行中的新值要等下一次 `i_a_val` 才送出。',
     ('reset_sync', "default"): '非同步 assert、同步 deassert 的 reset 同步器：`i_arst_n` 一拉低，所有級立刻進 reset；放開後 `i_srst | ~i_locked`（軟體 reset 或 PLL 尚未鎖定）經 `aasr_rst` → `aasr_rst_q` 兩級，對齊 `i_clk` 才放開 `o_arst_n`。PLL 失鎖時也會重新進 reset。',
     ('roce_ack', "default"): 'RoCE RC（可靠連線）接收端的 ACK / NAK 產生。每個封包的 header（Ethernet / IP / UDP / BTH）在 `i_hdr_valid` 時鎖存；`pending_*` 記住這個封包的資訊（是不是 STX 資料、是否為訊息的第一 / 最後封包、屬於哪個 sensor 通道），等封包收完（`i_pkt_done`，並帶有是否出錯）再決定回應。決策（依優先順序）：(1) 該通道尚未初始化——採用這個封包的 PSN 作為起點並 ACK；(2) 錯誤注入（測試用）——回 NAK 或 RNR NAK；(3) 啟用 RNR 且下游 STX 通道未就緒——回 RNR NAK（請對方稍後重送）；(4) PSN 等於期望值——接受，期望 PSN 加一、訊息結束時 MSN 加一，若封包要求 ACK（`ack_req`）就回 ACK；(5) PSN 大於期望值（中間掉包）——丟棄並回 NAK（sequence error，同一段只回一次，`has_nacked`）；(6) PSN 小於期望值（重複）——丟棄、不回應。新的 PSN / MSN 寫回每通道的狀態 RAM（`sts_ram_*`），回應封包由 `roce_ack_to_axis` 產生，丟棄判定（`pkt_err`）寫進 `err_fifo` 給資料路徑丟包。',
     ('roce_icrc', "default"): 'RoCEv2 ICRC 計算。進來的封包先經 `axis_mask_data` 把 IP / UDP / BTH 中規定不參與 ICRC 的欄位（TTL、checksum、FECN 等）以 `mask`（由六段 `hdr_mask` 組成）蓋成 1，再進 CRC：每個成交的 beat 由 `eth_crc_inst` 算出「累積到第 j 個 byte」的 `crc_next[j]`，`crc_s` 存整拍之後的值；最後一拍依 `tkeep` 找到最後一個有效 byte，取該位置的 CRC 取反成 `fcs_w`。`tkeep_reduced` 把幾種已知的 RoCE 尾拍長度（WRITE、WRITE IMM、AETH）對應成固定樣式。算好的 ICRC 寫進 `crc_buffer`，資料路徑到封包尾端時（`crc_pkt_done`）彈出，附加到封包後面。',
@@ -323,11 +323,11 @@ LOGIC_DESC.update({
     ('sc_fifo', "default"): '單時脈 FIFO：`wr_en = wr & ~full` 時寫 `mem[wr_ptr]`、指標前進；`rd_en = rd & ~empty` 時讀出 `dout`，下一拍 `dval`。`count` 是目前筆數；`full` / `empty` / `afull` / `aempty` 都是暫存器輸出，由「下一拍的筆數」加上這拍是否還在讀寫算出，不會有組合路徑。依參數選擇記憶體樣式（LUT / block RAM / 一般）與同步或非同步 reset。`over` / `under` 標出滿時寫、空時讀的錯誤請求。',
     ('spi', "default"): 'SPI 位元組層控制器，支援 single / dual / quad（`spi_width` 0 / 1 / 2）與四種 SPI mode（CPOL / CPHA）。IDLE 收到 `start` 時鎖存這個 byte 的命令（讀 / 寫 / 是否結束、寬度、分頻 `prescaler`），拉低選定目標的 `CS_N`，SCK 停在 CPOL 電位，並先把第一筆資料放上 SDIO。CS_SETUP 固定等兩個 SCK 週期才開始時脈。之後 SEND / WAIT 兩個狀態交替翻轉 SCK（每 `prescaler + 1` 拍一次）：SEND 邊緣上把寫入資料左移、讀取時從 SDIO 取樣進 `rRdData`（每次 1 / 2 / 4 bit）；WAIT 邊緣上送出下一段寫入資料。一個 byte（`rSentCnt` 到 8）結束時：若是結束命令就拉高 CS 回 IDLE；若要求 turnaround（例如讀取前的 dummy cycle），進 TURNAROUND 空轉 `turnaround_len` 個時脈並放開 SDIO；否則立即接著下一個 byte（`cmd_ack` 通知上層），CS 保持低。讀滿一個 byte 時拉 `rd_data_valid`。',
     ('spi_ctrl_fsm', "default"): 'SPI 交易層：把軟體寫在 data buffer 裡的一筆交易（命令長度、寫入長度、讀取長度、turnaround 長度）拆成一連串 byte 命令交給 `spi`。`fsm_start` 時若設定合法就開始（`busy`，同時放在狀態暫存器 bit 0），否則設 `cmd_err`。狀態依序 SPI_CMD（送命令 / 位址 byte）→ SPI_WRITE（寫入資料 byte）→ SPI_TURN（需要時插入 turnaround）→ SPI_READ（讀取 byte）→ SPI_DONE，每個 byte 完成（`cmd_ack` 上升）才前進，`transaction_cnt` 計數已送的 byte，最後一個 byte 拉 `stop` 讓 CS 拉高。讀到的 byte 依位址低 2 位寫進 32 bit 字的對應 byte（`db_wr_data`），交易進行中 data buffer 由本 FSM 使用，閒置時才給 APB 存取。',
-    ('streaming_cdc', "default"): '固定速率的跨時脈串流：來源端在目的端就緒（`dst_ready` 經 `u_dst_ready_sync` 同步）且 FIFO 未接近滿時寫入。有 `PHASE_INCREMENT` 設定時用相位累加器控制寫入速率：每拍加上增量，進位時才產生一次 `src_valid`，讓寫入速率等於目的端時脈的比例，FIFO 不會累積。目的端只要 FIFO 不空就讀（`fifo_rd_en = !fifo_empty`）。',
+    ('streaming_cdc', "default"): '固定速率的跨時脈串流：來源端在目的端就緒（`dst_ready` 經 `u_dst_ready_sync` 同步）且 FIFO 未接近滿時寫入。有 `PHASE_INCREMENT` 設定時用相位累加器控制寫入速率：每拍加上增量，進位時才產生一次 `src_valid`。目的端只要 FIFO 不空就讀（`fifo_rd_en = !fifo_empty`）。',
     ('sys_init', "default"): '開機初始化的觸發與完成旗標：`i_init` 的上升沿產生 `init_en`（一旦拉起就保持），啟動 `u_reg_init`（m_apb_reg）依序寫入初始暫存器表；`u_reg_init` 回報 `init_done` 後，`o_done` 被設起並保持到 reset。',
     ('uart', "default"): 'UART 收發核心。鮑率：`baud_counter` 每 `baud_div + 1` 拍產生一個 `baud_tick`，每個位元佔 `OVERSAMPLE` 個 tick（過取樣）。發送（`tx_en`）：TX_IDLE 線路保持 1；有資料（`tx_valid`）時依 `data_width`（5–8 bit）截取資料、算好同位元（`parity_mode`：無 / 奇 / 偶）與停止位長度，依序送 TX_START（0）→ TX_DATA（LSB 先送）→ TX_PARITY（有啟用才送）→ TX_STOP（1，長度依 `stop_bits_mode`）。接收有自己的鮑率計數器：偵測到起始位的下降沿就把計數器對齊（預設 2，補償兩級同步延遲），之後在每個位元中間取樣（可選 glitch filter：在一個視窗內多數決），檢查同位元與停止位，結果輸出 `rx_data` / `rx_valid` 以及 `rx_parity_error`、`rx_frame_error`、`glitch_error`。`loopback_en` 時 TX 直接接回 RX 供自我測試，`rts_n` / `cts` 提供硬體流量控制。',
     ('uart_ctrl_fsm', "default"): 'UART 的暫存器介面與 FIFO 管理。資料寬度設定 `data_width_sel`（00 / 01 / 10 / 11）轉成實際位元數 8 / 7 / 6 / 5 給核心。資料暫存器（APB 位址 0x40 / 0x44 / 0x48）：寫 0x40 把一個 byte 推進 TX FIFO（讀它可知 TX FIFO 是否滿）；讀 0x44 從 RX FIFO 取出一個 byte（FIFO 空時不取）；讀 0x48 得到最後一次讀出的 RX byte（`last_rx_byte`，不會從 FIFO 取）；其他位址讀到 `0xDEADBEEF`。APB 回應延遲兩拍（`data_pready_reg`）。狀態旗標都是 sticky：TX FIFO 空 / 幾乎滿 / 幾乎空、RX 同位元錯、frame 錯、glitch 錯、TX / RX 溢位，一旦發生就保持，直到軟體寫對應的清除位元（FIFO reset 也會清除 FIFO 相關的旗標）。`rx_fifo_level` 自己追蹤 RX FIFO 筆數（寫加一、讀減一）。',
-    ('vec_to_axis', "default"): '把一個固定長度的向量送成 AXI-Stream 封包。`trigger` 上升沿啟動：資料佔 `D_CYCLES` 拍，必要時再補 `P_CYCLES - D_CYCLES` 拍 padding。狀態機 AXI_SEND（送資料，下游 ready 才前進）→ AXI_PAD（補零）→ AXI_PAD_LAST / AXI_LAST（最後一拍拉 `tlast`，`tkeep` 用參數 `TKEEP_VAL`）→ AXI_IDLE。`is_busy` 從觸發那拍到最後一拍被接受為止都是 1，上層據此避免重複觸發。',
+    ('vec_to_axis', "default"): '把一個固定長度的向量送成 AXI-Stream 封包。`trigger` 上升沿啟動：資料佔 `D_CYCLES` 拍，必要時再補 `P_CYCLES - D_CYCLES` 拍 padding。狀態機 AXI_SEND（送資料，下游 ready 才前進）→ AXI_PAD（補零）→ AXI_PAD_LAST / AXI_LAST（最後一拍拉 `tlast`，`tkeep` 用參數 `TKEEP_VAL`）→ AXI_IDLE。`is_busy` 從觸發那拍到最後一拍被接受為止都是 1。',
     ('vec_to_axis_dyn_len', "default"): "長度可變版本的 vec_to_axis：`trigger` 上升沿時鎖存 `data`、`tuser` 與 `byte_len`，算出要送幾拍（`r_d_cycles`，不足一拍算一拍）與最後一拍的 `tkeep`（`~('1 << byte_len 的餘數)`）。之後每拍送 `r_data` 的第 `cnt` 段，最後一拍拉 `tlast`；長度剛好是整拍倍數時最後一拍 `tkeep` 全 1。`tuser` 整包都帶著觸發時的值，`is_busy` 表示正在送。",
 })
 
@@ -409,7 +409,7 @@ RAM_MAPS = {
             ("", "遮罩（只有 POLL）", "[31:0]", "POLL 重複讀，直到 `讀值 & 遮罩 == 比對值`"),
         ]),
     ("roce_ack", "u_host_qp_ram"): (
-        "固定只有 2 word（`R_CTRL = 2`），以 SIF TX 編號的最低位讀取，所以 SIF TX 2、3 會讀到 0、1 的內容（見 TX-10）。"
+        "固定只有 2 word（`R_CTRL = 2`），以 SIF TX 編號的最低位讀取，所以 SIF TX 2、3 會讀到 0、1 的內容（）。"
         "只有 host 埠 0 的 RAM 回應 APB 讀取。",
         [
             (0x0, "SIF TX 0（以及 2）", "[23:0]<br/>[28:24]", "host 端 QP（ACK / NAK 的目的 QP）<br/>RNR NAK 的 RNR timer"),
@@ -488,7 +488,7 @@ DETAIL_MORE = {
 ## preempt（紅色路徑）
 
 在 LOAD_STS / GRANT / CALC 處理**資料包**時，若同一個 host 埠上另一個 VP 的 frame 已經結束（`sif_eof` / `sif_wtlast`），或到 commit 點發現這個 VP 已沒有資料（`pkt_no_data_abort`），且 `hif_preempt` 允許，就放棄這次計算直接回 IDLE（[L952–L958]({_U}dp_pkt/dp_pkt_top.sv#L952-L958)）。
-目的是讓 frame 結尾的 metadata 儘早送出，不被其他 VP 的資料包擋住。被放棄的 VP 狀態沒有寫回，下次重新計算，所以不會漏包或重送。
+被放棄的 VP 狀態沒有寫回，下次輪到時重新計算。
 """,
     ("dp_pkt_top", "header"): f"""## RoCE header（70 byte，`hdr_roce`）
 
@@ -543,7 +543,7 @@ RTL 中 VLAN 與 line type 欄位被註解掉，VLAN 改由 `eth_pkt` 依 `tuser
 | [16] | `pad_enable` | frame 結尾補齊 |
 | [17] | `duplicate` | 每一拍同時寫到所有 VP |
 | [23:20] | `max_addr` | 排程的最後一列（0–15），到了繞回 0 |
-| [27:24] | `latency` | 開始輸出前先累積幾拍歷史（實際只能到 8，見 PK 系列注意事項） |
+| [27:24] | `latency` | 開始輸出前先累積幾拍歷史 |
 | [28] | 致能 | 0 = bypass（資料原樣通過） |
 
 ## 設定 RAM 的寫法
@@ -582,7 +582,7 @@ Ethernet 封包的 byte 0–5 是目的 MAC、6–11 是來源 MAC；VLAN tag �
 | 3 | C | 1 | **B**（從 skid 補） | — | 1 |
 | 4 | D | 1 | C | — | 1 |
 
-重點：第 1 拍下游剛掉 ready 時，上游已經在同一拍送出了 B——如果沒有 skid，B 就會遺失，除非把下游 ready 組合地直接接回上游。skid 讓 ready 晚一拍才降，代價是多一格暫存。
+第 1 拍下游 ready 為 0 時，上游在同一拍送出的 B 存進 `sr`；對上游的 ready 在下一拍變 0。
 
 `SKID = 0`：只有 `r` 一格，`o_axis_rx_tready = !r_valid || 下游 ready`，ready 是組合路徑，時序較差但少一組暫存器。
 """,
@@ -601,7 +601,7 @@ Ethernet 封包的 byte 0–5 是目的 MAC、6–11 是來源 MAC；VLAN tag �
     ("priority_arb", "grant"): """## 與 rrarb 的差別
 
 鎖定規則相同（持有者還在請求就不換；不 idle 就不給新的）。差別只在挑新的那一刻：priority_arb 一律挑 **index 最小** 的請求，沒有指標。
-結果是 index 小的來源永遠優先，大的可能被餓死——適合優先權本來就有高低的地方，例如 `dp_pkt_ts` 的時間戳寫入、`ctrl_bus_evt_fsm` 的事件服務順序（事件 0 最優先）。
+HSB 中的使用處：`dp_pkt_ts` 的時間戳寫入、`ctrl_bus_evt_fsm` 的事件服務順序（事件 0 最優先）、`eth_pkt` 的輸出仲裁（`axis_arb` `ARB_TYPE = "PRIORITY"`）。
 """,
     ("axis_arb", "arb"): """## 資料路徑
 
@@ -619,7 +619,6 @@ Ethernet 封包的 byte 0–5 是目的 MAC、6–11 是來源 MAC；VLAN tag �
 - 寫入端每寫完一包（含 `tlast` 的那拍）封包計數加一，以 Gray code 經 `u_pkt_cnt_sync` 跨到讀出端。
 - 讀出端比較「已寫入封包數」與「已讀出封包數」，不同才表示 FIFO 裡有完整封包可讀（`packet_available`）。
 - 所以輸出一定是整包連續送出，不會在封包中間因為 FIFO 空而斷流——下游（例如 MAC）若不能容忍封包內空拍，就要開 `WAIT2SEND`。
-- 代價：每包的延遲至少是整包寫完的時間（store-and-forward）。
 
 ## 固定延遲（`LATENCY_CNT`）
 
@@ -637,9 +636,9 @@ Ethernet 封包的 byte 0–5 是目的 MAC、6–11 是來源 MAC；VLAN tag �
 |---|---|
 | FIFO 不是 almost empty | 至少有約一包的資料，取一包不會中途斷流 |
 | 下游已經在取（ready） | 封包進行中，繼續送 |
-| FIFO 裡已有 frame 結尾（`tlast_buffered`） | frame 最後一包可能不滿一包，不必等 |
+| FIFO 裡已有 frame 結尾（`tlast_buffered`） | frame 最後一包不滿一包時也放行 |
 
-這是因為 `dp_pkt` 在一個封包期間**不看 `tvalid`**，每拍都把資料當成有效；VP 必須保證一旦開始就能連續供應整包。
+`dp_pkt` 在一個封包期間不看 `tvalid`，每拍都把資料當成有效。
 """,
     ("axis_remove", "vlan"): """## 判斷與移除
 
@@ -660,7 +659,7 @@ MODULE_MORE = {
                  "- 只有封包長於 `DROP_WIDTH` 時才有輸出；只有一拍的封包整包丟掉。\n\n"
                  "| 使用處 | `DROP_WIDTH` | 用途 |\n|---|---|---|\n"
                  "| `ptp_ingress` | 14 × 8 | 去掉 Ethernet header（14 byte），留下 PTP 訊息本體給 `axis_to_ptp` 解析 |\n"
-                 "| `roce_icrc` | 6 × 8 | 去掉目的 MAC（6 byte），剩下的來源 MAC + EtherType 正好 8 byte，接著被 `axis_mask` 蓋成全 1——ICRC 規定的 8 byte 填充欄位 |",
+                 "| `roce_icrc` | 6 × 8 | 去掉目的 MAC（6 byte），剩下的來源 MAC + EtherType 正好 8 byte，接著被 `axis_mask` 蓋成全 1 |",
     "axis_gearbox": "AXI-Stream 寬度轉換。\n\n"
                     "| 情況 | 做法 |\n|---|---|\n"
                     "| 輸入 = 輸出寬度 | 直接接線 |\n"
@@ -677,7 +676,7 @@ MODULE_MORE = {
                      "用在 `uart_ctrl_fsm`，把 APB 寫入的控制位元變成單拍觸發。",
     "reg_fifo": "用暫存器串成的小 FIFO（預設深度 2），不用 RAM。資料從 `reg_fifo[0]`（= `din`）往 `reg_fifo[DEPTH]` 推進，"
                 "每一級在「它後面還有空位」時才前進（`reg_en[i] = !(&reg_valid[DEPTH+1:i])`），讀取時最後一級空出來，整串往前移。"
-                "輸出 `dout` 永遠是最後一級，`dval` 表示它有效——不必先發讀取，資料就已在輸出（first-word fall-through）。"
+                "輸出 `dout` 永遠是最後一級，`dval` 表示它有效（first-word fall-through）。"
                 "`full` / `empty` 是組合輸出；`over` / `under` 標出滿時寫、空時讀。用在 `dp_pkt_ts`（時間戳）與 `ctrl_bus_evt_fsm`（事件向量）。",
     "ptp_parser": "解析一個 PTP 訊息（`axis_to_ptp` 收成的 byte 陣列，已去掉 Ethernet header）。固定位置取出共用 header 欄位："
                   "byte 0 訊息型別（[3:0]）與 majorSdoId（[7:4]）、byte 1 版本、byte 4 domain、byte 6–7 flags、byte 8–13 correctionField 的奈秒部分、"
@@ -696,62 +695,62 @@ MODULE_MORE = {
 # right under 概要, before the figure.
 DETAIL_POINTS = {
     ("dp_pkt_top", "fsm"): [
-        "**一個 FSM 服務所有 VP 與 host 埠**：每次只處理一個封包的 header，VP 之間靠狀態 RAM 記住各自的進度，所以加 VP 不加邏輯。",
-        "**計算和傳送重疊**：FSM 先讀設定、算位址，到 commit 點才啟動 payload 與 header；commit 可以等上一包快送完才發生，封包之間幾乎沒有空檔。",
-        "**中間封包走快路徑**：只讀 7 個設定 word（commit 點 7），MAC / IP / checksum 用 Eth RAM 的快取；frame 第一包、最後一包、metadata 走完整的 18 步。",
-        "**frame 結尾的 metadata 優先**：其他 VP 的 frame 結束時，正在算的資料包可以被 preempt 放棄，讓 metadata 先送；被放棄的狀態沒寫回，不會漏包。",
-        "**每個 frame = 若干資料包 + 一個 metadata 包**：metadata 用 WRITE with Immediate，host 收到 ImmDt 就知道哪個 buffer 已經填滿。",
+        "一個 `roce_state` FSM 處理所有 VP 與 host 埠，一次處理一個封包的 header；每個 VP 的進度存在狀態 RAM。",
+        "FSM 在 CALC 逐步讀設定 RAM 並算位址，到 commit 點（`fsm_cnt_target`）才啟動 `dp_pkt` 與 `dp_pkt_hdr`；host 埠忙或 VP 沒有資料時 `fsm_cnt` 停在 commit 點。",
+        "frame 中間的資料包讀 7 步（commit 點 `DUMP_CLK_CYCLES`），MAC / IP / checksum 取自 Eth RAM；frame 第一包、最後一包與 metadata 讀 18 步。",
+        "`fsm_preempt` 成立時 FSM 放棄目前資料包的計算回到 IDLE，狀態 RAM 不寫回。",
+        "每個 frame 由資料包與一個 metadata 包組成；metadata 用 RDMA WRITE with Immediate（opcode `0x2B`）。",
     ],
     ("dp_pkt_top", "header"): [
-        "**兩種封裝**：一般是 RoCEv2 RDMA WRITE（Ethernet + IPv4 + UDP + BTH + RETH，70 byte）；1722B 模式是 CoE（直接 Ethernet，EtherType `0x22F0`，46 byte）。",
-        "**資料直接寫進 host 記憶體**：RETH 的位址 = 狀態 RAM 的 `vaddr` × 128 byte，每包往後推；host 不必解析 payload。",
-        "**IPv4 checksum 只算一次**：存在 Eth RAM 給整個 frame 用，成立的前提是每個資料包長度固定（`dp_pkt_len`，不足補 0）。",
-        "**metadata 帶 frame 的完整性與時間**：frame CRC、frame 開始時間、buffer 位址、frame 編號，host 用來檢查與對時。",
+        "`hdr_type` 選擇 RoCEv2 RDMA WRITE header（70 byte）或 CoE header（46 byte，EtherType `0x22F0`）。",
+        "RETH 位址 = 狀態 RAM 的 `vaddr << 7`，VA[63:33] 取自設定 RAM 的 `PAGE_MSB`。",
+        "IPv4 checksum 在 frame 第一包、最後一包與 metadata 時計算並存入 Eth RAM，frame 中間的資料包使用存下的值；資料包長度固定為 `dp_pkt_len`。",
+        "metadata 內容：旗標、PSN、frame CRC、frame 開始的 PTP 時間、buffer 位址、frame 編號、目前 PTP 時間。",
     ],
     ("packetizer", "prog"): [
-        "**排程是可程式的**：像素格式的轉換（例如 RAW10 解包）不寫死在 RTL，而是寫進三組 16 列的 RAM，由 FSM 一列一列執行。",
-        "**每一列 = 讀不讀輸入 + 怎麼排列 + 寫到哪個 VP**：`ld_arr` 決定讀入、SORT / CLEAR RAM 決定位元組怎麼重排、VP RAM 決定輸出到哪個虛擬埠。",
-        "**輸入速率會被排程降低**：`ld_arr` 某列為 0 時那一拍不讀輸入，上游會被 stall。",
-        "**設定順序有講究**：先寫 `pack_ctrl` 再寫 RAM；串流進行中改 RAM 會打亂排程。",
+        "排程由三組 16 列的 RAM（SORT、CLEAR、VP）與 `pack_ctrl` 定義，FSM 依序執行 0 到 `max_addr` 列。",
+        "每一列由 `ld_arr` 決定是否讀入新的輸入拍，SORT / CLEAR RAM 決定位元組排列，VP RAM 決定寫到哪個 VP。",
+        "`ld_arr` 某列為 0 時，該列不讀輸入（`o_axis_tready` 為 0）。",
+        "寫 RAM 時重新載入 `ld_arr` 的移位暫存器。",
     ],
     ("eth_pkt", "vlan"): [
-        "**要不要 VLAN 由每個封包自己決定**：來源把 `{插入, TCI}` 放在 `tuser` 裡，不是全域設定。",
-        "**插入 = 在 byte 12 塞 4 byte**：`81 00` + TCI，後面所有資料往後移 4 byte，最後可能多出一拍。",
-        "**Data Plane 的 VLAN 來自設定 RAM 的 `DP_VLAN`**：每個 VP 可以有不同的 VLAN。",
+        "每個封包的 `tuser`（`{插入, TCI}`）決定是否插入 VLAN tag。",
+        "插入位置是 byte 12：`81 00` + TCI，之後的資料往後移 4 byte，最後可能多送一拍。",
+        "Data Plane 的 `tuser` 取自設定 RAM 的 `DP_VLAN`（每個 VP 各自設定）。",
     ],
     ("axis_reg", "skid"): [
-        "**目的**：切斷 `tdata` / `tvalid` 與反方向 `tready` 的組合路徑，又不降低吞吐量。",
-        "**為什麼要第二格**：`tready` 打一拍後，下游剛停的那一拍上游已經送出資料，需要 `sr` 接住，否則會丟。",
-        "**`tready` = `!skid`**：只看 skid 格有沒有被佔用，與下游這拍的 ready 無關，所以是暫存器輸出。",
-        "**下游恢復時沒有空拍**：先從 `sr` 補，再接上游。",
+        "`tdata` / `tvalid` 與 `tready` 都由暫存器輸出（`SKID = 1`）。",
+        "輸出暫存器 `r` 不能載入時，上游送來的一拍存進 `sr`，`skid` 設為 1。",
+        "`o_axis_rx_tready = r_axis_ready`，其值恆等於 `!skid`。",
+        "`load` 成立時先把 `sr` 搬進 `r`，再接收上游。",
     ],
     ("rrarb", "grant"): [
-        "**持有者優先**：上一拍拿到 grant 的人只要還在請求就繼續給它，所以一個封包不會被切斷。",
-        "**只在 idle 時換人**：何時算 idle 由使用端接線決定，通常是「沒有封包在傳」。",
-        "**輪流**：換人時從上次得主的下一個開始找，每個請求者輪流得到一個完整封包，不會餓死。",
+        "上一拍的得主仍在請求時維持 grant（`gnt_d1`）。",
+        "`idle` 為 1 時才挑新的得主；`idle` 由使用端接線決定。",
+        "挑新的得主時從 `ptr`（上次得主的下一個）開始找第一個請求。",
     ],
     ("priority_arb", "grant"): [
-        "**鎖定規則與 rrarb 相同**：持有者還在請求就不換，不 idle 就不給新的。",
-        "**挑新的時永遠取 index 最小的**：適合本來就有優先順序的場合，但低優先的可能等很久。",
+        "鎖定規則與 `rrarb` 相同：得主仍在請求時維持，不 idle 時不給新的。",
+        "挑新的得主時取 index 最小的請求。",
     ],
     ("axis_arb", "arb"): [
-        "**以封包為單位仲裁**：`pkt_active` 從第一拍到 `tlast` 都為 1，期間不換輸入，輸出端封包不會交錯。",
-        "**下游知道封包來自哪一路**：`o_axis_idx` 跟著資料送出。",
-        "**仲裁方式可選**：`ARB_TYPE` 選 round-robin 或固定優先。",
+        "`pkt_active` 從被選中輸入的第一拍到 `tlast` 為 1，期間不換輸入。",
+        "被選中的輸入編號由 `o_axis_idx` 隨資料送出。",
+        "`ARB_TYPE` 選擇 `rrarb` 或 `priority_arb`。",
     ],
     ("axis_buffer", "path"): [
-        "**寬度只在兩端轉換**：進 FIFO 前放寬、出 FIFO 後縮回，FIFO 本身可同時脈或跨時脈。",
-        "**WAIT2SEND = store-and-forward**：整包寫完才開始讀，保證輸出封包中間不斷流，代價是延遲至少一整包。",
-        "**整包判斷靠封包計數**：寫入端每寫完一包計數加一，以 Gray code 跨時脈給讀出端比較。",
+        "輸入端 gearbox 放寬到 `CENTER_WIDTH`，輸出端 gearbox 縮回 `OUT_WIDTH`；中間 FIFO 為同時脈或雙時脈。",
+        "`WAIT2SEND = 1` 時，讀出端在 FIFO 中有完整封包後才開始讀。",
+        "完整封包數由寫入端的封包計數（Gray code）經同步器送到讀出端比較。",
     ],
     ("virtual_port", "flow"): [
-        "**一個 packetizer 輸出拆成多個 VP**：每拍依 `select` 取寬向量的一段寫進該 VP 的跨時脈 FIFO。",
-        "**讀出端要保證整包連續**：`dp_pkt` 在封包期間不看 `tvalid`，所以 VP 只在 FIFO 夠一包（或已有 frame 結尾）時才放行。",
-        "**寫入端沒有背壓**：上游必須看 almost full 自己停，否則會溢位。",
+        "寫入端每拍依 `select` 取寬向量的一段，寫進該 VP 的雙時脈 FIFO。",
+        "讀出端只在 FIFO 不是 almost empty、下游已在讀取，或 FIFO 中已有 frame 結尾時放行 `tvalid`。",
+        "FIFO 設定 `NO_BACKPRESSURE`，almost full 送回上游（`pack_tready`）。",
     ],
     ("axis_remove", "vlan"): [
-        "**收到的 VLAN 封包先把 tag 拿掉**：後面的解析器都假設沒有 VLAN，欄位位置固定。",
-        "**bridge 轉送的封包保留 VLAN**：致能條件是 `is_vlan && !btx`。",
-        "**移除 = byte 12–15 拿掉，後面往前補 4 byte**：最後一拍可能少一拍。",
+        "`rx_parser` 中的致能條件是 `buf_is_vlan && !buf_is_btx`。",
+        "移除 byte 12–15，之後的資料往前補 4 byte，最後一拍可能少一拍。",
+        "`o_removed_data` 在 `rx_parser` 中沒有接出；VLAN TCI 由 `rx_parser` 另外從 header 取出（`r_vlan_tci`）。",
     ],
 }

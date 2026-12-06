@@ -10,9 +10,9 @@
 
 ## 重點
 
-- **收到的 VLAN 封包先把 tag 拿掉**：後面的解析器都假設沒有 VLAN，欄位位置固定。
-- **bridge 轉送的封包保留 VLAN**：致能條件是 `is_vlan && !btx`。
-- **移除 = byte 12–15 拿掉，後面往前補 4 byte**：最後一拍可能少一拍。
+- `rx_parser` 中的致能條件是 `buf_is_vlan && !buf_is_btx`。
+- 移除 byte 12–15，之後的資料往前補 4 byte，最後一拍可能少一拍。
+- `o_removed_data` 在 `rx_parser` 中沒有接出；VLAN TCI 由 `rx_parser` 另外從 header 取出（`r_vlan_tci`）。
 
 ## 圖
 

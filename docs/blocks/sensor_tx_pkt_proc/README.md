@@ -27,7 +27,6 @@
 | 原始碼 | [`sensor_tx/sensor_tx_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv)（148 行） |
 | 實例 | [`HOLOLINK_top.sv#L1659`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1659) |
 | 時脈 | `host_clk`（HIF） |
-| 分析深度 | 逐行 |
 
 ### 參數
 
@@ -124,31 +123,6 @@ for (int j=0; j<NUM_HOST; j=j+1) begin
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`HOLOLINK_top`](../README.md) | [`u_sensor_tx_pkt_proc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1663) | `AXI_DWIDTH = `HOST_WIDTH`、`NUM_HOST = `HOST_IF_INST`、`NUM_SENSOR = `SENSOR_TX_IF_INST` |
-
-## 注意事項
-
-1. Header 長度寫死 54 byte。RC WRITE 封包在 BTH 後還有 16 byte RETH，這裡不會去掉。`ENABLE_ROCE_ACK` 時 `rx_parser` 會接受 RC WRITE，RETH 會留在送給感測器的資料裡（R + X：host 軟體送往 HSB 的只有 UC SEND，板級也都沒有定義 `SIF_TX_ROCE_RC_ENABLE`，所以只有第三方 RC requester 會觸發）。（[TX-6](../system/issues.md)）
-2. 感測器選擇的位元範圍和 `roce_ack` 不同，見 [roce_ack 注意事項 1](../rx_parser/roce_ack.md#注意事項)。（[TX-5](../system/issues.md)）
-3. 整條路徑沒有 `tready`。下游只能靠 `tx_stream_buffer` 的 FIFO 吸收，滿了就遺失資料。（[TX-7](../system/issues.md)）
-4. 輸出只保留 Ethernet 封包邊界（`tlast`）。frame、line 等資訊必須在 payload 裡。
-
-### TX-6
-
-**低（啟用時）**｜header 長度寫死 54 byte，RC WRITE 的 16 byte RETH 留在送給感測器的資料裡
-
-- 觸發條件：`ENABLE_ROCE_ACK` 且 requester 用 RC WRITE。host 軟體送往 HSB 的只有 UC SEND（`cpu_roce_frame_transmitter`、`roce_transmitter_op`），所以只有第三方 requester 會觸發
-- 確認方法：R + X
-- 建議修正：依 opcode 決定要去掉的長度（WRITE_FIRST / ONLY 多 16 byte）
-- 定向測試 S8 `dt_rc_write_reth`（系統（`SIF_TX_ROCE_RC_ENABLE`））：激勵：RC RDMA WRITE ONLY（`0x0A`），RETH 填 `E0`–`E7`、`DEADBEEF`、長度，資料 1024 byte `00 01 02 …`；判斷：感測器收到剛好 1024 byte，開頭是 `00 01`；在 `41cecaa` 上預期：多出 16 byte RETH，開頭是 `E0`，失敗
-
-### TX-7
-
-**中**｜路徑沒有 `tready`（`axis_buffer_tx` 的 `gbx_axis_tready` 寫死 1），FIFO 滿時遺失 beat；`tlast` 遺失時兩個封包接成一個。不會造成之後的封包永久錯位
-
-- 觸發條件：host 送得比感測器消耗快且 PAUSE 未啟用；或 `tx_data_output_ena = 0` 期間就有資料送入
-- 確認方法：R
-- 建議修正：FIFO 滿時丟整包並補 `tlast`；或在 SOF 檢查空間；啟用前的資料直接丟棄
-- 定向測試 S9 `dt_stx_overflow_boundary`（系統（`SENSOR_TX_IF_INST`））：激勵：關掉 PAUSE、感測器 `tready = 0`，送約 1.5 倍緩衝量的 1000-byte 封包（每包填自己的編號），放開後再送 2 包；判斷：每個輸出封包都剛好是一個輸入封包（1000 byte、內容一致）；溢位本身允許；在 `41cecaa` 上預期：有被截斷或合併的封包，失敗
 
 ## Instance
 

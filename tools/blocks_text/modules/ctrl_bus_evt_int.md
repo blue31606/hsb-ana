@@ -8,9 +8,7 @@ HSB 的事件機制有兩個用途：
 | [`ctrl_bus_evt/ctrl_bus_evt_int.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv) | 415 | 邊緣偵測、中斷封包、暫存器 |
 | [`ctrl_bus_evt/ctrl_bus_evt_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv) | 391 | 序列器 FSM、APB RAM |
 
-實例：`rx_ls_parser` 內（`u_evt_int`）。分析深度：逐行。
-
-### 事件向量
+實例：`rx_ls_parser` 內（`u_evt_int`）。### 事件向量
 
 `HOLOLINK_top` 輸入（[L528](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L528)），`ctrl_bus_evt_int` 再把 bit 2、3 換成內部來源（[L84–L87](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv#L84-L87)）：
 
@@ -95,7 +93,7 @@ addr = 0xFFFF_FFFF 表示序列結束
 
 POLL 每次重讀之間有一段由計數器 `cnt` 決定的間隔。
 
-**逾時與錯誤**：序列執行超過 `ctrl_evt_apb_timeout` 個 APB 時脈（0 = 不限）、或 APB 回 `pserr`，序列中止；同時觸發事件 bit 3，並在 `ctrl_evt_stat` 記錄是哪個事件逾時。計數器 `timer_cnt` 在 `i_aclk` 上加一（[ctrl_bus_evt_fsm.sv#L197–L214](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv#L197-L214)），`HOLOLINK_top` 給 `u_rx_ls_parser`（`ctrl_bus_evt_int` 在它裡面）的 `i_aclk` 是 `i_apb_clk`（[HOLOLINK_top.sv#L480](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L480)），所以單位是一個 APB 週期。host 固定用 51.2 ns 換算（`hololink.hpp` 的 `APB_TIMEOUT_SCALE`），只對 APB 19.53 MHz 的 CPNX100、MPF200、NV MIPI 正確；PYNQ（50 MHz）的逾時是預期的 0.41 倍，S10（100 MHz）是 0.20 倍（R + X，[PE-16](@/system/issues.md)）。
+**逾時與錯誤**：序列執行超過 `ctrl_evt_apb_timeout` 個 APB 時脈（0 = 不限）、或 APB 回 `pserr`，序列中止；同時觸發事件 bit 3，並在 `ctrl_evt_stat` 記錄是哪個事件逾時。計數器 `timer_cnt` 在 `i_aclk` 上加一（[ctrl_bus_evt_fsm.sv#L197–L214](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv#L197-L214)），`HOLOLINK_top` 給 `u_rx_ls_parser`（`ctrl_bus_evt_int` 在它裡面）的 `i_aclk` 是 `i_apb_clk`（[HOLOLINK_top.sv#L480](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L480)），所以單位是一個 APB 週期。
 
 #### 3. host 的用法範例
 
@@ -120,23 +118,3 @@ POLL 每次重讀之間有一段由計數器 `cnt` 決定的間隔。
 | 0x30 | `ctrl_evt_vlan` | `[15:0]` TCI、`[16]` 啟用 |
 | 0x80 | `ctrl_evt_stat` | `int_active` |
 | 0x84 | | `[4:0]` 逾時的事件 index、`[29]` 逾時、`[28]` APB 錯誤 |
-
-## 注意事項
-
-1. `HOLOLINK_top` 中 `event_vec` 的 bit 2、3 是 `event_internal_int = 0`，實際值在 `ctrl_bus_evt_int` 內被取代。（[NT-14](@/system/issues.md)）
-2. 中斷封包對每個 host 埠都送一份，目的位址相同。
-
-### PE-16
-
-**低**｜`ctrl_evt_apb_timeout` 以 APB 時脈計數（`timer_cnt` 在 `i_aclk = i_apb_clk` 上加一），host 卻固定用 51.2 ns 換算（`APB_TIMEOUT_SCALE = 1 / 51.2e-9`、`0x3937` 註解「750us」），這只對 19.53 MHz 的 APB 成立。PYNQ（50 MHz）的實際逾時是預期的 0.41 倍，S10（100 MHz）是 0.20 倍；I2C 等事件序列可能在 host 認為還沒逾時前就被中止並觸發錯誤事件
-
-- 模組：`ctrl_bus_evt`（host + RTL）
-- 觸發條件：PYNQ、S10 使用事件序列（I2C 交易）
-- 確認方法：R + X
-- 建議修正：host 依板級的 APB 頻率換算；或 RTL 加一個固定 51.2 ns 的 tick
-
-### NT-14
-
-**註**｜`event_vec` bit 2、3 在 `HOLOLINK_top` 是 0，實際值在 `ctrl_bus_evt_int` 內取代
-
-- 模組：`event`

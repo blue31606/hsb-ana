@@ -10,9 +10,9 @@
 
 ## 重點
 
-- **要不要 VLAN 由每個封包自己決定**：來源把 `{插入, TCI}` 放在 `tuser` 裡，不是全域設定。
-- **插入 = 在 byte 12 塞 4 byte**：`81 00` + TCI，後面所有資料往後移 4 byte，最後可能多出一拍。
-- **Data Plane 的 VLAN 來自設定 RAM 的 `DP_VLAN`**：每個 VP 可以有不同的 VLAN。
+- 每個封包的 `tuser`（`{插入, TCI}`）決定是否插入 VLAN tag。
+- 插入位置是 byte 12：`81 00` + TCI，之後的資料往後移 4 byte，最後可能多送一拍。
+- Data Plane 的 `tuser` 取自設定 RAM 的 `DP_VLAN`（每個 VP 各自設定）。
 
 ## 圖
 

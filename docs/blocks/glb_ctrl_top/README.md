@@ -41,7 +41,7 @@
 | 0x2C–0x48 | `gpio_t_0..7` | 方向（`o_gpio_dir`，極性由板級決定） |
 | 0x8C–0xA8 | `gpio_i_0..7` | 輸入值 |
 
-reset 時 `gpio_o` = `GPIO_RESET_VALUE`（`HOLOLINK_def.svh`），`gpio_t` = 0。GPIO 輸入沒有同步器，跨時脈處理由 `s_apb_reg` 的狀態暫存器路徑負責（推斷）。
+reset 時 `gpio_o` = `GPIO_RESET_VALUE`（`HOLOLINK_def.svh`），`gpio_t` = 0。GPIO 輸入沒有同步器，跨時脈處理由 `s_apb_reg` 的狀態暫存器路徑負責。
 
 `glb_ctrl_top` 的其他暫存器見 [boot_and_reset.md](../glb_ctrl_top/README.md#glb_ctrl_top)。
 

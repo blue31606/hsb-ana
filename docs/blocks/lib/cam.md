@@ -38,16 +38,6 @@
 |---|---|---|
 | [`routing_table`](../routing_table/README.md) | [`routing_cam`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L182) | `W_DATA = N_INPT`、`W_KEY = 48`、`DEPTH = DEPTH` |
 
-## 注意事項
-
-### BR-8
-
-**中（啟用時）**｜未命中時輸出 `ram[0]`；CAM 填滿 64 筆後，未知目的位址都送往 entry 0 的埠
-
-- 觸發條件：SIF 端學到 64 個以上 MAC
-- 確認方法：R
-- 建議修正：`routing_table` 依 `cam_data_val` 決定，未命中時丟棄
-
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

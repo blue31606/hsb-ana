@@ -9,7 +9,7 @@ FIFO 大小（[L24–L30](https://github.com/nvidia-holoscan/holoscan-sensor-bri
 | 實體深度（`dc_fifo` 補到 2 的次方） | | 1024 | 512 | 128 |
 | `AF_FLAG` | `((深度 + 1) / 8) × 7` | 875 | 308 | 105 |
 
-`AE_FLAG` 約等於一個封包的 payload（MTU 扣掉 79 byte header 預留），所以 FIFO 能放約 2 個封包的資料，almost-full 在 7/8。FIFO 設定 `NO_BACKPRESSURE = 1`，不會對寫入端背壓，防止溢位完全依賴上游看 `almost_full` 停止讀取（`pack_tready`）。排序網路管線約 `PACK_PIPE_COUNT + 3` 拍，遠小於 1/8 深度的餘裕。
+`AE_FLAG` 約等於一個封包的 payload（MTU 扣掉 79 byte header 預留），所以 FIFO 能放約 2 個封包的資料，almost-full 在 7/8。FIFO 設定 `NO_BACKPRESSURE = 1`，不對寫入端背壓；上游看 `almost_full`（`pack_tready`）停止讀取。排序網路管線約 `PACK_PIPE_COUNT + 3` 拍。
 
 輸出閘控（[L243–L256](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv#L243-L256)）：`tvalid` 只在「FIFO 不是 almost empty」「下游 ready」「FIFO 中已有完整 frame 結尾（`tlast_buffered`）」三者之一成立時放行。效果是 `dp_pkt_top` 在一個封包內不會斷流，除非 frame 已經結束。
 

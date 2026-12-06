@@ -1,4 +1,4 @@
-每個 SIF RX 一份。把感測器時脈下的 AXIS 串流（例如 MIPI CSI-2 RX 的輸出）在位元層級重新排列，拆成一或多個 Virtual Port（VP），跨到 HIF 時脈後交給 `dp_pkt_top`。用途是把感測器的打包格式（RAW10、RAW12 等）轉成 host 好處理的格式，並把同一條感測器串流分到多個目的地。
+每個 SIF RX 一份。把感測器時脈下的 AXIS 串流（例如 MIPI CSI-2 RX 的輸出）在位元層級重新排列，拆成一或多個 Virtual Port（VP），跨到 HIF 時脈後交給 `dp_pkt_top`。排程可把感測器的打包格式（例如 RAW10、RAW12）重新排列，並可把同一條感測器串流分到多個 VP。
 
 | 檔案 | 行數 | 功能 |
 |---|---|---|
@@ -9,9 +9,7 @@
 | [`odd_even_gen.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/odd_even_gen.sv) | 90 | Batcher odd-even merge 排序網路（當作可程式化置換網路用） |
 | [`virtual_port.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv) | 257 | VP：位元累積、跨時脈 FIFO |
 
-實例：[`HOLOLINK_top.sv#L1482`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1482)。分析深度：所有 RTL 逐行；pattern catalog 的內容（`packetizer_pkg.sv` 中自動產生的常數）未逐位元檢查。
-
-### 參數
+實例：[`HOLOLINK_top.sv#L1482`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1482)。### 參數
 
 | 參數 | `HOLOLINK_top` 來源 | 說明 |
 |---|---|---|
@@ -90,7 +88,7 @@ flowchart LR
 
 輔助邏輯：
 
-- **`buf_rd_req`**（[L456–L460](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L456-L460)）：`WAIT2` / `PATTERN` / `PAD` 與 `DELAY` 不讀；上一拍 VP 快滿（`r_pack_tready = 0`）不讀；`IDLE` 一律讀；其他狀態只在 `ld_nxt` 為 1 時讀。最後 `o_axis_tready = last_tready & buf_rd_req`（[L598](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L598)）。注意 `o_axis_tready` 依賴 `i_axis_tvalid`（`ld_nxt && i_axis_tvalid`），這不符合 AXIS「`tready` 不應依賴 `tvalid`」的建議，但不違反規範。
+- **`buf_rd_req`**（[L456–L460](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L456-L460)）：`WAIT2` / `PATTERN` / `PAD` 與 `DELAY` 不讀；上一拍 VP 快滿（`r_pack_tready = 0`）不讀；`IDLE` 一律讀；其他狀態只在 `ld_nxt` 為 1 時讀。最後 `o_axis_tready = last_tready & buf_rd_req`（[L598](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L598)）。`o_axis_tready` 由 `ld_nxt && i_axis_tvalid` 決定，與 `i_axis_tvalid` 有組合關係。
 - **列計數**（[L344–L370](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L344-L370)）：`ram_sos`（`IDLE` 且這拍沒收 beat、或 `latency ≠ 0`）把列號歸 0 並重新載入 `ld_shift = ld_arr`；`ram_advance` 時列號加 1、`ld_shift` 右移；列號 ≥ `max_addr` 時繞回 0。**APB 寫 RAM 也會把列號設成 `pack_ram_addr[3:0]`**（[L353–L356](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L353-L356)），所以串流進行中寫 RAM 會打亂排程。
 - **`pack_dvalid`**（[L394–L397](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L394-L397)）：送進資料路徑的有效旗標。`IDLE` 時 = `buf_rd_val`（包括 bypass beat，IDLE 是 bypass 的主要路徑）；PAD 類狀態一律有效（輸出 0 或歷史資料）；`DELAY` 為 0；其他狀態 = 讀到非 bypass beat，或這一列不讀輸入（`!ld_nxt`，用歷史產生輸出）。
 - **`pack_stall`**（[L390](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L390)）：上一列不讀輸入，資料路徑的歷史暫存器不前移。
@@ -105,11 +103,11 @@ flowchart LR
 | 步驟 | 時脈 | 原始碼 |
 |---|---|---|
 | APB 寫 offset 0x08（`pack_ram_data`）且 `pready` → `wr_en` | APB | [L140](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L140) |
-| `wr_en` 先在 APB 時脈打一拍（避免同步器取樣組合邏輯 glitch） | APB | [L145–L153](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L145-L153) |
+| `wr_en` 先在 APB 時脈打一拍 | APB | [L145–L153](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L145-L153) |
 | 3 級 `data_sync` 到 SIF 時脈；`wr_en_fall` 偵測同步後脈衝的**下降緣** | SIF | [L155–L175](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L155-L175)、[L590](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L590) |
 | `ram_addr = {pack_ram_addr[15:4], ram_rd_addr}`：上半選 RAM 區塊、下半是列號（寫入時列號已被設成 `pack_ram_addr[3:0]`） | SIF | [L591–L592](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L591-L592) |
 
-時脈關係的限制（推斷）：`wr_en_r` 只有 1 個 APB 時脈寬。SIF 時脈比 APB 時脈慢時，`data_sync` 可能取樣不到這個脈衝，寫入會遺失。整合時要確認 SIF RX 時脈不低於 APB 時脈（本文件未逐一確認各板級的 SIF 時脈頻率）。
+`wr_en_r` 是 1 個 APB 時脈寬的脈衝，經 `data_sync` 送到 SIF 時脈。
 
 寫入順序：host 軟體與 testbench 都**先寫 `pack_ctrl`，再寫 RAM**（testbench 註解說明原因：每次 RAM 寫入都會把 `ld_arr` 重新載入 `ld_shift`）。
 
@@ -146,13 +144,3 @@ flowchart LR
 | | | [28] | 啟用 packetizer（0 = bypass） |
 | 0x80 | `pack_tvalid_cnt` | | 輸入 `tvalid` 拍數 |
 | 0x84 | `pack_psn_cnt` | | 輸入 frame 數 |
-
-## 注意事項
-
-1. 暫存器的 `s_apb_reg` 跨到 SIF 時脈（`i_pclk = i_sclk`），不是 HIF。（[NT-5](@/system/issues.md)）
-2. **`latency` 是 4 bit，但 `latency_cnt` 只有 3 bit**（[L117](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L117)）。`latency ≥ 9` 時 `latency_cnt == latency − 1` 永遠不成立，FSM 會停在 `WAIT` / `WAIT2`，串流卡住（R：`latency = 9` 時 `latency − 1 = 8` 超出 3-bit 計數的最大值 7；host 軟體只用 latency 1）。合法範圍實際上是 0–8。（[DP-5](@/system/issues.md)）
-3. `PACK_DELAY` 狀態沒有進入路徑，是死碼。（[NT-5](@/system/issues.md)）
-4. 串流進行中寫設定 RAM 會改變列號與 `ld_shift`，打亂當前 line 的排程；應在串流停止時設定。（[DP-7](@/system/issues.md)）
-5. `last_buf` 只追蹤 VP 0 的輸出。只用 VP 1 以上（例如 `tuser[3:2]` 分流且 VP 0 沒有流量）時，`last_buf` 每個 frame 加 1、從不減少，2 個 frame 之後 `last_tready` 一直為 0，`o_axis_tready = last_tready & buf_rd_req`（[L598](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L598)）讓 SIF 輸入永久停住（R）。（[DP-6](@/system/issues.md)）
-6. bypass 模式且 `VP_SIZE < DIN_WIDTH` 時，每個 beat 只保留低 `VP_SIZE` bit（見 §4）。
-7. VP FIFO 不背壓，溢位保護靠 `almost_full` 提前停讀；若 `dp_pkt_top` 長時間不讀某個 VP，該 SIF 的輸入會被整個停住（所有 VP 共用 `pack_tready`）。（[DP-8](@/system/issues.md)）

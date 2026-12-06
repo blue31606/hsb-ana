@@ -37,9 +37,7 @@ Data Plane 封包器。上半是全系統共用的一份：`axis_sif_arb`（rrar
 | [`dp_pkt_hdr.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv) | 252 | header 向量轉 AXIS |
 | [`dp_pkt_ts.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_ts.sv) | 202 | frame 開始（SOF）的 PTP 時間戳 |
 
-實例：[`HOLOLINK_top.sv#L1555`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1555)（一份，非 Bridge 模式且有 SIF RX 時）。分析深度：四個檔案逐行（assertion 區塊只讀規則）；RoCE ICRC 見 [roce.md](../lib/roce_icrc.md)。
-
-### 參數
+實例：[`HOLOLINK_top.sv#L1555`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1555)（一份，非 Bridge 模式且有 SIF RX 時）。### 參數
 
 | 參數 | 傳入 | 說明 |
 |---|---|---|
@@ -103,7 +101,7 @@ flowchart TB
 
 #### 1. 輸入契約
 
-`dp_pkt` 送出 payload 時**不看 VP 的 `tvalid`**：封包開始後每拍都把 `i_axis_tdata[gnt_idx]` 當成有效資料（[L197–L200](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv#L197-L200)）。正確性靠 VP 端保證，assertion 明文規定（[L1623–L1640](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1623-L1640)）：
+`dp_pkt` 送出 payload 時**不看 VP 的 `tvalid`**：封包開始後每拍都把 `i_axis_tdata[gnt_idx]` 當成有效資料（[L197–L200](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv#L197-L200)）。assertion 對 VP 端的規定（[L1623–L1640](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1623-L1640)）：
 
 - `tkeep` 必須全 1。
 - `tready` 為 1 時 `tvalid` 必須為 1，除非上一拍是 `tlast`。
@@ -167,7 +165,7 @@ flowchart TB
 | 0x34 | `DP_VLAN` | `[15:0]` TCI、`[16]` 插入 VLAN |
 | 0x3C | （PSN） | FSM 回寫目前 PSN（`cfg_ram_wr_en`，[L924](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L924)） |
 
-RTL 檔頭的註解（[L222–L238](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L222-L238)）是舊版（`BUFFER_4K_REG = 0`、4 個固定 buffer + mask）的配置，與 `HOLOLINK_top` 使用的 `BUFFER_4K_REG = 1` 不符；實際配置以上表為準（R + X）。
+RTL 檔頭的註解（[L222–L238](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L222-L238)）是舊版（`BUFFER_4K_REG = 0`、4 個固定 buffer + mask）的配置，與 `HOLOLINK_top` 使用的 `BUFFER_4K_REG = 1` 不符；實際配置以上表為準。
 
 **讀取順序經過重排**（[L269–L300](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L269-L300)）：
 
@@ -415,42 +413,6 @@ Frame CRC（[L207–L249](https://github.com/nvidia-holoscan/holoscan-sensor-bri
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`HOLOLINK_top`](../README.md) | [`u_dp_pkt_top`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1564) | `N_INPT = TOTAL_VP_WIDTH`、`W_DATA = `HOST_WIDTH`、`W_USER = VLAN_TUSER`、`N_HOST = `HOST_IF_INST`、`MTU = `HOST_MTU`、`BUFFER_4K_REG = 1`、`DIS_COE = `REMOVE_COE`、`SYNC_CLK = SYNC_CLK_HIF_APB` |
-
-## 注意事項
-
-1. `dp_pkt_len` 的 reset 值 `0x5CE` 只有低 8 bit 被使用（`0xCE` = 206 page = 26 KB），超過 MTU，必須由軟體設定。host 寫 `PAGES(payload_size)`。（[NT-6](../system/issues.md)）
-2. `dp_pkt` 不檢查 VP 的 `tvalid`。VP 在封包中途斷流（違反 §1 的契約）時，會把無效資料當成 payload 送出且不報錯（R；`virtual_port` 的閘控在正常情況下避免這件事）。（[DP-9](../system/issues.md)）
-3. `ROCE_WR_IMM` 狀態沒有使用；RTL 檔頭的設定 RAM 註解是舊配置。（[NT-6](../system/issues.md)）
-4. CoE 的 timestamp 是封包送出時間，不是 SOF 時間；SOF 時間只出現在 metadata。
-5. CoE 的 `stream_id`、ACF msg type 等是常數，與 IEEE 1722b 規格的逐欄對照不在本文件範圍。
-6. `dp_pkt_ts` 的每 VP 4 筆 RAM 用 2-bit 讀寫指標（[dp_pkt_ts.sv#L144–L169](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_ts.sv#L144-L169)），沒有滿的檢查。一個 VP 累積第 5 個「已 SOF、未送 metadata」的 frame 時，寫指標繞回覆寫最舊的一筆，讀到的是 4 個 frame 之後的時間戳；之後的 frame 不受影響。前端 `reg_fifo` 滿時 `wr_en = wr & ~full`，SOF 直接遺失（R；正常情況下 metadata 優先，不會累積）。（[DP-10](../system/issues.md)）
-7. 同一個 VP 被多個 host 的 `vp_mask` 選中時，`hif_gnt_idx` 取編號最大的 host，其他 host 收不到（R）。（[DP-11](../system/issues.md)）
-8. **單一 VP 時 VP 公平性遮罩會振盪。** `hif_sif_mask`、`hif_sif_unserved`、`hif_sif_served`（[L668](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L668)、[L687–L688](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L687-L688)）在只有一個 VP、`sif_gnt_r` 一直指向它時是三級反相的環，以 6 拍為週期遮住 3 拍。`hif_not_busy_soon` 拉高時剛好被遮住，下一個封包的 FSM 最多晚 3 拍啟動，封包間隔從 4 拍變成最多 7 拍（R + M，[performance §3](../system/performance.md#3-hsb-內部的封包間隔逐拍模型)、DP-16）。
-
-### DP-11
-
-**低**｜同一個 VP 被多個 host 的 `vp_mask` 選中時只送給編號最大的 host
-
-- 觸發條件：軟體設定重疊的 `vp_mask`
-- 確認方法：R
-- 建議修正：文件化為非法設定，或在設定時偵測並回報
-
-### DP-12
-
-**中**｜buffer 環不能跨 8 GB 對齊邊界：RTL 位址是 26-bit page 運算，`VA[63:33]` 固定取 `DP_PAGE_MSB[31:1]`，跨界時 `VA[32:0]` 回捲；host 只檢查最高 page 編號放得進 32 bit
-
-- 模組：`flow`（host + RTL）
-- 觸發條件：host 配置的 buffer 跨過 8 GB 邊界（取決於執行時配置到的位址）
-- 確認方法：R + X
-- 建議修正：host 配置時檢查；或 RTL 把 page 位址擴到完整寬度
-
-### DP-16
-
-**低**｜只有一個 VP 送往某個 host 時，`hif_sif_mask` / `hif_sif_unserved` / `hif_sif_served` 三個暫存器形成以 6 拍為週期的振盪，`sif_req` 每 6 拍被遮住 3 拍；下一個封包的準備最多晚 3 拍，相位隨封包長度鎖住（512 bit、MTU 1500：每包 30 拍而不是 28，75.6 vs 81.0 Gb/s）
-
-- 觸發條件：單一 VP、連續資料封包
-- 確認方法：R + M
-- 建議修正：只有一個待服務 VP 時不設遮罩（`served` 時直接清除），或遮罩只在有其他 VP 等待時生效
 
 ## Instance
 

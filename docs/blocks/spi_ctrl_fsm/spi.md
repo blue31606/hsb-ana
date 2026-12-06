@@ -62,45 +62,6 @@ stateDiagram-v2
 |---|---|---|
 | [`spi_ctrl_fsm`](README.md) | [`spi`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L224) | `NUM_TARGETS = 1` |
 
-## 注意事項
-
-### PE-2
-
-**中**｜`turnaround_len ≥ 33` 時 TURNAROUND 永不結束
-
-- 觸發條件：設定大的 dummy cycle（host 允許到 255）
-- 確認方法：R
-- 建議修正：見 F-8（見下方）
-- 定向測試 U1 `tb_spi_turnaround`（單元）：激勵：1 個命令 byte + turnaround `LEN` = 1、2、8、31、32、33、40、255；判斷：`busy` 在合理時間內清除，turnaround 期間 SCK 邊緣數 = 2 × `LEN`；在 `41cecaa` 上預期：`LEN` ≥ 33 失敗
-- 定向測試 S3 `dt_spi_long_turnaround`（系統）：激勵：1 個命令 byte、turnaround 32 / 33 / 40、讀 1 byte；判斷：交易完成；在 `41cecaa` 上預期：33、40 失敗
-
-#### 修正草稿 F-8：SPI 卡死
-
-[spi_ctrl_fsm.sv#L256–L270](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L256-L270)：讓 `SPI_READ` 也能啟動引擎，並把沒有任何 byte 的交易直接結束。
-
-```diff
--assign start      = ((state == SPI_CMD) || (state == SPI_WRITE));
-+assign start      = ((state == SPI_CMD) || (state == SPI_WRITE) || (state == SPI_READ));
- ...
--          state_nxt = (num_cmd_bytes == 3'h0) ?
--                      (num_wr_bytes == '0)    ? SPI_READ  :
-+          state_nxt = (num_cmd_bytes == 3'h0) ?
-+                      (num_wr_bytes == '0)    ? ((num_rd_bytes == '0) ? SPI_DONE : SPI_READ) :
-                                                 SPI_WRITE :
-                                                  SPI_CMD  ;
-```
-
-`spi.sv` 的 `start` 註解要求「Must have write = 1 at the same time」，但 IDLE 分支其實已經處理 `write = 0`（`SDIO_en = 0`），所以讀取起頭應可運作，需模擬確認。`busy` 的設定條件也要涵蓋直接進 `SPI_DONE` 的情況。
-
-[spi.sv#L295](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L295)：計數器加寬到能涵蓋 8-bit 的 `turnaround_len`。
-
-```diff
--reg [5:0]                    rSentCnt;
-+reg [8:0]                    rSentCnt;   // turnaround needs up to (255-1)*2 = 508
-```
-
-`rSentCntMax` 與其他比較也要跟著改成 9 bit。另一個做法是 TURNAROUND 用獨立的計數器。
-
 ## 埠
 
 <details><summary>22 個埠</summary>

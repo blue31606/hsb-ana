@@ -24,8 +24,6 @@
 | `data_gen` | [`data_gen/data_gen.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/data_gen.sv)（316 行） | 在 SIF RX 前產生 PRBS 或遞增計數資料，取代感測器輸入 | `HOLOLINK_top`（`SIF_RX_DATA_GEN` 定義時，[L1380](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1380)） |
 | `prbs_lfsr_hc` | [`data_gen/prbs_lfsr_hc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/prbs_lfsr_hc.sv) | 展開的 PRBS-31 LFSR | `data_gen` |
 
-分析深度：逐行。
-
 ### `data_gen`
 
 #### 介面
@@ -57,7 +55,7 @@
 | 0x08 | `sen_rx_data_gen_mode` | `[1:0]` 0 = PRBS、1 = 計數 |
 | 0x0C | `sen_rx_data_gen_size` | 每個 frame 的 byte 數 |
 | 0x10 | `sen_rx_data_gen_output_rate` | `[15:0]` 速率 |
-| 0x14 | `sen_rx_data_gen_pps_sync` | ⚠️ 程式碼中被註解掉（`pps_sync_mode = 0`） |
+| 0x14 | `sen_rx_data_gen_pps_sync` | 程式碼中被註解掉（`pps_sync_mode = 0`） |
 | 0x24 | `sen_rx_prbs_seed` | PRBS 初值 |
 
 ## 參數

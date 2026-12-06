@@ -81,57 +81,6 @@ bypass 的副作用：`VP_SIZE < DIN_WIDTH` 時，bypass beat 只把 `din[VP_SIZ
 |---|---|---|
 | [`packetizer_top`](README.md) | [`packetizer_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L531) | `DIN_WIDTH = DIN_WIDTH`、`SORT_ENABLE = SORT_ENABLE_INT`、`SORT_RESOLUTION = SORT_RESOLUTION`、`PIPE_DEPTH = PIPE_DEPTH`、`VP_COUNT = VP_COUNT`、`VP_SIZE = VP_SIZE`、`DOUT_WIDTH = DOUT_WIDTH`、`NUM_CYCLES = NUM_CYCLES`、`DYNAMIC_VP = DYNAMIC_VP`、`MIXED_VP_SIZE = MIXED_VP_SIZE`、`W_USER = W_USER`、`MTU = MTU` |
 
-## 注意事項
-
-### DP-5
-
-**中**｜`latency_cnt` 只有 3 bit，`latency ≥ 9` 時 FSM 停在 `WAIT`
-
-- 觸發條件：軟體設定 `pack_ctrl[27:24] ≥ 9`；host 目前固定 1
-- 確認方法：R
-- 建議修正：見 F-3（見下方）
-- 定向測試 S4 `dt_packetizer_latency`（系統）：激勵：passthrough 設定，`pack_ctrl[27:24]` = 8 與 9，送一個 frame；判斷：packetizer 不停在 `PACK_WAIT`，frame 完整；在 `41cecaa` 上預期：8 通過、9 失敗
-
-#### 修正草稿 F-3：packetizer `latency_cnt` 寬度
-
-[packetizer_top.sv#L117](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L117)：
-
-```diff
--logic [2:0]          latency_cnt;
-+logic [3:0]          latency_cnt;   // must cover reg_latency[3:0]
-```
-
-合法範圍變成 0–15。若要保留 3 bit，至少在 host 端限制 `latency ≤ 8`。
-
-### DP-6
-
-**低**｜`last_buf` 只用 VP 0 的 `tlast`（`out_is_last = o_axis_tvalid[0] && o_axis_tlast[0] && ...`）遞減；只用 VP 1 以上時每個 frame 只加不減，2 個 frame 後 `last_tready = 0`，SIF 輸入永久停住
-
-- 觸發條件：`tuser[3:2]` 分流且 VP 0 沒有流量
-- 確認方法：R
-- 建議修正：對每個 VP 各自追蹤，或改成 OR 所有啟用 VP 的 `tlast`
-
-### DP-7
-
-**低**｜串流中寫設定 RAM 會打亂當前 line 的排程
-
-- 觸發條件：串流進行中改 pattern
-- 確認方法：R
-- 建議修正：軟體規範：先停 VP 再改；或加 shadow RAM，在 SOF 切換
-
-### DP-8
-
-**中**｜VP FIFO 不反壓；`dp_pkt_top` 長時間不讀某個 VP 時整個 SIF 輸入被停住
-
-- 觸發條件：某個 VP 的 host 不接收（`vp_mask` 移除後仍有資料）
-- 確認方法：R
-- 建議修正：被停用的 VP 改成直接丟棄而不是停住共用的 `pack_tready`
-- 定向測試 S13 `dt_vp_unserved_stall`（系統（`SENSOR_RX_IF_INST`，sensor 0 至少 2 個 VP））：激勵：pass-through pattern 同時寫進 VP 0 與 VP 1 的欄位，host 0 的 `vip_mask` 只留 VP 0，送 `nframes` 個 frame；判斷：VP 0 送出 `nframes` 個 frame 結尾；在 `41cecaa` 上預期：VP 1 的 FIFO 快滿後共用的 `pack_tready` 停住，VP 0 也停，失敗
-
-### NT-5
-
-**註**｜`PACK_DELAY` 死碼；暫存器跨到 SIF 時脈而非 HIF
-
 ## Instance
 
 | Instance | Module | 所在區塊 | 原始碼 |

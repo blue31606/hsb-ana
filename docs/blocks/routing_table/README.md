@@ -29,7 +29,7 @@
   | `FF:FF:FF:FF:FF:FF`、PTP multicast（`01:1B:19:00:00:00`、`01:80:C2:00:00:0E`） | 全部 |
   | 全 0 | 丟棄 |
   | CAM 命中 | 對應 SIF 埠 |
-  | CAM 未命中（含其他 multicast，例如 IPv4 `01:00:5E:*`、IPv6 `33:33:*`） | `cam` 未命中時 `match_idx = 0`，輸出 `ram[0]` 的資料，而 `routing_table` 不看 `cam_data_val`。entry 0 還空著時資料是 0，等於**丟棄**；新 entry 寫在空位中，entry 0 最後才被填，**CAM 填滿 64 筆後，所有未命中都會被送到 entry 0 的 SIF 埠**（R） |
+  | CAM 未命中（含其他 multicast，例如 IPv4 `01:00:5E:*`、IPv6 `33:33:*`） | `cam` 未命中時 `match_idx = 0`，輸出 `ram[0]` 的資料，而 `routing_table` 不看 `cam_data_val`。entry 0 還空著時資料是 0，等於**丟棄**；新 entry 寫在空位中，entry 0 最後才被填，**CAM 填滿 64 筆後，所有未命中都會被送到 entry 0 的 SIF 埠** |
 
 - 同時辨識 SIF 端的 PTP Delay_Req（`o_is_del_req`），給 residence time 計算用。
 
@@ -52,16 +52,6 @@ CAM（`misc/cam.sv`）是平行比對的暫存器陣列，比對與寫入各有�
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`HOLOLINK_top`](../README.md) | [`u_routing_table`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1232) | `N_INPT = `BRIDGE_IF_INST`、`N_HOST = `HOST_IF_INST`、`W_DATA = `HOST_WIDTH`、`DEPTH = 64` |
-
-## 注意事項
-
-### BR-9
-
-**低**｜SIF 學習請求與 host 查詢同一拍時，授權照給、寫入被壓掉，學習遺失
-
-- 觸發條件：SIF 與 host 流量同時存在
-- 確認方法：R
-- 建議修正：仲裁器的 `idle` 接 `!(\|i_mac_req)`，或 `mac_valid` 只在 `cam_wr` 時清除
 
 ## Instance
 

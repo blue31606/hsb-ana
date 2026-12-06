@@ -7,23 +7,9 @@
 | 3 | A | ack 經 2 級同步後放下請求 |
 | 4 | B | 看到請求放下，放下 ack |
 
-**更新會遺失的情況**（R + I）：`i_a_val` 是單拍脈衝時，
+**`i_a_val` 在握手期間的行為**：
 
-- 握手進行中（`a_val_qq = 1`）又來一次 `i_a_val`：`a_reg_q` 被更新，但不會再發起握手，B 端保留舊值，直到下一次 `i_a_val`。
-- 請求剛放下、但 ack 還沒同步回來（`b2a_ack_sync[1] = 1`）時來一次 `i_a_val`：`a_reg_qq` 被更新，但請求被 ack 擋住沒有拉高，同樣不會送到 B 端。
+- 握手進行中（`a_val_qq = 1`）又來一次 `i_a_val`：`a_reg_q` 被更新，不另外發起握手；B 端維持舊值，直到下一次 `i_a_val`。
+- 請求已放下、ack 尚未同步回來（`b2a_ack_sync[1] = 1`）時來一次 `i_a_val`：`a_reg_qq` 被更新，請求在 ack 放下前不會拉高。
 
-**在 `s_apb_reg` 中的影響（R + M）。** `s_apb_reg` 每個控制暫存器各有一個 `reg_cdc`，但 `i_a_val` 都接同一個 `reg_wdval`（[s_apb_reg.sv#L94](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L94)、[#L173–L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L173-L185)），它在**同一個區塊的任何一個暫存器**被寫入時都會產生脈衝。所以第一次寫入啟動了所有暫存器的握手，握手結束前第二次寫入**另一個**暫存器，那個暫存器的新值也不會送出（直到下一次寫入）。遺失與否取決於兩次寫入的間隔和兩端時脈比：（[CP-6](@/system/issues.md)）
-
-- `apb_switch` 每次 transaction 後進 `DELAY` 數到 10（[apb_switch.sv#L168](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/apb_switch.sv#L168)），加上 `REQUESTED`、`penable` 與 `s_apb_reg` 兩級暫存的 `pready`，同一個 master 的連續寫入至少相隔 16 個 APB 時脈。
-- `tools/model/reg_cdc_model.py` 照 `reg_cdc` 逐暫存器模擬兩個時脈、掃過 B 端相位：模組時脈 ≥ 8 倍 APB 時需 ≥ 6 拍、相同頻率需 ≥ 10 拍、APB 為模組時脈 2 倍時需 ≥ 16 拍；**模組時脈低於 APB 時脈約 0.48 倍時，16 拍的間隔不夠，會遺失**。
-- 板級：10G 板級的 APB 只有 19.53 MHz，所有模組時脈都比它快；PYNQ（APB 50 MHz）與 S10（APB 100 MHz）上，HIF 與 PTP 時脈都高於 0.48 倍 APB。只有 SIF 時脈低於 24 MHz（PYNQ）或 48 MHz（S10）的 SIF 區塊（例如 packetizer、`tx_stream_buffer` 的暫存器）才會觸發；SIF 時脈由板級決定，本 repo 未逐一確認。
-
-## 注意事項
-
-### CP-6
-
-**低**｜握手進行中的更新會遺失；`s_apb_reg` 所有控制暫存器共用 `reg_wdval` 觸發，所以連續寫同一區塊的**不同**暫存器也會遺失
-
-- 觸發條件：兩次寫入間隔小於握手時間；`apb_switch` 保證 ≥ 16 個 APB 時脈，只在模組時脈低於約 0.48 倍 APB 時脈時不足（例如 S10 上低於 48 MHz 的 SIF 時脈）
-- 確認方法：R + M
-- 建議修正：每個暫存器只在自己被寫入時觸發，或改用帶 FIFO 的 CDC
+在 `s_apb_reg` 中，每個控制暫存器各有一個 `reg_cdc`，`i_a_val` 都接同一個 `reg_wdval`（[s_apb_reg.sv#L94](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L94)），區塊內任何一個暫存器被寫入時，所有暫存器同時發起握手。

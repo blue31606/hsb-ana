@@ -30,7 +30,6 @@
 | 原始碼 | [`roce/roce_ack.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv)（643 行） |
 | 實例 | [`rx_parser.sv#L601`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L601) |
 | 時脈 | `i_pclk`（HIF） |
-| 分析深度 | 逐行 |
 
 ### 參數
 
@@ -92,11 +91,11 @@ NAK 只送一次：送出 NAK 或 RNR NAK 後設 `has_nacked`，之後同一個 
 | Ethernet | dest / src | 請求的 src / dest MAC（對調） |
 | IPv4 | 版本、DSCP、ID、flags、TTL、protocol | **從請求複製** |
 | | total length | 48（UDP 8 + BTH 12 + AETH 4 + ICRC 4 + IP 20） |
-| | checksum | 增量更新：`請求的 checksum + 請求的 length − 48`，再折回進位（見注意事項 6） |
+| | checksum | 增量更新：`請求的 checksum + 請求的 length − 48`，再折回進位（） |
 | | src / dest IP | 對調 |
 | UDP | 埠 | **不對調**（兩邊都是 4791）；checksum 0 |
 | BTH | opcode | `0x11`（RC Acknowledge） |
-| | dest QP | QP RAM（`0x0000_3000` 起）的 `[23:0]`：host 端 QP。**只有 2 個 word**：`u_host_qp_ram` 固定 `R_CTRL = 2`，與 `N_QP` 無關（[roce_ack.sv#L549–L573](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L549-L573)）。內部讀取位址 `i_addr` 只有 `$clog2(2) = 1` bit，`sif_idx` 被截成最低位，所以 SIF TX 2、3 會讀到 SIF TX 0、1 的 host QP 與 RNR timer；APB 寫入 word 2 以上則回 `pslverr` / `0xBADADD12`（[s_apb_ram.sv#L85](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv#L85)）。目前沒有板級定義 `ENABLE_ROCE_ACK`，而 PYNQ 有 4 個 SIF TX，所以這是潛在問題（R）（[TX-10](../system/issues.md)） |
+| | dest QP | QP RAM（`0x0000_3000` 起）的 `[23:0]`：host 端 QP。**只有 2 個 word**：`u_host_qp_ram` 固定 `R_CTRL = 2`，與 `N_QP` 無關（[roce_ack.sv#L549–L573](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L549-L573)）。內部讀取位址 `i_addr` 只有 `$clog2(2) = 1` bit，`sif_idx` 被截成最低位，所以 SIF TX 2、3 會讀到 SIF TX 0、1 的 host QP 與 RNR timer；APB 寫入 word 2 以上則回 `pslverr` / `0xBADADD12`（[s_apb_ram.sv#L85](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_ram.sv#L85)）。 |
 | | PSN | 狀態 RAM 中的期望 PSN：ACK 時等於被確認封包的 PSN；NAK 時是 HSB 期望的下一個 PSN |
 | AETH | syndrome | 見下表 |
 | | MSN | 更新後的 MSN（每個 `*_LAST` / `*_ONLY` 封包加 1） |
@@ -138,93 +137,6 @@ NAK 只送一次：送出 NAK 或 RNR NAK 後設 `has_nacked`，之後同一個 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`rx_parser`](README.md) | [`u_roce_ack`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L608) | `W_DATA = AXI_DWIDTH`、`W_USER = USER_WIDTH`、`HDR_BYTES = 54`、`N_QP = N_QP`、`META_FIFO_DEPTH = META_FIFO_DEPTH`、`FIFO_DEPTH = INP_FIFO_DEPTH` |
-
-## 注意事項
-
-1. **兩處感測器選擇的位元範圍不同。** `roce_ack` 用 `dest_qp[7:1] - 1`，`sensor_tx_pkt_proc` 用 `dest_qp[8:1] == i + 1`。QP < 256 時結果相同；QP bit 8 為 1 時兩者不一致。（[TX-5](../system/issues.md)）
-2. **錯誤注入的註解與程式不符。** 註解寫「每個序列第 8 個封包注入」，程式是 8-bit `err_cnt == '1`；序列的第一個封包只清除計數、不計入，所以是第 257 個（[L385](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L385)）。（[NT-4](../system/issues.md)）
-3. **PSN 比較沒有處理回捲。** `psn > psn_exp` 是 24-bit 無號比較。`psn_exp` 接近 `0xFFFFFF` 時遺失封包，下一個封包的 PSN 回捲到小值，會被當成重複而不是失序，不送 NAK；反方向，回捲後才到的舊封包（例如 `psn_exp = 0x000001` 時的 `0xFFFFFF`）被當成超前，回一個 sequence error NAK（R + M，以 逐拍模型 重現）。（[TX-3](../system/issues.md)）
-4. 錯誤 FIFO 每個封包都寫一筆（包括非 STX 封包），所以 `ENABLE_ROCE_ACK` 時 `rx_parser` 的讀出也要等它（`!ack_empty`）。
-5. **重複封包沒有回應。** `psn < psn_exp` 時只丟包，不送 ACK。InfiniBand 規格要求 responder 對重複的請求回 ACK，讓 requester 在 ACK 遺失時能前進；這裡如果某個 ACK 在網路上遺失，requester 重送的封包都會被當成重複而丟掉（R + M，以 逐拍模型 重現；requester 之後只能等到重試次數用完，這部分依 InfiniBand 規格推論）。（[TX-1](../system/issues.md)）
-6. **IPv4 checksum 增量更新在借位時差 2。** 計算是 17 bit 二補數 `checksum + old_len − 48`，再把 bit 16 加回來。結果為負時正確做法是減 1，這裡卻加 1。只在 `checksum + old_len < 48` 時發生：帶 RETH 的 RDMA WRITE 最短 60 byte，不會觸發；只有不帶 payload 的 SEND（44 byte）且 checksum ≤ 3 時才會。已用 數值驗證 確認（R + 數值）。（[TX-4](../system/issues.md)）
-7. **第一個封包的 ACK 帶 PSN 0。** 未初始化時狀態 RAM 的期望 PSN 是 reset 值 0，而回應的 PSN 欄位取自這個值，不是封包本身的 PSN。host 的初始 PSN 不是 0 時，第一個 ACK 的 PSN 會錯（R + M）。和第 5 項合起來：requester 若因 PSN 不符而不接受這個 ACK 並重送，重送的封包已經是「重複」，永遠不會再得到回應（逐拍模型）。`sts_ram_data` 只在新封包的 header 到達時讀取（`sts_ram_rden = i_hdr_valid`），所以回應中的 PSN 是該封包 header 到達時讀到的值。（[TX-2](../system/issues.md)）
-
-### TX-1
-
-**中（啟用時）**｜重複封包（`psn < psn_exp`）不回 ACK；InfiniBand 規格要求 responder 對重複請求重新回應
-
-- 觸發條件：ACK 在網路上遺失，requester 重送
-- 確認方法：R + M
-- 建議修正：見 F-5（見下方）
-- 定向測試 S6 `dt_roce_dup_ack`（系統（`SIF_TX_ROCE_RC_ENABLE`、`HOST2SEN`））：激勵：同一 PSN 的 RC SEND 送兩次；判斷：收到 2 個 ACK；在 `41cecaa` 上預期：只有 1 個，失敗
-
-#### 修正草稿 F-5：roce_ack 重複封包回 ACK
-
-重複封包（`psn < psn_exp`）目前只丟包。依 InfiniBand 規格，responder 應對重複的 RC WRITE 回 ACK（PSN = 最後完成的 PSN），資料本身不再寫入。改法：在判斷重複的分支同樣送出 ACK，PSN 欄位填 `psn_exp − 1`，但不寫入資料 FIFO、不更新 `psn_exp`。需要確認 `rx_parser` 的資料路徑在重複時確實丟棄資料（錯誤 FIFO 每個封包都有一筆，可用來標記）。
-
-### TX-2
-
-**中（啟用時）**｜第一個 ACK 的 PSN 取自狀態 RAM 的 reset 值 0，不是封包的 PSN；requester 若不接受而重送，重送的封包被當成重複（TX-1），之後永遠沒有回應
-
-- 觸發條件：host 初始 PSN ≠ 0
-- 確認方法：R + M
-- 建議修正：狀態未初始化時用封包的 PSN 初始化 `psn_exp` 並回應該 PSN
-
-### TX-3
-
-**低（啟用時）**｜PSN 比較是 24-bit 無號，不處理回捲：回捲後超前的封包被當成重複（不送 NAK），回捲前的舊封包被當成超前（送 sequence error NAK）
-
-- 觸發條件：在 PSN 回捲點附近遺失或重送封包
-- 確認方法：R + M
-- 建議修正：改用 24-bit 序列號比較：`diff = psn − psn_exp`，`diff[23]` 為 1 表示舊封包
-
-### TX-4
-
-**低（啟用時）**｜IPv4 checksum 增量更新在借位時差 2
-
-- 觸發條件：請求 IPv4 長度 < 48（只有不帶 payload 的 SEND）且 checksum ≤ 3
-- 確認方法：R + N
-- 建議修正：見 F-2（見下方）
-
-#### 修正草稿 F-2：roce_ack IPv4 checksum
-
-[roce_ack.sv#L524–L538](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L524-L538)。用 RFC 1624 的 one's complement 形式 `chk + old_len + ~new_len`，再折兩次（數值驗證 3c）：
-
-```diff
--logic [16:0]                          ipv4_calc_stage1;
-+logic [17:0]                          ipv4_calc_stage1;
- logic [16:0]                          ipv4_calc_stage2;
- ...
--    ipv4_calc_stage1 <= {1'b0,ip_hdr_r.chksum[15:0]} + {1'b0,ip_hdr_r.length[15:0]} - {1'b0,ipv4_len[15:0]};
--    ipv4_calc_stage2 <= ipv4_calc_stage1[15:0] + ipv4_calc_stage1[16];
-+    ipv4_calc_stage1 <= {2'b0,ip_hdr_r.chksum[15:0]} + {2'b0,ip_hdr_r.length[15:0]} + {2'b0,~ipv4_len[15:0]};
-+    ipv4_calc_stage2 <= ipv4_calc_stage1[15:0] + ipv4_calc_stage1[17:16];
- ...
--assign ipv4_chksum = ipv4_calc_stage2[15:0];
-+assign ipv4_chksum = ipv4_calc_stage2[15:0] + ipv4_calc_stage2[16];
-```
-
-最後一次折疊是組合邏輯；若時序吃緊可再加一級管線，`ipv4_chksum` 的使用點要配合延後一拍。
-
-### TX-5
-
-**低（啟用時）**｜感測器選擇的 QP 位元範圍不同（`[7:1]` vs `[8:1]`）
-
-- 觸發條件：QP bit 8 為 1
-- 確認方法：R
-- 建議修正：統一成同一個函式 / 參數
-
-### TX-10
-
-**低（啟用時）**｜host QP RAM 固定 2 個 word，SIF TX 2 以上與 0、1 共用 host QP / RNR timer
-
-- 觸發條件：`ENABLE_ROCE_ACK` 且 SIF TX ≥ 3（目前沒有板級符合）
-- 確認方法：R
-- 建議修正：`R_CTRL` 改成 `N_QP`（或 SIF TX 數）
-
-### NT-4
-
-**註**｜錯誤注入註解寫第 8 個，實際第 257 個（第一個封包只清除計數）
 
 ## Instance
 

@@ -10,9 +10,9 @@
 
 ## 重點
 
-- **以封包為單位仲裁**：`pkt_active` 從第一拍到 `tlast` 都為 1，期間不換輸入，輸出端封包不會交錯。
-- **下游知道封包來自哪一路**：`o_axis_idx` 跟著資料送出。
-- **仲裁方式可選**：`ARB_TYPE` 選 round-robin 或固定優先。
+- `pkt_active` 從被選中輸入的第一拍到 `tlast` 為 1，期間不換輸入。
+- 被選中的輸入編號由 `o_axis_idx` 隨資料送出。
+- `ARB_TYPE` 選擇 `rrarb` 或 `priority_arb`。
 
 ## 圖
 

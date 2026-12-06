@@ -15,8 +15,8 @@
 | 位址 | 偏移 | 名稱 | 類型 | Reset | 位元 | 欄位 / 訊號 | 說明 |
 |---|---|---|---|---|---|---|---|
 | `0x00000300` | `0x00` | `ecb_scratch` | RW | `0x00000000` |  | （RTL 沒有用到） |  |
-| `0x00000304` | `0x04` | `ecb_addr_lsb` | RW | `0x00000000` | [31:0] | `ctrl_reg[ecb_addr_lsb]` → [`roce_vaddr[31:0]`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L93) | ⚠️ 原始碼註解寫 `0x0008` |
-| `0x00000308` | `0x08` | `ecb_addr_msb` | RW | `0x00000000` | [31:0] | `ctrl_reg[ecb_addr_msb]` → [`roce_vaddr[63:32]`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L93) | ⚠️ 原始碼註解寫 `0x0004` |
+| `0x00000304` | `0x04` | `ecb_addr_lsb` | RW | `0x00000000` | [31:0] | `ctrl_reg[ecb_addr_lsb]` → [`roce_vaddr[31:0]`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L93) | 原始碼註解寫 `0x0008` |
+| `0x00000308` | `0x08` | `ecb_addr_msb` | RW | `0x00000000` | [31:0] | `ctrl_reg[ecb_addr_msb]` → [`roce_vaddr[63:32]`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L93) | 原始碼註解寫 `0x0004` |
 | `0x0000030C` | `0x0C` | `ecb_rkey` | RW | `0x00000000` | [31:0] | `ctrl_reg[ecb_rkey]` → [`roce_rkey`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L94) |  |
 | `0x00000310` | `0x10` | `ecb_pkey` | RW | `0x00000000` | [15:0] | `ctrl_reg[ecb_pkey]` → [`roce_pkey`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L95) |  |
 | `0x00000314` | `0x14` | `ecb_dest_qp` | RW | `0x00000000` | [23:0] | `ctrl_reg[ecb_dest_qp]` → [`roce_dest_qp`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L96) |  |

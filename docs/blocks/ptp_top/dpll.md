@@ -36,12 +36,6 @@
 |---|---|---|
 | [`ptp_top`](README.md) | [`u_dpll`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv#L472) | `W_FA = W_FA` |
 
-## 注意事項
-
-### NT-7
-
-**註**｜增益註解與實際（暫存器）不符；`ptp_ctrl_pcp`、`i_enable` 沒有作用
-
 ## 埠
 
 | 埠 | 方向 | 寬度或型別 |

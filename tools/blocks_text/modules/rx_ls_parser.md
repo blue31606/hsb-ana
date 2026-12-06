@@ -9,9 +9,7 @@
 | [`rx_parser/arp_ping_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv) | 279 | ARP、ICMP echo、UDP loopback |
 | `ctrl_bus_evt_int` | | 中斷封包（只送不收），見 [event.md](@/rx_ls_parser/ctrl_bus_evt_int.md) |
 
-實例：[`HOLOLINK_top.sv#L466`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L466)。分析深度：四個檔案逐行。
-
-### 內部結構
+實例：[`HOLOLINK_top.sv#L466`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L466)。### 內部結構
 
 ```mermaid
 flowchart LR
@@ -74,62 +72,3 @@ IPv4 checksum 用 4 級管線算 `src IP + dst IP + 0xC52D + pld_len`（[rx_ls_p
 | 區塊 | 基底 | 內容 |
 |---|---|---|
 | ECB | `0x0000_0300` | `ecb_addr_lsb`（0x04）、`ecb_addr_msb`（0x08）、`ecb_rkey`（0x0C）、`ecb_pkey`（0x10）、`ecb_dest_qp`（0x14）：RoCE-ECB 回應用 |
-
-## 注意事項
-
-1. `regmap_pkg.sv` 的 `ecb_addr_lsb` / `ecb_addr_msb` 註解位址寫反（[all-registers.md](@/system/registers.md#註解與程式不一致的項目)）。（[NT-2](@/system/issues.md)）
-2. `bootp` 的 IP 變數名為 `ciaddr`：它是送出 BOOTP request 時填在 ciaddr 欄位的「目前 IP」，收到 reply 時從 `yiaddr` 更新。命名與用途一致，不是錯誤。
-3. LS 路徑吞吐量 = 1 byte / HIF 時脈。
-4. ECB 寫入命令預設沒有回應，host 需要確認寫入時必須設 `ACK_REQUEST`。（[CP-2](@/system/issues.md)）
-5. 封包在 pair 中途結束時仍會執行一次不完整的 APB 存取。具體情境（R + X，未模擬）：enumeration 預設 `block_enable = 1`（`enumerator.cpp`），此時 host 的 `write_uint32(address, value)` 也包成單組 `WriteData`，一律用 `WR_BLOCK`（[hololink.cpp#L562–L580](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/src/hololink/core/hololink.cpp#L562-L580)），所以**每一次單一暫存器寫入**都會觸發；只帶 1 組時 UDP payload 14 byte，frame 56 byte，被 MAC 補到 60 byte。多出的 4 byte 0 會被當成第二組的 addr，`tlast` 隨即到來，FSM 以 `addr = 0x0000_0000`、`data = 上一組的資料`（`cmd_dout` 只在 IDLE / FLUSH 清除）執行一次寫入，也就是寫到 `glb_scratch`；回應也會多一組 pair。前提是板級 MAC 不移除補齊 byte，且封包沒有 VLAN。（[CP-1](@/system/issues.md)）
-6. 任何送到 UDP 12268、dest MAC 為本機的 BOOTP reply 都會改變 HSB 的 IP，沒有 xid / chaddr 驗證。（[CP-4](@/system/issues.md)）
-7. `cmd_dout` 跨時脈沒有同步器，依賴「資料先固定、控制後同步」的時序；需要合成約束。（[CP-3](@/system/issues.md)）
-8. `rx_ls_parser` 是所有 host 埠共用的單一路徑：一個長的 `WR_BLOCK` 在執行期間（每組都要 APB 往返）會擋住其他 host 埠的 ARP、BOOTP、Ping；輸出緩衝也是共用的，某個 host 埠的 `eth_pkt` 不收時會擋住其他埠的回應（R：輸入 `u_inp_axis_arb` 以封包為單位 round-robin，各引擎與輸出仲裁 `u_out_axis_arb` 都只有一份）。（[CP-5](@/system/issues.md)）
-
-### CP-1
-
-**低**｜封包在 pair 中途結束仍執行一次 APB 存取；只帶 1 組的 `WR_BLOCK`（14 byte payload，frame 56 byte）被補到 60 byte 時，多出的 4 byte 0 會觸發一次寫往位址 0（`glb_scratch`）的額外存取
-
-- 觸發條件：**host 預設設定下每一次單一暫存器寫入**：enumeration 預設 `block_enable = 1`，`write_uint32(address, value)` 一律走單組 `WR_BLOCK`
-- 確認方法：R + X
-- 建議修正：見 F-7（見下方）
-- 定向測試 S1 `dt_ecb_single_pair_block`（系統）：激勵：先寫 `glb_scratch` 標記值，再送只帶 1 組（寫 `ptp_scratch`）的 `WR_BLOCK`，frame 補到 60 byte；判斷：`ptp_scratch` 被寫入，`glb_scratch` 不變；在 `41cecaa` 上預期：`glb_scratch` 被覆寫，失敗
-
-#### 修正草稿 F-7：ECB 不完整的 pair
-
-兩種改法擇一：
-
-1. 和 RoCE-ECB 一樣用 UDP length 算 pair 數：`total_pairs = (udp_len − 8 − ECB_HDR_BYTES) >> 3`，到數後忽略剩下的 byte（包括 MAC 補齊的 0）。
-2. `DCD_DATA` 在一組 pair 收滿 8 byte 前看到 `tlast` 時，不發 APB 存取，直接結束。
-
-第 1 種同時解決「補齊 byte 被當成 pair」與「pair 中途結束」兩個問題。
-
-### CP-2
-
-**低**｜寫入命令沒有 `ACK_REQUEST` 時不回應
-
-- 觸發條件：第三方 host 軟體不設該旗標
-- 確認方法：R + X
-- 建議修正：文件化；host 端一律設定（目前已是）
-
-### CP-3
-
-**低**｜`cmd_dout` 跨時脈沒有同步器
-
-- 觸發條件：合成約束不完整
-- 確認方法：R
-- 建議修正：加 `set_max_delay -datapath_only` 或改用 `reg_cdc`
-
-### CP-5
-
-**低**｜所有 host 埠共用一個 `rx_ls_parser`：輸入以封包為單位 round-robin（`u_inp_axis_arb`），ECB / ARP / BOOTP 引擎與輸出仲裁（`u_out_axis_arb`）都只有一份，一個埠的長 `WR_BLOCK` 會擋住其他埠的 ARP / Ping
-
-- 觸發條件：多 host 埠同時使用
-- 確認方法：R
-- 建議修正：每埠一個輸出緩衝，或把 ECB 與 ARP / ICMP 分開
-
-### NT-2
-
-**註**｜`ecb_addr_lsb` / `ecb_addr_msb` 註解寫反
-
-- 模組：`regmap_pkg`

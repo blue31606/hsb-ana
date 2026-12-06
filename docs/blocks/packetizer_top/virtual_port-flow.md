@@ -10,9 +10,9 @@
 
 ## 重點
 
-- **一個 packetizer 輸出拆成多個 VP**：每拍依 `select` 取寬向量的一段寫進該 VP 的跨時脈 FIFO。
-- **讀出端要保證整包連續**：`dp_pkt` 在封包期間不看 `tvalid`，所以 VP 只在 FIFO 夠一包（或已有 frame 結尾）時才放行。
-- **寫入端沒有背壓**：上游必須看 almost full 自己停，否則會溢位。
+- 寫入端每拍依 `select` 取寬向量的一段，寫進該 VP 的雙時脈 FIFO。
+- 讀出端只在 FIFO 不是 almost empty、下游已在讀取，或 FIFO 中已有 frame 結尾時放行 `tvalid`。
+- FIFO 設定 `NO_BACKPRESSURE`，almost full 送回上游（`pack_tready`）。
 
 ## 圖
 
@@ -34,9 +34,9 @@
 |---|---|
 | FIFO 不是 almost empty | 至少有約一包的資料，取一包不會中途斷流 |
 | 下游已經在取（ready） | 封包進行中，繼續送 |
-| FIFO 裡已有 frame 結尾（`tlast_buffered`） | frame 最後一包可能不滿一包，不必等 |
+| FIFO 裡已有 frame 結尾（`tlast_buffered`） | frame 最後一包不滿一包時也放行 |
 
-這是因為 `dp_pkt` 在一個封包期間**不看 `tvalid`**，每拍都把資料當成有效；VP 必須保證一旦開始就能連續供應整包。
+`dp_pkt` 在一個封包期間不看 `tvalid`，每拍都把資料當成有效。
 
 ## 參考：訊號與原始碼
 

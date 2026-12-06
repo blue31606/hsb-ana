@@ -42,7 +42,7 @@ HSB 用 BOOTP 格式向 host 宣告自己，host 軟體的 `Enumerator` 收這�
 
 #### 接收
 
-`rx_parser` 把 dest MAC = 本機、UDP dest 埠 = 12268 的封包歸為 BOOTP（不檢查 dest IP，因為 HSB 此時可能還沒有正確的 IP）。`bootp` 的輸入 `tready` 固定為 1；收到 op = 2（BOOTP reply）時，**不檢查 xid 或 chaddr**，直接取 byte 58–61（BOOTP `yiaddr`）當作收到它的 host 埠的 IP（[L454–L460](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L454-L460)）。
+`rx_parser` 把 dest MAC = 本機、UDP dest 埠 = 12268 的封包歸為 BOOTP（不檢查 dest IP）。`bootp` 的輸入 `tready` 固定為 1；收到 op = 2（BOOTP reply）時，**不檢查 xid 或 chaddr**，直接取 byte 58–61（BOOTP `yiaddr`）當作收到它的 host 埠的 IP（[L454–L460](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L454-L460)）。
 
 IP 來源：reset 時是預設 `192.168.0.2 + k`；之後**最後發生的事件勝出**：BOOTP reply 更新收到 reply 的那個 host 埠，EEPROM `ip_addr_vld` 上升緣更新所有埠（host 埠 k 用 EEPROM IP + k）。兩者在同一拍發生時 BOOTP reply 優先（[bootp.sv#L454–L466](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L454-L466)）。
 
@@ -63,16 +63,6 @@ IP 來源：reset 時是預設 `192.168.0.2 + k`；之後**最後發生的事件
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`rx_ls_parser`](README.md) | [`u_bootp`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L269) | `IP_DEFAULT = 32'hC0A80002`、`AXI_DWIDTH = AXI_LS_DWIDTH`、`ENUM_DWIDTH = ENUM_DWIDTH`、`NUM_HOST = NUM_HOST`、`UUID = UUID` |
-
-## 注意事項
-
-### CP-4
-
-**低**｜任何送到 UDP 12268 的 BOOTP reply 都會改 IP，沒有 xid / chaddr 檢查
-
-- 觸發條件：網路上有其他 BOOTP server 或惡意封包
-- 確認方法：R
-- 建議修正：比對 xid 與 chaddr
 
 ## Instance
 

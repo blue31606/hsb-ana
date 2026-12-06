@@ -18,11 +18,11 @@
 
 ## 說明
 
-[cdc_reset_handshake.sv#L36–L141](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/cdc_reset_handshake.sv#L36-L141)：確認兩端都經過 reset。目的端離開 reset 後送 `dest_ack`；來源端只有在自己 reset 過（`src_gate` 只在 `src_rst` 時清 0）才回 `src_ready`；目的端看到後設 `dest_ready`。只有一端 reset 時握手不會完成，對應的 FIFO / 脈衝同步器保持停用，而不是用不一致的狀態繼續工作。
+[cdc_reset_handshake.sv#L36–L141](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/cdc_reset_handshake.sv#L36-L141)：確認兩端都經過 reset。目的端離開 reset 後送 `dest_ack`；來源端只有在自己 reset 過（`src_gate` 只在 `src_rst` 時清 0）才回 `src_ready`；目的端看到後設 `dest_ready`。只有一端 reset 時握手不會完成，對應的 FIFO / 脈衝同步器保持停用。
 
 ## 運作
 
-讓跨時脈元件的兩端都確定對方已離開 reset 才開始動作的四步握手。目的端離開 reset 後、看不到來源端 ready 時先送 `dest_ack`；來源端（經同步）看到 ack 就送 `src_ready`；目的端看到 `src_ready` 時設 `dest_ready`（= `o_dst_init_done`）並收回 ack；來源端看到 `dest_ready` 後收回 `src_ready`，並得到自己的 init_done。`src_gate` / `dest_gate` 確保每個步驟只做一次。FIFO、pulse_sync 等用它避免一端還在 reset 時另一端就開始寫或讀。
+讓跨時脈元件的兩端都確定對方已離開 reset 才開始動作的四步握手。目的端離開 reset 後、看不到來源端 ready 時先送 `dest_ack`；來源端（經同步）看到 ack 就送 `src_ready`；目的端看到 `src_ready` 時設 `dest_ready`（= `o_dst_init_done`）並收回 ack；來源端看到 `dest_ready` 後收回 `src_ready`，並得到自己的 init_done。`src_gate` / `dest_gate` 確保每個步驟只做一次。`dc_fifo_generic`、`pulse_sync` 等以它的 init_done 作為開始動作的條件。
 
 ## Instance
 

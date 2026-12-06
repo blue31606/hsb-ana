@@ -6,7 +6,7 @@
 
 ## 概要
 
-把裝置 MAC 位址 `i_dev_mac_addr` 逐 host 埠打一拍成 `dev_mac_addr`，給 ARP / ICMP 回覆封包的 header 使用（回覆封包的來源 MAC 就是本裝置的 MAC）。打一拍是為了切斷從暫存器到 header 組裝的長路徑。其餘的封包判斷與回覆邏輯在本模組的子模組中。
+把裝置 MAC 位址 `i_dev_mac_addr` 逐 host 埠打一拍成 `dev_mac_addr`，給 ARP / ICMP 回覆封包的 header 使用（回覆封包的來源 MAC 就是本裝置的 MAC）。其餘的封包判斷與回覆邏輯在本模組的子模組中。
 
 ## 參考：訊號與原始碼
 

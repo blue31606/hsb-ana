@@ -5,7 +5,6 @@
 | 原始碼 | [`sensor_tx/tx_stream_buffer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv)（352 行）、[`axis_buffer_tx.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv)、[`pause_gen.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/pause_gen.sv) |
 | 實例 | [`HOLOLINK_top.sv#L1688`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1688)（每個 SIF TX）、`pause_gen` 在 [L1740](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1740)（每個 host 埠） |
 | 時脈 | 寫入 `i_hif_clk`、讀出 `i_sif_clk`、暫存器 `i_apb_clk` |
-| 分析深度 | `tx_stream_buffer` 逐行；`axis_buffer_tx` 讀出控制逐行；`pause_gen` 主要邏輯 |
 
 ### 參數
 
@@ -174,24 +173,3 @@ host 軟體的用法可以佐證：`jesd.cpp` 寫 `0x0120_0000 = 0x3`（啟用�
 | `pause_ena` | 網路不使用 PAUSE 時設 0 |
 | `tuser` | 目前 1 bit；要帶更多旁帶資訊需加寬 `W_USER` |
 | 監控 | `saw_underflow`、`low_watermark` 反映 Ethernet 供應是否足夠 |
-
-## 注意事項
-
-1. **多個 SIF TX 只有 sensor 0 的 quanta 有效。** `HOLOLINK_top` 把每個 `pause_gen.i_pause_time` 都接到 `tx_pause_quanta[0]`（[L1747](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1747)）。（[TX-8](@/system/issues.md)）
-2. **FIFO 滿時遺失的是 beat，不是整包；`tlast` 遺失時兩個封包接成一個。** `axis_buffer_tx` 的 `gbx_axis_tready` 寫死為 1（`!fifo_afull` 被註解掉，[axis_buffer_tx.sv#L248](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/axis_buffer_tx.sv#L248)），`o_axis_rx_tready` 也沒有接出去；`dc_fifo_generic` 滿時 `wr_en = wr & ~full & wr_init_done`（[dc_fifo_generic.sv#L139](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L139)）直接不寫。`WAIT2SEND = 0`，輸出不依賴封包計數，所以和 [`rx_parser`](@/rx_parser/README.md#注意事項) 不同，這裡**不會**造成之後的封包永久錯位：受影響的只有溢位當下的封包（被截斷，或和下一個封包合併）。溢位有兩個來源：（[TX-7](@/system/issues.md)）
-   - host 送得比 SIF 消耗快，而 PAUSE 沒有啟用（`pause_ena` reset 值 0）或沒有及時生效。
-   - `tx_data_output_ena = 0` 時輸出被 `afull_seen` 擋住，但輸入照樣寫入：在啟用前送來的資料會先把 FIFO 填滿再開始丟（R）。
-3. **`saw_overflow` 的判斷比實際溢位早一格。** 它看 `buffer_count == FIFO_DEPTH − 1`，而且只在 `afull_seen` 後有效；預填期間就溢位不會被記錄。（[TX-9](@/system/issues.md)）
-4. **`HALF_SECOND` 計數器（[L98–L114](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L98-L114)）產生的 `heartbeat` 沒有被使用。** 常數假設 APB 時脈 100 MHz。（[NT-11](@/system/issues.md)）
-
-### TX-9
-
-**低**｜`saw_overflow` 判斷早一格，且預填期間溢位不記錄
-
-- 觸發條件：預填期間 FIFO 就滿
-- 確認方法：R
-- 建議修正：改用實際寫入失敗（`wr_en && full`）設旗標
-
-### NT-11
-
-**註**｜`HALF_SECOND` heartbeat 沒有使用

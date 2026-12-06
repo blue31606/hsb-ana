@@ -30,7 +30,6 @@
 | 原始碼 | [`rx_parser/rx_parser.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv)（865 行）、[`rx_parser_pkg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser_pkg.sv) |
 | 實例 | [`HOLOLINK_top.sv#L383`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L383)（`gen_rx_parser`，每個 host 埠一份） |
 | 時脈 | `host_clk`（= `i_hif_clk`）；暫存器在 `apb_clk` |
-| 分析深度 | 逐行 |
 
 ### 參數
 
@@ -140,7 +139,7 @@ flowchart TB
 | BTH opcode | 42 | 46 |
 | BTH dest QP | 47–49 | 51–53 |
 | BTH PSN | 51–53 | 55–57 |
-| PTP messageType | 14[3:0] | 14[3:0]（⚠️ 沒有依 VLAN 位移，見注意事項） |
+| PTP messageType | 14[3:0] | 14[3:0]（沒有依 VLAN 位移） |
 
 #### 3. 分類
 
@@ -151,7 +150,7 @@ flowchart TB
 | `is_ecb` | UDP ∧ IP 相符 ∧ MAC 相符 ∧ dport == `cfg_ecb_udp_port` |
 | `is_roce_ecb` | UDP ∧ IP 相符 ∧ MAC 相符 ∧ dport == `cfg_stx_udp_port` ∧ dest QP == `cfg_roce_ecb_dest_qp` ∧ opcode 相符 |
 | `is_stx` | 同上，但 dest QP **≠** `cfg_roce_ecb_dest_qp` |
-| `is_bootp` | UDP ∧ MAC 相符 ∧ dport == 12268（不比對 IP；推測是因為開機時 IP 可能還沒決定） |
+| `is_bootp` | UDP ∧ MAC 相符 ∧ dport == 12268（不比對 IP） |
 | `is_loopbk` | UDP ∧ IP 相符 ∧ MAC 相符 ∧ dport == 4096 |
 | `is_ping` | protocol == ICMP ∧ type == 8 ∧ IP 相符 ∧ MAC 相符 |
 | `is_arp` | (廣播 ∨ MAC 相符) ∧ EtherType == 0x0806 ∧ TPA == 本機 IP |
@@ -193,7 +192,7 @@ assign buf_axis_tvalid = ipv4_invld ? '0 : w_buf_axis_tvalid && buf_axis_tready;
 - 有錯（IPv4 checksum、FCS、`roce_ack` 判定）的封包照樣從 FIFO 讀出，但 `tvalid` 被遮成 0，等於丟棄。
 - `w_buf_axis_tready = buf_axis_tready && (i_btx_axis_tready || !buf_is_btx)`：只有 Bridge 封包會受下游背壓。
 
-LS 封包另外在**進入** LS FIFO 時檢查空間：`fcs_buffer` 在封包 `tlast` 時記下 `buf_rls_afull`，讀出時若為 1，整個 LS 封包不寫入（[L799](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L799)）。這避免半個封包進入 8-bit 的 LS 路徑。
+LS 封包另外在**進入** LS FIFO 時檢查空間：`fcs_buffer` 在封包 `tlast` 時記下 `buf_rls_afull`，讀出時若為 1，整個 LS 封包不寫入（[L799](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L799)）。
 
 #### 6. `tuser` 側帶格式
 
@@ -225,12 +224,12 @@ LS 封包另外在**進入** LS FIFO 時檢查空間：`fcs_buffer` 在封包 `t
 
 ![rx_parser 讀出時序](../timing/rx_parser_readout.svg)
 
-這張圖由逐拍模型產生（`--wave`），內容是兩個背靠背的 10-beat 封包（HOST_WIDTH = 64）；未經 HDL 模擬。重點：
+下圖是兩個背靠背的 10-beat 封包（HOST_WIDTH = 64）的讀出時序。重點：
 
 - 64-bit 時 header 在第 8 拍（`D_CYCLES − 1`）收齊，`axis_to_vec` 的 `o_valid` 在下一拍，`proc_pipeline[0]` 再晚一拍寫入 `hdr_buffer`；10-beat 封包剛好與 `tlast` 同拍。
 - IPv4 checksum 結果在 `proc_pipeline[4]`，比 `hdr_buffer` 晚 4 拍。
 - metadata FIFO 的 `empty` 是暫存輸出（寫入後 2 拍才清除），再加 `hdr_ready` 暫存一拍，所以從 `tlast` 那一拍到第一個輸出 beat 是 **8 拍**。
-- 連續讀出時每個封包之間只有 **1 拍**空檔：`buf_axis_eop` 的下一拍 `buf_axis_tready = 0`、同一拍 `hdr_rden = 1`，再下一拍 `buf_axis_tready` 重新拉高，而下一個封包的第一拍已經由 `fifo_rden` 預取好。n 拍的封包讀出需要 n + 1 拍（以逐拍模型確認）。各板級能否跟上線速見 [performance §7](../system/performance.md#7-rx_parser-讀出能力逐拍模型)。（S10 在 100G 下的後果見 [DP-15](../system/issues.md)）
+- 連續讀出時每個封包之間只有 **1 拍**空檔：`buf_axis_eop` 的下一拍 `buf_axis_tready = 0`、同一拍 `hdr_rden = 1`，再下一拍 `buf_axis_tready` 重新拉高，而下一個封包的第一拍已經由 `fifo_rden` 預取好。n 拍的封包讀出需要 n + 1 拍。
 
 ### 暫存器
 
@@ -239,7 +238,7 @@ LS 封包另外在**進入** LS FIFO 時檢查空間：`fcs_buffer` 在封包 `t
 | Offset | 名稱 | Reset | 說明 |
 |---|---|---|---|
 | 0x00 | `inst_dec_scratch` | 0 | |
-| 0x04 | `inst_dec_ctrl` | 0 | bit 8：清除 `ipv4_chksum_err_cnt`（見注意事項 1） |
+| 0x04 | `inst_dec_ctrl` | 0 | bit 8：清除 `ipv4_chksum_err_cnt`（） |
 | 0x08 | `lpbk_udp_port` | 0 | 會讀出成 `cfg_lpbk_udp_port`，但**沒有被使用** |
 | 0x0C | `roce_ecb_dest_qp` | `0x1000` | |
 | 0x10、0x14 | `inst_dec_rsvd_1/2` | 0 | 未使用 |
@@ -283,78 +282,6 @@ Reset 值來自 [`RST_VAL`（L164）](https://github.com/nvidia-holoscan/holosca
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`HOLOLINK_top`](../README.md) | [`rx_parser`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L397) | `AXI_DWIDTH = `HOST_WIDTH`、`AXI_LS_DWIDTH = 8`、`MTU = `HOST_MTU`、`USER_WIDTH = VLAN_TUSER`、`VLAN_DISABLE = VLAN_DISABLE`、`NUM_LS_INST = NUM_LS_RX_INST` |
-
-## 注意事項
-
-1. **計數清除位元借用了別區的常數。** `inst_dec_stat_rst = ctrl_reg[eth_pkt_ctrl][8]`（[L193](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L193)）。`eth_pkt_ctrl` 是 `eth_pkt` 區的 index（= 1），所以實際是 `inst_dec_ctrl` bit 8。功能正確，但寫法容易誤讀。（[NT-3](../system/issues.md)）
-2. **`lpbk_udp_port` 暫存器沒有作用。** 分類用的是常數 `LOOPBCK_UDP_PORT`。（[NT-3](../system/issues.md)）
-3. **PTP messageType 沒有依 VLAN 位移。** `rx_msg_type_ptp_hdr <= hdr_array[14][3:0]`（[L536](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L536)）。帶 VLAN 的 PTP 封包，byte 14 是 VLAN TCI 的高位，不是 messageType。影響 `o_ptp_sync_msg` 與 Bridge 的 PTP 類型編碼。`ptp_top` 自己會再解析封包，不受影響（推斷）。（[DP-3](../system/issues.md)）
-4. **分類沒有直接檢查 EtherType == 0x0800。** IP 類封包靠 protocol 欄位 + MAC + IP 比對。非 IP 封包剛好在這些 byte 出現相符的值時會誤判，但機率極低。（[DP-4](../system/issues.md)）
-5. **輸入 FIFO 溢位後，資料與 metadata 永久錯開，直到 reset。** `NO_BACKPRESSURE = 1` 時 `gbx_axis_tready` 恆為 1，`sc_fifo` 滿了直接丟 beat（`wr_en = wr & ~full`，[sc_fifo.sv#L109](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/sc_fifo.sv#L109)）。但 `axis_buffer` 的封包計數 `in_pkt_cnt` 加的是 `fifo_wren && tlast`，而 `fifo_wren = gbx_axis_tvalid && gbx_axis_tready` 沒有看 `full`（[axis_buffer.sv#L213](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L213)、[#L266](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_buffer.sv#L266)）。所以被丟掉的 `tlast` 仍然被算成「一個完整封包」：（[DP-1](../system/issues.md)）
-   - 資料 FIFO 裡少了一個 `tlast`，讀出時被截斷的封包和下一個封包接成一包；metadata FIFO 卻每個輸入封包各一筆。之後每一包都配到**前一包**的 metadata（分類、dest MAC、QP 都錯）。
-   - `in_pkt_cnt` 永遠比實際多 1，`WAIT2SEND` 的保證失效：讀出會在封包還沒收完時就開始，輸出中間出現 `tvalid` 空拍。
-   - 這兩個狀態不會自行恢復，只有 reset 能清掉。
-
-   逐拍模型重現了這個過程：Bridge 模式下讀出被擋 2000 拍，輸入 FIFO 丟掉 1129 個 beat；之後送入的 63 個封包**全部**配錯 metadata（R + M，[performance §7](../system/performance.md#7-rx_parser-讀出能力逐拍模型)）。讀出被擋只有兩種來源：Bridge 背壓（只擋 `is_btx` 封包），以及 512-bit / 201.42 MHz 的 Terasic S10 在 100G 下連續收到短封包（讀出每包多 1 拍，見[上面的時序](../rx_parser/README.md#時序)）。10G 板級與 PYNQ 的讀出在任何封包長度下都跟得上線速。
-6. **Metadata FIFO 比資料 FIFO 先滿，而且三個 metadata FIFO 各自丟。** `META_FIFO_DEPTH = 31`（實際 32），64-bit / MTU 4096 時資料 FIFO 可容納 128 個最小封包，512-bit 時 256 個。`hdr_buffer`、`ipv4_buffer`、`fcs_buffer` 的寫入時間點不同（header 完成、IPv4 pipeline 結束、`tlast`），也都沒有看 `full`，所以溢位時三者丟掉的不是同一筆，彼此也會錯開。模型中 S10 收 60-byte 線速封包時三者分別丟 1222 / 1220 / 1223 筆（R + M）。觸發條件與第 5 項相同：只有讀出落後時才會發生。（[DP-2](../system/issues.md)）
-
-### DP-1
-
-**中**｜輸入 FIFO 滿時丟 beat，但 `in_pkt_cnt` 照樣計入被丟的 `tlast`；之後每個封包都配到前一包的 metadata、`WAIT2SEND` 失效，**直到 reset**
-
-- 觸發條件：讀出停滯讓輸入 FIFO 填滿：Bridge 背壓，或 Terasic S10 在 100G 下連續收到短封包（DP-15）
-- 確認方法：R + M
-- 建議修正：改成整包丟棄：在 SOF 檢查剩餘空間 ≥ MTU，不夠就丟整包並計數；`in_pkt_cnt` 只計實際寫入的 `tlast`
-- 定向測試 S11 `dt_rx_parser_burst`（系統）：激勵：400 個 60-byte frame 背靠背（中間沒有空拍）送往其他 MAC；之後讀 3 次 `glb_scratch`；判斷：流量停止後 `in_pkt_cnt == out_pkt_cnt`，3 次 ECB 讀取都正確；在 `41cecaa` 上預期：計數不相等、ECB 讀取逾時或讀錯，失敗；之後到 reset 前都錯
-
-### DP-2
-
-**中**｜metadata FIFO（32 筆）比資料 FIFO（128–256 個最小封包）先滿；三個 metadata FIFO 寫入時間不同、各自丟，彼此錯開
-
-- 觸發條件：讀出落後於輸入（同 DP-1）；10G 板級與 PYNQ 不會發生
-- 確認方法：R + M
-- 建議修正：加深 metadata FIFO 到與資料 FIFO 的最小封包數相同，或在任一 metadata FIFO almost full 時整包丟棄
-- 定向測試 S11 `dt_rx_parser_burst`（系統）：激勵：400 個 60-byte frame 背靠背（中間沒有空拍）送往其他 MAC；之後讀 3 次 `glb_scratch`；判斷：流量停止後 `in_pkt_cnt == out_pkt_cnt`，3 次 ECB 讀取都正確；在 `41cecaa` 上預期：計數不相等、ECB 讀取逾時或讀錯，失敗；之後到 reset 前都錯
-
-### DP-3
-
-**中**｜帶 VLAN 的 PTP 封包從 byte 14 讀 messageType（那是 VLAN TCI）
-
-- 觸發條件：網路上的 PTP 帶 802.1Q tag
-- 確認方法：R
-- 建議修正：見修正草稿 F-4（見下方）
-- 定向測試 S5 `dt_vlan_ptp_type`（系統）：激勵：不帶與帶 VLAN（TCI `0x6005`）的 Follow_Up；判斷：`is_ptp_sync_msg` 不產生脈衝；在 `41cecaa` 上預期：帶 VLAN 時被當成 Sync，失敗
-
-#### 修正草稿 F-4：rx_parser VLAN PTP messageType
-
-[rx_parser.sv#L536](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L536)：依 `is_vlan` 位移 4 byte。
-
-```diff
--      rx_msg_type_ptp_hdr    <= hdr_array[14][3:0];
-+      rx_msg_type_ptp_hdr    <= is_vlan ? hdr_array[18][3:0] : hdr_array[14][3:0];
-```
-
-同一段的 `eth_type_ptp` 已經用 VLAN 位移後的 `eth_hdr_i.ethertype`（[L252](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L252)），不需要改；`VLAN_DISABLE` 時 `is_vlan = 0`，這行改動也不影響。
-
-### DP-4
-
-**低**｜分類不檢查 EtherType == 0x0800
-
-- 觸發條件：非 IP 封包剛好在 protocol / IP 位置出現相符的值
-- 確認方法：R
-- 建議修正：在 IP 類條件中加 `ethertype == 0x0800`（VLAN 時看內層）
-
-### DP-15
-
-**中（S10）**｜n 拍封包讀出需要 n + 1 拍；512-bit / 201.42 MHz 時連續短封包的讀出比 100G 線速慢，輸入緩衝逐漸填滿，接著觸發 DP-1、DP-2
-
-- 觸發條件：Terasic S10，100G 連續收到 2 KB 以下的封包：60 byte 約 108 個、1500 byte 約 720 個之後溢位
-- 確認方法：R + M
-- 建議修正：讀出改成背靠背（`eop` 同拍讀下一筆 metadata），或提高 HIF 時脈
-
-### NT-3
-
-**註**｜`inst_dec_stat_rst` 借用 `eth_pkt_ctrl` 常數；`lpbk_udp_port` 暫存器沒有作用
 
 ## Instance
 

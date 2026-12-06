@@ -67,7 +67,7 @@
 | `axis_hdr` | 263 | 在封包前加 header | `rx_ls_parser` |
 | `axis_ftr` | 185 | 在封包後加 footer | `roce_icrc`（ICRC） |
 | `axis_mask` | 123 | 對封包前 N bit 做 OR / AND 遮罩 | `roce_icrc`、`bridge_pkt_proc` |
-| `axis_gearbox` | 345 | 寬度轉換，比例必須是整數 | `axis_buffer`、`axis_buffer_tx` |
+| `axis_gearbox` | 345 | 寬度轉換 | `axis_buffer`、`axis_buffer_tx` |
 | `axis_arb` | 168 | 封包級仲裁（`ROUND_ROBIN` / `PRIORITY`），可選 skid / 暫存 | `eth_pkt`、`rx_ls_parser` |
 | `axis_reg` | 104 | AXIS 暫存級，`SKID = 1` 時為 skid buffer | 多處 |
 | `axis_checker` | 126 | 斷言：`tvalid` 時資料穩定、`tlast` 規則、封包長度（`ASSERT_ON` 時） | `HOLOLINK_top`、`eth_pkt`、`dp_pkt_top`、`ptp_*` |
@@ -80,10 +80,10 @@
 | | `dc_fifo_generic` | 398 | 雙時脈 FIFO，Gray code 指標，含 reset 握手 | `dc_fifo_stub` |
 | | `dc_fifo_stub` | 88 | `dc_fifo_generic` 的包裝，**預留給廠商替換成原生 FIFO** | `axis_buffer`、`axis_buffer_tx`、`streaming_cdc` |
 | | `reg_fifo` | 98 | 暫存器實作的小 FIFO | `ctrl_bus_evt_fsm`、`dp_pkt_ts`、`roce_icrc` |
-| CDC | [`data_sync`](../system/cdc.md#cdc-元件) | 62 | N 級同步器（每 bit 獨立） | 多處 |
-| | [`pulse_sync`](../system/cdc.md#cdc-元件) | 100 | 單拍脈衝跨時脈（toggle 方式） | `packetizer_top`、`ptp_top`、`virtual_port` 等 |
-| | [`reg_cdc`](../system/cdc.md#cdc-元件) | 88 | 多 bit 暫存器跨時脈（4 相握手） | `s_apb_reg`、`ptp_dly`、`bootp` 等 |
-| | [`streaming_cdc`](../system/cdc.md#cdc-元件) | 151 | 連續變化的值跨時脈（PTP 時間） | `HOLOLINK_top` |
+| CDC | [`data_sync`](../lib/data_sync.md) | 62 | N 級同步器（每 bit 獨立） | 多處 |
+| | [`pulse_sync`](../lib/pulse_sync.md) | 100 | 單拍脈衝跨時脈（toggle 方式） | `packetizer_top`、`ptp_top`、`virtual_port` 等 |
+| | [`reg_cdc`](../lib/reg_cdc.md) | 88 | 多 bit 暫存器跨時脈（4 相握手） | `s_apb_reg`、`ptp_dly`、`bootp` 等 |
+| | [`streaming_cdc`](../lib/streaming_cdc.md) | 151 | 連續變化的值跨時脈（PTP 時間） | `HOLOLINK_top` |
 | | `cdc_reset_handshake` | 141 | 確認兩端都完成 reset 才允許傳輸 | `dc_fifo_generic`、`pulse_sync` |
 | Reset | `reset_sync` | 61 | 非同步施加、同步釋放 | `reset_gen`、板級 |
 | 仲裁 | `rrarb` | 251 | Round-robin（8 個一組分層），可選 sticky | `apb_switch`、`axis_arb`、`dp_pkt_top`、`routing_table`、`bridge_pkt_proc` |

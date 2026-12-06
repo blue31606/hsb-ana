@@ -92,15 +92,14 @@ flowchart LR
 | `tx_stream_buffer` | T | `gen_stx_buf`（[L1680](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1680)） |
 | `rx_ls_parser`（含 `ecb_rdwr_ctrl`、`bootp`、`arp_ping_pkt_proc`、`ctrl_bus_evt_int` 各 1 份）、`ptp_top`、`dp_pkt_top`、`sensor_tx_pkt_proc`、`apb_intc_top`、`glb_ctrl_top`、`sys_init`、`eeprom_info`、`reset_gen`、I2C / SPI / UART 控制器 | 1 | |
 
-共用資源對效能的影響：
+共用資源：
 
-- `dp_pkt_top` 只有一個 header FSM，所有 host 埠的 Data Plane 封包都要排隊經過它。逐拍模型顯示兩個 host 各一個 VP 時仍可同時達到單一 host 的速率（[performance §3](@/system/performance.md#3-hsb-內部的封包間隔逐拍模型)）。
 - `rx_ls_parser` 把所有 host 埠的控制封包合成一條 8-bit 路徑；它的輸出是一條共用的串流，只有 `tvalid` 依 host 分開（[L922–L960](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L922-L960) 中 `lso_axis_tdata` 沒有 index）。
 - PTP 只在 host 0 收發：其他 host 埠的 PTP 輸出固定為 0（[L733–L740](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L733-L740)），`eth_pkt` 第 1 埠的 `tvalid` 也只在 host 0 接通（`ptp_tx_axis_tvalid_gated`，[L680–L687](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L680-L687)）。
 
 ## 3. 時脈域
 
-| 時脈 | 用途 | CPNX100（其他板級見 [boards](@/system/boards.md)） |
+| 時脈 | 用途 | CPNX100 |
 |---|---|---|
 | `i_hif_clk` | Host 資料路徑：`rx_parser`、`eth_pkt`、`dp_pkt_top`、`sensor_tx_pkt_proc`、`tx_stream_buffer` 寫入端 | 156.25 MHz（10G，64-bit） |
 | `i_apb_clk` | 暫存器、`sys_init`、`eeprom_info`、I2C/SPI/UART | 19.53125 MHz |
@@ -165,11 +164,11 @@ flowchart LR
 | `init_done`、EEPROM IP 有效 | APB → HIF | `data_sync`（只同步 valid，資料本身視為靜態） | [`HOLOLINK_top.sv#L583`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L583)、[`#L886`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L886) |
 | `hsb_stat` | → HIF | 8 bit `data_sync` | [`bootp.sv#L363`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L363) |
 
-各同步元件的內部與正確使用條件見 [lib §跨時脈元件](@/system/cdc.md#cdc-元件)。
+各同步元件見[跨時脈元件](@/system/cdc.md)。
 
 ## 4. 編譯參數（`HOLOLINK_def.svh`）
 
-| Define / 參數 | 意義 | CPNX100（其他板級見 [boards](@/system/boards.md)） |
+| Define / 參數 | 意義 | CPNX100 |
 |---|---|---|
 | `HOST_IF_INST` | Host（Ethernet）埠數 | 2 |
 | `HOST_WIDTH` | HIF AXIS 寬度 | 64 |
@@ -284,7 +283,6 @@ flowchart LR
 | 4 | `pause_axis_*` | 802.3x PAUSE |
 | 5 | `btx_axis_*` | Bridge |
 
-> ⚠️ [L897–L902](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L897-L902) 的註解少了 RoCE ACK，順序和 concat 不一致。
 
 ## 7. 位址空間
 
@@ -353,6 +351,5 @@ event_vec = { i_sif_event[15:0], 11'h0, uart_irq, 2'b00(內部), spi_busy, i2c_b
 
 ## 11. 系統層級文件
 
-- [端到端流程](@/system/flow.md)：從上電到一個 frame 送達 host。
-- [效能分析](@/system/performance.md)：頻寬、延遲、緩衝餘裕。
 - [完整暫存器索引](@/system/registers.md)。
+- [暫存器與 RAM 對照總表](@/system/regmap.md)。

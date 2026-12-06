@@ -6,7 +6,7 @@
 
 所有 APB 可存取的暫存器依絕對位址排列（多實例的區塊列實例 0 的位址）。
 
-- 位元細節請點各區塊的文件連結。`regmap_pkg.sv` 內的暫存器名稱連到原始碼那一行；位址 = 基底 + index × 4，index ≥ 32 是狀態暫存器（`stat_ofst = 32`）；原始碼註解寫的位址不同時標 ⚠️。
+- 位元細節請點各區塊的文件連結。`regmap_pkg.sv` 內的暫存器名稱連到原始碼那一行；位址 = 基底 + index × 4，index ≥ 32 是狀態暫存器（`stat_ofst = 32`）；原始碼註解寫的位址不同時標 。
 - 基底位址取自 `apb_intc_top.sv` 的 `apb_switch` 設定，host 的位址常數由 `tools/check_host_regs.py` 逐一比對。
 - 類型：RW = 控制暫存器；RO = 狀態暫存器（`s_apb_reg` 的 index ≥ 32）；RW* = RTL 也會寫入；W = 只寫。
 - 未定義位址讀回 `0xBADADD12`（[apb.md](@/lib/apb_switch.md#watchdog)）。
@@ -102,8 +102,8 @@ Reset 欄：`s_apb_reg` 控制暫存器的 `RST_VAL`（沒有給的區塊為 0�
 | `0x0000_0230` | [`ctrl_evt_vlan`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L224) | RW | `0x00000000` | [Control Bus Event](@/rx_ls_parser/ctrl_bus_evt_int.md#暫存器) |  |
 | `0x0000_0280` | [`ctrl_evt_stat`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L226) | RO |  | [Control Bus Event](@/rx_ls_parser/ctrl_bus_evt_int.md#暫存器) |  |
 | `0x0000_0300` | [`ecb_scratch`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L196) | RW | `0x00000000` | [ECB](@/rx_ls_parser/README.md#暫存器) |  |
-| `0x0000_0304` | [`ecb_addr_lsb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L197) | RW | `0x00000000` | [ECB](@/rx_ls_parser/README.md#暫存器) | ⚠️ 原始碼註解寫 `0x0008` |
-| `0x0000_0308` | [`ecb_addr_msb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L198) | RW | `0x00000000` | [ECB](@/rx_ls_parser/README.md#暫存器) | ⚠️ 原始碼註解寫 `0x0004` |
+| `0x0000_0304` | [`ecb_addr_lsb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L197) | RW | `0x00000000` | [ECB](@/rx_ls_parser/README.md#暫存器) | 原始碼註解寫 `0x0008` |
+| `0x0000_0308` | [`ecb_addr_msb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L198) | RW | `0x00000000` | [ECB](@/rx_ls_parser/README.md#暫存器) | 原始碼註解寫 `0x0004` |
 | `0x0000_030C` | [`ecb_rkey`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L199) | RW | `0x00000000` | [ECB](@/rx_ls_parser/README.md#暫存器) |  |
 | `0x0000_0310` | [`ecb_pkey`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L200) | RW | `0x00000000` | [ECB](@/rx_ls_parser/README.md#暫存器) |  |
 | `0x0000_0314` | [`ecb_dest_qp`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L201) | RW | `0x00000000` | [ECB](@/rx_ls_parser/README.md#暫存器) |  |
@@ -195,10 +195,3 @@ Reset 欄：`s_apb_reg` 控制暫存器的 `RST_VAL`（沒有給的區塊為 0�
 | `0x0600_0000` | `broadcast_ports` | RW | `0x00000000` | [Bridge（BRIDGE_IF_INST）](@/bridge_pkt_proc/README.md#暫存器) | [NUM_HOST-1:0] 廣播 / PTP 埠 |
 | `0x0600_0004` | `host0_fwd_mask` | RW | `0x00000000` | [Bridge（BRIDGE_IF_INST）](@/bridge_pkt_proc/README.md#暫存器) | index 2h+1：host h 可轉送的 host 埠 |
 | `0x0600_0008` | `host0_sub_mask` | RW | `0x00000000` | [Bridge（BRIDGE_IF_INST）](@/bridge_pkt_proc/README.md#暫存器) | index 2h+2：host h 訂閱的 SIF 埠 |
-
-## 註解與程式不一致的項目
-
-| 區塊 | 名稱 | 實際 offset | 註解位址 |
-|---|---|---|---|
-| ECB | [`ecb_addr_lsb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L197) | `0x0004` | `0x0008` |
-| ECB | [`ecb_addr_msb`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L198) | `0x0008` | `0x0004` |

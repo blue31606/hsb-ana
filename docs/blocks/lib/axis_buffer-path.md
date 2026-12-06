@@ -10,9 +10,9 @@
 
 ## 重點
 
-- **寬度只在兩端轉換**：進 FIFO 前放寬、出 FIFO 後縮回，FIFO 本身可同時脈或跨時脈。
-- **WAIT2SEND = store-and-forward**：整包寫完才開始讀，保證輸出封包中間不斷流，代價是延遲至少一整包。
-- **整包判斷靠封包計數**：寫入端每寫完一包計數加一，以 Gray code 跨時脈給讀出端比較。
+- 輸入端 gearbox 放寬到 `CENTER_WIDTH`，輸出端 gearbox 縮回 `OUT_WIDTH`；中間 FIFO 為同時脈或雙時脈。
+- `WAIT2SEND = 1` 時，讀出端在 FIFO 中有完整封包後才開始讀。
+- 完整封包數由寫入端的封包計數（Gray code）經同步器送到讀出端比較。
 
 ## 圖
 
@@ -31,7 +31,6 @@
 - 寫入端每寫完一包（含 `tlast` 的那拍）封包計數加一，以 Gray code 經 `u_pkt_cnt_sync` 跨到讀出端。
 - 讀出端比較「已寫入封包數」與「已讀出封包數」，不同才表示 FIFO 裡有完整封包可讀（`packet_available`）。
 - 所以輸出一定是整包連續送出，不會在封包中間因為 FIFO 空而斷流——下游（例如 MAC）若不能容忍封包內空拍，就要開 `WAIT2SEND`。
-- 代價：每包的延遲至少是整包寫完的時間（store-and-forward）。
 
 ### 固定延遲（`LATENCY_CNT`）
 

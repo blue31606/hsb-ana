@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 0 | `0x0300_0200` | 0 | 清除 start |
 | 1 | `0x0300_020C` | `CLK_DIV_CNT` | SCL 分頻：`⌈f_APB / 400 kHz / 2⌉`，19.53 MHz 時為 25（390 kHz） |
-| 2 | `0x0300_0208` | `{16'h0020, 寫入 byte 數}` | 讀 32 byte（**原始碼註解寫 28 byte，與實際值不符**） |
+| 2 | `0x0300_0208` | `{16'h0020, 寫入 byte 數}` | 讀 32 byte |
 | 3 | `0x0300_0210` | `0x004C_4B40` | 逾時 5,000,000 個 APB 時脈 |
 | 4 | `0x0300_0300` | EEPROM 內部位址 | `EEPROM_REG_ADDR_BITS = 16` 時寫 2 byte |
 | 5 | `0x0300_0200` | `0x0050_0001` | 裝置 0x50、start |
@@ -31,49 +31,8 @@
 
 **CRC**（[eeprom_info.sv#L276–L322](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sys_init/eeprom_info.sv#L276-L322)）：
 
-- 程式實際用 `0x8C` 右移，也就是反射多項式 `0x31`（x⁸ + x⁵ + x⁴ + 1，Dallas / Maxim CRC-8），初值 0。檔頭註解寫 x⁸ + x³ + x² + 1 / `0xB0`，與程式不符。（[NT-10](@/system/issues.md)）
-- 計算範圍是 byte 0–254，`eeprom_crc_err = (CRC ≠ 0)`。但 `fpga/script/eeprom/eeprom_utility.py` 的做法是把 byte 0–254 的 CRC 存在 byte 255，所以照工具正確寫入的 EEPROM，RTL 算出的值通常不為 0。 已用 數值驗證 確認：10000 個由工具寫入的隨機映像中有 9964 個被判為錯誤，而 RTL 算出的值每次都等於 byte 255；正確的判斷應是 `crc != byte255`。
+- 程式實際用 `0x8C` 右移，也就是反射多項式 `0x31`（x⁸ + x⁵ + x⁴ + 1，Dallas / Maxim CRC-8），初值 0。
+- 計算範圍是 byte 0–254，`eeprom_crc_err = (CRC ≠ 0)`。
 - `eeprom_crc_err` 在 `HOLOLINK_top` 中**沒有連到任何地方**，CRC 結果不影響開機，欄位不論 CRC 是否正確都會被使用。
 
 沒有定義 `ENUM_EEPROM` 時不實例化，改由板級從 `i_mac_addr`、`i_board_sn`、`i_enum_vld` 提供。
-
-## 注意事項
-
-### PE-7
-
-**中**｜EEPROM 不存在時 MAC 變成 I2C 資料緩衝 RAM 的上電內容（多數 FPGA 為 0），不保留預設 `CA:FE:C0:FF:EE:00`；`eeprom_info` 不檢查 NACK
-
-- 觸發條件：板子沒有 EEPROM 或 EEPROM 沒回應
-- 確認方法：R
-- 建議修正：輪詢完成後檢查 `status[3]`（NACK），NACK 時保留預設值並設錯誤旗標
-- 定向測試 S12 `dt_eeprom_absent`（系統（`ENUM_EEPROM`，獨立一次模擬））：激勵：時間 0 `force` EEPROM 模型的 SDA 不回 ACK，不跑 `hololink_init()`；判斷：`eeprom_info` 完成後 `mac_addr = CA:FE:C0:FF:EE:00`；在 `41cecaa` 上預期：`X`（硬體上多半是 0），失敗
-
-### PE-8
-
-**低**｜CRC 計算跳過 byte 255 又檢查是否為 0，正確燒錄的 EEPROM 約 99.6 % 判為錯誤；`eeprom_crc_err` 沒有接
-
-- 觸發條件：每次開機
-- 確認方法：R + X + N
-- 建議修正：見 F-1（見下方）
-- 定向測試 S7 `dt_eeprom_crc`（系統）：激勵：EEPROM 模型的 byte 255 寫入 byte 0–254 的 Maxim CRC；判斷：`eeprom_crc_err = 0`；在 `41cecaa` 上預期：為 1，失敗
-
-#### 修正草稿 F-1：EEPROM CRC
-
-[eeprom_info.sv#L301–L322](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sys_init/eeprom_info.sv#L301-L322)。Maxim CRC-8 是反射、初值 0、沒有 final XOR，把存放的 CRC byte 一起算進去，合法映像的餘數一定是 0（數值驗證 1d）。所以只要刪掉跳過 byte 255 的條件：
-
-```diff
-   else if ((state == SEQ_BYTES) && (byte_cntr[1:0] == 2'b11)) begin
--    //Don't include last byte in CRC calc
--    if (!(byte_cntr[7:2]==6'b111111)) begin
--      eeprom_crc <= nextCRC(read_data[31:24], eeprom_crc);
--    end
-+    // Include byte 255 (stored CRC): a valid image leaves a zero residue
-+    eeprom_crc <= nextCRC(read_data[31:24], eeprom_crc);
-   end
-```
-
-同時把檔頭註解改成 0x31 / 反射 0x8C。若要讓 CRC 錯誤有作用，還要在 `HOLOLINK_top` 把 `eeprom_crc_err` 接到狀態暫存器，並決定錯誤時是否改用預設 MAC。
-
-### NT-10
-
-**註**｜檔頭寫 CRC 多項式 0xB0，程式是 0x8C（N）

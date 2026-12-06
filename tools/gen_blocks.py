@@ -11,8 +11,8 @@ description, cautions, instances (with the inferred connections), ports, and who
     tools/blockdraw.py (Eclipse Layout Kernel through node + elkjs).
   - Names of a module's own logic, modes and links: tools/blocks_notes.py.
   - Detail diagrams: tools/blocks_detail.py, attached through "details" in blocks_notes.py.
-  - Description and cautions: hand-written tools/blocks_text/modules/<module>.md (a line
-    "## 注意事項" starts the cautions). System pages: tools/blocks_text/system/*.md, written to
+  - Description: hand-written tools/blocks_text/modules/<module>.md, a description of the
+    vendor RTL only. System pages: tools/blocks_text/system/*.md, written to
     docs/blocks/system/; tools/blocks_text/timing/*.svg to docs/blocks/timing/. In these texts a
     link written as (@/path) is relative to docs/blocks/.
   - docs/blocks/viewer.html: every diagram and every page in one file (drag, zoom, click into modules, read any page).
@@ -1522,8 +1522,6 @@ def render(mod, mods, pages, crumbs):
                 "| 上層 | instance | 覆寫的參數 |", "|---|---|---|"] + \
                [f"| [`{m.name}`]({link(page, pages[m.name])}) | [`{i.name}`]({URL}{rel_src(m)}#L{i.line}) | " +
                 ("、".join(f"`{k} = {esc(v)}`" for k, v in o.items()) or "（全部預設）") + " |" for m, i, o in over] + [""]
-    if caution:
-        out += ["## 注意事項", "", relink(caution, page), ""]
     if mod.insts:
         out += ["## Instance", ""]
         if wide:
@@ -1666,8 +1664,7 @@ def reading_page():
         "經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。細節圖另有自己的圖例，畫在圖下方。",
         "",
         "**頁面的順序**（每頁都一樣）：位置（從 `HOLOLINK_top` 往下的路徑）→ 用途 → 原始碼 → 方塊圖 → 細節（連到細節頁、本層邏輯頁、"
-        "暫存器頁）→ 說明 → "
-        "注意事項 → Instance（含連線明細）→ 埠 → 被誰使用。說明與注意事項是人工整理的文字，其餘由 "
+        "暫存器頁）→ 說明 → 運作 → 參數 → Instance（含連線明細）→ 埠 → 被誰使用。說明與運作是依原廠 RTL 整理的描述，其餘由 "
         "[`tools/gen_blocks.py`](../../../tools/gen_blocks.py) 從固定 commit 的原始碼產生。"
         "細節頁的檔名一律是 `<模組>-<短名>.md`（例如 `dp_pkt_top-fsm`、`eth_pkt-vlan`、`axis_reg-skid`），"
         "暫存器頁是 `<模組>-regs.md`，標題是「`模組`：短名」。",
@@ -1823,23 +1820,9 @@ def build(up):
     if desc:
         rows += ["", "## 說明", "", relink(desc, Path("lib/README.md"))]
     out[Path("lib/README.md")] = "\n".join(rows) + "\n"
-    # system pages, timing diagrams, reading rules, issue index
-    issues = []
-    for name, page in pages.items():
-        _, caution = fragment(name)
-        for m in re.finditer(r"^### ([A-Z]{2,3}-\d+)\s*$\n+\*\*(.+?)\*\*｜(.+)$", caution, re.M):
-            issues.append((m.group(1), m.group(2), m.group(3).strip(), name, page))
+    # system pages, timing diagrams, reading rules
     for f in sorted((TEXT / "system").glob("*.md")):
-        text = relink(f.read_text(), Path("system") / f.name)
-        if "<!-- ISSUE_INDEX -->" in text:
-            def key(i):
-                a, n = i[0].split("-")
-                return (a, int(n))
-            rows = ["| ID | 等級 | 模組 | 問題 |", "|---|---|---|---|"]
-            for iid, level, what, name, page in sorted(issues, key=key):
-                rows.append(f"| [{iid}](../{page}#{iid.lower()}) | {level} | `{name}` | {what} |")
-            text = text.replace("<!-- ISSUE_INDEX -->", relink("\n".join(rows), Path("system") / f.name))
-        out[Path("system") / f.name] = text.rstrip() + "\n"
+        out[Path("system") / f.name] = relink(f.read_text(), Path("system") / f.name).rstrip() + "\n"
     out[Path("system/reading.md")] = reading_page()
     out[Path("system/regmap.md")] = regmap_page(out, pages, mods)
     for f in sorted((TEXT / "timing").glob("*.svg")):
