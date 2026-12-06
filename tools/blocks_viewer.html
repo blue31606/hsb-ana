@@ -51,6 +51,11 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Noto Sans TC","PingFan
 .doc th{background:var(--bg);position:sticky;top:0}
 .doc details{margin:.6em 0}.doc summary{cursor:pointer;color:var(--acc)}
 .doc a.figbtn{display:inline-block;border:1px solid var(--acc);border-radius:8px;padding:4px 12px;text-decoration:none}
+[hidden]{display:none!important}
+.doc h1 code,.doc h2 code,.doc h3 code{font-size:.92em}
+.doc .inlinefig{margin:.4em 0 .2em;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:auto;max-height:75vh;-webkit-overflow-scrolling:touch}
+.doc .inlinefig svg{display:block;height:auto}
+.doc .figtools{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin:.2em 0 .8em}
 .hint{position:absolute;right:10px;bottom:10px;font-size:12px;color:var(--mute);background:var(--bar);border:1px solid var(--line);border-radius:6px;padding:4px 8px;pointer-events:none}
 @media(max-width:600px){.hint{display:none}.pct{display:none}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips a,.chips span{flex:none;white-space:nowrap}}
 </style>
@@ -117,9 +122,30 @@ const REPO = /*REPO*/"";
     const key = 'doc:' + path;
     if (push && cur && cur !== key) hist.push(cur);
     cur = key; back.disabled = !hist.length; pick.value = key;
+    if (pick.value !== key && figOfDoc.get(path)) pick.value = figOfDoc.get(path);
     art.innerHTML = d.html;
     art.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'tw'; t.replaceWith(w); w.appendChild(t); });
     art.querySelectorAll('a[data-path$=".svg"]').forEach(a => a.classList.add('figbtn'));
+    // the page's own block view is drawn in place: boxes open the sub-block's page, the button opens the zoomable sheet
+    const own = figOfDoc.get(path) && byKey.get(figOfDoc.get(path));
+    const btn = own && [...art.querySelectorAll('a.figbtn')].find(a => a.dataset.path === own.path);
+    if (btn) {
+      const box = document.createElement('div'); box.className = 'inlinefig'; box.innerHTML = own.svg;
+      const svg = box.querySelector('svg'); const nw = +svg.getAttribute('width');
+      svg.style.width = `max(100%, ${Math.round(nw * 0.6)}px)`; svg.removeAttribute('height');
+      const tools = document.createElement('div'); tools.className = 'figtools';
+      tools.innerHTML = '<a href="#" class="figbtn">⤢ 全螢幕檢視（可縮放）</a><span>點方塊進入該子區塊的頁面；寬圖可左右捲動。</span>';
+      tools.querySelector('a').addEventListener('click', e => { e.preventDefault(); show(own.key, true); });
+      box.addEventListener('click', e => {
+        const a = e.target.closest('a'); if (!a) return;
+        e.preventDefault();
+        const dp = docPath(a); if (dp) { showDoc(dp, '', true); return; }
+        const k = target(a); if (k) { const f = byKey.get(k); if (!showDoc(f.doc, '', true)) show(k, true); return; }
+        window.open(a.getAttribute('href'), '_blank', 'noopener');
+      });
+      const p = btn.closest('p') || btn;
+      p.replaceWith(box); box.after(tools);
+    }
     docEl.classList.add('on'); stage.classList.add('off'); document.querySelector('.grp').hidden = true; pct.hidden = true;
     const fk = figOfDoc.get(path);
     modeBtn.textContent = '圖'; modeBtn.disabled = !fk;
@@ -220,7 +246,7 @@ const REPO = /*REPO*/"";
     if (moved > 6 || pts.size) return;
     const a = document.elementFromPoint(e.clientX, e.clientY)?.closest('a');
     const k = a && target(a);
-    if (k) { show(k, true); return; }
+    if (k) { const f = byKey.get(k); if (!(f && showDoc(f.doc, '', true))) show(k, true); return; }
     const dp = a && docPath(a);
     if (dp) { showDoc(dp, '', true); return; }
     const now = Date.now();
@@ -252,7 +278,7 @@ const REPO = /*REPO*/"";
   window.addEventListener('hashchange', () => { const k = decodeURIComponent(location.hash.slice(1)); if (known(k) && k !== cur) open(k, true); });
   let first = decodeURIComponent(location.hash.slice(1));
   if (!known(first)) { try { first = localStorage.getItem('hsb-block-view'); } catch (e) { first = null; } }
-  open(known(first) ? first : FIGS[0].key, false);
+  open(known(first) ? first : (byPath.has(FIGS[0].doc) ? 'doc:' + FIGS[0].doc : FIGS[0].key), false);
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!docEl.classList.contains('on')) start(); }, 150); });
 }
 </script>

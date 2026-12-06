@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › **`streaming_cdc`**（`u_ptp_hif_cdc`）
 
-原始碼：[`fpga/nv_hsb_ip/misc/streaming_cdc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv)（152 行）。分類：時間・同步・reset。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+持續變化的多位元值（例如 PTP 時間）的跨時脈：來源端把值寫入雙時脈 FIFO，目的端連續讀出；來源較快時以相位累加器限制寫入速率。
+
+原始碼：[`fpga/nv_hsb_ip/misc/streaming_cdc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv)（152 行）。分類：時間・同步・reset。
 
 ## 方塊圖
 
@@ -10,17 +14,45 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-## 細節
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](streaming_cdc-logic.md) | 固定速率的跨時脈串流：來源端在目的端就緒（`dst_ready` 經 `u_dst_ready_sync` 同步）且 FIFO 未接近滿時寫… |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_dst_ready_sync` | [`data_sync`](data_sync.md) | 把目的端可接收（`dst_ready`）同步到來源時脈。 |
+| `u_dc_fifo_stub` | [`dc_fifo_stub`](dc_fifo_stub.md) | 雙時脈 FIFO：來源時脈寫入每筆資料，目的時脈讀出並輸出 `o_dst_data` / `o_dst_valid`。 |
+| 本層邏輯「本層邏輯」 | — | 固定速率的跨時脈串流：來源端在目的端就緒（`dst_ready` 經 `u_dst_ready_sync` 同步）且 FIFO 未接近滿時寫… |
 
-[streaming_cdc.sv#L16–L144](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv#L16-L144)：給持續變化的值（PTP 時間）用。
+### `u_dst_ready_sync`（data_sync）
+
+把目的端可接收（`dst_ready`）同步到來源時脈。
+
+- 輸入來自：本層邏輯「本層邏輯」（dst_ready）
+- 輸出送往：本層邏輯「本層邏輯」（dst_ready_sync）
+- 參數：`DATA_WIDTH = 1`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2`、`RST_SYNC = "TRUE"`
+- 原始碼：[L98](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv#L98-L103)
+
+### `u_dc_fifo_stub`（dc_fifo_stub）
+
+雙時脈 FIFO：來源時脈寫入每筆資料，目的時脈讀出並輸出 `o_dst_data` / `o_dst_valid`。
+
+- 輸入來自：本模組的輸入埠（i_src_data）；本層邏輯「本層邏輯」（src_valid）
+- 輸出送往：本層邏輯「本層邏輯」（fifo_aempty 等 3 條）；本模組的輸出埠（o_dst_data、o_dst_valid）
+- 參數：`ALMOST_FULL = 7`、`FIFO_DEPTH = 16`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L118](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv#L118-L122)
+
+### 本層邏輯「本層邏輯」
+
+固定速率的跨時脈串流：來源端在目的端就緒（`dst_ready` 經 `u_dst_ready_sync` 同步）且 FIFO 未接近滿時寫入。有 `PHASE_INCREMENT` 設定時用相位累加器控制寫入速率：每拍加上增量，進位時才產生一次 `src_valid`。目的端只要 FIFO 不空就讀（`fifo_rd_en = !fifo_empty`）。
+
+- 輸入來自：`u_dst_ready_sync`（dst_ready_sync）；`u_dc_fifo_stub`（fifo_aempty 等 3 條）
+- 輸出送往：`u_dst_ready_sync`（dst_ready）；`u_dc_fifo_stub`（src_valid）
+- 詳細說明：[本層邏輯](streaming_cdc-logic.md)
+
+## 運作細節
 
 | 部分 | 行為 |
 |---|---|
@@ -39,14 +71,6 @@
 | Terasic S10 | 201.42 MHz | 14.9–19.9 ns | 14.9–29.8 ns |
 
 RTL 沒有補償這段延遲；`dp_pkt_top` 的 metadata 與 CoE 時間戳都取自這個值。
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `DATA_WIDTH` | `64` |  |
-| `SRC_FREQ` | `100000000` |  |
-| `DST_FREQ` | `100000000` |  |
 
 ## 條件分支
 
@@ -73,23 +97,28 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `HOLOLINK_top` 的 `u_ptp_hif_cdc` 傳入 ``PTP_CLK_FREQ`
 - `HOLOLINK_top` 的 `u_ptp_apb_cdc` 傳入 ``PTP_CLK_FREQ`
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（3）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DATA_WIDTH` | `64` |  |
+| `SRC_FREQ` | `100000000` |  |
+| `DST_FREQ` | `100000000` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`HOLOLINK_top`](../README.md) | [`u_ptp_hif_cdc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1012) | `DATA_WIDTH = 80`、`SRC_FREQ = `PTP_CLK_FREQ`、`DST_FREQ = `HIF_CLK_FREQ` |
 | [`HOLOLINK_top`](../README.md) | [`u_ptp_apb_cdc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1026) | `DATA_WIDTH = 80`、`SRC_FREQ = `PTP_CLK_FREQ`、`DST_FREQ = `APB_CLK_FREQ` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_dst_ready_sync` | [`data_sync`](data_sync.md) |  | [L98](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv#L98-L103) |
-| `u_dc_fifo_stub` | [`dc_fifo_stub`](dc_fifo_stub.md) |  | [L118](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/streaming_cdc.sv#L118-L122) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（6）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -102,7 +131,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 埠
+<details markdown="1"><summary>埠（7）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -114,6 +143,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `o_dst_data` | 輸出 | `[DATA_WIDTH-1:0]` |
 | `o_dst_valid` | 輸出 | 1 |
 
-## 被誰使用
+</details>
 
-- [`HOLOLINK_top`](../README.md)：`u_ptp_hif_cdc`、`u_ptp_apb_cdc`
+被誰使用：[`HOLOLINK_top`](../README.md)（`u_ptp_hif_cdc`、`u_ptp_apb_cdc`）

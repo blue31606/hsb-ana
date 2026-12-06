@@ -2,9 +2,19 @@
 
 位置：[`HOLOLINK_top`](../README.md) › **`packetizer_top`**（`packetizer_top_inst`）
 
-`PACKETIZER_ENABLE`（每個 SIF 的合成參數）三選一：**2 = static**（`packetizer_static_inst`，合成時決定的固定 pattern，執行時用 `pack_scratch` 選）、**1 = programmable**（`packetizer_inst`，排序網路加設定 RAM，可做任意位元重排）、**0 = bypass**（`bypass_vp`，資料不重排直接寫 VP，只有 VP 0 或 `duplicate` 複製）。三種模式共用本層的輸入接收、SOF 偵測、背壓與排程 FSM；VP（`virtual_port`）在 static / programmable 時包在子模組裡，bypass 時直接在本層。programmable 模式怎麼用 `pack_ctrl` 與 CLEAR / SORT / VP RAM 排程，見 [packetizer](packetizer.md) 的細節圖。
+## 功能綜觀
 
-原始碼：[`fpga/nv_hsb_ip/packetizer/packetizer_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv)（601 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+每個 sensor RX 通道一份，位於 sensor RX 介面與 `dp_pkt_top` 之間。輸入是感測器時脈（SIF）下的一條 AXIS 串流，一個 AXIS 封包就是一個 frame；輸出是 host 時脈（HIF）下 `VP_COUNT` 條 AXIS 串流（Virtual Port，VP），每個 VP 之後由 `dp_pkt_top` 各自封包化送往 host。
+
+本模組做三件事：
+
+1. **位元重排**：把感測器的打包格式（例如 CSI-2 RAW10 / RAW12）在位元層級重新排列。方式由合成參數 `PACKETIZER_ENABLE` 決定：`0` 不重排、`1` 可程式化排序網路（設定 RAM）、`2` 固定 pattern 查表。
+2. **分配到 VP 並跨時脈**：依排程把資料寫入一或多個 VP；VP 內的 FIFO 把資料從 SIF 時脈搬到 HIF 時脈。
+3. **frame 邊界與背壓**：偵測 frame 第一拍（SOF）送給 `dp_pkt_top` 記錄時間；限制同時在途的 frame 結尾數，並在 VP 快滿時停止接收輸入。
+
+控制與統計經 APB 暫存器（`u_reg_map`）：`pack_ctrl` 設定排程與 bypass，`pack_ram_addr` / `pack_ram_data` 寫設定 RAM，`pack_scratch` 選固定 pattern。
+
+原始碼：[`fpga/nv_hsb_ip/packetizer/packetizer_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv)（601 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -12,18 +22,104 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-## 細節
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-| 頁面 | 內容 |
-|---|---|
-| [輸入接收・SOF 偵測・背壓](packetizer_top-rx.md) | 接收 SIF 的 beat：偵測 frame 的第一拍（SOF）、追蹤 `pkt_active` 與 `last_buf`（已進入 VP 的 frame 結尾數）… |
-| [暫存器](packetizer_top-regs.md) | `u_reg_map` 的位址與用途；總表 6 個暫存器 |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | 本模組的 APB 暫存器。 |
+| `u_wr_en_sync` | [`data_sync`](../lib/data_sync.md) | 把設定 RAM 的寫入脈衝從 APB 時脈同步到 SIF 時脈。 |
+| `u_sof_sync` | [`pulse_sync`](../lib/pulse_sync.md) | 把 frame 開始脈衝從 SIF 時脈同步到 HIF 時脈。 |
+| `u_eof_sync` | [`pulse_sync`](../lib/pulse_sync.md) | 把 VP 0 的 frame 結束脈衝從 HIF 時脈同步回 SIF 時脈。 |
+| `packetizer_static_inst` | [`packetizer_static`](packetizer_static.md) | `PACKETIZER_ENABLE = 2` 時的資料路徑。 |
+| `packetizer_inst` | [`packetizer`](packetizer.md) | `PACKETIZER_ENABLE = 1` 時的資料路徑。 |
+| `bypass_vp` | [`virtual_port`](virtual_port.md) | `PACKETIZER_ENABLE = 0` 時每個 VP 一份 `virtual_port`。 |
+| 本層邏輯「輸入接收・SOF 偵測・背壓」 | — | 接收輸入、追蹤 frame 邊界並產生輸入背壓。 |
+| 本層邏輯「排程 FSM」 | — | 依排程逐拍控制資料路徑。 |
 
-每個 SIF RX 一份。把感測器時脈下的 AXIS 串流（例如 MIPI CSI-2 RX 的輸出）在位元層級重新排列，拆成一或多個 Virtual Port（VP），跨到 HIF 時脈後交給 `dp_pkt_top`。排程可把感測器的打包格式（例如 RAW10、RAW12）重新排列，並可把同一條感測器串流分到多個 VP。
+### `u_reg_map`（s_apb_reg）
+
+本模組的 APB 暫存器。控制字：`pack_scratch`（固定 pattern ID）、`pack_ram_addr`、`pack_ram_data`、`pack_ctrl`（`ld_arr`、`pad_enable`、`duplicate`、`max_addr`、`latency`、啟用位元）；狀態字：輸入 `tvalid` 拍數與 frame 數。APB 時脈寫入，輸出端（`i_pclk`）接 SIF 時脈，控制字直接給排程 FSM 與資料路徑使用。
+
+- 輸入來自：埠 `APB`（APB）；本層邏輯「排程 FSM」（stat_reg）
+- 輸出送往：`packetizer_static_inst`（duplicate、static_pattern_select）；`packetizer_inst`（duplicate、wr_data）；`bypass_vp`（dvalid_vp）
+- 參數：`N_CTRL = pack_nctrl`、`N_STAT = pack_nstat`、`W_OFST = w_ofst`
+- 原始碼：[L86](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L86-L90)
+
+### `u_wr_en_sync`（data_sync）
+
+把設定 RAM 的寫入脈衝從 APB 時脈同步到 SIF 時脈。寫入 `pack_ram_data`（offset 0x08）的 APB 交易在 APB 時脈產生單拍脈衝 `wr_en_r`；這個 3 級同步器把它送到 SIF 時脈。本層取同步後訊號的下降緣 `wr_en_fall` 作為設定 RAM 的寫入致能，送進 `packetizer_inst`。
+
+- 輸入來自：本層邏輯「排程 FSM」（wr_en_r）
+- 輸出送往：`packetizer_inst`（wr_en_fall）
+- 參數：`DATA_WIDTH = 1`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 3`
+- 原始碼：[L155](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L155-L159)
+
+### `u_sof_sync`（pulse_sync）
+
+把 frame 開始脈衝從 SIF 時脈同步到 HIF 時脈。SIF 時脈下的 frame 開始脈衝 `sif_sof` 轉成 HIF 時脈的單拍脈衝，輸出為 `o_sof`（所有 VP 共用同一個）。`dp_pkt_top` 的 `dp_pkt_ts` 用它記錄 frame 開始時的 PTP 時間。
+
+- 輸入來自：埠 `i_axis_*`（sif_sof）
+- 輸出送往：本模組的輸出埠（o_sof）
+- 原始碼：[L224](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L224)
+
+### `u_eof_sync`（pulse_sync）
+
+把 VP 0 的 frame 結束脈衝從 HIF 時脈同步回 SIF 時脈。VP 0 在 HIF 時脈送出 frame 最後一拍時（`out_is_last`）產生脈衝，同步回 SIF 時脈後讓 `last_buf` 減 1。`last_buf` 計算已收進來、還沒從 VP 0 送出的 frame 結尾數，到 2 時輸入端暫停接收。
+
+- 輸入來自：`packetizer_static_inst`（out_is_last）；`packetizer_inst`（out_is_last）；`bypass_vp`（out_is_last）
+- 輸出送往：本層邏輯「輸入接收・SOF 偵測・背壓」（out_is_last_sync）
+- 原始碼：[L233](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L233)
+
+### `packetizer_static_inst`（packetizer_static）
+
+`PACKETIZER_ENABLE = 2` 時的資料路徑。依 `pack_scratch` 選定的固定 pattern，把最近幾拍輸入中的位元逐一路由到輸出位置，再寫入各 VP（VP 在它內部）。該 pattern 的排程長度（`latency`、`max_addr`、`ld_arr`）也由它查表後回傳給排程 FSM，取代 `pack_ctrl` 的對應欄位。
+
+- 輸入來自：`u_reg_map`（duplicate、static_pattern_select）；本層邏輯「排程 FSM」（PACK_IDLE_*、pack_* 等 3 組、＋pack_din 等 5 條）
+- 輸出送往：埠 `o_axis_*`（o_axis_*）；`u_eof_sync`（out_is_last）；本層邏輯「排程 FSM」（static_pattern_latency 等 4 條）；本層邏輯「輸入接收・SOF 偵測・背壓」（w_vp_almost_full、w_vp_is_empty）
+- 參數：全部直接沿用本模組的同名參數
+- 所在區塊：if `gen_static_pack_inst`（PACKETIZER_ENABLE == 2）
+- 原始碼：[L483](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L483-L489)
+
+### `packetizer_inst`（packetizer）
+
+`PACKETIZER_ENABLE = 1` 時的資料路徑。內含設定 RAM（由 `wr_en_fall` 與 `pack_ram_addr` 寫入），每一列記錄：排序網路如何置換位元、輸出各段取最近哪一拍、寫入哪個 VP。排程 FSM 每拍給出列號與有效旗標，它依該列產生輸出並寫入 VP（VP 在它內部）。
+
+- 輸入來自：`u_reg_map`（duplicate、wr_data）；`u_wr_en_sync`（wr_en_fall）；本層邏輯「排程 FSM」（PACK_IDLE_*、pack_* 等 3 組、＋pack_din 等 5 條）
+- 輸出送往：埠 `o_axis_*`（o_axis_*）；`u_eof_sync`（out_is_last）；本層邏輯「輸入接收・SOF 偵測・背壓」（w_vp_almost_full、w_vp_is_empty）
+- 參數：`SORT_ENABLE = SORT_ENABLE_INT`（其餘參數直接沿用本模組的同名參數）
+- 所在區塊：if `gen_pack_inst`（PACKETIZER_ENABLE）
+- 原始碼：[L518](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L518-L531)
+
+### `bypass_vp`（virtual_port）
+
+`PACKETIZER_ENABLE = 0` 時每個 VP 一份 `virtual_port`。資料不重排：`pack_dvalid` 為 1 的每一拍把整個輸入字寫入 VP。VP 0 一律寫入；其他 VP 只有 `pack_ctrl` 的 `duplicate` 為 1 時才寫入同一份資料。
+
+- 輸入來自：`u_reg_map`（dvalid_vp）；本層邏輯「排程 FSM」（pack_*、＋pack_din、pack_dvalid）
+- 輸出送往：埠 `o_axis_*`（o_axis_*）；`u_eof_sync`（out_is_last）；本層邏輯「輸入接收・SOF 偵測・背壓」（w_vp_almost_full、w_vp_is_empty）
+- 參數：`VP_SIZE = DIN_WIDTH`、`CTRL_WIDTH = 1`、`DYNAMIC_VP = 0`（其餘參數直接沿用本模組的同名參數）
+- 所在區塊：else `gen_bypass_vp`；for（j<VP_COUNT）
+- 原始碼：[L559](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L559-L566)
+
+### 本層邏輯「輸入接收・SOF 偵測・背壓」
+
+接收輸入、追蹤 frame 邊界並產生輸入背壓。`pkt_active` 表示正在 frame 中，`sif_sof` 是 frame 第一拍；`last_buf` 計數在途的 frame 結尾。`o_axis_tready` 由三者決定：在途 frame 結尾未滿 2、VP 沒有快滿、排程 FSM 這拍要讀輸入。`pack_ctrl` 的啟用位元為 0 時，所有輸入拍都標成 bypass。
+
+- 輸入來自：埠 `i_axis_*`（i_axis_*）；`u_eof_sync`（out_is_last_sync）；`packetizer_static_inst`（w_vp_almost_full、w_vp_is_empty）；`packetizer_inst`（w_vp_almost_full、w_vp_is_empty）；`bypass_vp`（w_vp_almost_full、w_vp_is_empty）
+- 詳細說明：[輸入接收・SOF 偵測・背壓](packetizer_top-rx.md)
+
+### 本層邏輯「排程 FSM」
+
+依排程逐拍控制資料路徑。它決定三件事：要不要從輸入讀一拍、目前在排程的第幾列、送進資料路徑的這一拍是否有效。依據是 `ld_arr`（每列是否讀新輸入）、`max_addr`（排程列數減 1）、`latency`（先累積幾拍）；固定 pattern 模式改用查表值。狀態為 IDLE、WAIT、RUN、WAIT2、PATTERN、PAD：line 結束時以 PATTERN 跑完剩下的列，`pad_enable` 時以 PAD 把 line 的輸出補到 64 byte 的倍數。
+
+- 輸入來自：`packetizer_static_inst`（static_pattern_latency 等 4 條）
+- 輸出送往：`packetizer_static_inst`（PACK_IDLE_*、pack_* 等 3 組、＋pack_din 等 5 條）；`packetizer_inst`（PACK_IDLE_*、pack_* 等 3 組、＋pack_din 等 5 條）；`bypass_vp`（pack_*、＋pack_din、pack_dvalid）；`u_reg_map`（stat_reg）；`u_wr_en_sync`（wr_en_r）
+- 詳細說明：[排程 FSM](packetizer-prog.md)
+
+## 運作細節
 
 | 檔案 | 行數 | 功能 |
 |---|---|---|
@@ -34,20 +130,7 @@
 | [`odd_even_gen.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/odd_even_gen.sv) | 90 | Batcher odd-even merge 排序網路（當作可程式化置換網路用） |
 | [`virtual_port.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/virtual_port.sv) | 257 | VP：位元累積、跨時脈 FIFO |
 
-實例：[`HOLOLINK_top.sv#L1482`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1482)。### 參數
-
-| 參數 | `HOLOLINK_top` 來源 | 說明 |
-|---|---|---|
-| `DIN_WIDTH` | `SIF_RX_WIDTH[i]` | 感測器輸入寬度 |
-| `DOUT_WIDTH` | `HOST_WIDTH` | |
-| `PACKETIZER_ENABLE` | `SIF_RX_PACKETIZER_EN[i]` | 0 = bypass、1 = 可程式化、2 = 固定 pattern |
-| `VP_COUNT` | `SIF_RX_VP_COUNT[i]` | VP 數（最多 4） |
-| `VP_SIZE` | `SIF_RX_VP_SIZE[i]` | 每個 VP 的寫入寬度（bit） |
-| `SORT_RESOLUTION` | `SIF_RX_SORT_RESOLUTION[i]` | 排序網路的單位（bit） |
-| `NUM_CYCLES` | `SIF_RX_NUM_CYCLES[i]` | 保留幾個輸入 beat 的歷史 |
-| `MIXED_VP_SIZE`、`DYNAMIC_VP` | 固定 0 | `HOLOLINK_top` 不啟用 |
-| `PATTERN_MASK` | `SIF_RX_PCK_PATTERNS` | 固定 pattern 模式下保留哪些 pattern |
-| `W_USER` | `DATAUSER_WIDTH` | 輸入 `tuser` 寬度 |
+實例：[`HOLOLINK_top.sv#L1482`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1482)。
 
 ### 介面
 
@@ -58,33 +141,9 @@
 | out | `o_axis_*[VP_COUNT]` | HIF | 每個 VP 一條 AXIS |
 | out | `o_sof[VP_COUNT]` | HIF | frame 開始脈衝（所有 VP 相同） |
 
-### 內部結構
-
-```mermaid
-flowchart LR
-  IN(["i_axis_*<br/>SIF clk"])
-  SCH["排程 FSM<br/>IDLE / WAIT / RUN / PATTERN / PAD / WAIT2"]
-  PIPE["輸入歷史<br/>din_pipe[NUM_CYCLES]"]
-  subgraph PROG["PACKETIZER_ENABLE = 1"]
-    RAM["設定 RAM<br/>16 列 × (cycle_sel + sort_sel + vp_ctrl)"]
-    SORT["odd_even_gen × NUM_CYCLES<br/>可程式化置換"]
-    CSEL["cycle select<br/>每個輸出單位選歷史中的哪一拍"]
-  end
-  subgraph STAT["PACKETIZER_ENABLE = 2"]
-    MAP["pattern map（常數）<br/>每個輸出 bit ← 歷史中的某個 bit"]
-  end
-  VP["virtual_port × VP_COUNT<br/>累積 → dual-clock FIFO"]
-  OUT(["o_axis_*[VP]<br/>HIF clk"])
-  IN --> SCH --> PIPE
-  PIPE --> SORT --> CSEL --> VP
-  RAM --> SORT & CSEL & VP
-  PIPE --> MAP --> VP
-  VP --> OUT
-```
-
 ### 行為
 
-#### 1. 輸入接收與 frame 追蹤（`packetizer_top`）
+#### 輸入接收與 frame 追蹤（`packetizer_top`）
 
 | 訊號 | 定義 | 原始碼 |
 |---|---|---|
@@ -97,7 +156,7 @@ flowchart LR
 
 `last_buf` 只看 VP 0 的輸出（`out_is_last` 用 `o_axis_tvalid[0]`），所以其他 VP 的 frame 結尾不會釋放這個額度（[L222](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L222)）。
 
-#### 2. 排程 FSM
+#### 排程 FSM
 
 狀態用 one-hot 編碼（[L177–L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L177-L185)），轉移在 [L406–L452](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L406-L452)：
 
@@ -123,7 +182,7 @@ flowchart LR
 
 ![packetizer RAW10 排程](../timing/packetizer_raw10.svg)
 
-#### 3. 設定 RAM 寫入
+#### 設定 RAM 寫入
 
 | 步驟 | 時脈 | 原始碼 |
 |---|---|---|
@@ -136,11 +195,11 @@ flowchart LR
 
 寫入順序：host 軟體與 testbench 都**先寫 `pack_ctrl`，再寫 RAM**（testbench 註解說明原因：每次 RAM 寫入都會把 `ld_arr` 重新載入 `ld_shift`）。
 
-#### 7. SOF
+#### SOF
 
 `sif_sof` 經 `pulse_sync` 到 HIF 時脈，所有 VP 共用同一個 `o_sof`（[L224–L249](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L224-L249)）。`dp_pkt_ts` 用它記錄 frame 開始的 PTP 時間。
 
-#### 8. host 軟體的排程（交叉比對）
+#### host 軟體的排程（交叉比對）
 
 `src/hololink/core/packetizer_program.cpp`：
 
@@ -151,43 +210,6 @@ flowchart LR
 | `disable()` | `0` | `pack_ctrl[28] = 0` → bypass |
 
 `Csi10ToPacked10::get_output_size()` 以「每 120 輸入 byte 產生 128 輸出 byte、line 結尾補完整個循環」計算；`padded_output_size()` 再補到 64 byte（`LINE_PAD_BYTES`），與 RTL 的 `PAD` 狀態一致。
-
-### 暫存器
-
-基底 `0x0100_0000 + SIF × 0x1_0000`（[all-registers.md](../system/registers.md#區塊總覽)）。
-
-| Offset | 名稱 | 位元 | 說明 |
-|---|---|---|---|
-| 0x00 | `pack_scratch` | [5:0] | 固定 pattern 模式的 pattern ID |
-| 0x04 | `pack_ram_addr` | [15:0] | 設定 RAM 位址 |
-| 0x08 | `pack_ram_data` | [31:0] | 寫入即觸發 RAM 寫入 |
-| 0x0C | `pack_ctrl` | [15:0] | `ld_arr`（可程式化模式） |
-| | | [16] | `pad_enable`：line 補到 64 byte |
-| | | [17] | `duplicate`：寫入所有 VP |
-| | | [23:20] | `max_addr` |
-| | | [27:24] | `latency` |
-| | | [28] | 啟用 packetizer（0 = bypass） |
-| 0x80 | `pack_tvalid_cnt` | | 輸入 `tvalid` 拍數 |
-| 0x84 | `pack_psn_cnt` | | 輸入 frame 數 |
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `DIN_WIDTH` | `64` |  |
-| `SORT_ENABLE` | `1` |  |
-| `SORT_RESOLUTION` | `2` |  |
-| `PIPE_DEPTH` | `3` |  |
-| `VP_COUNT` | `1` |  |
-| `VP_SIZE` | `32` |  |
-| `DOUT_WIDTH` | `64` |  |
-| `NUM_CYCLES` | `3` |  |
-| `DYNAMIC_VP` | `1` |  |
-| `MIXED_VP_SIZE` | `1` |  |
-| `MTU` | `1500` |  |
-| `PACKETIZER_ENABLE` | `0` |  |
-| `W_USER` | `1` |  |
-| `PATTERN_MASK` | `{64{1'b1}}` |  |
 
 ## 條件分支
 
@@ -223,27 +245,42 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `PACKETIZER_ENABLE` 預設 `0`
 - `HOLOLINK_top` 的 `packetizer_top_inst` 傳入 `SIF_RX_PACKETIZER_EN[i]`；各板級：cpnx100-eth-sensor-bridge `{0 , 1 , 1 }`、mfp200-eth-sensor-bridge `{0 , 0 }`、mipi_cpnx_ref_design `'{default:1}`、rfsoc-pynq `'{default:'0}`、s10_sensor_bridge `'{default:'1}`
 
-## 各 instance 的設定
+## 暫存器
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+[暫存器位址與欄位](packetizer_top-regs.md)：`u_reg_map`，共 6 個暫存器。
+
+## 參考
+
+<details markdown="1"><summary>參數（14）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DIN_WIDTH` | `64` |  |
+| `SORT_ENABLE` | `1` |  |
+| `SORT_RESOLUTION` | `2` |  |
+| `PIPE_DEPTH` | `3` |  |
+| `VP_COUNT` | `1` |  |
+| `VP_SIZE` | `32` |  |
+| `DOUT_WIDTH` | `64` |  |
+| `NUM_CYCLES` | `3` |  |
+| `DYNAMIC_VP` | `1` |  |
+| `MIXED_VP_SIZE` | `1` |  |
+| `MTU` | `1500` |  |
+| `PACKETIZER_ENABLE` | `0` |  |
+| `W_USER` | `1` |  |
+| `PATTERN_MASK` | `{64{1'b1}}` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`HOLOLINK_top`](../README.md) | [`packetizer_top_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1495) | `DIN_WIDTH = SIF_RX_WIDTH[i]`、`DOUT_WIDTH = `HOST_WIDTH`、`W_USER = `DATAUSER_WIDTH`、`SORT_RESOLUTION = PACK_SORT_RESOLUTION`、`VP_COUNT = PACK_VP_COUNT`、`VP_SIZE = PACK_VP_SIZE`、`MIXED_VP_SIZE = PACK_MIXED_VP_SIZE`、`DYNAMIC_VP = PACK_DYN_VP`、`NUM_CYCLES = PACK_NUM_CYCLES`、`PACKETIZER_ENABLE = SIF_RX_PACKETIZER_EN[i]`、`PATTERN_MASK = PACK_PATTERN_MASK`、`MTU = `HOST_MTU` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) |  | [L86](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L86-L90) |
-| `u_wr_en_sync` | [`data_sync`](../lib/data_sync.md) |  | [L155](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L155-L159) |
-| `u_sof_sync` | [`pulse_sync`](../lib/pulse_sync.md) |  | [L224](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L224) |
-| `u_eof_sync` | [`pulse_sync`](../lib/pulse_sync.md) |  | [L233](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L233) |
-| `packetizer_static_inst` | [`packetizer_static`](packetizer_static.md) | if `gen_static_pack_inst`（PACKETIZER_ENABLE == 2） | [L483](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L483-L489) |
-| `packetizer_inst` | [`packetizer`](packetizer.md) | if `gen_pack_inst`（PACKETIZER_ENABLE） | [L518](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L518-L531) |
-| `bypass_vp` | [`virtual_port`](virtual_port.md) | else `gen_bypass_vp`；for（j<VP_COUNT） | [L559](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L559-L566) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（24）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -274,9 +311,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 埠
-
-<details><summary>21 個埠</summary>
+<details markdown="1"><summary>埠（21）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -304,6 +339,4 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 被誰使用
-
-- [`HOLOLINK_top`](../README.md)：`packetizer_top_inst`
+被誰使用：[`HOLOLINK_top`](../README.md)（`packetizer_top_inst`）

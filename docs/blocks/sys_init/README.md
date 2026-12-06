@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › **`sys_init`**（`u_sys_init`）
 
-原始碼：[`fpga/nv_hsb_ip/sys_init/sys_init.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sys_init/sys_init.sv)（108 行）。分類：控制・暫存器（APB）。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+開機時依初始化表寫入暫存器，整個 IP 一份（定義 `N_INIT_REG` 時存在）。`i_init` 上升後啟動 APB master `m_apb_reg`，依序寫入 `N_INIT_REG` 筆位址 / 資料，完成後 `o_done` 拉高。
+
+原始碼：[`fpga/nv_hsb_ip/sys_init/sys_init.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sys_init/sys_init.sv)（108 行）。分類：控制・暫存器（APB）。
 
 ## 方塊圖
 
@@ -10,14 +14,33 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](sys_init-logic.md) | 開機初始化的觸發與完成旗標：`i_init` 的上升沿產生 `init_en`（一旦拉起就保持）… |
-| [暫存器](sys_init-regs.md) | `u_reg_init` 的位址與用途 |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_reg_init` | [`m_apb_reg`](../lib/m_apb_reg.md) | APB master：依序取出 `init_addr` / `init_data`… |
+| 本層邏輯「本層邏輯」 | — | 開機初始化的觸發與完成旗標：`i_init` 的上升沿產生 `init_en`（一旦拉起就保持）… |
+
+### `u_reg_init`（m_apb_reg）
+
+APB master：依序取出 `init_addr` / `init_data`，對每筆發出一次 APB 寫入，全部完成後回報 `init_done`（錯誤時 `init_err`）。
+
+- 輸入來自：本模組的輸入埠（init_addr、init_data）；本層邏輯「本層邏輯」（init_en）
+- 輸出送往：本層邏輯「本層邏輯」（init_done、init_err）；埠 `APB`（APB）
+- 參數：`N_DELAY = 32`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L71](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sys_init/sys_init.sv#L71-L74)
+
+### 本層邏輯「本層邏輯」
+
+開機初始化的觸發與完成旗標：`i_init` 的上升沿產生 `init_en`（一旦拉起就保持），啟動 `u_reg_init`（m_apb_reg）依序寫入初始暫存器表；`u_reg_init` 回報 `init_done` 後，`o_done` 被設起並保持到 reset。
+
+- 輸入來自：本模組的輸入埠（i_init）；`u_reg_init`（init_done、init_err）
+- 輸出送往：`u_reg_init`（init_en）；本模組的輸出埠（o_done）
+- 詳細說明：[本層邏輯](sys_init-logic.md)
+
+## 運作細節
 
 | 模組 | 原始碼 | 行數 |
 |---|---|---|
@@ -50,7 +73,13 @@ sequenceDiagram
 
 把 `HOLOLINK_def.svh` 的 `init_reg[N_INIT_REG]`（每筆 `{addr[31:0], data[31:0]}`）在 APB reset 釋放後依序寫入。用途是開機時就設定板級 IP（例如 CPNX100 寫 `0x1000_xxxx` 的 PCS 與 `0x2000_xxxx` 的 MAC），不需要 host 介入。沒有定義 `N_INIT_REG` 時，`sys_init_done` 在 reset 後一拍就成立。
 
-## 參數
+## 暫存器
+
+[暫存器位址與欄位](sys_init-regs.md)：`u_reg_init`。
+
+## 參考
+
+<details markdown="1"><summary>參數（4）</summary>
 
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
@@ -59,21 +88,17 @@ sequenceDiagram
 | `N_REG` | `1` |  |
 | `W_INIT` | `W_DATA + W_ADDR` |  |
 
-## 各 instance 的設定
+</details>
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`HOLOLINK_top`](../README.md) | [`u_sys_init`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L541) | `N_REG = `N_INIT_REG` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_reg_init` | [`m_apb_reg`](../lib/m_apb_reg.md) |  | [L71](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sys_init/sys_init.sv#L71-L74) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（6）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -86,7 +111,7 @@ sequenceDiagram
 
 </details>
 
-## 埠
+<details markdown="1"><summary>埠（7）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -98,6 +123,6 @@ sequenceDiagram
 | `o_apb_m2s` | 輸出 | `apb_m2s` |
 | `i_apb_s2m` | 輸入 | `apb_s2m` |
 
-## 被誰使用
+</details>
 
-- [`HOLOLINK_top`](../README.md)：`u_sys_init`
+被誰使用：[`HOLOLINK_top`](../README.md)（`u_sys_init`）

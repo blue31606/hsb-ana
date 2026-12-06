@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](README.md) › **`arp_ping_pkt_proc`**（`u_arp_ping_pkt_proc`）
 
-原始碼：[`fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv)（280 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+回應 ARP 請求與 ICMP echo（ping），位於 `rx_ls_parser` 內。收到目的位址為本機的請求時，改寫 header（交換來源 / 目的位址、改 opcode / type）後把封包原路送回，來源 MAC 為本機 MAC。
+
+原始碼：[`fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv)（280 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,13 +14,62 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](arp_ping_pkt_proc-logic.md) | 把裝置 MAC 位址 `i_dev_mac_addr` 逐 host 埠打一拍成 `dev_mac_addr`… |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_axis_in_reg` | [`axis_reg`](../lib/axis_reg.md) | 輸入暫存級，把 ARP、ping、loopback 等輸入合併成一條並打一拍。 |
+| `axis_to_ciaddr` | [`axis_to_vec`](../lib/axis_to_vec.md) | 收集輸入封包的 header 成向量，供產生回應 header（交換來源 / 目的位址）。 |
+| `hdr_to_axis` | [`vec_to_axis`](../lib/vec_to_axis.md) | 把改寫後的回應 header 轉回 AXIS 拍。 |
+| `u_axis_reg` | [`axis_reg`](../lib/axis_reg.md) | 輸出暫存級：回應 header 之後接原封包的其餘內容，輸出到 `o_axis_*`。 |
+| 本層邏輯「本層邏輯」 | — | 把裝置 MAC 位址 `i_dev_mac_addr` 逐 host 埠打一拍成 `dev_mac_addr`… |
+
+### `u_axis_in_reg`（axis_reg）
+
+輸入暫存級，把 ARP、ping、loopback 等輸入合併成一條並打一拍。
+
+- 輸入來自：埠 `i_arp_axis_*`（i_arp_axis_*、inp_*）；埠 `i_axis_*`（i_axis_*）；埠 `i_lpb_axis_*`（i_lpb_axis_*、inp_*）；埠 `i_ping_axis_*`（i_ping_axis_*、inp_*）
+- 輸出送往：本層邏輯「本層邏輯」（in_arp_axis_*）；`axis_to_ciaddr`（in_axis_*、＋hdr_done）；`u_axis_reg`（w_axis_*）；`hdr_to_axis`（hdr_out_array）
+- 參數：`DWIDTH = AXI_DWIDTH + (AXI_DWIDTH/8) + W_USER + 1 + 3`
+- 原始碼：[L72](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv#L72-L74)
+
+### `axis_to_ciaddr`（axis_to_vec）
+
+收集輸入封包的 header 成向量，供產生回應 header（交換來源 / 目的位址）。
+
+- 輸入來自：`hdr_to_axis`（hdr_done）；`u_axis_in_reg`（in_axis_*、＋hdr_done）；`u_axis_reg`（hdr_done）
+- 輸出送往：`hdr_to_axis`（hdr_out_array、hdr_valid）
+- 參數：`DATA_WIDTH = HDR_BYTES*8`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L111](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv#L111-L114)
+
+### `hdr_to_axis`（vec_to_axis）
+
+把改寫後的回應 header 轉回 AXIS 拍。
+
+- 輸入來自：`axis_to_ciaddr`（hdr_out_array、hdr_valid）；`u_axis_in_reg`（hdr_out_array）
+- 輸出送往：`u_axis_reg`（w_axis_*）；`axis_to_ciaddr`（hdr_done）；本層邏輯「本層邏輯」（hdr_axis_*）
+- 參數：`DATA_WIDTH = HDR_BYTES*8`、`REG_DATA = 0`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L210](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv#L210-L214)
+
+### `u_axis_reg`（axis_reg）
+
+輸出暫存級：回應 header 之後接原封包的其餘內容，輸出到 `o_axis_*`。
+
+- 輸入來自：`hdr_to_axis`（w_axis_*）；`u_axis_in_reg`（w_axis_*）
+- 輸出送往：埠 `o_axis_*`（o_axis_*）；`axis_to_ciaddr`（hdr_done）
+- 參數：`DWIDTH = AXI_DWIDTH + (AXI_DWIDTH/8) + W_USER + 1`
+- 原始碼：[L264](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv#L264-L266)
+
+### 本層邏輯「本層邏輯」
+
+把裝置 MAC 位址 `i_dev_mac_addr` 逐 host 埠打一拍成 `dev_mac_addr`，給 ARP / ICMP 回覆封包的 header 使用（回覆封包的來源 MAC 就是本裝置的 MAC）。其餘的封包判斷與回覆邏輯在本模組的子模組中。
+
+- 輸入來自：`hdr_to_axis`（hdr_axis_*）；本模組的輸入埠（i_dev_mac_addr）；`u_axis_in_reg`（in_arp_axis_*）
+- 詳細說明：[本層邏輯](arp_ping_pkt_proc-logic.md)
+
+## 運作細節
 
 ### `arp_ping_pkt_proc`
 
@@ -36,7 +89,9 @@
 | Ping | MAC、IP 對調；ICMP type 改 0；checksum 增量更新 `+0x0800`（one's complement，含進位折回，[arp_ping_pkt_proc.sv#L193–L196](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv#L193-L196)）；IPv4 checksum 不變（只對調位址） |
 | Loopback | MAC、IP、UDP 埠對調，其餘不變 |
 
-## 參數
+## 參考
+
+<details markdown="1"><summary>參數（4）</summary>
 
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
@@ -45,24 +100,17 @@
 | `W_USER` | `17` |  |
 | `NUM_HOST` | `1` |  |
 
-## 各 instance 的設定
+</details>
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`rx_ls_parser`](README.md) | [`u_arp_ping_pkt_proc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L183) | `AXI_DWIDTH = AXI_LS_DWIDTH`、`W_USER = W_NUM_HOST+AXI_UWIDTH`、`NUM_HOST = NUM_HOST` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_axis_in_reg` | [`axis_reg`](../lib/axis_reg.md) |  | [L72](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv#L72-L74) |
-| `axis_to_ciaddr` | [`axis_to_vec`](../lib/axis_to_vec.md) |  | [L111](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv#L111-L114) |
-| `hdr_to_axis` | [`vec_to_axis`](../lib/vec_to_axis.md) |  | [L210](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv#L210-L214) |
-| `u_axis_reg` | [`axis_reg`](../lib/axis_reg.md) |  | [L264](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv#L264-L266) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（15）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -84,9 +132,7 @@
 
 </details>
 
-## 埠
-
-<details><summary>17 個埠</summary>
+<details markdown="1"><summary>埠（17）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -110,6 +156,4 @@
 
 </details>
 
-## 被誰使用
-
-- [`rx_ls_parser`](README.md)：`u_arp_ping_pkt_proc`
+被誰使用：[`rx_ls_parser`](README.md)（`u_arp_ping_pkt_proc`）

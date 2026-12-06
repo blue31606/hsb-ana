@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_parser`](../rx_parser/README.md) › **`s_apb_reg`**（`u_reg_map`）
 
-原始碼：[`fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv)（220 行）。分類：控制・暫存器（APB）。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+APB slave 暫存器組：`N_CTRL` 個控制字（APB 可讀寫）與 `N_STAT` 個狀態字（唯讀），幾乎每個模組都用它當暫存器。依 APB 與使用端時脈的關係（同一時脈、同源、不同源）選擇直接連線、打一拍或 `reg_cdc` 跨時脈。
+
+原始碼：[`fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv)（220 行）。分類：控制・暫存器（APB）。
 
 ## 方塊圖
 
@@ -10,15 +14,44 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-## 細節
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](s_apb_reg-logic.md) | APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下… |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_ctrl_cdc` | [`reg_cdc`](reg_cdc.md) | 時脈不同源時（非 `SAME_CLK` 也非 `SYNC_CLK`）的跨時脈暫存器：控制字以 APB 寫入事件為更新點送到使用端時脈 |
+| `u_ctrl_cdc` | [`reg_cdc`](reg_cdc.md) | 時脈不同源時（非 `SAME_CLK` 也非 `SYNC_CLK`）的跨時脈暫存器：控制字以 APB 寫入事件為更新點送到使用端時脈 |
+| 本層邏輯「本層邏輯」 | — | APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下… |
+
+### `u_ctrl_cdc`（reg_cdc）
+
+時脈不同源時（非 `SAME_CLK` 也非 `SYNC_CLK`）的跨時脈暫存器：控制字以 APB 寫入事件為更新點送到使用端時脈；狀態字每拍從使用端時脈送回 APB 時脈。
+
+- 輸入來自：本層邏輯「本層邏輯」（reg_ctrl、reg_wdval）
+- 輸出送往：本模組的輸出埠（o_ctrl）
+- 參數：`REG_RST_VALUE = RST_VAL[i*32+:32]`
+- 所在區塊：for（i<N_CTRL）；else
+- 原始碼：[L173](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L173-L175)
+
+### `u_ctrl_cdc`（reg_cdc）
+
+時脈不同源時（非 `SAME_CLK` 也非 `SYNC_CLK`）的跨時脈暫存器：控制字以 APB 寫入事件為更新點送到使用端時脈；狀態字每拍從使用端時脈送回 APB 時脈。
+
+- 輸入來自：本模組的輸入埠（i_stat）
+- 所在區塊：for（i<N_STAT）；else
+- 原始碼：[L203](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L203)
+
+### 本層邏輯「本層邏輯」
+
+APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下，寫入且位址合法（`!reg_addrerr`）時把 `reg_wdata` 寫進 `reg_ctrl[reg_addr]`，同時 `reg_wdval` 拉一拍；reset 值來自參數 `RST_VAL` 的每 32 bit。`reg_ready` 在任何讀寫後一拍回應 APB。控制值再送到 `u_ctrl_cdc` 搬到使用端時脈（`i_pclk`）；同時脈設定下則直接用 `reg_ctrl_q` 打一拍輸出成 `o_ctrl`。
+
+- 輸出送往：`u_ctrl_cdc`（reg_ctrl、reg_wdval）
+- 詳細說明：[本層邏輯](s_apb_reg-logic.md)
+
+## 運作細節
 
 ### `s_apb_reg`
 
@@ -41,23 +74,6 @@
 | 預設 | 每個暫存器一個 `reg_cdc`，寫入時觸發 | 每個暫存器一個 `reg_cdc`，持續重新取樣 |
 
 因為每個暫存器各自跨時脈，同一模組的多個控制暫存器在模組端不一定同時更新。
-
-## 運作
-
-APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下，寫入且位址合法（`!reg_addrerr`）時把 `reg_wdata` 寫進 `reg_ctrl[reg_addr]`，同時 `reg_wdval` 拉一拍；reset 值來自參數 `RST_VAL` 的每 32 bit。`reg_ready` 在任何讀寫後一拍回應 APB。控制值再送到 `u_ctrl_cdc` 搬到使用端時脈（`i_pclk`）；同時脈設定下則直接用 `reg_ctrl_q` 打一拍輸出成 `o_ctrl`。
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `N_CTRL` | `8` |  |
-| `N_STAT` | `4` |  |
-| `W_OFST` | `8` |  |
-| `R_TOTL` | `(2**W_OFST)/4` | Total Reg Range |
-| `R_CTRL` | `R_TOTL/2` |  |
-| `SYNC_CLK` | `0` |  |
-| `SAME_CLK` | `0` |  |
-| `RST_VAL` | `'0` |  |
 
 ## 條件分支
 
@@ -99,9 +115,24 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `bridge_pkt_proc` 的 `u_reg_map` 傳入 `SYNC_CLK`
 - `rx_parser` 的 `u_reg_map` 傳入 `SYNC_CLK`
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（8）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `N_CTRL` | `8` |  |
+| `N_STAT` | `4` |  |
+| `W_OFST` | `8` |  |
+| `R_TOTL` | `(2**W_OFST)/4` | Total Reg Range |
+| `R_CTRL` | `R_TOTL/2` |  |
+| `SYNC_CLK` | `0` |  |
+| `SAME_CLK` | `0` |  |
+| `RST_VAL` | `'0` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
@@ -120,14 +151,9 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | [`spi_ctrl_fsm`](../spi_ctrl_fsm/README.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L53) | `N_CTRL = 5`、`N_STAT = 1`、`W_OFST = w_ofst`、`SAME_CLK = 1` |
 | [`uart_ctrl_fsm`](../uart_ctrl_fsm/README.md) | [`u_reg_map`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart_ctrl_fsm.sv#L70) | `N_CTRL = 5`、`N_STAT = 2`、`W_OFST = 8`、`SAME_CLK = 1` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_ctrl_cdc` | [`reg_cdc`](reg_cdc.md) | for（i<N_CTRL）；else | [L173](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L173-L175) |
-| `u_ctrl_cdc` | [`reg_cdc`](reg_cdc.md) | for（i<N_STAT）；else | [L203](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv#L203) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（3）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -137,7 +163,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 埠
+<details markdown="1"><summary>埠（8）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -150,19 +176,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `o_ctrl` | 輸出 | `[W_DATA-1:0]` |
 | `i_stat` | 輸入 | `[W_DATA-1:0]` |
 
-## 被誰使用
+</details>
 
-- [`ctrl_bus_evt_int`](../rx_ls_parser/ctrl_bus_evt_int.md)：`u_reg_map`
-- [`data_gen`](../data_gen/README.md)：`u_s_data_gen_apb_reg`
-- [`dp_pkt_top`](../dp_pkt_top/README.md)：`u_reg_map`
-- [`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md)：`u_reg_map`
-- [`eth_pkt`](../eth_pkt/README.md)：`u_reg_map`
-- [`glb_ctrl_top`](../glb_ctrl_top/README.md)：`u_reg_map`
-- [`i2c_ctrl_fsm`](../i2c_ctrl_fsm/README.md)：`u_reg_map`
-- [`packetizer_top`](../packetizer_top/README.md)：`u_reg_map`
-- [`ptp_top`](../ptp_top/README.md)：`u_reg_map`
-- [`bridge_pkt_proc`](../bridge_pkt_proc/README.md)：`u_reg_map`
-- [`rx_parser`](../rx_parser/README.md)：`u_reg_map`
-- [`tx_stream_buffer`](../tx_stream_buffer/README.md)：`u_sensor_tx_data_regs`
-- [`spi_ctrl_fsm`](../spi_ctrl_fsm/README.md)：`u_reg_map`
-- [`uart_ctrl_fsm`](../uart_ctrl_fsm/README.md)：`u_reg_map`
+被誰使用：[`ctrl_bus_evt_int`](../rx_ls_parser/ctrl_bus_evt_int.md)（`u_reg_map`）；[`data_gen`](../data_gen/README.md)（`u_s_data_gen_apb_reg`）；[`dp_pkt_top`](../dp_pkt_top/README.md)（`u_reg_map`）；[`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md)（`u_reg_map`）；[`eth_pkt`](../eth_pkt/README.md)（`u_reg_map`）；[`glb_ctrl_top`](../glb_ctrl_top/README.md)（`u_reg_map`）；[`i2c_ctrl_fsm`](../i2c_ctrl_fsm/README.md)（`u_reg_map`）；[`packetizer_top`](../packetizer_top/README.md)（`u_reg_map`）；[`ptp_top`](../ptp_top/README.md)（`u_reg_map`）；[`bridge_pkt_proc`](../bridge_pkt_proc/README.md)（`u_reg_map`）；[`rx_parser`](../rx_parser/README.md)（`u_reg_map`）；[`tx_stream_buffer`](../tx_stream_buffer/README.md)（`u_sensor_tx_data_regs`）；[`spi_ctrl_fsm`](../spi_ctrl_fsm/README.md)（`u_reg_map`）；[`uart_ctrl_fsm`](../uart_ctrl_fsm/README.md)（`u_reg_map`）

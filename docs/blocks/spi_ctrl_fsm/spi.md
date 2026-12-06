@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`spi_ctrl_fsm`](README.md) › **`spi`**（`spi`）
 
-原始碼：[`fpga/nv_hsb_ip/spi/spi.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv)（325 行）。分類：周邊介面。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+SPI 位元層引擎：一次處理一個 byte 命令，依除頻值產生 SCLK 與 CS，移出寫入資料、移入讀取資料，完成時回 `cmd_ack`。
+
+原始碼：[`fpga/nv_hsb_ip/spi/spi.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv)（325 行）。分類：周邊介面。
 
 ## 方塊圖
 
@@ -10,17 +14,11 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
+沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
-## 細節
+## 內部運作
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](spi-logic.md) | SPI 位元組層控制器，支援 single / dual / quad（`spi_width` 0 / 1 / 2）與四種 SPI mode… |
-
-## 說明
-
-[spi.sv#L135–L310](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L135-L310)。引擎一次處理 1 byte，`spi_ctrl_fsm` 在每個 `cmd_ack` 上升時給下一個 byte 的命令。
+SPI 位元組層控制器，支援 single / dual / quad（`spi_width` 0 / 1 / 2）與四種 SPI mode（CPOL / CPHA）。IDLE 收到 `start` 時鎖存這個 byte 的命令（讀 / 寫 / 是否結束、寬度、分頻 `prescaler`），拉低選定目標的 `CS_N`，SCK 停在 CPOL 電位，並先把第一筆資料放上 SDIO。CS_SETUP 固定等兩個 SCK 週期才開始時脈。之後 SEND / WAIT 兩個狀態交替翻轉 SCK（每 `prescaler + 1` 拍一次）：SEND 邊緣上把寫入資料左移、讀取時從 SDIO 取樣進 `rRdData`（每次 1 / 2 / 4 bit）；WAIT 邊緣上送出下一段寫入資料。一個 byte（`rSentCnt` 到 8）結束時：若是結束命令就拉高 CS 回 IDLE；若要求 turnaround（例如讀取前的 dummy cycle），進 TURNAROUND 空轉 `turnaround_len` 個時脈並放開 SDIO；否則立即接著下一個 byte（`cmd_ack` 通知上層），CS 保持低。讀滿一個 byte 時拉 `rd_data_valid`。
 
 ```mermaid
 stateDiagram-v2
@@ -48,23 +46,25 @@ stateDiagram-v2
 | turnaround | 進入時翻轉一次，之後每個半週期翻轉，直到 `rSentCnt == (turnaround_len − 1) × 2`，共 `turnaround_len` 個 SCK 週期；資料線放開 | [spi.sv#L289–L307](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L289-L307) |
 | 目標選擇 | `targ_sel ≥ NUM_TARGETS` 時沒有 CS 被拉低，但交易照常進行；HSB 固定 `targ_sel = 0`、`NUM_TARGETS = 1`，多組匯流排靠 `bus_en` 選 | [spi.sv#L170–L172](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi.sv#L170-L172) |
 
-## 參數
+## 參考
+
+<details markdown="1"><summary>參數（1）</summary>
 
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
 | `NUM_TARGETS` | `1` |  |
 
-## 各 instance 的設定
+</details>
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`spi_ctrl_fsm`](README.md) | [`spi`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L224) | `NUM_TARGETS = 1` |
 
-## 埠
+</details>
 
-<details><summary>22 個埠</summary>
+<details markdown="1"><summary>埠（22）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -93,6 +93,4 @@ stateDiagram-v2
 
 </details>
 
-## 被誰使用
-
-- [`spi_ctrl_fsm`](README.md)：`spi`
+被誰使用：[`spi_ctrl_fsm`](README.md)（`spi`）

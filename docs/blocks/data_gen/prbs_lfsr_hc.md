@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`data_gen`](README.md) › **`prbs_lfsr_hc`**（`u_prbs_lfsr_hc`）
 
-原始碼：[`fpga/nv_hsb_ip/data_gen/prbs_lfsr_hc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/prbs_lfsr_hc.sv)（118 行）。分類：測試・資料產生。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+並行 PRBS 產生器：每拍依目前狀態以展開的 XOR 方程式產生 `DATA_WIDTH` 位元的偽隨機序列。
+
+原始碼：[`fpga/nv_hsb_ip/data_gen/prbs_lfsr_hc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/prbs_lfsr_hc.sv)（118 行）。分類：測試・資料產生。
 
 ## 方塊圖
 
@@ -10,19 +14,13 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-## 運作
+## 內部運作
 
 PRBS31 產生器的一步（純組合邏輯）：多項式 x³¹ + x²⁸ + 1，輸入目前的 31 bit 狀態 `state_in`，一次前進 `DATA_WIDTH`（8 或 16）bit，輸出下一個狀態 `state_out`；`data_in` 會一起 XOR 進去（測試資料產生時為 0）。`data_gen` 每送一拍用它前進，輸出取狀態的反相當測試資料。
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `DATA_WIDTH` | `8` |  |
 
 ## 條件分支
 
@@ -43,15 +41,25 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `DATA_WIDTH` 預設 `8`
 - `data_gen` 的 `u_prbs_lfsr_hc` 傳入 `GEN_DWIDTH`
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（1）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DATA_WIDTH` | `8` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`data_gen`](README.md) | [`u_prbs_lfsr_hc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/data_gen.sv#L236) | `DATA_WIDTH = GEN_DWIDTH` |
 
-## 埠
+</details>
+
+<details markdown="1"><summary>埠（3）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -59,6 +67,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `state_in` | 輸入 | `[30:0]` |
 | `state_out` | 輸出 | `[30:0]` |
 
-## 被誰使用
+</details>
 
-- [`data_gen`](README.md)：`u_prbs_lfsr_hc`
+被誰使用：[`data_gen`](README.md)（`u_prbs_lfsr_hc`）

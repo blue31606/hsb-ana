@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`pause_gen`](../pause_gen/README.md) › **`vec_to_axis`**（`pause_to_axis`）
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/vec_to_axis.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/vec_to_axis.sv)（152 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+把一個固定長度的向量轉成 AXIS 封包：`trigger` 上升沿啟動，資料佔若干拍，必要時補 padding 到最小長度。
+
+原始碼：[`fpga/nv_hsb_ip/lib_axis/vec_to_axis.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/vec_to_axis.sv)（152 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,29 +14,13 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-## 細節
-
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](vec_to_axis-logic.md) | 把一個固定長度的向量送成 AXI-Stream 封包。 |
-
-## 運作
+## 內部運作
 
 把一個固定長度的向量送成 AXI-Stream 封包。`trigger` 上升沿啟動：資料佔 `D_CYCLES` 拍，必要時再補 `P_CYCLES - D_CYCLES` 拍 padding。狀態機 AXI_SEND（送資料，下游 ready 才前進）→ AXI_PAD（補零）→ AXI_PAD_LAST / AXI_LAST（最後一拍拉 `tlast`，`tkeep` 用參數 `TKEEP_VAL`）→ AXI_IDLE。`is_busy` 從觸發那拍到最後一拍被接受為止都是 1。
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `AXI_DWIDTH` | `64` |  |
-| `DATA_WIDTH` | `288` |  |
-| `W_USER` | `1` |  |
-| `PADDED_WIDTH` | `DATA_WIDTH` |  |
-| `REG_DATA` | `1` |  |
 
 ## 條件分支
 
@@ -53,9 +41,21 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `ctrl_bus_evt_int` 的 `int_to_axis` 傳入 `0`
 - `arp_ping_pkt_proc` 的 `hdr_to_axis` 傳入 `0`
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（5）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `DATA_WIDTH` | `288` |  |
+| `W_USER` | `1` |  |
+| `PADDED_WIDTH` | `DATA_WIDTH` |  |
+| `REG_DATA` | `1` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
@@ -68,7 +68,9 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | [`arp_ping_pkt_proc`](../rx_ls_parser/arp_ping_pkt_proc.md) | [`hdr_to_axis`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv#L214) | `AXI_DWIDTH = AXI_DWIDTH`、`DATA_WIDTH = HDR_BYTES*8`、`REG_DATA = 0` |
 | [`pause_gen`](../pause_gen/README.md) | [`pause_to_axis`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/pause_gen.sv#L178) | `AXI_DWIDTH = AXI_DWIDTH`、`DATA_WIDTH = PAUSE_WIDTH`、`PADDED_WIDTH = 60*8` |
 
-## 埠
+</details>
+
+<details markdown="1"><summary>埠（12）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -85,11 +87,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `o_axis_tx_tkeep` | 輸出 | `[(AXI_DWIDTH/8)-1:0]` |
 | `i_axis_tx_tready` | 輸入 | 1 |
 
-## 被誰使用
+</details>
 
-- [`bootp`](../rx_ls_parser/bootp.md)：`bootp_to_axis`、`bootp_vend_to_axis`
-- [`ctrl_bus_evt_int`](../rx_ls_parser/ctrl_bus_evt_int.md)：`int_to_axis`
-- [`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md)：`ecb_to_axis_rdresp`、`ecb_to_axis_roce_hdr`
-- [`roce_ack`](../rx_parser/roce_ack.md)：`roce_ack_to_axis`
-- [`arp_ping_pkt_proc`](../rx_ls_parser/arp_ping_pkt_proc.md)：`hdr_to_axis`
-- [`pause_gen`](../pause_gen/README.md)：`pause_to_axis`
+被誰使用：[`bootp`](../rx_ls_parser/bootp.md)（`bootp_to_axis`、`bootp_vend_to_axis`）；[`ctrl_bus_evt_int`](../rx_ls_parser/ctrl_bus_evt_int.md)（`int_to_axis`）；[`ecb_rdwr_ctrl`](../rx_ls_parser/ecb_rdwr_ctrl.md)（`ecb_to_axis_rdresp`、`ecb_to_axis_roce_hdr`）；[`roce_ack`](../rx_parser/roce_ack.md)（`roce_ack_to_axis`）；[`arp_ping_pkt_proc`](../rx_ls_parser/arp_ping_pkt_proc.md)（`hdr_to_axis`）；[`pause_gen`](../pause_gen/README.md)（`pause_to_axis`）

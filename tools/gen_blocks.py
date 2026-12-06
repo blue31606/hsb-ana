@@ -35,7 +35,7 @@ from collections import defaultdict, OrderedDict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blocks_notes import RAM_MAPS, LOGIC_TABLES, DETAIL_MORE, MODULE_MORE, DETAIL_POINTS, COND_NOTES, LOGIC_MORE, NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
+from blocks_notes import RAM_MAPS, LOGIC_TABLES, DETAIL_MORE, MODULE_MORE, DETAIL_POINTS, COND_NOTES, LOGIC_MORE, OVERVIEW, SUBBLOCK, NOTES, CATEGORIES, LOGIC_DESC  # noqa: E402
 from blockdraw import Panel, render_all, available  # noqa: E402
 from blocks_detail import DETAILS, PACK  # noqa: E402
 
@@ -1476,6 +1476,152 @@ def sub_pages(mod, mods, pages, crumbs):
     return out
 
 
+def split_fragment(name):
+    """Hand text of a module: (first paragraph = overview fallback, the rest)."""
+    desc, _ = fragment(name)
+    if not desc:
+        return "", ""
+    paras = desc.split("\n\n")
+    if paras and not paras[0].lstrip().startswith(("|", "#", "```", "-", "<")):
+        return paras[0].strip(), "\n\n".join(paras[1:]).strip()
+    return "", desc.strip()
+
+
+def overview_of(name):
+    """功能綜觀 of a module: hand OVERVIEW, else the first paragraph of its hand text, else its
+    logic description."""
+    if name in OVERVIEW:
+        return OVERVIEW[name].strip()
+    first, _ = split_fragment(name)
+    intro = NOTES.get(name, {}).get("intro", "")
+    if first or intro:
+        return "\n\n".join(x for x in (first, intro) if x)
+    for d in NOTES.get(name, {}).get("details", []):
+        return first_sentence(d["text"])
+    d = logic_desc(name, "logic")
+    return d if d and not d.startswith("detail:") else ""
+
+
+def tidy_hand(text, mod, has_regs):
+    """Hand text under 運作細節: drop the parts the page now shows itself (internal structure
+    sketch, parameter table, register table) and the step numbers of headings."""
+    drop = ["參數"] + (["內部結構"] if mod.insts else []) + (["暫存器"] if has_regs else [])
+    text = re.sub(r"(實例：\[[^\]]*\]\([^)]*\)。)(#)", r"\1\n\n\2", text)
+    out, skip, lvl = [], False, 0
+    for line in text.split("\n"):
+        m = re.match(r"^(#{2,6})\s+(.*)$", line)
+        if m:
+            if skip and len(m.group(1)) > lvl:
+                continue
+            skip = False
+            if re.sub(r"`", "", m.group(2)).strip() in drop:
+                skip, lvl = True, len(m.group(1))
+                continue
+            line = m.group(1) + " " + re.sub(r"^\d+\.\s*", "", m.group(2))
+        if not skip:
+            out.append(line)
+    text = "\n".join(out)
+    text = re.sub(r"(實例：\[[^\]]*\]\([^)]*\)。)(#)", r"\1\n\n\2", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def demote(text, by=None):
+    """Shift headings so the shallowest one becomes ### (by=None) or by a fixed amount."""
+    if by is None:
+        lv = [len(h) for h in re.findall(r"^(#{1,6}) ", text, re.M)]
+        by = 3 - min(lv) if lv else 0
+    return re.sub(r"^(#{1,5}) ", lambda m: "#" * min(6, len(m.group(1)) + by) + " ", text, flags=re.M)
+
+
+def endpoint_name(x, name_of, labels, io):
+    if isinstance(x, tuple) and x[0] == "LOGIC":
+        return "本層邏輯「" + labels[x]["label"].split("<br/>")[0] + "」"
+    if isinstance(x, tuple):
+        if x[1] == "其他":
+            return "本模組的" + ("輸入埠" if x[0] == "IN" else "輸出埠")
+        return f"埠 `{x[1]}`"
+    return f"`{name_of.get(x, '?')}`"
+
+
+def subblock_section(mod, page, pages, drawn, edges, labels, note):
+    """## 子區塊: every instance and every logic block of the block view, each with what it does
+    here, what it connects to, how it is configured and the branch it is in."""
+    name_of = {id(i): i.name for i in drawn}
+    groups = OrderedDict()                  # instances with one shared description are listed once
+    for inst in drawn:
+        key = (mod.name, "*" + inst.mod.name)
+        if key in SUBBLOCK or (sum(1 for i in drawn if i.mod is inst.mod) > 3 and (mod.name, inst.name) not in SUBBLOCK):
+            groups.setdefault(("mod", inst.mod.name), []).append(inst)
+        else:
+            groups.setdefault(("inst", id(inst)), []).append(inst)
+    summary, body = [], []
+    for (kind, _), insts in groups.items():
+        first = insts[0]
+        child = first.mod.name
+        role = SUBBLOCK.get((mod.name, first.name)) if kind == "inst" else SUBBLOCK.get((mod.name, "*" + child))
+        auto = not role
+        if not role:
+            ov = overview_of(child)
+            role = first_sentence(ov) if ov else ""
+        title = "、".join(f"`{i.name}`" for i in insts) if len(insts) <= 4 else f"`{first.name}` 等 {len(insts)} 個"
+        mlink = f"[`{child}`]({link(page, pages[child])})" if child in pages else f"`{child}`"
+        summary.append(f"| {title} | {mlink} | {first_sentence(relink(role, page)) if role else '—'} |")
+        body += [f"### {title}（{child}）", ""]
+        if role:
+            body += [relink(role, page) + ("（模組本身的功能）" if auto else ""), ""]
+        facts = []
+        ins, outs = [], []
+        for (a, z), lst in edges.items():
+            if any(z == id(i) for i in insts):
+                ins.append(f"{endpoint_name(a, name_of, labels, '')}（{label_of(lst, '、')}）")
+            if any(a == id(i) for i in insts):
+                outs.append(f"{endpoint_name(z, name_of, labels, '')}（{label_of(lst, '、')}）")
+        if ins:
+            facts.append("輸入來自：" + "；".join(ins))
+        if outs:
+            facts.append("輸出送往：" + "；".join(outs))
+        over = inst_params(first)
+        setv = {k: v for k, v in over.items() if v != k}
+        if setv:
+            facts.append("參數：" + "、".join(f"`{k} = {mdesc(v)}`" for k, v in setv.items()) +
+                         ("（其餘參數直接沿用本模組的同名參數）" if len(setv) < len(over) else ""))
+        elif over:
+            facts.append("參數：全部直接沿用本模組的同名參數")
+        where = ctx_text(first.ctx)
+        if where:
+            facts.append("所在區塊：" + where)
+        facts.append(f"原始碼：[L{first.mline}]({URL}{rel_src(mod)}#L{first.mline}" +
+                     ("" if first.mline == first.line else f"-L{first.line}") + ")")
+        body += [f"- {f}" for f in facts] + [""]
+    seen = set()
+    for k, b in labels.items():
+        if not logic_used(k, b, edges, note):
+            continue
+        lbl = b["label"].split("<br/>")[0]
+        lp = logic_path(mod.name, b["id"], pages)
+        desc = logic_desc(mod.name, b["id"])
+        if lbl in seen:
+            continue
+        seen.add(lbl)
+        text = SUBBLOCK.get((mod.name, "logic:" + b["id"])) or desc
+        if text.startswith("detail:"):
+            d = next((d for d in note.get("details", []) if d["slug"] == desc.split(":", 1)[1]), None)
+            text = d["text"].split("\n\n")[0] if d else ""
+        summary.append(f"| 本層邏輯「{lbl}」 | — | {first_sentence(relink(text, page)) if text else '本模組自己的 assign / always'} |")
+        body += [f"### 本層邏輯「{lbl}」", ""]
+        if text:
+            body += [relink(text, page), ""]
+        ins = [endpoint_name(a, name_of, labels, "") + f"（{label_of(l, '、')}）" for (a, z), l in edges.items() if z == k]
+        outs = [endpoint_name(z, name_of, labels, "") + f"（{label_of(l, '、')}）" for (a, z), l in edges.items() if a == k]
+        facts = (["輸入來自：" + "；".join(ins)] if ins else []) + (["輸出送往：" + "；".join(outs)] if outs else [])
+        if lp:
+            facts.append(f"詳細說明：[{lbl}]({lp.name})")
+        body += [f"- {f}" for f in facts] + [""]
+    if not summary:
+        return []
+    return (["## 子區塊", "", "| 子區塊 | 模組 | 功能 |", "|---|---|---|"] + summary + [""] + body)
+
+
 def render(mod, mods, pages, crumbs):
     page = pages[mod.name]
     drawn, edges, wide, fan = connectivity(mod)
@@ -1488,107 +1634,93 @@ def render(mod, mods, pages, crumbs):
     if mod.name != TOP:
         inst = crumbs[mod.name][-1][1]
         out += ["位置：" + " › ".join(trail + [f"**`{mod.name}`**（`{inst}`）"]), ""]
-    if note.get("intro"):
-        out += [relink(note["intro"], page), ""]
-    out += [f"原始碼：[`{src}`]({URL}{src})（{nlines} 行）。分類：{category(mod.name)}。"
-            f"圖的顏色與畫法見[圖的讀法]({link(page, Path('system/reading.md'))})；"
-            f"要自由縮放與點擊換頁，下載 [`viewer.html`]({link(page, Path('viewer.html'))}) 用瀏覽器開啟。", ""]
+    # 1. overview
+    ov = overview_of(mod.name)
+    out += ["## 功能綜觀", "", relink(ov, page) if ov else "（無）", "",
+            f"原始碼：[`{src}`]({URL}{src})（{nlines} 行）。分類：{category(mod.name)}。", ""]
+    # 2. block view
     panel = block_panel(mod, drawn, edges, note, labels, pages) if drawn else symbol_panel(mod, pages)
     out += ["## 方塊圖", ""] + figure(page.stem, f"{mod.name} block view")
+    if drawn:
+        out += ["每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。", ""]
+    else:
+        out += ["沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。", ""]
     if branch_chains(mod):
-        out += ["圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。", ""]
-    if not drawn:
-        out += ["沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。", ""]
-    rows = []
-    for d in note.get("details", []):
-        rows.append(f"| [{d['title']}]({detail_path(mod.name, d, pages).name}) | {first_sentence(d['text'])} |")
-    seen = set()
-    for k, b in labels.items():
-        lp = logic_path(mod.name, b["id"], pages)
-        if lp and lp.name not in seen and not logic_desc(mod.name, b["id"]).startswith("detail:") \
-                and logic_used(k, b, edges, note):
-            seen.add(lp.name)
-            rows.append(f"| [{b['label'].split('<br/>')[0]}]({lp.name}) | {first_sentence(logic_desc(mod.name, b['id'])) or '本模組自己的 assign / always（逐行列出）'} |")
-    rp = regs_path(mod.name, pages)
-    if rp:
-        insts = "、".join(f"`{r['inst'].name}`" for r in RTL_REGS.get(mod.name, []))
-        rows.append(f"| [暫存器]({rp.name}) | " + (f"{insts} 的位址與用途" if insts else "") +
-                    (f"；總表 {len(REGS[mod.name][1])} 個暫存器" if mod.name in REGS and REGS[mod.name][1] else "") + " |")
-    if rows:
-        out += ["## 細節", "", "| 頁面 | 內容 |", "|---|---|"] + rows + [""]
-    desc, caution = fragment(mod.name)
-    if desc:
-        out += ["## 說明", "", relink(desc, page), ""]
+        out += ["標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。", ""]
+    # 3. sub-blocks, or how a leaf works
+    _, rest = split_fragment(mod.name)
+    rest = tidy_hand(rest, mod, bool(regs_path(mod.name, pages))) if rest else ""
     how = logic_desc(mod.name, "logic")
-    if how and not how.startswith("detail:") and len(re.sub(r"\s", "", desc or "")) < 900:
-        out += ["## 運作", "", relink(how, page), ""]          # thin hand notes: the logic explanation belongs here too
-    if mod.name in MODULE_MORE:
-        out += ([] if (how and not how.startswith("detail:") and len(re.sub(r"\s", "", desc or "")) < 900) else ["## 運作", ""]) + \
-               [relink(MODULE_MORE[mod.name], page), ""]
+    how = "" if how.startswith("detail:") else how
+    if drawn:
+        out += subblock_section(mod, page, pages, drawn, edges, labels, note)
+        work = [x for x in (rest, MODULE_MORE.get(mod.name, "")) if x]
+    else:
+        work = [x for x in ((how if how != ov else ""), rest, MODULE_MORE.get(mod.name, "")) if x]
+    dets = [f"- [{d['title']}]({detail_path(mod.name, d, pages).name})：{first_sentence(d['text'])}"
+            for d in note.get("details", [])]
+    if work or dets:
+        out += ["## 運作細節" if drawn else "## 內部運作", ""]
+        if dets:
+            out += ["機制專頁：", ""] + dets + [""]
+        out += [demote(relink(w, page)) + "\n" for w in work]
+    # 4. branches
     params = module_params(mod)
-    if params:
-        out += ["## 參數", "", "| 參數 | 預設值 | 原始碼註解 |", "|---|---|---|"] + \
-               [f"| `{n}` | `{mdesc(v)}` | {mdesc(c)} |" for n, v, c in params] + [""]
     uses = [(m, i) for m in mods.values() for i in m.insts if i.mod is mod and m.name in pages]
     over = [(m, i, inst_params(i)) for m, i in uses]
     out += branch_section(mod, page, params, over)
+    # 5. registers
+    rp = regs_path(mod.name, pages)
+    if rp:
+        insts = "、".join(f"`{r['inst'].name}`" for r in RTL_REGS.get(mod.name, []))
+        out += ["## 暫存器", "", f"[暫存器位址與欄位]({rp.name})" + (f"：{insts}" if insts else "") +
+                (f"，共 {len(REGS[mod.name][1])} 個暫存器" if mod.name in REGS and REGS[mod.name][1] else "") + "。", ""]
+    # 6. reference (folded)
+    ref = []
+    if params:
+        ref += ["<details markdown=\"1\"><summary>參數（" + str(len(params)) + "）</summary>", "",
+                "| 參數 | 預設值 | 原始碼註解 |", "|---|---|---|"] + \
+               [f"| `{n}` | `{mdesc(v)}` | {mdesc(c)} |" for n, v, c in params] + ["", "</details>", ""]
     if any(o for *_, o in over):
-        out += ["## 各 instance 的設定", "", "上層實例化時覆寫的參數（沒列的用預設值）：", "",
+        ref += ["<details markdown=\"1\"><summary>上層實例化時覆寫的參數</summary>", "",
                 "| 上層 | instance | 覆寫的參數 |", "|---|---|---|"] + \
                [f"| [`{m.name}`]({link(page, pages[m.name])}) | [`{i.name}`]({URL}{rel_src(m)}#L{i.line}) | " +
-                ("、".join(f"`{k} = {mdesc(v)}`" for k, v in o.items()) or "（全部預設）") + " |" for m, i, o in over] + [""]
-    if mod.insts:
-        out += ["## Instance", ""]
-        if wide:
-            items = []
-            for n, (a, cnt) in sorted(wide.items()):
-                who = a[1] if isinstance(a, tuple) else a.name
-                items.append(f"`{n}`（{who} → {cnt} 個）")
-            out += ["連到多個 instance、沒有畫出的訊號：" + "、".join(items) + "。", ""]
-        name_of = {id(i): i.name for i in drawn}
-        for a, bs in fan.items():
-            who = a[1] if isinstance(a, tuple) else name_of.get(a, "?")
-            tg = [b[1] + "（埠）" if isinstance(b, tuple) else name_of.get(b, "?") for b in bs]
-            out += [f"APB 由 `{who}` 接到 {len(tg)} 個 instance（不畫）：" + "、".join(f"`{t}`" for t in tg) + "。", ""]
-        out += ["| Instance | Module | 所在區塊 | 原始碼 |", "|---|---|---|---|"]
-        for inst in mod.insts:
-            sub = f"[`{inst.mod.name}`]({link(page, pages[inst.mod.name])})" if inst.mod.name in pages else f"`{inst.mod.name}`"
-            tag = "assertion，不畫" if is_assert(inst) else ""
-            where = ctx_text(inst.ctx)
-            if tag:
-                where = (where + "；" if where else "") + tag
-            out.append(f"| `{inst.name}` | {sub} | {where} | [L{inst.mline}]({URL}{src}#L{inst.mline}"
-                       f"{'' if inst.mline == inst.line else f'-L{inst.line}'}) |")
-        out.append("")
-        if edges:
-            out += ["<details><summary>連線明細</summary>", "", "| 從 | 到 | 種類 | 訊號 |", "|---|---|---|---|"]
-            name = {id(i): i.name for i in drawn}
-            for (a, b), lst in edges.items():
-                def nm(x, io):
-                    if isinstance(x, tuple) and x[0] == "LOGIC":
-                        return labels[x]["label"].split("<br/>")[0]
-                    return x[1] + io if isinstance(x, tuple) else name.get(x, "?")
-                na, nb = nm(a, "（輸入）"), nm(b, "（輸出）")
-                nets = sorted({m for k, p, q, m in lst})
-                more = f" …（共 {len(nets)}）" if len(nets) > 8 else ""
-                out.append(f"| `{na}` | `{nb}` | {label_of(lst)} | " + "、".join(f"`{x}`" for x in nets[:8]) + more + " |")
-            out += ["", "</details>", ""]
-    rows = [f"| `{n}` | {'輸入' if d == 'input' else '輸出' if d == 'output' else d} | {('`' + mod.widths[n] + '`') if mod.widths.get(n) else '1'} |"
+                ("、".join(f"`{k} = {mdesc(v)}`" for k, v in o.items()) or "（全部預設）") + " |" for m, i, o in over] + \
+               ["", "</details>", ""]
+    if mod.insts and edges:
+        name = {id(i): i.name for i in drawn}
+        rows = []
+        for (a, z), lst in edges.items():
+            def nm(x, io):
+                if isinstance(x, tuple) and x[0] == "LOGIC":
+                    return labels[x]["label"].split("<br/>")[0]
+                return x[1] + io if isinstance(x, tuple) else name.get(x, "?")
+            nets = sorted({m for k, p, q, m in lst})
+            more = f" …（共 {len(nets)}）" if len(nets) > 8 else ""
+            rows.append(f"| `{nm(a, '（輸入）')}` | `{nm(z, '（輸出）')}` | {label_of(lst)} | " + "、".join(f"`{x}`" for x in nets[:8]) + more + " |")
+        extra = []
+        for n, (a, cnt) in sorted(wide.items()):
+            who = a[1] if isinstance(a, tuple) else a.name
+            extra.append(f"`{n}`（{who} → {cnt} 個）")
+        ref += ["<details markdown=\"1\"><summary>連線明細（" + str(len(rows)) + "）</summary>", ""] + \
+               (["連到多個 instance、沒有畫出的訊號：" + "、".join(extra) + "。", ""] if extra else []) + \
+               ["| 從 | 到 | 種類 | 訊號 |", "|---|---|---|---|"] + rows + ["", "</details>", ""]
+    asserts = [i for i in mod.insts if is_assert(i)]
+    if asserts:
+        ref += ["Assertion instance（不畫）：" + "、".join(f"`{i.name}`（{i.mod.name}）" for i in asserts) + "。", ""]
+    prow = [f"| `{n}` | {'輸入' if d == 'input' else '輸出' if d == 'output' else d} | {('`' + mod.widths[n] + '`') if mod.widths.get(n) else '1'} |"
             for n, d in mod.ports.items()]
-    out += ["## 埠", ""]
-    if len(rows) > 16:
-        out += [f"<details><summary>{len(rows)} 個埠</summary>", ""]
-    out += ["| 埠 | 方向 | 寬度或型別 |", "|---|---|---|"] + rows + [""]
-    if len(rows) > 16:
-        out += ["</details>", ""]
+    ref += ["<details markdown=\"1\"><summary>埠（" + str(len(prow)) + "）</summary>", "",
+            "| 埠 | 方向 | 寬度或型別 |", "|---|---|---|"] + prow + ["", "</details>", ""]
     users = OrderedDict()
     for m in mods.values():
         for i in m.insts:
             if i.mod is mod and m.name in pages:
                 users.setdefault(m.name, []).append(i.name)
     if users:
-        out += ["## 被誰使用", ""] + [f"- [`{m}`]({link(page, pages[m])})：" + "、".join(f"`{x}`" for x in xs)
-                                      for m, xs in users.items()] + [""]
+        ref += ["被誰使用：" + "；".join(f"[`{m}`]({link(page, pages[m])})（" + "、".join(f"`{x}`" for x in xs) + "）"
+                                      for m, xs in users.items()), ""]
+    out += ["## 參考", ""] + ref
     return "\n".join(out), panel
 
 
@@ -1794,9 +1926,9 @@ def reading_page():
         "**擺放**：資料由左往右流。本模組的輸入埠固定在最左欄、輸出埠在最右欄（灰色圓角框）；其餘方塊依資料流分欄，"
         "讓每條線跨過的欄數最少，同一欄由上往下排，盡量和上游方塊對齊。同一欄的方塊靠左對齊、寬度相同（以 40 px 為單位），"
         "排成整齊的格子；一側接了很多線的方塊會加高，讓每條線有自己的位置。沒有 axis / APB 連線的 instance 集中在圖下方另一區。"
-        "`ifdef 與 generate if 的條件畫成虛線框（框的標題是最內層的條件，例如 `ifdef SENSOR_TX_IF_INST`；完整條件列在下方 Instance 表），"
+        "`ifdef 與 generate if 的條件畫成虛線框（框的標題是最內層的條件，例如 `ifdef SENSOR_TX_IF_INST`；完整條件列在「子區塊」與「條件分支」），"
         "同一欄上下相鄰、條件相同的方塊共用一個框；框是排版完成後才畫上的，不會打亂對齊。generate for 的方塊畫成疊框，"
-        "迴圈（例如每個 host 埠一份）列在 Instance 表。圖上只放名稱，其餘細節都在圖下方的表格。",
+        "迴圈（例如每個 host 埠一份）列在「子區塊」。圖上只放名稱，每個方塊的說明在圖下方的「子區塊」。",
         "",
         "**連線**：只有水平與垂直兩種走向。線一律接在方塊側邊的中間：只有一條線時接在正中央，"
         "同一側有多條線時以中央為準、上下對稱排開（間距 22 px）。兩端都在中央附近而能對齊時畫成直線；"
@@ -1829,9 +1961,12 @@ def reading_page():
         "連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，"
         "經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。細節圖另有自己的圖例，畫在圖下方。",
         "",
-        "**頁面的順序**（每頁都一樣）：位置（從 `HOLOLINK_top` 往下的路徑）→ 用途 → 原始碼 → 方塊圖 → 細節（連到細節頁、本層邏輯頁、"
-        "暫存器頁）→ 說明 → 運作 → 參數 → Instance（含連線明細）→ 埠 → 被誰使用。說明與運作是依原廠 RTL 整理的描述，其餘由 "
+        "**模組頁的順序**（每頁都一樣）：位置（從 `HOLOLINK_top` 往下的路徑）→ 功能綜觀（這個模組做什麼）→ 方塊圖 → "
+        "子區塊（先一張總表，再逐一說明每個 instance 與本層邏輯：功能、輸入來自、輸出送往、參數、所在條件區塊、原始碼行號）→ "
+        "運作細節（沒有子 instance 的模組叫「內部運作」）→ 條件分支 → 暫存器 → 參考（參數、上層覆寫、連線明細、埠，預設收合；被誰使用）。"
+        "功能綜觀、子區塊的功能與運作細節是依原廠 RTL 整理的描述，其餘由 "
         "[`tools/gen_blocks.py`](../../../tools/gen_blocks.py) 從固定 commit 的原始碼產生。"
+        "在 `viewer.html` 的文字模式，模組頁的方塊圖直接畫在頁面中，點方塊進入該子區塊的頁面。"
         "細節頁的檔名一律是 `<模組>-<短名>.md`（例如 `dp_pkt_top-fsm`、`eth_pkt-vlan`、`axis_reg-skid`），"
         "暫存器頁是 `<模組>-regs.md`，標題是「`模組`：短名」。",
         "",
@@ -2004,6 +2139,7 @@ def doc_html(md, path):
     relative links tagged so the viewer can follow them without leaving the page."""
     import markdown as _md
     text = re.sub(r"\[!\[([^\]]*)\]\(([^)]+\.svg)\)\]\(([^)]+\.svg)\)", r"[▦ 開圖：\1](\2)", md)
+    text = text.replace("點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。\n", "")
     html = _md.markdown(text, extensions=["tables", "fenced_code", "md_in_html"])
     seen = {}
 

@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`dp_pkt_top`](README.md) › **`dp_pkt_hdr`**（`hdr_formation`）
 
-原始碼：[`fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv)（253 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+封包 header 的產生器，位於 `dp_pkt_top` 內。依 header 類型（RoCE、CoE 等）選擇 header 內容與長度，在 payload 之前以 AXIS 送出；送出期間 `o_busy` 為 1。
+
+原始碼：[`fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv)（253 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,17 +14,35 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](dp_pkt_hdr-logic.md) | 把封包 header 以 AXI-Stream 送出（header 在資料之前）。 |
+## 子區塊
 
-## 運作
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_axis_reg` | [`axis_reg`](../lib/axis_reg.md) | header 輸出的暫存級。 |
+| 本層邏輯「本層邏輯」 | — | 把封包 header 以 AXI-Stream 送出（header 在資料之前）。 |
+
+### `u_axis_reg`（axis_reg）
+
+header 輸出的暫存級。
+
+- 輸入來自：本層邏輯「本層邏輯」（r_axis_*）
+- 輸出送往：埠 `o_axis_*`（o_axis_*）；本模組的輸出埠（o_busy）
+- 參數：`DWIDTH = W_DATA + W_KEEP + W_USER + 1`、`SKID = 1'b1`
+- 原始碼：[L236](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv#L236-L239)
+
+### 本層邏輯「本層邏輯」
 
 把封包 header 以 AXI-Stream 送出（header 在資料之前）。依 `i_header_type` 選擇 header 內容與長度：`000` RoCE header；`?01` CoE header；`010` metadata + 立即值（`i_wr_imm`）+ RoCE header；`?11` metadata + CoE header；`100` 立即值 + RoCE header（WRITE with IMM）。每種型式有固定的拍數（`HDR_xx_CYCLES`）與最後一拍 `tkeep`（`HDR_xx_TKEEP`）。`i_trigger` 上升沿啟動：AXI_SEND 每拍送 `hdr` 的第 `cnt` 段，下游 ready 才前進，`is_last` 依型式判斷倒數第二拍以便下一拍拉 `tlast`；AXI_LAST 送完回 IDLE。`tuser` 在觸發時取 `i_tuser`，整個 header 期間保持。
 
-## 參數
+- 輸入來自：本模組的輸入埠（i_coe_header 等 6 條）；埠 `i_*`（i_*）
+- 輸出送往：`u_axis_reg`（r_axis_*）
+- 詳細說明：[本層邏輯](dp_pkt_hdr-logic.md)
+
+## 參考
+
+<details markdown="1"><summary>參數（8）</summary>
 
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
@@ -33,21 +55,17 @@
 | `METADATA_SIZE` | `128` |  |
 | `PADDING_SIZE` | `128` |  |
 
-## 各 instance 的設定
+</details>
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`dp_pkt_top`](README.md) | [`hdr_formation`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L1411) | `W_DATA = W_DATA`、`W_KEEP = W_KEEP`、`W_USER = W_USER`、`ROCE_HDR_WIDTH = ROCE_HDR_WIDTH`、`COE_HDR_WIDTH = COE_HDR_WIDTH`、`WR_IMM_SIZE = 32`、`METADATA_SIZE = WR_IMM_SIZE`、`PADDING_SIZE = 128*8` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_axis_reg` | [`axis_reg`](../lib/axis_reg.md) |  | [L236](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_hdr.sv#L236-L239) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（5）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -59,7 +77,7 @@
 
 </details>
 
-## 埠
+<details markdown="1"><summary>埠（16）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -80,6 +98,6 @@
 | `o_axis_tuser` | 輸出 | `[W_USER-1:0]` |
 | `i_axis_tready` | 輸入 | 1 |
 
-## 被誰使用
+</details>
 
-- [`dp_pkt_top`](README.md)：`hdr_formation`
+被誰使用：[`dp_pkt_top`](README.md)（`hdr_formation`）

@@ -45,4 +45,4 @@ APB 可讀寫的 RAM：1024 字 × 32 bit，APB 寫入、使用端用 `i_addr` �
 
 | 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |
 |---|---|---|---|---:|
-| `0x0000_2000` | [事件序列 RAM（APB RAM 1）](../rx_ls_parser/ctrl_bus_evt_int.md#2-序列器apb-時脈) | `ctrl_bus_evt_fsm` | 1024 word | 1 |
+| `0x0000_2000` | [事件序列 RAM（APB RAM 1）](../rx_ls_parser/ctrl_bus_evt_int.md#序列器apb-時脈) | `ctrl_bus_evt_fsm` | 1024 word | 1 |

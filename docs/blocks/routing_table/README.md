@@ -2,7 +2,13 @@
 
 位置：[`HOLOLINK_top`](../README.md) › **`routing_table`**（`u_routing_table`）
 
-原始碼：[`fpga/nv_hsb_ip/routing_table/routing_table.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv)（241 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+Bridge 模式的 MAC 位址表，整個 IP 一份。
+
+從各感測器介面收到的封包學習來源 MAC（寫入 CAM），`bridge_pkt_proc` 以目的 MAC 查詢時回傳對應的感測器介面；並判斷封包是否為 PTP Delay_Req。
+
+原始碼：[`fpga/nv_hsb_ip/routing_table/routing_table.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv)（241 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,13 +16,64 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](routing_table-logic.md) | bridge 模式的 MAC 學習與查詢表。 |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `axis_to_destmac` | [`axis_to_vec`](../lib/axis_to_vec.md) | 每個感測器輸入一份：收集封包開頭的 header，取出來源 MAC 位址，並判斷是否為 PTP Delay_Req。 |
+| `u_rrarb_host` | [`rrarb`](../lib/rrarb.md) | 在多個 host 埠的查表請求（`i_mac_req`）之間輪流授權，一次處理一個查詢。 |
+| `u_rrarb_sensor` | [`rrarb`](../lib/rrarb.md) | 在多個感測器輸入的來源 MAC 之間輪流授權，被選中的 MAC 寫入 CAM（`wr_idx` 為該輸入編號）。 |
+| `routing_cam` | [`cam`](../lib/cam.md) | MAC 位址的 CAM（深度 `DEPTH`）：寫入時記錄 MAC → 感測器輸入編號，讀取時以目的 MAC 查出對應的輸入。 |
+| 本層邏輯「本層邏輯」 | — | bridge 模式的 MAC 學習與查詢表。 |
+
+### `axis_to_destmac`（axis_to_vec）
+
+每個感測器輸入一份：收集封包開頭的 header，取出來源 MAC 位址，並判斷是否為 PTP Delay_Req。
+
+- 輸入來自：埠 `i_axis_*`（axis_handshake_*、i_axis_*）
+- 輸出送往：本層邏輯「本層邏輯」（hdr_data、hdr_valid）
+- 參數：`AXI_DWIDTH = W_DATA`、`DATA_WIDTH = 128`
+- 所在區塊：for（i<N_INPT）
+- 原始碼：[L68](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L68-L71)
+
+### `u_rrarb_host`（rrarb）
+
+在多個 host 埠的查表請求（`i_mac_req`）之間輪流授權，一次處理一個查詢。
+
+- 輸入來自：本模組的輸入埠（i_mac_req）；本層邏輯「本層邏輯」（rrarb_idle）
+- 輸出送往：本層邏輯「本層邏輯」（dest_val）
+- 參數：`WIDTH = N_HOST`
+- 原始碼：[L136](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L136-L138)
+
+### `u_rrarb_sensor`（rrarb）
+
+在多個感測器輸入的來源 MAC 之間輪流授權，被選中的 MAC 寫入 CAM（`wr_idx` 為該輸入編號）。
+
+- 輸入來自：本層邏輯「本層邏輯」（mac_valid、rrarb_idle）
+- 輸出送往：本層邏輯「本層邏輯」（mac_grant、wr_idx）
+- 參數：`WIDTH = N_INPT`
+- 原始碼：[L147](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L147-L149)
+
+### `routing_cam`（cam）
+
+MAC 位址的 CAM（深度 `DEPTH`）：寫入時記錄 MAC → 感測器輸入編號，讀取時以目的 MAC 查出對應的輸入。
+
+- 輸入來自：本層邏輯「本層邏輯」（cam_del 等 4 條）
+- 輸出送往：本層邏輯「本層邏輯」（cam_data_val、cam_rd_data）
+- 參數：`W_DATA = N_INPT`、`W_KEY = 48`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L178](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L178-L182)
+
+### 本層邏輯「本層邏輯」
+
+bridge 模式的 MAC 學習與查詢表。學習：每個 sensor 輸入收到封包 header（`hdr_valid` 上升）時取出來源 MAC（`hdr_data[95:48]`）放進 `mac_data`，`mac_valid` 等待 `u_rrarb_sensor` 授權；CAM 空閒時（沒有查詢請求）把「來源 MAC → 這個輸入的 one-hot」寫進 `routing_cam`。查詢：host 端送來 `i_mac_req` 時（查詢優先於學習），用 `u_rrarb_host` 選一個 host 埠，以它的目的 MAC 查 CAM；兩拍後得到結果 `o_dest_port`：廣播 MAC 或 PTP 多播位址送所有埠、全 0 MAC 丟棄、其餘用 CAM 查到的埠。另外偵測 PTP：目的位址是可轉發的 PTP 多播時拉 `o_chk_del_req`，Ethernet type 是 PTP 且訊息型別是 Delay_Req 時拉 `o_is_del_req`，給 bridge 計算駐留時間。
+
+- 輸入來自：`routing_cam`（cam_data_val、cam_rd_data）；`u_rrarb_host`（dest_val）；`axis_to_destmac`（hdr_data、hdr_valid）；本模組的輸入埠（i_mac_addr）；`u_rrarb_sensor`（mac_grant、wr_idx）
+- 輸出送往：`routing_cam`（cam_del 等 4 條）；`u_rrarb_sensor`（mac_valid、rrarb_idle）；本模組的輸出埠（o_chk_del_req 等 4 條）；`u_rrarb_host`（rrarb_idle）
+- 詳細說明：[本層邏輯](routing_table-logic.md)
+
+## 運作細節
 
 ### `routing_table`
 
@@ -35,7 +92,9 @@
 
 CAM（`misc/cam.sv`）是平行比對的暫存器陣列，比對與寫入各有一拍暫存。
 
-## 參數
+## 參考
+
+<details markdown="1"><summary>參數（5）</summary>
 
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
@@ -45,24 +104,17 @@ CAM（`misc/cam.sv`）是平行比對的暫存器陣列，比對與寫入各有�
 | `DEPTH` | `64` |  |
 | `W_KEEP` | `W_DATA/8` |  |
 
-## 各 instance 的設定
+</details>
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`HOLOLINK_top`](../README.md) | [`u_routing_table`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1232) | `N_INPT = `BRIDGE_IF_INST`、`N_HOST = `HOST_IF_INST`、`W_DATA = `HOST_WIDTH`、`DEPTH = 64` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `axis_to_destmac` | [`axis_to_vec`](../lib/axis_to_vec.md) | for（i<N_INPT） | [L68](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L68-L71) |
-| `u_rrarb_host` | [`rrarb`](../lib/rrarb.md) |  | [L136](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L136-L138) |
-| `u_rrarb_sensor` | [`rrarb`](../lib/rrarb.md) |  | [L147](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L147-L149) |
-| `routing_cam` | [`cam`](../lib/cam.md) |  | [L178](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L178-L182) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（11）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -80,7 +132,7 @@ CAM（`misc/cam.sv`）是平行比對的暫存器陣列，比對與寫入各有�
 
 </details>
 
-## 埠
+<details markdown="1"><summary>埠（14）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -99,6 +151,6 @@ CAM（`misc/cam.sv`）是平行比對的暫存器陣列，比對與寫入各有�
 | `o_chk_del_req` | 輸出 | `[N_INPT-1:0]` |
 | `o_is_del_req` | 輸出 | `[N_INPT-1:0]` |
 
-## 被誰使用
+</details>
 
-- [`HOLOLINK_top`](../README.md)：`u_routing_table`
+被誰使用：[`HOLOLINK_top`](../README.md)（`u_routing_table`）

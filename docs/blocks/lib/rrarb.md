@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`routing_table`](../routing_table/README.md) › **`rrarb`**（`u_rrarb_host`）
 
-原始碼：[`fpga/nv_hsb_ip/misc/rrarb.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/rrarb.sv)（252 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+輪流（round-robin）仲裁器：上一拍的持有者請求還在就繼續授權給它（`idle` 為 1 時才換人），否則從上次授權者的下一個開始找第一個有請求者。
+
+原始碼：[`fpga/nv_hsb_ip/misc/rrarb.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/rrarb.sv)（252 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,28 +14,17 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-## 細節
+## 內部運作
 
-| 頁面 | 內容 |
-|---|---|
-| [grant 規則](rrarb-grant.md) | 上一拍的持有者 req 還在就繼續給它 |
-| [本層邏輯](rrarb-logic.md) | 分組式輪詢（round-robin）仲裁器。 |
+機制專頁：
 
-## 運作
+- [grant 規則](rrarb-grant.md)：上一拍的持有者 req 還在就繼續給它
 
 分組式輪詢（round-robin）仲裁器。`ptr` 指向上次得到授權者的下一個；請求分成 `N_GROUP` 組、每組 `GROUP_SIZE` 個，以降低大量請求時的邏輯深度。勝出順序：指標所在組裡、指標之後的請求（`ptr_hi`）→ 指標之後的組（`after_group`）→ 指標之前的組（`before_group`）→ 指標所在組裡、指標之前的請求（`ptr_lo`）——效果等同把所有請求攤平後從指標開始找第一個。鎖定規則與 priority_arb 相同：上一拍的授權仍在請求、或 `STICKY_EN` 且不 idle 時沿用 `gnt_d1` / `gnt_idx_d1`；不 idle 又沒鎖時輸出 0。只在 `idle` 時更新指標到這次授權者的下一個，所以每個請求者輪流得到一個完整封包。
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `WIDTH` | `1` |  |
-| `PORT_EN` | `{WIDTH{1'b1}}` |  |
-| `STICKY_EN` | `0` | Enable sticky grant, will only send new grant on idle cycle |
 
 ## 條件分支
 
@@ -87,9 +80,19 @@ SVA 區塊：`STICKY_EN = 0` 時額外檢查「有授權必有請求」。
 - `apb_switch` 的 `rrarb_inst` 傳入 `0`
 - `axis_arb` 的 `axis_arb` 傳入 `STICKY_EN`
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（3）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `WIDTH` | `1` |  |
+| `PORT_EN` | `{WIDTH{1'b1}}` |  |
+| `STICKY_EN` | `0` | Enable sticky grant, will only send new grant on idle cycle |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
@@ -101,7 +104,9 @@ SVA 區塊：`STICKY_EN = 0` 時額外檢查「有授權必有請求」。
 | [`routing_table`](../routing_table/README.md) | [`u_rrarb_host`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L138) | `WIDTH = N_HOST` |
 | [`routing_table`](../routing_table/README.md) | [`u_rrarb_sensor`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/routing_table.sv#L149) | `WIDTH = N_INPT` |
 
-## 埠
+</details>
+
+<details markdown="1"><summary>埠（6）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -112,10 +117,6 @@ SVA 區塊：`STICKY_EN = 0` 時額外檢查「有授權必有請求」。
 | `gnt` | 輸出 | `[WIDTH-1:0]` |
 | `gnt_idx` | 輸出 | `[PTR_W-1:0]` |
 
-## 被誰使用
+</details>
 
-- [`dp_pkt_top`](../dp_pkt_top/README.md)：`axis_sif_arb`
-- [`apb_switch`](apb_switch.md)：`rrarb_inst`
-- [`axis_arb`](axis_arb.md)：`axis_arb`
-- [`bridge_pkt_proc`](../bridge_pkt_proc/README.md)：`u_rrarb_host`、`u_rrarb_sensor`
-- [`routing_table`](../routing_table/README.md)：`u_rrarb_host`、`u_rrarb_sensor`
+被誰使用：[`dp_pkt_top`](../dp_pkt_top/README.md)（`axis_sif_arb`）；[`apb_switch`](apb_switch.md)（`rrarb_inst`）；[`axis_arb`](axis_arb.md)（`axis_arb`）；[`bridge_pkt_proc`](../bridge_pkt_proc/README.md)（`u_rrarb_host`、`u_rrarb_sensor`）；[`routing_table`](../routing_table/README.md)（`u_rrarb_host`、`u_rrarb_sensor`）

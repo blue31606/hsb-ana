@@ -2,9 +2,13 @@
 
 位置：[`HOLOLINK_top`](../README.md) › **`sensor_tx_pkt_proc`**（`u_sensor_tx_pkt_proc`）
 
-整個 HSB 一份。每個 host 埠去掉 54 byte header 與 4 byte ICRC，再依 BTH dest QP[8:1] 分給對應的 SIF TX。
+## 功能綜觀
 
-原始碼：[`fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv)（149 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+host 往感測器（sensor TX）方向的封包前處理，整個 IP 一份，服務所有 host 埠。
+
+`rx_parser` 送來的 RoCE 寫入封包在這裡去掉 header 與 ICRC，只留 payload；再依 BTH 目的 QP 的 [8:1] 把 payload 送到對應的 sensor TX 通道。
+
+原始碼：[`fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv)（149 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -12,31 +16,51 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-| 頁面 | 內容 |
-|---|---|
-| [demux](sensor_tx_pkt_proc-logic.md) | 依 BTH 的目的 QP 分流：`QP[8:1] == i + 1` 的封包送往第 i 個感測器 TX。 |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `stx_axis_drop` | [`axis_drop`](../lib/axis_drop.md) | 每個 host 埠一份：去掉封包開頭 `HDR_BYTES` byte 的 header |
+| `stx_axis_drop_tail` | [`axis_drop_tail`](../lib/axis_drop_tail.md) | 每個 host 埠一份：去掉封包最後 4 byte（ICRC）。 |
+| 本層邏輯「demux」 | — | 依 BTH 的目的 QP 分流：`QP[8:1] == i + 1` 的封包送往第 i 個感測器 TX。 |
 
-把 `rx_parser` 送來的 RoCE STX 封包去掉 header 與 ICRC，依 BTH dest QP 送到對應的 SIF TX。整個 HSB 只有一個實例，處理所有 host 埠。
+### `stx_axis_drop`（axis_drop）
+
+每個 host 埠一份：去掉封包開頭 `HDR_BYTES` byte 的 header；目的 QP 的 [8:1] 放在 `tuser` 跟著資料往下走。
+
+- 輸入來自：埠 `i_axis_*`（i_axis_*）；本模組的輸入埠（i_dest_info）
+- 輸出送往：`stx_axis_drop_tail`（drp_axis_*）
+- 參數：`DROP_WIDTH = HDR_BYTES*8`、`DWIDTH = AXI_DWIDTH`、`W_USER = DEST_USER_WIDTH`
+- 所在區塊：for `gen_stx_pre_proc`（k<NUM_HOST）
+- 原始碼：[L77](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv#L77-L81)
+
+### `stx_axis_drop_tail`（axis_drop_tail）
+
+每個 host 埠一份：去掉封包最後 4 byte（ICRC）。
+
+- 輸入來自：`stx_axis_drop`（drp_axis_*）
+- 輸出送往：本層邏輯「demux」（raw_axis_*）
+- 參數：`DROP_WIDTH = 32`、`DWIDTH = AXI_DWIDTH`、`W_USER = DEST_USER_WIDTH`
+- 所在區塊：for `gen_stx_pre_proc`（k<NUM_HOST）
+- 原始碼：[L99](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv#L99-L103)
+
+### 本層邏輯「demux」
+
+依 BTH 的目的 QP 分流：`QP[8:1] == i + 1` 的封包送往第 i 個感測器 TX。
+
+- 輸入來自：`stx_axis_drop_tail`（raw_axis_*）
+- 輸出送往：埠 `o_axis_*`（o_axis_*）
+- 詳細說明：[demux](sensor_tx_pkt_proc-logic.md)
+
+## 運作細節
 
 | 項目 | 值 |
 |---|---|
 | 原始碼 | [`sensor_tx/sensor_tx_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv)（148 行） |
 | 實例 | [`HOLOLINK_top.sv#L1659`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1659) |
 | 時脈 | `host_clk`（HIF） |
-
-### 參數
-
-| 參數 | 傳入 | 說明 |
-|---|---|---|
-| `AXI_DWIDTH` | `HOST_WIDTH` | |
-| `NUM_HOST` | `HOST_IF_INST` | 輸入數 |
-| `NUM_SENSOR` | `SENSOR_TX_IF_INST` | 輸出數 |
-
-內部常數：`HDR_BYTES = 14 + 20 + 8 + 12 = 54`（不含 VLAN，VLAN 在 `rx_parser` 已移除）；尾端去 32 bit（ICRC）。
 
 ### 介面
 
@@ -46,30 +70,13 @@
 | in | `i_dest_info[NUM_HOST]` | 72 | `rx_parser.o_dest_info`，與資料同拍有效 |
 | out | `o_axis_*[NUM_SENSOR]` | `AXI_DWIDTH` | → `tx_stream_buffer[i]`，**沒有 `tready`**，`tuser` 固定 0 |
 
-### 內部結構
-
-```mermaid
-flowchart LR
-  subgraph H0["每個 host 埠 k"]
-    I(["i_axis_*[k]<br/>i_dest_info[k][56:49]"])
-    D["axis_drop<br/>DROP_WIDTH = 432 bit"]
-    T["axis_drop_tail<br/>DROP_WIDTH = 32 bit"]
-    I -- "tuser ← dest_info[56:49]" --> D --> T
-  end
-  MX{{"Demux<br/>raw_axis_tuser[k] == i+1"}}
-  T --> MX
-  MX --> O0(["o_axis_*[0]"])
-  MX --> O1(["o_axis_*[1]"])
-  MX --> ON(["o_axis_*[N-1]"])
-```
-
 ### 行為
 
-#### 1. 帶著目的地走
+#### 帶著目的地走
 
 `i_dest_info[k][56:49]`（= BTH dest QP 的 bit [8:1]）在去 header **之前**就放進 `tuser`（[L87](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv#L87)），跟著每個 beat 穿過兩級去除邏輯。所以 demux 時看到的目的地一定屬於同一個封包。
 
-#### 2. 去 header
+#### 去 header
 
 [`axis_drop`](../lib/axis_drop.md#axis_drop)（[L77–L96](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv#L77-L96)），`DROP_WIDTH = 54 × 8 = 432`。以 64-bit 為例：
 
@@ -79,11 +86,11 @@ flowchart LR
 - 最後可能多一個 `STATE_SEND_PAD` beat 送出剩下的 byte。
 - 輸出是組合邏輯（同一拍），`o_axis_rx_tready = i_axis_tx_tready`（這裡綁 1）。
 
-#### 3. 去 ICRC
+#### 去 ICRC
 
 [`axis_drop_tail`](../lib/axis_drop_tail.md#axis_drop_tail)（[L99–L116](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv#L99-L116)），去掉最後 4 byte。它是 `DROP_CYCLES = 2` 級的延遲線：看到 `tlast` 後回頭調整最後 1～2 個 beat 的 `tkeep` / `tlast`。如果最後一個 beat 只剩 ICRC，那個 beat 整個不送，`tlast` 提早到前一個 beat。
 
-#### 4. Demux
+#### Demux
 
 [L127–L146](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv#L127-L146)：
 
@@ -108,7 +115,9 @@ for (int j=0; j<NUM_HOST; j=j+1) begin
 
 無。
 
-## 參數
+## 參考
+
+<details markdown="1"><summary>參數（3）</summary>
 
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
@@ -116,22 +125,17 @@ for (int j=0; j<NUM_HOST; j=j+1) begin
 | `NUM_HOST` | `2` |  |
 | `NUM_SENSOR` | `8` |  |
 
-## 各 instance 的設定
+</details>
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`HOLOLINK_top`](../README.md) | [`u_sensor_tx_pkt_proc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1663) | `AXI_DWIDTH = `HOST_WIDTH`、`NUM_HOST = `HOST_IF_INST`、`NUM_SENSOR = `SENSOR_TX_IF_INST` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `stx_axis_drop` | [`axis_drop`](../lib/axis_drop.md) | for `gen_stx_pre_proc`（k<NUM_HOST） | [L77](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv#L77-L81) |
-| `stx_axis_drop_tail` | [`axis_drop_tail`](../lib/axis_drop_tail.md) | for `gen_stx_pre_proc`（k<NUM_HOST） | [L99](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv#L99-L103) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（5）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -143,7 +147,7 @@ for (int j=0; j<NUM_HOST; j=j+1) begin
 
 </details>
 
-## 埠
+<details markdown="1"><summary>埠（13）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -161,6 +165,6 @@ for (int j=0; j<NUM_HOST; j=j+1) begin
 | `o_axis_tuser` | 輸出 | `[NUM_SENSOR-1:0]` |
 | `o_axis_tkeep` | 輸出 | `[KEEP_WIDTH-1:0]` |
 
-## 被誰使用
+</details>
 
-- [`HOLOLINK_top`](../README.md)：`u_sensor_tx_pkt_proc`
+被誰使用：[`HOLOLINK_top`](../README.md)（`u_sensor_tx_pkt_proc`）

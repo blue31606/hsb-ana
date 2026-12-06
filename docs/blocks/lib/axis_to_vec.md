@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_parser`](../rx_parser/README.md) › **`axis_to_vec`**（`axis_to_hdr`）
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv)（196 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+把一個 AXIS 封包（或其開頭）收集成一個寬向量，完成時輸出 `o_valid` 與 byte 數；常用來取出 header 欄位。
+
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_to_vec.sv)（196 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,32 +14,17 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-## 細節
+## 內部運作
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](axis_to_vec-logic.md) | 把一個 AXI-Stream 封包收成一個寬向量。 |
-
-## 說明
+把一個 AXI-Stream 封包收成一個寬向量。第 `cnt` 拍的資料寫進 `data_buffer[cnt]`，`byte_cnt` 累加 `tkeep` 的 1 數。狀態機：`A2V_IDLE` 收資料；收滿 `D_CYCLES` 拍或看到 `tlast` 時，向量完成並拉 `o_valid`——`A2V_WAIT`（滿了但封包還沒完）或 `A2V_HOLD`（封包結束，等使用端）；使用端處理完回 `i_done` 後清除 buffer 回 IDLE；若使用端在封包還沒結束時就 done，進 `A2V_DONE` 丟掉其餘 beat 直到 `tlast`。封包短到第一拍就是 `tlast` 且 `i_done` 已成立時走 `early_pkt` 捷徑。`o_busy` 表示向量還沒被消化。
 
 ### `axis_to_vec`
 
 把封包前 `DATA_WIDTH` bit 收成向量；第 `i` 個 beat 放在 `[i×AXI_DWIDTH +: AXI_DWIDTH]`（低位是封包開頭）。收滿或封包提早結束的下一拍 `o_valid` 脈衝。狀態：`IDLE → WAIT（收滿）→ DONE（等 tlast）`。封包結束後清除高位，所以短封包的未收部分讀到 0。
-
-## 運作
-
-把一個 AXI-Stream 封包收成一個寬向量。第 `cnt` 拍的資料寫進 `data_buffer[cnt]`，`byte_cnt` 累加 `tkeep` 的 1 數。狀態機：`A2V_IDLE` 收資料；收滿 `D_CYCLES` 拍或看到 `tlast` 時，向量完成並拉 `o_valid`——`A2V_WAIT`（滿了但封包還沒完）或 `A2V_HOLD`（封包結束，等使用端）；使用端處理完回 `i_done` 後清除 buffer 回 IDLE；若使用端在封包還沒結束時就 done，進 `A2V_DONE` 丟掉其餘 beat 直到 `tlast`。封包短到第一拍就是 `tlast` 且 `i_done` 已成立時走 `early_pkt` 捷徑。`o_busy` 表示向量還沒被消化。
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `AXI_DWIDTH` | `64` |  |
-| `DATA_WIDTH` | `288` |  |
 
 ## 條件分支
 
@@ -74,9 +63,18 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `arp_ping_pkt_proc` 的 `axis_to_ciaddr` 傳入 `HDR_BYTES*8`
 - `rx_parser` 的 `axis_to_hdr` 傳入 `HDR_BYTES*8`
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（2）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `DATA_WIDTH` | `288` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
@@ -86,7 +84,9 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | [`arp_ping_pkt_proc`](../rx_ls_parser/arp_ping_pkt_proc.md) | [`axis_to_ciaddr`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/arp_ping_pkt_proc.sv#L114) | `AXI_DWIDTH = AXI_DWIDTH`、`DATA_WIDTH = HDR_BYTES*8` |
 | [`rx_parser`](../rx_parser/README.md) | [`axis_to_hdr`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L219) | `AXI_DWIDTH = AXI_DWIDTH`、`DATA_WIDTH = HDR_BYTES*8` |
 
-## 埠
+</details>
+
+<details markdown="1"><summary>埠（13）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -104,10 +104,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `o_busy` | 輸出 | 1 |
 | `o_byte_cnt` | 輸出 | `[CNT_WIDTH-1:0]` |
 
-## 被誰使用
+</details>
 
-- [`bootp`](../rx_ls_parser/bootp.md)：`axis_to_ciaddr`
-- [`ptp_ingress`](../ptp_top/ptp_ingress.md)：`axis_to_ptp`
-- [`routing_table`](../routing_table/README.md)：`axis_to_destmac`
-- [`arp_ping_pkt_proc`](../rx_ls_parser/arp_ping_pkt_proc.md)：`axis_to_ciaddr`
-- [`rx_parser`](../rx_parser/README.md)：`axis_to_hdr`
+被誰使用：[`bootp`](../rx_ls_parser/bootp.md)（`axis_to_ciaddr`）；[`ptp_ingress`](../ptp_top/ptp_ingress.md)（`axis_to_ptp`）；[`routing_table`](../routing_table/README.md)（`axis_to_destmac`）；[`arp_ping_pkt_proc`](../rx_ls_parser/arp_ping_pkt_proc.md)（`axis_to_ciaddr`）；[`rx_parser`](../rx_parser/README.md)（`axis_to_hdr`）

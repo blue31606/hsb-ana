@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › **`axis_checker`**（`assert_sif_input_axis`）
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_checker.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv)（127 行）。分類：測試・資料產生。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+AXIS 協定檢查（只用於驗證）：以 assertion 檢查 valid 穩定性、封包中間 tkeep、封包最小 / 最大長度等。
+
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_checker.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_checker.sv)（127 行）。分類：測試・資料產生。
 
 ## 方塊圖
 
@@ -10,37 +14,13 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-## 細節
-
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](axis_checker-logic.md) | 逐封包計算 byte 數：每個成交的 beat（`tvalid && tready`）把 `tkeep` 裡 1 的個數加進 `byte_count`… |
-
-## 運作
+## 內部運作
 
 逐封包計算 byte 數：每個成交的 beat（`tvalid && tready`）把 `tkeep` 裡 1 的個數加進 `byte_count`，遇到 `tlast` 時清為 0 重新開始。`byte_count_nxt` 是加上本拍之後的值，供檢查邏輯在 `tlast` 那拍比對封包長度。只用在模擬 / 除錯檢查。
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `STBL_CHECK` | `1` |  |
-| `NLST_BT_B2B` | `1` |  |
-| `MIN_PKTL_CHK` | `1` |  |
-| `MAX_PKTL_CHK` | `0` |  |
-| `AXI_TDATA` | `64` |  |
-| `AXI_TUSER` | `1` |  |
-| `PKT_MIN_LENGTH` | `64` |  |
-| `PKT_MAX_LENGTH` | `4096` |  |
-| `SIMULATION` | `0` |  |
-| `BWIDTH` | `8` |  |
-| `WWIDTH` | `2*BWIDTH` |  |
-| `DWWIDTH` | `2*WWIDTH` |  |
-| `QWIDTH` | `8*BWIDTH` |  |
 
 ## 條件分支
 
@@ -170,9 +150,29 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `SIMULATION` 預設 `0`
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（13）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `STBL_CHECK` | `1` |  |
+| `NLST_BT_B2B` | `1` |  |
+| `MIN_PKTL_CHK` | `1` |  |
+| `MAX_PKTL_CHK` | `0` |  |
+| `AXI_TDATA` | `64` |  |
+| `AXI_TUSER` | `1` |  |
+| `PKT_MIN_LENGTH` | `64` |  |
+| `PKT_MAX_LENGTH` | `4096` |  |
+| `SIMULATION` | `0` |  |
+| `BWIDTH` | `8` |  |
+| `WWIDTH` | `2*BWIDTH` |  |
+| `DWWIDTH` | `2*WWIDTH` |  |
+| `QWIDTH` | `8*BWIDTH` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
@@ -187,7 +187,9 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | [`HOLOLINK_top`](../README.md) | [`assert_hif_input_axis`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1886) | `STBL_CHECK = 1`、`NLST_BT_B2B = 0`、`MIN_PKTL_CHK = 0`、`MAX_PKTL_CHK = 0`、`AXI_TDATA = `HOST_WIDTH`、`AXI_TUSER = `HOSTUSER_WIDTH`、`PKT_MAX_LENGTH = `HOST_MTU` |
 | [`HOLOLINK_top`](../README.md) | [`assert_hif_output_axis`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1916) | `STBL_CHECK = 1`、`NLST_BT_B2B = 1`、`MIN_PKTL_CHK = 0`、`MAX_PKTL_CHK = 1`、`AXI_TDATA = `HOST_WIDTH`、`AXI_TUSER = `HOSTUSER_WIDTH`、`PKT_MAX_LENGTH = `HOST_MTU` |
 
-## 埠
+</details>
+
+<details markdown="1"><summary>埠（10）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -202,10 +204,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `byte_count` | 輸出 | `[DWWIDTH-1:0]` |
 | `byte_count_nxt` | 輸出 | `[DWWIDTH-1:0]` |
 
-## 被誰使用
+</details>
 
-- [`dp_pkt_top`](../dp_pkt_top/README.md)：`assert_dp_pkt_input_axis`、`assert_dp_pkt_output_axis`
-- [`eth_pkt`](../eth_pkt/README.md)：`assert_input_axis`、`assert_output_axis`
-- [`ptp_egress`](../ptp_top/ptp_egress.md)：`assert_output_axis`
-- [`ptp_ingress`](../ptp_top/ptp_ingress.md)：`assert_input_axis`
-- [`HOLOLINK_top`](../README.md)：`assert_sif_input_axis`、`assert_sif_output_axis`、`assert_hif_input_axis`、`assert_hif_output_axis`
+被誰使用：[`dp_pkt_top`](../dp_pkt_top/README.md)（`assert_dp_pkt_input_axis`、`assert_dp_pkt_output_axis`）；[`eth_pkt`](../eth_pkt/README.md)（`assert_input_axis`、`assert_output_axis`）；[`ptp_egress`](../ptp_top/ptp_egress.md)（`assert_output_axis`）；[`ptp_ingress`](../ptp_top/ptp_ingress.md)（`assert_input_axis`）；[`HOLOLINK_top`](../README.md)（`assert_sif_input_axis`、`assert_sif_output_axis`、`assert_hif_input_axis`、`assert_hif_output_axis`）

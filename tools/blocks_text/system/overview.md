@@ -266,8 +266,8 @@ flowchart LR
 |---|---|---|
 | 重排 | 每拍是否讀輸入（`ld_arr`）、輸出單位取自哪個歷史拍（cycle select）、寫哪個 VP | [packetizer](@/packetizer_top/README.md) |
 | 跨時脈 | VP FIFO 累積到約一個封包或 frame 結尾才放行 | [packetizer §6](@/packetizer_top/virtual_port.md) |
-| 仲裁 | 有 frame 結尾待送的 VP 優先；同一輪每個 VP 一次 | [dp_pkt_top §2](@/dp_pkt_top/README.md#2-vp--host-對應與仲裁) |
-| 封包化 | 位址、長度、PSN、最後封包、metadata | [dp_pkt_top §5–§9](@/dp_pkt_top/README.md#5-header-fsm) |
+| 仲裁 | 有 frame 結尾待送的 VP 優先；同一輪每個 VP 一次 | [dp_pkt_top §2](@/dp_pkt_top/README.md#vp--host-對應與仲裁) |
+| 封包化 | 位址、長度、PSN、最後封包、metadata | [dp_pkt_top §5–§9](@/dp_pkt_top/README.md#header-fsm) |
 | 傳出 | ICRC、Data Plane 優先權最高、每個封包後讓出 1 拍 | [roce](@/lib/roce_icrc.md)、[eth_pkt](@/eth_pkt/README.md) |
 
 ## 6. `eth_pkt` 輸入埠分配

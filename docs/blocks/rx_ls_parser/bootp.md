@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](README.md) › **`bootp`**（`u_bootp`）
 
-原始碼：[`fpga/nv_hsb_ip/bootp/bootp.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv)（482 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+BOOTP 用戶端，位於 `rx_ls_parser` 內。開機後週期性送出 BOOTP request 宣告本機（vendor 欄位含板級資訊、版本、狀態與 PTP 時間），收到 reply 時取得 IP 位址並輸出。
+
+原始碼：[`fpga/nv_hsb_ip/bootp/bootp.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv)（482 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,13 +14,73 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](bootp-logic.md) | 開機時主動宣告自己、並取得 IP 位址。 |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_ctrl_cdc_apb` | [`reg_cdc`](../lib/reg_cdc.md) | 把 PTP 時間與 PPS 從外部時脈搬到本模組時脈，放進 BOOTP 封包的 vendor 欄位。 |
+| `bootp_to_axis` | [`vec_to_axis`](../lib/vec_to_axis.md) | 把 BOOTP request 的固定部分（UDP / BOOTP 欄位，含本機 MAC）從向量轉成 AXIS 拍。 |
+| `u_hsb_stat_sync` | [`data_sync`](../lib/data_sync.md) | 把 `i_hsb_stat`（裝置狀態）同步到本模組時脈，放進 vendor 欄位。 |
+| `bootp_vend_to_axis` | [`vec_to_axis`](../lib/vec_to_axis.md) | 把 vendor 欄位（板級資訊、版本、狀態、PTP 時間等）轉成 AXIS 拍，接在 BOOTP 固定部分之後。 |
+| `axis_to_ciaddr` | [`axis_to_vec`](../lib/axis_to_vec.md) | 收集收到的 BOOTP reply header，本層邏輯從中取出分配給本機的 IP 位址。 |
+| 本層邏輯「本層邏輯」 | — | 開機時主動宣告自己、並取得 IP 位址。 |
+
+### `u_ctrl_cdc_apb`（reg_cdc）
+
+把 PTP 時間與 PPS 從外部時脈搬到本模組時脈，放進 BOOTP 封包的 vendor 欄位。
+
+- 輸入來自：本模組的輸入埠（i_pps、i_ptp）
+- 輸出送往：`bootp_vend_to_axis`（bootp_vend_data）；本層邏輯「本層邏輯」（ptp_sync_vld）
+- 參數：`NBITS = 80`、`REG_RST_VALUE = '0`
+- 原始碼：[L147](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L147-L150)
+
+### `bootp_to_axis`（vec_to_axis）
+
+把 BOOTP request 的固定部分（UDP / BOOTP 欄位，含本機 MAC）從向量轉成 AXIS 拍。
+
+- 輸入來自：本層邏輯「本層邏輯」（axis_data_*、＋trigger）
+- 輸出送往：本層邏輯「本層邏輯」（axis_*、axis_is_busy_*）；埠 `o_axis_*`（o_axis_*）；`bootp_vend_to_axis`（axis_*）
+- 參數：`DATA_WIDTH = 272`、`PADDED_WIDTH = (300-64)*8`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L317](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L317-L321)
+
+### `u_hsb_stat_sync`（data_sync）
+
+把 `i_hsb_stat`（裝置狀態）同步到本模組時脈，放進 vendor 欄位。
+
+- 輸入來自：本模組的輸入埠（i_hsb_stat）
+- 輸出送往：`bootp_vend_to_axis`（bootp_vend_data）
+- 參數：`DATA_WIDTH = 8`、`RST_SYNC = "TRUE"`
+- 原始碼：[L363](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L363-L366)
+
+### `bootp_vend_to_axis`（vec_to_axis）
+
+把 vendor 欄位（板級資訊、版本、狀態、PTP 時間等）轉成 AXIS 拍，接在 BOOTP 固定部分之後。
+
+- 輸入來自：`bootp_to_axis`（axis_*）；`u_hsb_stat_sync`（bootp_vend_data）；本模組的輸入埠（bootp_vend_data）；`u_ctrl_cdc_apb`（bootp_vend_data）
+- 輸出送往：本層邏輯「本層邏輯」（axis_vend_*、axis_vend_is_busy_*）；埠 `o_axis_*`（o_axis_*）
+- 參數：`DATA_WIDTH = BOOTP_VEND_DATA_WIDTH`、`PADDED_WIDTH = 64*8`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L377](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L377-L381)
+
+### `axis_to_ciaddr`（axis_to_vec）
+
+收集收到的 BOOTP reply header，本層邏輯從中取出分配給本機的 IP 位址。
+
+- 輸入來自：埠 `i_axis_*`（i_axis_*）
+- 輸出送往：本層邏輯「本層邏輯」（bootp_hdr、bootp_hdr_valid）
+- 參數：`DATA_WIDTH = 496`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L424](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L424-L427)
+
+### 本層邏輯「本層邏輯」
+
+開機時主動宣告自己、並取得 IP 位址。狀態機：`i_init` 後進 BOOTP_REQ，觸發 `bootp_to_axis`（以及帶廠商資訊的 `bootp_vend_to_axis`）送出一個 BOOTP request，依序對每個 host 埠各送一次（`out_host_idx` 輪流）；BOOTP_WAIT 等送完；所有埠都送過後在 BOOTP_RPT 等待，直到 PTP 同步事件（`ptp_sync_vld`，約每秒一次）才再送一輪，同時 `psn` 加一——所以 BOOTP request 也充當週期性的廣播宣告。request 內容（`axis_data`）包含裝置 MAC、目前 IP、每個埠的封包計數 `pkt_cnt` 等。IP 位址 `ciaddr` 的來源：收到 BOOTP reply（opcode 2）時採用 reply 中的 ciaddr；或 EEPROM 讀到有效 IP 時（上升沿），各埠取 EEPROM IP 加上埠號。輸出的 host MAC / IP 固定為全 1（廣播），UDP port 固定 12267 / 12268，payload 長度固定 0x12C。
+
+- 輸入來自：`bootp_to_axis`（axis_*、axis_is_busy_*）；`bootp_vend_to_axis`（axis_vend_*、axis_vend_is_busy_*）；`axis_to_ciaddr`（bootp_hdr、bootp_hdr_valid）；埠 `i_axis_*`（i_axis_*）；本模組的輸入埠（i_dev_mac_addr 等 5 條）；`u_ctrl_cdc_apb`（ptp_sync_vld）
+- 輸出送往：`bootp_to_axis`（axis_data_*、＋trigger）；埠 `o_axis_*`（o_axis_*）；本模組的輸出埠（o_dev_ip_addr 等 6 條）
+- 詳細說明：[本層邏輯](bootp-logic.md)
+
+## 運作細節
 
 ### `bootp`
 
@@ -46,7 +110,9 @@ HSB 用 BOOTP 格式向 host 宣告自己，host 軟體的 `Enumerator` 收這�
 
 IP 來源：reset 時是預設 `192.168.0.2 + k`；之後**最後發生的事件勝出**：BOOTP reply 更新收到 reply 的那個 host 埠，EEPROM `ip_addr_vld` 上升緣更新所有埠（host 埠 k 用 EEPROM IP + k）。兩者在同一拍發生時 BOOTP reply 優先（[bootp.sv#L454–L466](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L454-L466)）。
 
-## 參數
+## 參考
+
+<details markdown="1"><summary>參數（5）</summary>
 
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
@@ -56,25 +122,17 @@ IP 來源：reset 時是預設 `192.168.0.2 + k`；之後**最後發生的事件
 | `NUM_HOST` | `1` |  |
 | `UUID` | `128'h0000_0000_0000_0000_0060_0DCA_FEC0_FFEE` |  |
 
-## 各 instance 的設定
+</details>
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`rx_ls_parser`](README.md) | [`u_bootp`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L269) | `IP_DEFAULT = 32'hC0A80002`、`AXI_DWIDTH = AXI_LS_DWIDTH`、`ENUM_DWIDTH = ENUM_DWIDTH`、`NUM_HOST = NUM_HOST`、`UUID = UUID` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_ctrl_cdc_apb` | [`reg_cdc`](../lib/reg_cdc.md) |  | [L147](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L147-L150) |
-| `bootp_to_axis` | [`vec_to_axis`](../lib/vec_to_axis.md) |  | [L317](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L317-L321) |
-| `u_hsb_stat_sync` | [`data_sync`](../lib/data_sync.md) |  | [L363](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L363-L366) |
-| `bootp_vend_to_axis` | [`vec_to_axis`](../lib/vec_to_axis.md) |  | [L377](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L377-L381) |
-| `axis_to_ciaddr` | [`axis_to_vec`](../lib/axis_to_vec.md) |  | [L424](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/bootp/bootp.sv#L424-L427) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（18）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -99,9 +157,7 @@ IP 來源：reset 時是預設 `192.168.0.2 + k`；之後**最後發生的事件
 
 </details>
 
-## 埠
-
-<details><summary>32 個埠</summary>
+<details markdown="1"><summary>埠（32）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -140,6 +196,4 @@ IP 來源：reset 時是預設 `192.168.0.2 + k`；之後**最後發生的事件
 
 </details>
 
-## 被誰使用
-
-- [`rx_ls_parser`](README.md)：`u_bootp`
+被誰使用：[`rx_ls_parser`](README.md)（`u_bootp`）

@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](../rx_ls_parser/README.md) › **`roce_icrc`**（`u_roce_icrc`）
 
-原始碼：[`fpga/nv_hsb_ip/roce/roce_icrc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv)（364 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+RoCEv2 ICRC 的計算與附加：封包複製一份去掉 Ethernet header、遮蔽規定的欄位後計算 CRC-32，原封包讀到尾端時把 ICRC 附加上去。
+
+原始碼：[`fpga/nv_hsb_ip/roce/roce_icrc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv)（364 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,13 +14,95 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](roce_icrc-logic.md) | RoCEv2 ICRC 計算。 |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `axis_drop_hdr` | [`axis_drop`](axis_drop.md) | 去掉 ICRC 不涵蓋的封包開頭（Ethernet header），只把要計算 CRC 的部分往下送。 |
+| `axis_mask_data` | [`axis_mask`](axis_mask.md) | 把 ICRC 規定要遮蔽的欄位（IP TTL / TOS / checksum、UDP checksum、BTH 保留位元等）改成全 1。 |
+| `u_axis_reg_crc` | [`axis_reg`](axis_reg.md) | CRC 計算前的暫存級。 |
+| `eth_crc_inst` | [`lfsr_hc`](lfsr_hc.md) | 並行 CRC-32 計算：每拍依 `crc_s` 與資料算出 `crc_next`。 |
+| `crc_buffer` | [`reg_fifo`](reg_fifo.md) | 每個封包一筆：存算好的 ICRC，等原封包讀到結尾時取出附加。 |
+| `u_axis_reg_ftr` | [`axis_reg`](axis_reg.md) | 原封包（未遮蔽、未去 header）的暫存級，與 CRC 計算路徑並行。 |
+| `axis_append_ftr` | [`axis_ftr`](axis_ftr.md) | 在原封包尾端附加 4 byte ICRC（`crc_en` 為 0 的封包不附加），輸出到 `o_axis_tx_*`。 |
+| 本層邏輯「本層邏輯」 | — | RoCEv2 ICRC 計算。 |
+
+### `axis_drop_hdr`（axis_drop）
+
+去掉 ICRC 不涵蓋的封包開頭（Ethernet header），只把要計算 CRC 的部分往下送。
+
+- 輸入來自：埠 `i_axis_rx_*`（drp_valid_*、i_axis_rx_*）；本模組的輸入埠（drp_valid）；`u_axis_reg_ftr`（drp_valid）；`axis_append_ftr`（drp_valid）
+- 輸出送往：`axis_mask_data`（drp_axis_*）
+- 參數：`DROP_WIDTH = 6*8`、`DWIDTH = W_DATA`
+- 原始碼：[L84](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L84-L87)
+
+### `axis_mask_data`（axis_mask）
+
+把 ICRC 規定要遮蔽的欄位（IP TTL / TOS / checksum、UDP checksum、BTH 保留位元等）改成全 1。
+
+- 輸入來自：`axis_drop_hdr`（drp_axis_*）；本層邏輯「本層邏輯」（mask）
+- 輸出送往：`u_axis_reg_crc`（msk_axis_*）
+- 參數：`MASK_WIDTH = 64*6`、`DWIDTH = W_DATA`、`OP = "OR"`
+- 原始碼：[L119](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L119-L123)
+
+### `u_axis_reg_crc`（axis_reg）
+
+CRC 計算前的暫存級。
+
+- 輸入來自：`axis_mask_data`（msk_axis_*）
+- 輸出送往：`eth_crc_inst`（mskr_axis_*）；本層邏輯「本層邏輯」（mskr_axis_*）
+- 參數：`DWIDTH = W_DATA + W_KEEP + 1 + 1`
+- 原始碼：[L142](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L142-L144)
+
+### `eth_crc_inst`（lfsr_hc）
+
+並行 CRC-32 計算：每拍依 `crc_s` 與資料算出 `crc_next`。
+
+- 輸入來自：`u_axis_reg_crc`（mskr_axis_*）；本層邏輯「本層邏輯」（crc_s）
+- 輸出送往：本層邏輯「本層邏輯」（crc_next）
+- 參數：`DATA_WIDTH = W_DATA/W_KEEP*(i+1)`
+- 所在區塊：for `crc_tkeep_loop`（i<W_KEEP）
+- 原始碼：[L189](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L189-L191)
+
+### `crc_buffer`（reg_fifo）
+
+每個封包一筆：存算好的 ICRC，等原封包讀到結尾時取出附加。
+
+- 輸入來自：本層邏輯「本層邏輯」（fcs_w 等 3 條）
+- 輸出送往：`axis_append_ftr`（fcs_cmb_r、fcs_cmb_valid_r）
+- 參數：`DATA_WIDTH = 32`、`DEPTH = 2`
+- 原始碼：[L248](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L248-L251)
+
+### `u_axis_reg_ftr`（axis_reg）
+
+原封包（未遮蔽、未去 header）的暫存級，與 CRC 計算路徑並行。
+
+- 輸入來自：埠 `i_axis_rx_*`（del_axis_*）；本模組的輸入埠（del_crc_en）
+- 輸出送往：`axis_append_ftr`（del_axis_*、＋del_crc_en）；`axis_drop_hdr`（drp_valid）
+- 參數：`DWIDTH = W_DATA + W_KEEP + W_USER + 1 + 1`、`SKID = ((i==0) \|\| (i==3))`
+- 所在區塊：for（i<4）
+- 原始碼：[L315](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L315-L318)
+
+### `axis_append_ftr`（axis_ftr）
+
+在原封包尾端附加 4 byte ICRC（`crc_en` 為 0 的封包不附加），輸出到 `o_axis_tx_*`。
+
+- 輸入來自：`u_axis_reg_ftr`（del_axis_*、＋del_crc_en）；`crc_buffer`（fcs_cmb_r、fcs_cmb_valid_r）；埠 `i_axis_rx_*`（del_axis_*）；本模組的輸入埠（del_crc_en）
+- 輸出送往：埠 `o_axis_tx_*`（o_axis_tx_*）；`axis_drop_hdr`（drp_valid）
+- 參數：`FTR_WIDTH = 32`、`DWIDTH = W_DATA`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L340](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L340-L344)
+
+### 本層邏輯「本層邏輯」
+
+RoCEv2 ICRC 計算。進來的封包先經 `axis_mask_data` 把 IP / UDP / BTH 中規定不參與 ICRC 的欄位（TTL、checksum、FECN 等）以 `mask`（由六段 `hdr_mask` 組成）蓋成 1，再進 CRC：每個成交的 beat 由 `eth_crc_inst` 算出「累積到第 j 個 byte」的 `crc_next[j]`，`crc_s` 存整拍之後的值；最後一拍依 `tkeep` 找到最後一個有效 byte，取該位置的 CRC 取反成 `fcs_w`。`tkeep_reduced` 把幾種已知的 RoCE 尾拍長度（WRITE、WRITE IMM、AETH）對應成固定樣式。算好的 ICRC 寫進 `crc_buffer`，資料路徑到封包尾端時（`crc_pkt_done`）彈出，附加到封包後面。
+
+- 輸入來自：`eth_crc_inst`（crc_next）；`u_axis_reg_crc`（mskr_axis_*）
+- 輸出送往：`eth_crc_inst`（crc_s）；`crc_buffer`（fcs_w 等 3 條）；`axis_mask_data`（mask）
+- 詳細說明：[本層邏輯](roce_icrc-logic.md)
+
+## 運作細節
 
 | 檔案 | 行數 | 功能 | 使用位置 |
 |---|---|---|---|
@@ -54,7 +140,9 @@ RoCEv2 的 ICRC 是 CRC-32，計算範圍從 IP header 開始，前面加上一�
 5. 原始資料經 4 級 `axis_reg` 延遲線對齊，CRC 存進 2 筆的 `reg_fifo`；同時在途的 CRC 達 2 個時暫停接收新封包（`fifo_tready`）。最後用 `axis_ftr` 在封包尾端附加 4 byte ICRC（[roce_icrc.sv#L248–L362](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L248-L362)）。
 6. `i_crc_en = 0` 的封包（例如 1722B CoE）直接通過，不附加 ICRC。
 
-## 參數
+## 參考
+
+<details markdown="1"><summary>參數（3）</summary>
 
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
@@ -62,9 +150,9 @@ RoCEv2 的 ICRC 是 CRC-32，計算範圍從 IP header 開始，前面加上一�
 | `W_KEEP` | `W_DATA/8` |  |
 | `W_USER` | `1` |  |
 
-## 各 instance 的設定
+</details>
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
@@ -72,19 +160,9 @@ RoCEv2 的 ICRC 是 CRC-32，計算範圍從 IP header 開始，前面加上一�
 | [`roce_ack`](../rx_parser/roce_ack.md) | [`u_roce_icrc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L588) | `W_DATA = W_DATA`、`W_USER = W_USER` |
 | [`rx_ls_parser`](../rx_ls_parser/README.md) | [`u_roce_icrc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L567) | `W_DATA = AXI_LS_DWIDTH`、`W_USER = W_NUM_HOST+AXI_UWIDTH` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `axis_drop_hdr` | [`axis_drop`](axis_drop.md) |  | [L84](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L84-L87) |
-| `axis_mask_data` | [`axis_mask`](axis_mask.md) |  | [L119](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L119-L123) |
-| `u_axis_reg_crc` | [`axis_reg`](axis_reg.md) |  | [L142](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L142-L144) |
-| `eth_crc_inst` | [`lfsr_hc`](lfsr_hc.md) | for `crc_tkeep_loop`（i<W_KEEP） | [L189](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L189-L191) |
-| `crc_buffer` | [`reg_fifo`](reg_fifo.md) |  | [L248](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L248-L251) |
-| `u_axis_reg_ftr` | [`axis_reg`](axis_reg.md) | for（i<4） | [L315](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L315-L318) |
-| `axis_append_ftr` | [`axis_ftr`](axis_ftr.md) |  | [L340](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L340-L344) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（19）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -110,7 +188,7 @@ RoCEv2 的 ICRC 是 CRC-32，計算範圍從 IP header 開始，前面加上一�
 
 </details>
 
-## 埠
+<details markdown="1"><summary>埠（15）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -130,8 +208,6 @@ RoCEv2 的 ICRC 是 CRC-32，計算範圍從 IP header 開始，前面加上一�
 | `o_axis_tx_tuser` | 輸出 | `[W_USER-1:0]` |
 | `i_axis_tx_tready` | 輸入 | 1 |
 
-## 被誰使用
+</details>
 
-- [`dp_pkt_top`](../dp_pkt_top/README.md)：`u_roce_icrc`
-- [`roce_ack`](../rx_parser/roce_ack.md)：`u_roce_icrc`
-- [`rx_ls_parser`](../rx_ls_parser/README.md)：`u_roce_icrc`
+被誰使用：[`dp_pkt_top`](../dp_pkt_top/README.md)（`u_roce_icrc`）；[`roce_ack`](../rx_parser/roce_ack.md)（`u_roce_icrc`）；[`rx_ls_parser`](../rx_ls_parser/README.md)（`u_roce_icrc`）

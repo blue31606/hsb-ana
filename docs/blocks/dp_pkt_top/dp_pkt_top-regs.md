@@ -113,5 +113,5 @@ header FSM 從 `cfg_ram_addr[3:0]` = 0 開始逐拍加一，經上面的對照�
 
 | 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |
 |---|---|---|---|---:|
-| `0x0000_1000` | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | `dp_pkt_top` | 0x40 / VP（最多 32 個） | 13 |
+| `0x0000_1000` | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | `dp_pkt_top` | 0x40 / VP（最多 32 個） | 13 |
 | `0x0200_0300` | [Dataplane Packetizer](../dp_pkt_top/README.md#暫存器) | `dp_pkt_top` | 0x1_0000 / host（HOST_IF_INST 個） | 7 |

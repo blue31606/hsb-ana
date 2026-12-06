@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](../rx_ls_parser/README.md) › **`axis_hdr`**（`u_axis_hdr`）
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_hdr.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_hdr.sv)（264 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+在封包 payload 前面加上 header：第一拍時鎖存 header，依 header 與資料寬度的關係把 header 與 payload 拼接成連續的資料拍。
+
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_hdr.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_hdr.sv)（264 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,26 +14,32 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-## 細節
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](axis_hdr-logic.md) | 在封包前面插入 header 的控制。 |
+## 子區塊
 
-## 運作
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_axis_reg` | [`axis_reg`](axis_reg.md) | 輸出暫存級：header 與 payload 拼接後的資料打一拍輸出。 |
+| 本層邏輯「本層邏輯」 | — | 在封包前面插入 header 的控制。 |
+
+### `u_axis_reg`（axis_reg）
+
+輸出暫存級：header 與 payload 拼接後的資料打一拍輸出。
+
+- 輸入來自：埠 `i_axis_rx_*`（hdr_axis_*）；本模組的輸入埠（hdr_axis_tdata 等 5 條）
+- 輸出送往：埠 `o_axis_tx_*`（o_axis_tx_*）
+- 參數：`DWIDTH = DWIDTH + W_KEEP + W_USER + 1`
+- 原始碼：[L249](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_hdr.sv#L249-L251)
+
+### 本層邏輯「本層邏輯」
 
 在封包前面插入 header 的控制。封包第一拍（`i_axis_rx_tvalid && !is_packet`）時把 `i_hdr` 鎖進 `hdr`，並把 `is_packet` 設起來直到該包的 `tlast` 被接受；`r_axis_tuser` 在 FSM 啟動時取第一拍的 `tuser`。`append_state` 在下游 ready 時前進，`cnt` 計算目前送到 header 的第幾拍（回 IDLE 時清 0）。因為 header 讓資料往後錯位，原封包的 `tlast` 可能落在多出來的一拍：在非 HDR / IDLE 狀態看到輸入 `tlast` 就設 `tlast_flag`，並把錯位後的最後一拍 `tkeep`（`tkeep_final` 的上半）存在 `r_tkeep`，供多出的尾拍使用。
 
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `HDR_WIDTH` | `224` |  |
-| `DWIDTH` | `64` |  |
-| `W_USER` | `1` |  |
-| `W_KEEP` | `DWIDTH/8` |  |
+- 輸入來自：本模組的輸入埠（i_hdr）
+- 詳細說明：[本層邏輯](axis_hdr-logic.md)
 
 ## 條件分支
 
@@ -56,21 +66,28 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `HDR_WIDTH` 預設 `224`
 - `rx_ls_parser` 的 `u_axis_hdr` 傳入 `336`
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（4）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `HDR_WIDTH` | `224` |  |
+| `DWIDTH` | `64` |  |
+| `W_USER` | `1` |  |
+| `W_KEEP` | `DWIDTH/8` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`rx_ls_parser`](../rx_ls_parser/README.md) | [`u_axis_hdr`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L532) | `HDR_WIDTH = 336`、`DWIDTH = AXI_LS_DWIDTH`、`W_USER = W_NUM_HOST + 1 + AXI_UWIDTH` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_axis_reg` | [`axis_reg`](axis_reg.md) |  | [L249](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_hdr.sv#L249-L251) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（4）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -81,7 +98,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 埠
+<details markdown="1"><summary>埠（16）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -102,6 +119,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `o_axis_tx_tkeep` | 輸出 | `[W_KEEP-1:0]` |
 | `i_axis_tx_tready` | 輸入 | 1 |
 
-## 被誰使用
+</details>
 
-- [`rx_ls_parser`](../rx_ls_parser/README.md)：`u_axis_hdr`
+被誰使用：[`rx_ls_parser`](../rx_ls_parser/README.md)（`u_axis_hdr`）

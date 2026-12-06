@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_ls_parser`](../rx_ls_parser/README.md) › [`roce_icrc`](roce_icrc.md) › **`lfsr_hc`**（`eth_crc_inst`）
 
-原始碼：[`fpga/nv_hsb_ip/roce/lfsr_hc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv)（426 行）。分類：測試・資料產生。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+並行 CRC / LFSR 計算：每拍處理 `DATA_WIDTH` 位元，依目前狀態與輸入資料以展開的 XOR 方程式算出下一個狀態。
+
+原始碼：[`fpga/nv_hsb_ip/roce/lfsr_hc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/lfsr_hc.sv)（426 行）。分類：測試・資料產生。
 
 ## 方塊圖
 
@@ -10,11 +14,11 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-## 說明
+## 內部運作
 
 ### `lfsr_hc`
 
@@ -24,15 +28,7 @@
 
 `dp_pkt` 的 frame CRC 也用 `lfsr_hc`（`DATA_WIDTH = W_DATA`，整拍計算）。
 
-## 運作
-
 32 bit CRC 的平行計算（純組合邏輯）：輸入目前的 32 bit 狀態 `state_in` 與一拍資料 `data_in`（寬度 `DATA_WIDTH`），輸出處理完這一拍之後的狀態 `state_out`，整拍展開成 XOR 樹，一拍算完。`dp_pkt` 的 `frame_crc_inst` 以整個資料寬度（`W_DATA`）用它，每個資料 beat 前進一次，累積整個 frame 的 CRC（起始值與跨封包接力見 dp_pkt_top 的 CRC RAM）。
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `DATA_WIDTH` | `8` |  |
 
 ## 條件分支
 
@@ -63,16 +59,26 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `dp_pkt` 的 `frame_crc_inst` 傳入 `W_DATA`
 - `roce_icrc` 的 `eth_crc_inst` 傳入 `W_DATA/W_KEEP*(i+1)`
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（1）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DATA_WIDTH` | `8` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`dp_pkt`](../dp_pkt_top/dp_pkt.md) | [`frame_crc_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt.sv#L220) | `DATA_WIDTH = W_DATA` |
 | [`roce_icrc`](roce_icrc.md) | [`eth_crc_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L191) | `DATA_WIDTH = W_DATA/W_KEEP*(i+1)` |
 
-## 埠
+</details>
+
+<details markdown="1"><summary>埠（3）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -80,7 +86,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `state_in` | 輸入 | `[31:0]` |
 | `state_out` | 輸出 | `[31:0]` |
 
-## 被誰使用
+</details>
 
-- [`dp_pkt`](../dp_pkt_top/dp_pkt.md)：`frame_crc_inst`
-- [`roce_icrc`](roce_icrc.md)：`eth_crc_inst`
+被誰使用：[`dp_pkt`](../dp_pkt_top/dp_pkt.md)（`frame_crc_inst`）；[`roce_icrc`](roce_icrc.md)（`eth_crc_inst`）

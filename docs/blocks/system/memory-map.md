@@ -63,7 +63,7 @@ flowchart TB
 |---|---|
 | `tx_stream_buffer` | 5 ctrl / 3 stat，見 [tx_stream_buffer.md §暫存器](../tx_stream_buffer/README.md#暫存器) |
 | `roce_ack` | 使用 `inst_dec_ack_ctrl`，位元見 [roce_ack.md §暫存器](../rx_parser/roce_ack.md#暫存器) |
-| Data Plane 設定 RAM | 見 [dp_pkt_top.md §4](../dp_pkt_top/README.md#4-設定-ram) |
+| Data Plane 設定 RAM | 見 [dp_pkt_top.md §4](../dp_pkt_top/README.md#設定-ram) |
 | 周邊（SPI / I2C / UART） | 見 [peripherals.md](../system/peripherals.md) |
 | Bridge | 見 [bridge.md §暫存器](../bridge_pkt_proc/README.md#暫存器) |
 

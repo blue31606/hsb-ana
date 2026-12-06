@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`sensor_tx_pkt_proc`](../sensor_tx_pkt_proc/README.md) › **`axis_drop`**（`stx_axis_drop`）
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_drop.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_drop.sv)（176 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+去掉每個封包開頭 `DROP_WIDTH` 位元（例如 header），其餘資料往前對齊後輸出；`tuser` 可跟著資料走。
+
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_drop.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_drop.sv)（176 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,17 +14,15 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-## 說明
+## 內部運作
 
 ### `axis_drop`
 
 去掉開頭 `DROP_WIDTH` bit。`VAL_BITS = DROP_WIDTH mod DWIDTH`；之後每個輸出 beat = `{本拍[VAL_BITS-1:0], 前一拍[DWIDTH-1:VAL_BITS]}`，最後可能多送一拍（`SEND_PAD`）。輸出是組合邏輯，`tready` 直接傳遞。
-
-## 運作
 
 去掉每個封包**開頭**的 `DROP_WIDTH` bit，後面的資料往前補齊（與 `axis_drop_tail` 去尾端相對）。
 
@@ -32,15 +34,6 @@
 |---|---|---|
 | `ptp_ingress` | 14 × 8 | 去掉 Ethernet header（14 byte），留下 PTP 訊息本體給 `axis_to_ptp` 解析 |
 | `roce_icrc` | 6 × 8 | 去掉目的 MAC（6 byte），剩下的來源 MAC + EtherType 正好 8 byte，接著被 `axis_mask` 蓋成全 1 |
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `DROP_WIDTH` | `32` |  |
-| `DWIDTH` | `64` |  |
-| `W_KEEP` | `DWIDTH/8` |  |
-| `W_USER` | `1` |  |
 
 ## 條件分支
 
@@ -62,9 +55,20 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `roce_icrc` 的 `axis_drop_hdr` 傳入 `W_DATA`
 - `sensor_tx_pkt_proc` 的 `stx_axis_drop` 傳入 `AXI_DWIDTH`
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（4）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DROP_WIDTH` | `32` |  |
+| `DWIDTH` | `64` |  |
+| `W_KEEP` | `DWIDTH/8` |  |
+| `W_USER` | `1` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
@@ -72,7 +76,9 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | [`roce_icrc`](roce_icrc.md) | [`axis_drop_hdr`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_icrc.sv#L87) | `DROP_WIDTH = 6*8`、`DWIDTH = W_DATA` |
 | [`sensor_tx_pkt_proc`](../sensor_tx_pkt_proc/README.md) | [`stx_axis_drop`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/sensor_tx_pkt_proc.sv#L81) | `DROP_WIDTH = HDR_BYTES*8`、`DWIDTH = AXI_DWIDTH`、`W_USER = DEST_USER_WIDTH` |
 
-## 埠
+</details>
+
+<details markdown="1"><summary>埠（14）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -91,8 +97,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `o_axis_tx_tkeep` | 輸出 | `[W_KEEP-1:0]` |
 | `i_axis_tx_tready` | 輸入 | 1 |
 
-## 被誰使用
+</details>
 
-- [`ptp_ingress`](../ptp_top/ptp_ingress.md)：`ptp_axis_drop`
-- [`roce_icrc`](roce_icrc.md)：`axis_drop_hdr`
-- [`sensor_tx_pkt_proc`](../sensor_tx_pkt_proc/README.md)：`stx_axis_drop`
+被誰使用：[`ptp_ingress`](../ptp_top/ptp_ingress.md)（`ptp_axis_drop`）；[`roce_icrc`](roce_icrc.md)（`axis_drop_hdr`）；[`sensor_tx_pkt_proc`](../sensor_tx_pkt_proc/README.md)（`stx_axis_drop`）

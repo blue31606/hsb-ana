@@ -19,8 +19,8 @@
 | `0x0000_0100` | [PTP Register](../ptp_top/README.md#暫存器) | `ptp_top` | - | 18 |
 | `0x0000_0200` | [Control Bus Event](../rx_ls_parser/ctrl_bus_evt_int.md#暫存器) | `ctrl_bus_evt_int` | - | 14 |
 | `0x0000_0300` | [ECB](../rx_ls_parser/README.md#暫存器) | `ecb_rdwr_ctrl` | - | 7 |
-| `0x0000_1000` | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | `dp_pkt_top` | 0x40 / VP（最多 32 個） | 13 |
-| `0x0000_2000` | [事件序列 RAM（APB RAM 1）](../rx_ls_parser/ctrl_bus_evt_int.md#2-序列器apb-時脈) | `ctrl_bus_evt_fsm` | 1024 word | 1 |
+| `0x0000_1000` | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | `dp_pkt_top` | 0x40 / VP（最多 32 個） | 13 |
+| `0x0000_2000` | [事件序列 RAM（APB RAM 1）](../rx_ls_parser/ctrl_bus_evt_int.md#序列器apb-時脈) | `ctrl_bus_evt_fsm` | 1024 word | 1 |
 | `0x0000_3000` | [RoCE QP RAM（APB RAM 2）](../rx_parser/roce_ack.md) | `roce_ack` | - | 1 |
 | `0x0100_0000` | [Packetizer Register](../packetizer_top/README.md#暫存器) | `packetizer_top` | 0x1_0000 / SIF RX（SENSOR_RX_IF_INST 個） | 6 |
 | `0x0100_0100` | [Sensor RX Data Generator](../data_gen/README.md#暫存器) | `data_gen` | 0x1_0000 / SIF RX（SENSOR_RX_IF_INST 個） | 7 |
@@ -108,20 +108,20 @@ Reset 欄：`s_apb_reg` 控制暫存器的 `RST_VAL`（沒有給的區塊為 0�
 | `0x0000_0310` | [`ecb_pkey`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L200) | RW | `0x00000000` | [ECB](../rx_ls_parser/README.md#暫存器) |  |
 | `0x0000_0314` | [`ecb_dest_qp`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L201) | RW | `0x00000000` | [ECB](../rx_ls_parser/README.md#暫存器) |  |
 | `0x0000_0380` | [`ecb_stat`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L203) | RO |  | [ECB](../rx_ls_parser/README.md#暫存器) |  |
-| `0x0000_1000` | `DP_QP` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | [23:0] dest QP（CoE：[5:0] channel）、[24] 1722B、[31:25] line 長度 log2 |
-| `0x0000_1004` | `DP_RKEY` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | RETH R_Key |
-| `0x0000_1008` | `DP_PAGE_LSB` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | [31:7] buffer 起點（page） |
-| `0x0000_100C` | `DP_PAGE_MSB` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | [0] 起點 page bit 25、[31:1] VA[63:33] |
-| `0x0000_1010` | `DP_PAGE_INC` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | buffer 間距（page） |
-| `0x0000_1014` | `DP_MAX_BUFF` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | [27:16] 起始 / [11:0] 結束 buffer 指標 |
-| `0x0000_1018` | `DP_BUFFER_LENGTH` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | frame byte 數 |
-| `0x0000_1020` | `DP_HOST_MAC_LOW` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | host MAC [31:0] |
-| `0x0000_1024` | `DP_HOST_MAC_HIGH` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | host MAC [47:32] |
-| `0x0000_1028` | `DP_HOST_IP` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | host IPv4 |
-| `0x0000_102C` | `DP_HOST_UDP_PORT` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | [15:0] UDP 埠、[16] md_disable |
-| `0x0000_1034` | `DP_VLAN` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | [15:0] TCI、[16] 插入 VLAN |
-| `0x0000_103C` | `PSN` | RW* |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#4-設定-ram) | FSM 回寫目前 PSN |
-| `0x0000_2000` | `程式 / 資料` | RW |  | [事件序列 RAM（APB RAM 1）](../rx_ls_parser/ctrl_bus_evt_int.md#2-序列器apb-時脈) | 每個事件一段序列：POLL / WRITE / READ / NOP；READ 結果寫回 RAM |
+| `0x0000_1000` | `DP_QP` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | [23:0] dest QP（CoE：[5:0] channel）、[24] 1722B、[31:25] line 長度 log2 |
+| `0x0000_1004` | `DP_RKEY` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | RETH R_Key |
+| `0x0000_1008` | `DP_PAGE_LSB` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | [31:7] buffer 起點（page） |
+| `0x0000_100C` | `DP_PAGE_MSB` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | [0] 起點 page bit 25、[31:1] VA[63:33] |
+| `0x0000_1010` | `DP_PAGE_INC` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | buffer 間距（page） |
+| `0x0000_1014` | `DP_MAX_BUFF` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | [27:16] 起始 / [11:0] 結束 buffer 指標 |
+| `0x0000_1018` | `DP_BUFFER_LENGTH` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | frame byte 數 |
+| `0x0000_1020` | `DP_HOST_MAC_LOW` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | host MAC [31:0] |
+| `0x0000_1024` | `DP_HOST_MAC_HIGH` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | host MAC [47:32] |
+| `0x0000_1028` | `DP_HOST_IP` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | host IPv4 |
+| `0x0000_102C` | `DP_HOST_UDP_PORT` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | [15:0] UDP 埠、[16] md_disable |
+| `0x0000_1034` | `DP_VLAN` | RW |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | [15:0] TCI、[16] 插入 VLAN |
+| `0x0000_103C` | `PSN` | RW* |  | [Data Plane 設定 RAM（APB RAM 0）](../dp_pkt_top/README.md#設定-ram) | FSM 回寫目前 PSN |
+| `0x0000_2000` | `程式 / 資料` | RW |  | [事件序列 RAM（APB RAM 1）](../rx_ls_parser/ctrl_bus_evt_int.md#序列器apb-時脈) | 每個事件一段序列：POLL / WRITE / READ / NOP；READ 結果寫回 RAM |
 | `0x0000_3000` | `QP 資訊` | RW |  | [RoCE QP RAM（APB RAM 2）](../rx_parser/roce_ack.md) | SIF_TX_ROCE_RC_ENABLE 時使用；只有 host 0 的 RAM 回應讀取 |
 | `0x0100_0000` | [`pack_scratch`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L252) | RW | `0x00000000` | [Packetizer Register](../packetizer_top/README.md#暫存器) |  |
 | `0x0100_0004` | [`pack_ram_addr`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/reg_map/regmap_pkg.sv#L253) | RW | `0x00000000` | [Packetizer Register](../packetizer_top/README.md#暫存器) |  |

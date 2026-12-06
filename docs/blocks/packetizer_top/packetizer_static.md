@@ -2,7 +2,13 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`packetizer_top`](README.md) › **`packetizer_static`**（`packetizer_static_inst`）
 
-原始碼：[`fpga/nv_hsb_ip/packetizer/packetizer_static.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv)（255 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+`PACKETIZER_ENABLE = 2` 時的固定 pattern 資料路徑，位於 `packetizer_top` 內。
+
+依 `pack_scratch` 選定的 pattern ID，從合成時產生的 catalog 查出該 pattern 的排程（列數、每列是否讀新輸入、latency）與逐位元路由；每個輸出位元固定取自最近幾拍輸入中的某一位元。不支援的 ID 走 bypass。
+
+原始碼：[`fpga/nv_hsb_ip/packetizer/packetizer_static.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv)（255 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,15 +16,36 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-## 細節
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](packetizer_static-logic.md) | 固定樣式（static pattern）的 packetizer。 |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_vp` | [`virtual_port`](virtual_port.md) | 每個 VP 一份的 `virtual_port`：寫入路由後的輸出位元，跨到 HIF 時脈輸出。 |
+| 本層邏輯「本層邏輯」 | — | 固定樣式（static pattern）的 packetizer。 |
+
+### `u_vp`（virtual_port）
+
+每個 VP 一份的 `virtual_port`：寫入路由後的輸出位元，跨到 HIF 時脈輸出。
+
+- 輸入來自：本層邏輯「本層邏輯」（din_tlast_pipe_*、＋din_valid_pipe 等 3 條）
+- 輸出送往：埠 `o_axis_*`（o_axis_*）；本模組的輸出埠（vp_almost_full、vp_is_empty）
+- 參數：`VP_SIZE = DIN_WIDTH`、`CTRL_WIDTH = CTRL_WIDTH_VP`、`DYNAMIC_VP = 0`（其餘參數直接沿用本模組的同名參數）
+- 所在區塊：for `gen_vp`（vp_idx < VP_COUNT）
+- 原始碼：[L225](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L225-L232)
+
+### 本層邏輯「本層邏輯」
+
+固定樣式（static pattern）的 packetizer。`pattern_select` 經 `fixed_pattern_map()` 查表，得到該樣式的參數：需要的列數、每列是否讀取新輸入的 `pattern_ld_arr`、最大列號 `pattern_max_addr`、延遲 `pattern_latency`；樣式不在 `ENABLED_PATTERNS` 或查無此樣式時 `pattern_supported` 為 0。輸入資料在 `adv_pipe`（有資料且未被 stall，或處於 wait）時推進 `NUM_CYCLES` 級的歷史管線 `din_pipe`，`sort_dout` 依樣式從這些歷史拍中挑出位元組重新排列（bypass 時樣式 0 = 不排列）。`din_valid` / `din_tlast` / `pattern_cycle` 各延遲兩拍與排序結果對齊，`vp_ctrl` 標出這一拍要寫到哪個虛擬埠（第 0 個，或 `duplicate` 時全部）。與可程式版的差別：樣式寫死在 RTL，不用 RAM。
+
+- 輸入來自：本模組的輸入埠（din 等 8 條）；埠 `din_*`（din_*）
+- 輸出送往：`u_vp`（din_tlast_pipe_*、＋din_valid_pipe 等 3 條）；本模組的輸出埠（pattern_latency 等 4 條）
+- 詳細說明：[本層邏輯](packetizer_static-logic.md)
+
+## 運作細節
 
 | 項目 | 說明 | 原始碼 |
 |---|---|---|
@@ -29,16 +56,6 @@
 | VP | 只寫 VP 0；`duplicate` 時複製到所有 VP；VP 寬度 = `DIN_WIDTH` | [L213–L250](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L213-L250) |
 
 列號與資料的相位：`pattern_cycle` 延遲 2 拍（`pattern_cycle_pipe[1]`），和可程式化路徑中 SORT RAM 讀取的相位一致（[L95–L97](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L95-L97)）。
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `DIN_WIDTH` | `64` |  |
-| `VP_COUNT` | `1` |  |
-| `DOUT_WIDTH` | `64` |  |
-| `MTU` | `1500` |  |
-| `PATTERN_MASK` | `{64{1'b1}}` |  |
 
 ## 條件分支
 
@@ -79,21 +96,29 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `(row < PATTERN_ROWS) && (SELECT < FLAT_DIN_WIDTH)`：[L183–L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L183-L185)
 - 以上條件都不成立（`else`）：[L186–L188](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L186-L188)
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（5）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DIN_WIDTH` | `64` |  |
+| `VP_COUNT` | `1` |  |
+| `DOUT_WIDTH` | `64` |  |
+| `MTU` | `1500` |  |
+| `PATTERN_MASK` | `{64{1'b1}}` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`packetizer_top`](README.md) | [`packetizer_static_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L489) | `DIN_WIDTH = DIN_WIDTH`、`VP_COUNT = VP_COUNT`、`DOUT_WIDTH = DOUT_WIDTH`、`PATTERN_MASK = PATTERN_MASK`、`MTU = MTU` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_vp` | [`virtual_port`](virtual_port.md) | for `gen_vp`（vp_idx < VP_COUNT） | [L225](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_static.sv#L225-L232) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（6）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -106,9 +131,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 埠
-
-<details><summary>25 個埠</summary>
+<details markdown="1"><summary>埠（25）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -140,6 +163,4 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 被誰使用
-
-- [`packetizer_top`](README.md)：`packetizer_static_inst`
+被誰使用：[`packetizer_top`](README.md)（`packetizer_static_inst`）

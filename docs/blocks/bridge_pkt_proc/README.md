@@ -2,7 +2,13 @@
 
 位置：[`HOLOLINK_top`](../README.md) › **`bridge_pkt_proc`**（`u_bridge_pkt_proc`）
 
-原始碼：[`fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv)（786 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+Bridge 模式（定義 `BRIDGE_IF_INST`）的封包轉送，整個 IP 一份。
+
+此模式下感測器介面被當作額外的 Ethernet 埠：host 埠收到的封包依 `routing_table` 查得的目的地送往感測器介面或其他 host 埠，感測器介面收到的封包送往 host 埠；PTP Delay_Req / Delay_Resp 另有對應處理。
+
+原始碼：[`fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv)（786 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,18 +16,120 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-## 細節
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](bridge_pkt_proc-logic.md) | bridge 模式的本層邏輯，分四部分。 |
-| [暫存器](bridge_pkt_proc-regs.md) | `u_reg_map` 的位址與用途；總表 3 個暫存器 |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | bridge 的 APB 暫存器：轉送設定與統計。 |
+| `u_axis_hif_rx_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | 每個 host 埠一份的接收緩衝：存下 host 送來的封包，等目的地決定後送往感測器介面或其他 host 埠。 |
+| `dest_buffer` | [`sc_fifo`](../lib/sc_fifo.md) | 每個 host 埠一份、每個封包一筆的目的地 FIFO：存 `rx_parser` 查得的目的埠，與封包資料一起讀出。 |
+| `u_rrarb_host` | [`rrarb`](../lib/rrarb.md) | 輪流授權要送往 host 埠的來源。 |
+| `u_rrarb_sensor` | [`rrarb`](../lib/rrarb.md) | 輪流授權要送往感測器介面的來源，並輸出授權索引。 |
+| `u_axis_hif_tx_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | 每個 host 埠一份的送出緩衝：收集感測器介面或其他 host 埠轉來的封包，送往 `o_hif_axis_*`。 |
+| `axis_ptp_mask` | [`axis_mask`](../lib/axis_mask.md) | 每個感測器介面一份：轉送 PTP 封包時，依 `ptp_mask` 改寫封包中的指定位元組（例如 PTP 欄位）。 |
+| `u_axis_sif_tx_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | 每個感測器介面一份的送出緩衝，輸出到 `o_sif_axis_*`。 |
+| `ptp_del_req_buffer` | [`sc_fifo`](../lib/sc_fifo.md) | 記錄感測器端送出的 PTP Delay_Req，供本層邏輯在轉送 Delay_Resp 時比對回應的對象。 |
+| 本層邏輯「本層邏輯」 | — | bridge 模式的本層邏輯，分四部分。 |
 
-定義 `BRIDGE_IF_INST` 時，HSB 不再是「感測器 → 封包」的轉換器，而是一個小型 Ethernet switch：SIF 介面被當作額外的 Ethernet 埠（例如接另一顆 PHY），封包在 host 埠與 SIF 埠之間轉送，並對 PTP 做透明時鐘（transparent clock）修正。
+### `u_reg_map`（s_apb_reg）
+
+bridge 的 APB 暫存器：轉送設定與統計。
+
+- 輸入來自：埠 `APB`（APB）；本層邏輯「本層邏輯」（stat_reg）
+- 輸出送往：`u_rrarb_host`（hif_req）；`u_rrarb_sensor`（sif_req）
+- 參數：`N_CTRL = bridge_nctrl`、`N_STAT = bridge_nstat`、`W_OFST = w_ofst`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L112](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L112-L117)
+
+### `u_axis_hif_rx_buffer`（axis_buffer）
+
+每個 host 埠一份的接收緩衝：存下 host 送來的封包，等目的地決定後送往感測器介面或其他 host 埠。
+
+- 輸入來自：埠 `i_hif_axis_*`（i_hif_axis_*）
+- 輸出送往：`u_axis_hif_tx_buffer`（hif_mux_axis_*）；`axis_ptp_mask`（sif_mux_axis_*、＋ptp_mask）；`u_rrarb_host`（hif_req）；`u_rrarb_sensor`（sif_req）
+- 參數：`IN_DWIDTH = AXI_DWIDTH`、`OUT_DWIDTH = AXI_DWIDTH`、`WAIT2SEND = 1`、`W_USER = 2`
+- 所在區塊：for `gen_hif_rx`（i<NUM_HOST）
+- 原始碼：[L184](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L184-L189)
+
+### `dest_buffer`（sc_fifo）
+
+每個 host 埠一份、每個封包一筆的目的地 FIFO：存 `rx_parser` 查得的目的埠，與封包資料一起讀出。
+
+- 輸入來自：本模組的輸入埠（i_dest_port、i_dest_val）；本層邏輯「本層邏輯」（dest_val_reg）
+- 輸出送往：本層邏輯「本層邏輯」（dest_empty）；`u_rrarb_host`（hif_req）；`u_rrarb_sensor`（sif_req）
+- 參數：`DATA_WIDTH = TOTAL_TX`、`FIFO_DEPTH = 31`
+- 所在區塊：for `gen_hif_rx`（i<NUM_HOST）
+- 原始碼：[L208](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L208-L211)
+
+### `u_rrarb_host`（rrarb）
+
+輪流授權要送往 host 埠的來源。
+
+- 輸入來自：`u_reg_map`（hif_req）；`dest_buffer`（hif_req）；`u_axis_hif_rx_buffer`（hif_req）；`u_axis_hif_tx_buffer`（hif_req）；`u_axis_sif_tx_buffer`（hif_req）
+- 輸出送往：本層邏輯「本層邏輯」（hif_gnt）
+- 參數：`WIDTH = NUM_HOST`
+- 原始碼：[L397](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L397-L399)
+
+### `u_rrarb_sensor`（rrarb）
+
+輪流授權要送往感測器介面的來源，並輸出授權索引。
+
+- 輸入來自：`u_reg_map`（sif_req）；`dest_buffer`（sif_req）；`u_axis_hif_rx_buffer`（sif_req）；`u_axis_hif_tx_buffer`（sif_req）；`u_axis_sif_tx_buffer`（sif_req）
+- 輸出送往：本層邏輯「本層邏輯」（sif_gnt、sif_gnt_idx）
+- 參數：`WIDTH = NUM_SENSOR`
+- 原始碼：[L417](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L417-L419)
+
+### `u_axis_hif_tx_buffer`（axis_buffer）
+
+每個 host 埠一份的送出緩衝：收集感測器介面或其他 host 埠轉來的封包，送往 `o_hif_axis_*`。
+
+- 輸入來自：`u_axis_hif_rx_buffer`（hif_mux_axis_*）；埠 `i_sif_axis_*`（hif_mux_axis_*）；本層邏輯「本層邏輯」（hif_mux_axis_*）
+- 輸出送往：`u_rrarb_host`（hif_req）；`u_rrarb_sensor`（sif_req）；埠 `o_hif_axis_*`（o_hif_axis_*）
+- 參數：`IN_DWIDTH = AXI_DWIDTH`、`OUT_DWIDTH = AXI_DWIDTH`、`WAIT2SEND = 1`、`BUF_DEPTH = HOST_BUF_DEPTH`、`ALMOST_FULL_DEPTH = HOST_BUF_DEPTH / 2`、`NO_BACKPRESSURE = 1`
+- 所在區塊：for `gen_hif_mux`（i<NUM_HOST）
+- 原始碼：[L575](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L575-L582)
+
+### `axis_ptp_mask`（axis_mask）
+
+每個感測器介面一份：轉送 PTP 封包時，依 `ptp_mask` 改寫封包中的指定位元組（例如 PTP 欄位）。
+
+- 輸入來自：`u_axis_hif_rx_buffer`（sif_mux_axis_*、＋ptp_mask）
+- 輸出送往：`u_axis_sif_tx_buffer`（sif_tx_axis_*）
+- 參數：`MASK_WIDTH = 224`、`DWIDTH = AXI_DWIDTH`、`OP = "OR"`
+- 所在區塊：for `gen_sif_mux`（i<NUM_SENSOR）
+- 原始碼：[L647](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L647-L651)
+
+### `u_axis_sif_tx_buffer`（axis_buffer）
+
+每個感測器介面一份的送出緩衝，輸出到 `o_sif_axis_*`。
+
+- 輸入來自：`axis_ptp_mask`（sif_tx_axis_*）
+- 輸出送往：埠 `o_sif_axis_*`（o_sif_axis_*）；`u_rrarb_host`（hif_req）；`u_rrarb_sensor`（sif_req）
+- 參數：`IN_DWIDTH = AXI_DWIDTH`、`OUT_DWIDTH = W_SIF_TX[i]`、`WAIT2SEND = 1`、`BUF_DEPTH = HOST_BUF_DEPTH`、`ALMOST_FULL_DEPTH = HOST_BUF_DEPTH / 2`、`NO_BACKPRESSURE = 1`、`DUAL_CLOCK = 1`
+- 所在區塊：for `gen_sif_mux`（i<NUM_SENSOR）
+- 原始碼：[L670](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L670-L678)
+
+### `ptp_del_req_buffer`（sc_fifo）
+
+記錄感測器端送出的 PTP Delay_Req，供本層邏輯在轉送 Delay_Resp 時比對回應的對象。
+
+- 輸入來自：本模組的輸入埠（rd_ptp_fifo、wr_ptp_fifo）；本層邏輯「本層邏輯」（r_sif_gnt）
+- 輸出送往：本層邏輯「本層邏輯」（del_req_dval、del_req_val）
+- 參數：`DATA_WIDTH = NUM_SENSOR`、`FIFO_DEPTH = NUM_SENSOR*2`
+- 原始碼：[L761](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L761-L764)
+
+### 本層邏輯「本層邏輯」
+
+bridge 模式的本層邏輯，分四部分。(1) host 端目的地查詢：每個 host 埠封包第一拍時發 `mac_req`，把目的 MAC 送 CAM 查詢（`o_mac_addr`）；CAM 回應前若封包已結束（或是單拍封包）就拉低 `hif_axis_tready` 反壓，等回應（`i_dest_val` 上升）才放行。查到的 `dest_info` 若是廣播，只有 `ctrl_reg[0]` 中該埠允許廣播時才送，否則清 0（丟棄）。(2) 輸出仲裁：sensor 與 host 兩組 rrarb 的授權合成 `gnt_idx`（host 優先覆蓋），`sif_tx_busy` / `hif_tx_busy` 記錄各輸出埠是否正在被一個封包佔用，封包結束（`tx_eop`）時清除；host buffer 讀出時用 `dest_buf_rd_active` 從 `dest_buffer` 取出該包的目的地。(3) PTP 駐留時間（transparent clock）：host 側在收到 Sync 時開始計時 `hif_res_time`，SIF 送出 PTP 封包時停止，乘上 `default_inc` 得到 `hif_correction_val`；SIF 側 `sif_res_time` 對 Delay_Req 做相同處理，結果用來修正 PTP 的 correctionField。(4) `r_sif_gnt` 把 SIF 授權延遲 `IS_PTP_DEL` 拍，對齊 `ptp_del_req_buffer` 的判斷結果；狀態暫存器目前固定為 0。
+
+- 輸入來自：`ptp_del_req_buffer`（del_req_dval、del_req_val）；`dest_buffer`（dest_empty）；`u_rrarb_host`（hif_gnt）；本模組的輸入埠（i_chk_del_req 等 3 條）；`u_rrarb_sensor`（sif_gnt、sif_gnt_idx）
+- 輸出送往：`dest_buffer`（dest_val_reg）；`u_axis_hif_tx_buffer`（hif_mux_axis_*）；埠 `o_hif_axis_*`（o_hif_axis_*）；本模組的輸出埠（o_mac_addr、o_mac_req）；`ptp_del_req_buffer`（r_sif_gnt）；`u_reg_map`（stat_reg）
+- 詳細說明：[本層邏輯](bridge_pkt_proc-logic.md)
+
+## 運作細節
 
 | 檔案 | 行數 | 功能 |
 |---|---|---|
@@ -87,29 +195,6 @@ two-step 透明時鐘：把 Sync 與 Delay_Req 在 bridge 內停留的時間（r
 - 修正值放在 Ethernet frame 的 byte 22–27（`ptp_mask[223:176]`，[bridge_pkt_proc.sv#L752–L755](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L752-L755)）：14 byte Ethernet header + PTP header 的 offset 8，也就是 correctionField 的高 48 bit（整數奈秒）。這是 Layer 2 PTP（EtherType `0x88F7`、沒有 VLAN）封包中 correctionField 的位置；修正一律寫在這個固定 byte 位置。
 - 修正用 `axis_mask` 的 OR（）。
 
-### 暫存器
-
-基底 `0x0600_0000`。`bridge_nctrl = 2 × NUM_HOST + 1`：
-
-| Index | 說明 |
-|---|---|
-| 0 | `[NUM_HOST-1:0]` 哪些 host 埠是廣播 / PTP 埠 |
-| 2h + 1 | host `h` 的封包可以轉給哪些 host 埠 |
-| 2h + 2 | host `h` 訂閱哪些 SIF 埠 |
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `AXI_DWIDTH` | `64` |  |
-| `AXI_UWIDTH` | `17` |  |
-| `NUM_HOST` | `2` |  |
-| `NUM_SENSOR` | `8` |  |
-| `SIF_DWIDTH` | `64` |  |
-| `FREQ` | `156250000` | clock period in Hz |
-| `HOST_MTU` | `4000` |  |
-| `SYNC_CLK` | `0` |  |
-
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
@@ -127,29 +212,36 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `SIMULATION`：各板級都未定義
 
-## 各 instance 的設定
+## 暫存器
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+[暫存器位址與欄位](bridge_pkt_proc-regs.md)：`u_reg_map`，共 3 個暫存器。
+
+## 參考
+
+<details markdown="1"><summary>參數（8）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `AXI_UWIDTH` | `17` |  |
+| `NUM_HOST` | `2` |  |
+| `NUM_SENSOR` | `8` |  |
+| `SIF_DWIDTH` | `64` |  |
+| `FREQ` | `156250000` | clock period in Hz |
+| `HOST_MTU` | `4000` |  |
+| `SYNC_CLK` | `0` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`HOLOLINK_top`](../README.md) | [`u_bridge_pkt_proc`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1270) | `AXI_DWIDTH = `HOST_WIDTH`、`NUM_HOST = `HOST_IF_INST`、`NUM_SENSOR = `BRIDGE_IF_INST`、`FREQ = `HIF_CLK_FREQ`、`SIF_DWIDTH = `DATAPATH_WIDTH`、`W_SIF_TX = SIF_TX_WIDTH`、`HOST_MTU = `HOST_MTU`、`SYNC_CLK = SYNC_CLK_HIF_APB` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) |  | [L112](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L112-L117) |
-| `u_axis_hif_rx_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | for `gen_hif_rx`（i<NUM_HOST） | [L184](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L184-L189) |
-| `dest_buffer` | [`sc_fifo`](../lib/sc_fifo.md) | for `gen_hif_rx`（i<NUM_HOST） | [L208](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L208-L211) |
-| `u_rrarb_host` | [`rrarb`](../lib/rrarb.md) |  | [L397](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L397-L399) |
-| `u_rrarb_sensor` | [`rrarb`](../lib/rrarb.md) |  | [L417](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L417-L419) |
-| `u_axis_hif_tx_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | for `gen_hif_mux`（i<NUM_HOST） | [L575](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L575-L582) |
-| `axis_ptp_mask` | [`axis_mask`](../lib/axis_mask.md) | for `gen_sif_mux`（i<NUM_SENSOR） | [L647](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L647-L651) |
-| `u_axis_sif_tx_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | for `gen_sif_mux`（i<NUM_SENSOR） | [L670](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L670-L678) |
-| `ptp_del_req_buffer` | [`sc_fifo`](../lib/sc_fifo.md) |  | [L761](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L761-L764) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（31）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -187,9 +279,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 埠
-
-<details><summary>41 個埠</summary>
+<details markdown="1"><summary>埠（41）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -237,6 +327,4 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 被誰使用
-
-- [`HOLOLINK_top`](../README.md)：`u_bridge_pkt_proc`
+被誰使用：[`HOLOLINK_top`](../README.md)（`u_bridge_pkt_proc`）

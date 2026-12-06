@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › **`spi_ctrl_fsm`**（`spi_ctrl_inst`）
 
-原始碼：[`fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv)（342 行）。分類：周邊介面。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+SPI 主控制器（定義 `SPI_INST` 時存在）。軟體在資料緩衝寫好一筆交易（命令、寫入、讀取、turnaround 長度）後啟動，本模組把交易拆成一連串 byte 命令交給 `spi` 位元層執行，讀回的資料寫回緩衝；完成時送出事件。
+
+原始碼：[`fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv)（342 行）。分類：周邊介面。
 
 ## 方塊圖
 
@@ -10,14 +14,53 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](spi_ctrl_fsm-logic.md) | SPI 交易層：把軟體寫在 data buffer 裡的一筆交易（命令長度、寫入長度、讀取長度、turnaround 長度）拆成一連串 by… |
-| [暫存器](spi_ctrl_fsm-regs.md) | `u_reg_map` 的位址與用途；總表 7 個暫存器 |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | SPI 控制器的 APB 暫存器：除頻值、命令長度、致能等設定，以及忙碌 / 完成狀態。 |
+| `data_buffer` | [`dp_ram`](../lib/dp_ram.md) | 資料緩衝 RAM：APB 寫入要送出的資料，SPI 讀回的資料也寫回這裡供 APB 讀取。 |
+| `spi` | [`spi`](spi.md) | SPI 位元層：依設定產生 CS、SCLK，逐位元移出 / 移入 SDIO 資料。 |
+| 本層邏輯「本層邏輯」 | — | SPI 交易層：把軟體寫在 data buffer 裡的一筆交易（命令長度、寫入長度、讀取長度、turnaround 長度）拆成一連串 by… |
+
+### `u_reg_map`（s_apb_reg）
+
+SPI 控制器的 APB 暫存器：除頻值、命令長度、致能等設定，以及忙碌 / 完成狀態。
+
+- 輸入來自：埠 `APB`（APB）；`spi`（stat_reg）
+- 輸出送往：本模組的輸出埠（o_bus_en）；`spi`（prescaler 等 4 條）
+- 參數：`N_CTRL = 5`、`N_STAT = 1`、`W_OFST = w_ofst`、`SAME_CLK = 1`
+- 原始碼：[L48](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L48-L53)
+
+### `data_buffer`（dp_ram）
+
+資料緩衝 RAM：APB 寫入要送出的資料，SPI 讀回的資料也寫回這裡供 APB 讀取。
+
+- 輸入來自：本層邏輯「本層邏輯」（db_addr 等 3 條）
+- 輸出送往：`spi`（spi_db_data）
+- 參數：`DATA_WIDTH = 32`、`RAM_TYPE = "SIMPLE"`、`MEM_STYLE = "BLOCK"`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L185-L190)
+
+### `spi`（spi）
+
+SPI 位元層：依設定產生 CS、SCLK，逐位元移出 / 移入 SDIO 資料。
+
+- 輸入來自：本模組的輸入埠（SDIO_in）；`u_reg_map`（prescaler 等 4 條）；`data_buffer`（spi_db_data）；本層邏輯「本層邏輯」（read 等 5 條）
+- 輸出送往：本模組的輸出埠（CS_N 等 4 條）；本層邏輯「本層邏輯」（cmd_ack 等 3 條）；`u_reg_map`（stat_reg）
+- 參數：`NUM_TARGETS = 1`
+- 原始碼：[L222](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L222-L224)
+
+### 本層邏輯「本層邏輯」
+
+SPI 交易層：把軟體寫在 data buffer 裡的一筆交易（命令長度、寫入長度、讀取長度、turnaround 長度）拆成一連串 byte 命令交給 `spi`。`fsm_start` 時若設定合法就開始（`busy`，同時放在狀態暫存器 bit 0），否則設 `cmd_err`。狀態依序 SPI_CMD（送命令 / 位址 byte）→ SPI_WRITE（寫入資料 byte）→ SPI_TURN（需要時插入 turnaround）→ SPI_READ（讀取 byte）→ SPI_DONE，每個 byte 完成（`cmd_ack` 上升）才前進，`transaction_cnt` 計數已送的 byte，最後一個 byte 拉 `stop` 讓 CS 拉高。讀到的 byte 依位址低 2 位寫進 32 bit 字的對應 byte（`db_wr_data`），交易進行中 data buffer 由本 FSM 使用，閒置時才給 APB 存取。
+
+- 輸入來自：`spi`（cmd_ack 等 3 條）
+- 輸出送往：`data_buffer`（db_addr 等 3 條）；本模組的輸出埠（o_busy）；`spi`（read 等 5 條）
+- 詳細說明：[本層邏輯](spi_ctrl_fsm-logic.md)
+
+## 運作細節
 
 ### SPI / QSPI
 
@@ -54,22 +97,22 @@
 
 **APB 讀緩衝區要先清 start。** [spi_ctrl_fsm.sv#L154–L172](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L154-L172)：`o_busy || fsm_start` 時 RAM 位址由 SPI 引擎控制，APB 讀到的是引擎目前的位址，不是 `paddr`。host 程式在讀回資料前寫 `control = 0` 並註明「Data doesn't show up until we clear done」，原因就在這裡。
 
-## 參數
+## 暫存器
+
+[暫存器位址與欄位](spi_ctrl_fsm-regs.md)：`u_reg_map`，共 7 個暫存器。
+
+## 參考
+
+<details markdown="1"><summary>參數（2）</summary>
 
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
 | `NUM_INST` | `1` |  |
 | `RAM_DEPTH` | `128` |  |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) |  | [L48](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L48-L53) |
-| `data_buffer` | [`dp_ram`](../lib/dp_ram.md) |  | [L185](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L185-L190) |
-| `spi` | [`spi`](spi.md) |  | [L222](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L222-L224) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（11）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -87,7 +130,7 @@
 
 </details>
 
-## 埠
+<details markdown="1"><summary>埠（11）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -103,6 +146,6 @@
 | `SDIO_in` | 輸入 | `[3:0]` |
 | `SDIO_out` | 輸出 | `[3:0]` |
 
-## 被誰使用
+</details>
 
-- [`HOLOLINK_top`](../README.md)：`spi_ctrl_inst`
+被誰使用：[`HOLOLINK_top`](../README.md)（`spi_ctrl_inst`）

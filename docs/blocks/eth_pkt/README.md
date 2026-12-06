@@ -2,9 +2,13 @@
 
 位置：[`HOLOLINK_top`](../README.md) › **`eth_pkt`**（`u_eth_pkt`）
 
-每個 host 埠一份，封包進 MAC 前的最後一級：`u_data_cmd_arb` 以封包為單位做 6 埠固定優先權仲裁（0 DP、1 PTP、2 ACK、3 LS、4 PAUSE、5 Bridge），`u_vlan_add` 依 `tuser` 插入 VLAN。
+## 功能綜觀
 
-原始碼：[`fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv)（385 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+每個 host 埠一份，是封包送進 Ethernet MAC 前的最後一級。
+
+把所有送往這個 host 埠的來源（感測器資料、PTP、RoCE ACK、控制平面回應、PAUSE、bridge）以封包為單位做優先權仲裁，合成一條輸出串流；視設定插入 VLAN tag；MAC 長時間不接收時丟棄資料，並輸出送出封包計數與 PTP 送出通知。
+
+原始碼：[`fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv)（385 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -12,34 +16,87 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-## 細節
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-| 頁面 | 內容 |
-|---|---|
-| [VLAN 插入](eth_pkt-vlan.md) | 每個來源用自己的 `tuser`（17 bit：`{插入, TCI}`）決定要不要帶 VLAN |
-| [DP 間隔・MAC 逾時・統計](eth_pkt-logic.md) | Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。 |
-| [暫存器](eth_pkt-regs.md) | `u_reg_map` 的位址與用途；總表 4 個暫存器 |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | 本模組的 APB 暫存器：控制字給本層邏輯（資料封包間隔、MAC 逾時等設定），狀態字是送出統計。 |
+| `u_data_cmd_arb` | [`axis_arb`](../lib/axis_arb.md) | 優先權仲裁器：在所有送往這個 host 埠的封包來源中選出一個，以封包為單位授權（tlast 前不換），同時輸出被選中的來源索引。 |
+| `u_arb_axis_reg` | [`axis_reg`](../lib/axis_reg.md) | 仲裁輸出的暫存級，資料與來源索引一起打一拍 |
+| `u_vlan_add` | [`axis_insert`](../lib/axis_insert.md) | 在封包的 byte 12 處插入 4 byte VLAN tag（`0x8100` + `tuser` 的 TCI）… |
+| `u_ins_axis_reg` | [`axis_reg`](../lib/axis_reg.md) | 插入 VLAN 之後的輸出暫存級，與來源索引一起輸出。 |
+| 本層邏輯「DP 間隔・MAC 逾時・統計」 | — | Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。 |
 
-每個 host 埠一份，是封包進 MAC 前的最後一級：6 個來源做封包級優先權仲裁，視需要插入 VLAN tag，並在 MAC 長時間不接收時丟棄資料。
+### `u_reg_map`（s_apb_reg）
+
+本模組的 APB 暫存器：控制字給本層邏輯（資料封包間隔、MAC 逾時等設定），狀態字是送出統計。
+
+- 輸入來自：埠 `APB`（APB）；本層邏輯「DP 間隔・MAC 逾時・統計」（stat_reg）
+- 輸出送往：本層邏輯「DP 間隔・MAC 逾時・統計」（ctrl_reg）
+- 參數：`N_CTRL = eth_pkt_nctrl`、`N_STAT = eth_pkt_nstat`、`W_OFST = w_ofst`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L59](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L59-L64)
+
+### `u_data_cmd_arb`（axis_arb）
+
+優先權仲裁器：在所有送往這個 host 埠的封包來源中選出一個，以封包為單位授權（tlast 前不換），同時輸出被選中的來源索引。
+
+- 輸入來自：埠 `i_axis_*`（i_axis_*、i_axis_tvalid_mux_*）
+- 輸出送往：`u_arb_axis_reg`（arb_axis_*、arb_idx_*）
+- 參數：`ARB_TYPE = "PRIORITY"`、`SKID = 5'b01011`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L111](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L111-L117)
+
+### `u_arb_axis_reg`（axis_reg）
+
+仲裁輸出的暫存級，資料與來源索引一起打一拍；下游停滯過久時，本層邏輯強制它的 ready 為 1 以丟棄資料。
+
+- 輸入來自：`u_data_cmd_arb`（arb_axis_*、arb_idx_*）
+- 輸出送往：`u_ins_axis_reg`（arb_pipe_*）；本模組的輸出埠（o_del_req_val）；埠 `o_axis_*`（o_axis_*）；`u_vlan_add`（reg_axis_*、＋ins_vlan、vlan_tag_be）
+- 參數：`DWIDTH = W_DATA + W_KEEP + 1 + W_USER + 3`
+- 原始碼：[L218](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L218-L220)
+
+### `u_vlan_add`（axis_insert）
+
+在封包的 byte 12 處插入 4 byte VLAN tag（`0x8100` + `tuser` 的 TCI），只對 `tuser[16]` 為 1 的封包作用。只在 `VLAN_DISABLE = 0` 時存在。
+
+- 輸入來自：`u_arb_axis_reg`（reg_axis_*、＋ins_vlan、vlan_tag_be）
+- 輸出送往：`u_ins_axis_reg`（ins_axis_*）
+- 參數：`AXI_DWIDTH = W_DATA`、`INSERT_OFFSET = 96`、`INSERT_WIDTH = 32`
+- 所在區塊：else
+- 原始碼：[L258](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L258-L262)
+
+### `u_ins_axis_reg`（axis_reg）
+
+插入 VLAN 之後的輸出暫存級，與來源索引一起輸出。只在 `VLAN_DISABLE = 0` 時存在。
+
+- 輸入來自：`u_arb_axis_reg`（arb_pipe_*）；`u_vlan_add`（ins_axis_*）
+- 輸出送往：本模組的輸出埠（o_del_req_val）；埠 `o_axis_*`（o_axis_*）
+- 參數：`DWIDTH = W_DATA + W_KEEP + 1 + 3`
+- 所在區塊：else
+- 原始碼：[L281](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L281-L283)
+
+### 本層邏輯「DP 間隔・MAC 逾時・統計」
+
+Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。
+
+- 輸入來自：`u_reg_map`（ctrl_reg）
+- 輸出送往：本模組的輸出埠（o_pkt_inc、o_ptp_val）；`u_reg_map`（stat_reg）
+- 詳細說明：[DP 間隔・MAC 逾時・統計](eth_pkt-logic.md)
+
+## 運作細節
+
+機制專頁：
+
+- [VLAN 插入](eth_pkt-vlan.md)：每個來源用自己的 `tuser`（17 bit：`{插入, TCI}`）決定要不要帶 VLAN
 
 | 項目 | 值 |
 |---|---|
 | 原始碼 | [`eth_pkt/eth_pkt.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv)（384 行） |
 | 實例 | [`HOLOLINK_top.sv#L966`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L966) |
 | 時脈 | `i_pclk`（HIF） |
-
-### 參數
-
-| 參數 | 傳入 | 說明 |
-|---|---|---|
-| `N_INPT` | `PORT_NUM = 6` | |
-| `W_DATA` | `HOST_WIDTH` | |
-| `W_USER` | `VLAN_TUSER = 17` | `{插入 VLAN, TCI[15:0]}` |
-| `VLAN_DISABLE` | | |
 
 ### 介面
 
@@ -60,31 +117,17 @@
 | 4 | 802.3x PAUSE |
 | 5 | Bridge |
 
-### 內部結構
-
-```mermaid
-flowchart LR
-  IN(["i_axis_*[0..5]"])
-  BUB["Data plane 間隔<br/>每個 dp 封包後遮 1 拍"]
-  ARB["axis_arb PRIORITY<br/>封包級，index 小優先"]
-  TO["MAC 逾時<br/>tready 低 2^16 拍 → 強制丟棄"]
-  REG["axis_reg"]
-  VI["axis_insert<br/>byte 12 插入 VLAN"]
-  OUT(["o_axis_* → MAC"])
-  IN --> BUB --> ARB --> TO --> REG --> VI --> OUT
-```
-
 ### 行為
 
-#### 1. Data plane 間隔
+#### Data plane 間隔
 
 [L98–L110](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L98-L110)：index 0 每送完一個封包（`tlast` 被接受），下一拍把它的 `tvalid` 與 `tready` 遮掉。因為仲裁是固定優先權，沒有這一拍，連續的影像資料會讓其他來源永遠拿不到匯流排。
 
-#### 2. 仲裁
+#### 仲裁
 
 `axis_arb`，`ARB_TYPE = "PRIORITY"`（[L117](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L117)）。以封包為單位，封包中途不換來源。`SKID = 5'b01011` 依輸入編號逐位元對應：6 個輸入時是 index 0（DP）、1（PTP）、3（LS）有 skid buffer，2（ACK）、4（pause）、5（bridge）沒有。
 
-#### 3. MAC 逾時
+#### MAC 逾時
 
 [L180–L201](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L180-L201)：
 
@@ -97,7 +140,7 @@ assign arb_axis_tready = drop_pkt ? '1 : w_arb_axis_tready;
 
 下游連續 2^16 拍（模擬時 2^12）不接收，就強制 `tready = 1` 把資料倒掉，直到下游恢復。以 156.25 MHz 計約 0.42 ms。
 
-#### 4. VLAN 插入
+#### VLAN 插入
 
 [L246–L280](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L246-L280)：
 
@@ -108,20 +151,6 @@ assign ins_vlan        = reg_axis_tuser[16];
 ```
 
 每個來源用自己的 `tuser` 決定要不要帶 VLAN。Data plane 的 `tuser` 來自 VP 設定 RAM 的 `DP_VLAN`；Event 封包來自 `ctrl_evt_vlan`。
-
-### 暫存器
-
-基底 `0x0200_0100 + host × 0x1_0000`（[all-registers.md](../system/registers.md#區塊總覽)）：`eth_pkt_scratch`（0x00）、`eth_pkt_ctrl`（0x04）、`eth_pkt_hp_cnt`（0x08）、`eth_pkt_stat`（0x80）。各位元意義本文件沒有分析。
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `N_INPT` | `7` |  |
-| `W_DATA` | `64` |  |
-| `W_USER` | `17` |  |
-| `VLAN_DISABLE` | `0` |  |
-| `SYNC_CLK` | `0` |  |
 
 ## 條件分支
 
@@ -195,27 +224,33 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `ASSERT_ON`：各板級都未定義
 
-## 各 instance 的設定
+## 暫存器
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+[暫存器位址與欄位](eth_pkt-regs.md)：`u_reg_map`，共 4 個暫存器。
+
+## 參考
+
+<details markdown="1"><summary>參數（5）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `N_INPT` | `7` |  |
+| `W_DATA` | `64` |  |
+| `W_USER` | `17` |  |
+| `VLAN_DISABLE` | `0` |  |
+| `SYNC_CLK` | `0` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`HOLOLINK_top`](../README.md) | [`u_eth_pkt`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L972) | `N_INPT = PORT_NUM`、`W_DATA = `HOST_WIDTH`、`W_USER = VLAN_TUSER`、`VLAN_DISABLE = VLAN_DISABLE`、`SYNC_CLK = SYNC_CLK_HIF_APB` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) |  | [L59](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L59-L64) |
-| `u_data_cmd_arb` | [`axis_arb`](../lib/axis_arb.md) |  | [L111](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L111-L117) |
-| `u_arb_axis_reg` | [`axis_reg`](../lib/axis_reg.md) |  | [L218](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L218-L220) |
-| `u_vlan_add` | [`axis_insert`](../lib/axis_insert.md) | else | [L258](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L258-L262) |
-| `u_ins_axis_reg` | [`axis_reg`](../lib/axis_reg.md) | else | [L281](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L281-L283) |
-| `assert_input_axis` | [`axis_checker`](../lib/axis_checker.md) | `ifdef ASSERT_ON`；for（i < N_INPT）；assertion，不畫 | [L322](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L322-L334) |
-| `assert_output_axis` | [`axis_checker`](../lib/axis_checker.md) | `ifdef ASSERT_ON`；assertion，不畫 | [L357](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L357-L369) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（13）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -235,9 +270,9 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 埠
+Assertion instance（不畫）：`assert_input_axis`（axis_checker）、`assert_output_axis`（axis_checker）。
 
-<details><summary>21 個埠</summary>
+<details markdown="1"><summary>埠（21）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -265,6 +300,4 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 被誰使用
-
-- [`HOLOLINK_top`](../README.md)：`u_eth_pkt`
+被誰使用：[`HOLOLINK_top`](../README.md)（`u_eth_pkt`）

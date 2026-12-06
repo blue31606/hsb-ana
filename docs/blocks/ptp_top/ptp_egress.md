@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`ptp_top`](README.md) › **`ptp_egress`**（`u_ptp_egress`）
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_egress.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_egress.sv)（114 行）。分類：時間・同步・reset。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+PTP 送出路徑，位於 `ptp_top` 內。把 `ptp_dly` 給的 PTP 訊息向量依訊息長度轉成 AXIS 封包輸出。
+
+原始碼：[`fpga/nv_hsb_ip/ptp/ptp_egress.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_egress.sv)（114 行）。分類：時間・同步・reset。
 
 ## 方塊圖
 
@@ -10,28 +14,32 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-## 細節
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](ptp_egress-logic.md) | PTP 送出路徑的輸出接線：把內部 `ptp_tx_axis_*` 直接接到 `o_axis_*`（`tuser` 固定 0）… |
+## 子區塊
 
-## 運作
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `req_to_axis` | [`vec_to_axis_dyn_len`](../lib/vec_to_axis_dyn_len.md) | 把 PTP 訊息向量轉成 AXIS 拍，長度依訊息類型（`o_ptp_tx_len`）而定。 |
+| 本層邏輯「本層邏輯」 | — | PTP 送出路徑的輸出接線：把內部 `ptp_tx_axis_*` 直接接到 `o_axis_*`（`tuser` 固定 0）… |
+
+### `req_to_axis`（vec_to_axis_dyn_len）
+
+把 PTP 訊息向量轉成 AXIS 拍，長度依訊息類型（`o_ptp_tx_len`）而定。
+
+- 輸入來自：本模組的輸入埠（i_ptp_egress_data 等 3 條）
+- 輸出送往：本模組的輸出埠（o_ptp_egress_busy）；埠 `o_axis_*`（o_axis_*）
+- 參數：`DATA_WIDTH = PTP_EGRESS_WIDTH`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L56](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_egress.sv#L56-L60)
+
+### 本層邏輯「本層邏輯」
 
 PTP 送出路徑的輸出接線：把內部 `ptp_tx_axis_*` 直接接到 `o_axis_*`（`tuser` 固定 0），下游的 `tready` 回接給內部，`o_ptp_egress_busy` 取自封包產生器的 busy。實際組封包的邏輯在 `vec_to_axis` 子模組裡。
 
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `AXI_DWIDTH` | `64` |  |
-| `NUM_HOST` | `2` |  |
-| `W_NUM_HOST` | `NUM_HOST>1 ? $clog2(NUM_HOST) : 1` |  |
-| `KEEP_WIDTH` | `AXI_DWIDTH/8` |  |
-| `PTP_EGRESS_WIDTH` | `64*8` |  |
-| `W_USER` | `17` |  |
+- 輸出送往：埠 `o_axis_*`（o_axis_*）
+- 詳細說明：[本層邏輯](ptp_egress-logic.md)
 
 ## 條件分支
 
@@ -61,22 +69,30 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `SIMULATION`：各板級都未定義
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（6）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `NUM_HOST` | `2` |  |
+| `W_NUM_HOST` | `NUM_HOST>1 ? $clog2(NUM_HOST) : 1` |  |
+| `KEEP_WIDTH` | `AXI_DWIDTH/8` |  |
+| `PTP_EGRESS_WIDTH` | `64*8` |  |
+| `W_USER` | `17` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`ptp_top`](README.md) | [`u_ptp_egress`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv#L495) | `AXI_DWIDTH = AXI_DWIDTH`、`NUM_HOST = NUM_HOST`、`W_USER = W_USER`、`KEEP_WIDTH = KEEP_WIDTH`、`PTP_EGRESS_WIDTH = PTP_EGRESS_WIDTH` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `req_to_axis` | [`vec_to_axis_dyn_len`](../lib/vec_to_axis_dyn_len.md) |  | [L56](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_egress.sv#L56-L60) |
-| `assert_output_axis` | [`axis_checker`](../lib/axis_checker.md) | `ifdef ASSERT_ON`；assertion，不畫 | [L87](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_egress.sv#L87-L99) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（4）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -87,7 +103,9 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 埠
+Assertion instance（不畫）：`assert_output_axis`（axis_checker）。
+
+<details markdown="1"><summary>埠（14）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -106,6 +124,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `o_axis_tlast` | 輸出 | 1 |
 | `i_axis_tready` | 輸入 | 1 |
 
-## 被誰使用
+</details>
 
-- [`ptp_top`](README.md)：`u_ptp_egress`
+被誰使用：[`ptp_top`](README.md)（`u_ptp_egress`）

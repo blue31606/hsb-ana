@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › **`i2c_ctrl_fsm`**（`i2c_ctrl_inst`）
 
-原始碼：[`fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv)（379 行）。分類：周邊介面。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+I2C 主控制器（定義 `I2C_INST` 時存在）。軟體在資料緩衝寫好一筆交易（裝置位址、寫入 byte 數、讀取 byte 數）後啟動，本模組把交易拆成一連串 byte 命令交給 `i2c` byte 層執行，讀回的資料寫回緩衝；完成時送出事件。
+
+原始碼：[`fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv)（379 行）。分類：周邊介面。
 
 ## 方塊圖
 
@@ -10,14 +14,52 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](i2c_ctrl_fsm-logic.md) | I2C 交易層：把軟體寫在 data buffer 裡的一筆交易（裝置位址、要寫的 byte 數、要讀的 byte 數）拆成一連串 byte… |
-| [暫存器](i2c_ctrl_fsm-regs.md) | `u_reg_map` 的位址與用途；總表 8 個暫存器 |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | I2C 控制器的 APB 暫存器：除頻值、裝置位址、讀寫長度等設定，以及忙碌 / 完成 / NACK 狀態。 |
+| `data_buffer` | [`dp_ram`](../lib/dp_ram.md) | 資料緩衝 RAM：APB 寫入要送出的資料，I2C 讀回的資料也寫回這裡供 APB 讀取。 |
+| `i2c_ctrl_byte_inst` | [`i2c`](i2c.md) | I2C byte 層：產生 START / STOP、逐位元收送一個 byte 與 ACK… |
+| 本層邏輯「本層邏輯」 | — | I2C 交易層：把軟體寫在 data buffer 裡的一筆交易（裝置位址、要寫的 byte 數、要讀的 byte 數）拆成一連串 byte… |
+
+### `u_reg_map`（s_apb_reg）
+
+I2C 控制器的 APB 暫存器：除頻值、裝置位址、讀寫長度等設定，以及忙碌 / 完成 / NACK 狀態。
+
+- 輸入來自：埠 `APB`（APB）；`i2c_ctrl_byte_inst`（stat_reg）
+- 輸出送往：`i2c_ctrl_byte_inst`（din 等 3 條）；本模組的輸出埠（o_bus_en）
+- 參數：`N_CTRL = 6`、`N_STAT = 1`、`W_OFST = w_ofst`、`SAME_CLK = 1`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L59](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv#L59-L65)
+
+### `data_buffer`（dp_ram）
+
+資料緩衝 RAM：APB 寫入要送出的資料，I2C 讀回的資料也寫回這裡供 APB 讀取。
+
+- 輸入來自：本層邏輯「本層邏輯」（db_addr 等 3 條）
+- 輸出送往：`i2c_ctrl_byte_inst`（din）
+- 參數：`DATA_WIDTH = 32`、`RAM_TYPE = "SIMPLE"`、`MEM_STYLE = "BLOCK"`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L192](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv#L192-L197)
+
+### `i2c_ctrl_byte_inst`（i2c）
+
+I2C byte 層：產生 START / STOP、逐位元收送一個 byte 與 ACK，驅動 SCL / SDA 的 open-drain 致能。
+
+- 輸入來自：`u_reg_map`（din 等 3 條）；`data_buffer`（din）；本模組的輸入埠（scl_i、sda_i）；本層邏輯「本層邏輯」（ack_in 等 4 條）
+- 輸出送往：本層邏輯「本層邏輯」（ack_out 等 3 條）；本模組的輸出埠（o_data 等 4 條）；`u_reg_map`（stat_reg）
+- 原始碼：[L241](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv#L241)
+
+### 本層邏輯「本層邏輯」
+
+I2C 交易層：把軟體寫在 data buffer 裡的一筆交易（裝置位址、要寫的 byte 數、要讀的 byte 數）拆成一連串 byte 命令交給 `i2c_ctrl_byte_inst`。`ctrl_reg[0][0]` 且 `i_start` 時開始：先送裝置位址（10 bit 位址多一個 `I2C_10b_DEV_ADDR`），寫 `num_wr_bytes` 個 byte；若還要讀，送 repeated start + 位址（`I2C_RS_DEV_ADDR`），再讀 `num_rd_bytes` 個 byte，最後一個讀取 byte 回 NACK（`ack_in`）並送 STOP。狀態只在 byte 層回報完成（`ack_rise`）時前進；寫入時從端 NACK 進 `I2C_PERI_NACK` 記錄錯誤並結束，arbitration lost 直接到 DONE。可連續做 `num_trans` 筆交易。讀回的 byte 依位址低 2 位寫進 32 bit 字的對應 byte（`db_wr_data`）；交易進行中 data buffer 由本 FSM 使用，閒置時才給 APB 讀寫。`o_busy` 同時放在狀態暫存器 bit 0。
+
+- 輸入來自：`i2c_ctrl_byte_inst`（ack_out 等 3 條）；本模組的輸入埠（i_start）
+- 輸出送往：`i2c_ctrl_byte_inst`（ack_in 等 4 條）；`data_buffer`（db_addr 等 3 條）；本模組的輸出埠（o_busy）
+- 詳細說明：[本層邏輯](i2c_ctrl_fsm-logic.md)
+
+## 運作細節
 
 ### I2C
 
@@ -78,22 +120,22 @@ host 軟體固定寫 `clk_cnt = 0x19`（註解「400 kHz」，`hololink.cpp` `se
 
 **逾時**（[i2c.sv#L126](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c.sv#L126)、[i2c.sv#L179](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c.sv#L179)）：交易中 SDA 低、SCL 低或位元組傳送中，`timeout_cnt` 都會累加；到達 0x10 的值（預設 5,000,000 個 APB 時脈 ≈ 256 ms）時設 `al`，FSM 直接回 `IDLE` / `DONE`。**`status[2]`「arbitration lost」實際上是這個逾時**，RTL 沒有多 master 仲裁偵測。
 
-## 參數
+## 暫存器
+
+[暫存器位址與欄位](i2c_ctrl_fsm-regs.md)：`u_reg_map`，共 8 個暫存器。
+
+## 參考
+
+<details markdown="1"><summary>參數（2）</summary>
 
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
 | `NUM_INST` | `1` |  |
 | `RAM_DEPTH` | `128` |  |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) |  | [L59](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv#L59-L65) |
-| `data_buffer` | [`dp_ram`](../lib/dp_ram.md) |  | [L192](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv#L192-L197) |
-| `i2c_ctrl_byte_inst` | [`i2c`](i2c.md) |  | [L241](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv#L241) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（12）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -112,7 +154,7 @@ host 軟體固定寫 `clk_cnt = 0x19`（註解「400 kHz」，`hololink.cpp` `se
 
 </details>
 
-## 埠
+<details markdown="1"><summary>埠（13）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -130,6 +172,6 @@ host 軟體固定寫 `clk_cnt = 0x19`（註解「400 kHz」，`hololink.cpp` `se
 | `sda_i` | 輸入 | 1 |
 | `sda_o` | 輸出 | 1 |
 
-## 被誰使用
+</details>
 
-- [`HOLOLINK_top`](../README.md)：`i2c_ctrl_inst`
+被誰使用：[`HOLOLINK_top`](../README.md)（`i2c_ctrl_inst`）

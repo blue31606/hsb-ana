@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_parser`](README.md) › **`roce_ack`**（`u_roce_ack`）
 
-原始碼：[`fpga/nv_hsb_ip/roce/roce_ack.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv)（644 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+RoCE RC 接收端的 ACK / NAK 產生器，位於 `rx_parser` 內（`ENABLE_ROCE_ACK = 1` 時存在）。依收到封包的 BTH（QP、PSN、opcode）與 QP RAM 中的期望 PSN 判斷是否正確，產生 ACK 或 NAK 封包並附加 ICRC。
+
+原始碼：[`fpga/nv_hsb_ip/roce/roce_ack.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv)（644 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,14 +14,73 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-## 細節
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](roce_ack-logic.md) | RoCE RC（可靠連線）接收端的 ACK / NAK 產生。 |
-| [暫存器](roce_ack-regs.md) | `u_host_qp_ram` 的位址與用途；總表 1 個暫存器 |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `err_fifo` | [`sc_fifo`](../lib/sc_fifo.md) | 每個封包一筆：記錄 PSN / QP 檢查是否錯誤，供 `rx_parser` 決定是否丟棄該封包。 |
+| `roce_ack_to_axis` | [`vec_to_axis`](../lib/vec_to_axis.md) | 把 ACK 封包的內容（header 欄位與 AETH）從向量轉成 AXIS 拍。 |
+| `u_host_qp_ram` | [`s_apb_ram`](../lib/s_apb_ram.md) | host QP RAM（APB 可讀寫）：每個 QP 的對方位址、期望 PSN 等，產生 ACK 時讀出。 |
+| `u_roce_icrc` | [`roce_icrc`](../lib/roce_icrc.md) | 計算 ACK 封包的 ICRC 並附加在尾端。 |
+| `u_axis_out_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | ACK 封包的輸出緩衝，輸出到 `o_axis_*`。 |
+| 本層邏輯「本層邏輯」 | — | RoCE RC（可靠連線）接收端的 ACK / NAK 產生。 |
+
+### `err_fifo`（sc_fifo）
+
+每個封包一筆：記錄 PSN / QP 檢查是否錯誤，供 `rx_parser` 決定是否丟棄該封包。
+
+- 輸入來自：本模組的輸入埠（i_rd_en）；本層邏輯「本層邏輯」（pkt_err、pkt_err_wr）
+- 輸出送往：本模組的輸出埠（o_empty、o_is_err）
+- 參數：`DATA_WIDTH = 1`、`FIFO_DEPTH = META_FIFO_DEPTH`、`MEM_STYLE = "LUT"`
+- 原始碼：[L411](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L411-L415)
+
+### `roce_ack_to_axis`（vec_to_axis）
+
+把 ACK 封包的內容（header 欄位與 AETH）從向量轉成 AXIS 拍。
+
+- 輸入來自：`u_host_qp_ram`（resp_data_be）；本模組的輸入埠（resp_valid）；本層邏輯「本層邏輯」（vlan_tuser_r_*）
+- 輸出送往：本層邏輯「本層邏輯」（resp_busy）；`u_roce_icrc`（resp_*）
+- 參數：`AXI_DWIDTH = W_DATA`、`DATA_WIDTH = RESP_BYTES*8`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L452](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L452-L456)
+
+### `u_host_qp_ram`（s_apb_ram）
+
+host QP RAM（APB 可讀寫）：每個 QP 的對方位址、期望 PSN 等，產生 ACK 時讀出。
+
+- 輸入來自：埠 `APB`（APB）；本模組的輸入埠（host_qp_addr、host_qp_rd_en）
+- 輸出送往：`roce_ack_to_axis`（resp_data_be）；本層邏輯「本層邏輯」（host_qp_rd_valid）
+- 參數：`R_CTRL = 2`、`R_WIDTH = 32`、`R_TOTL = 2*4`
+- 原始碼：[L549](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L549-L553)
+
+### `u_roce_icrc`（roce_icrc）
+
+計算 ACK 封包的 ICRC 並附加在尾端。
+
+- 輸入來自：`roce_ack_to_axis`（resp_*）
+- 輸出送往：`u_axis_out_buffer`（crc_*）
+- 參數：全部直接沿用本模組的同名參數
+- 原始碼：[L585](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L585-L588)
+
+### `u_axis_out_buffer`（axis_buffer）
+
+ACK 封包的輸出緩衝，輸出到 `o_axis_*`。
+
+- 輸入來自：`u_roce_icrc`（crc_*）
+- 輸出送往：埠 `o_axis_*`（o_axis_*）
+- 參數：`IN_DWIDTH = W_DATA`、`OUT_DWIDTH = W_DATA`、`WAIT2SEND = 0`、`BUF_DEPTH = FIFO_DEPTH`、`OUTPUT_SKID = 0`、`NO_BACKPRESSURE = 0`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L612](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L612-L620)
+
+### 本層邏輯「本層邏輯」
+
+RoCE RC（可靠連線）接收端的 ACK / NAK 產生。每個封包的 header（Ethernet / IP / UDP / BTH）在 `i_hdr_valid` 時鎖存；`pending_*` 記住這個封包的資訊（是不是 STX 資料、是否為訊息的第一 / 最後封包、屬於哪個 sensor 通道），等封包收完（`i_pkt_done`，並帶有是否出錯）再決定回應。決策（依優先順序）：(1) 該通道尚未初始化——採用這個封包的 PSN 作為起點並 ACK；(2) 錯誤注入（測試用）——回 NAK 或 RNR NAK；(3) 啟用 RNR 且下游 STX 通道未就緒——回 RNR NAK（請對方稍後重送）；(4) PSN 等於期望值——接受，期望 PSN 加一、訊息結束時 MSN 加一，若封包要求 ACK（`ack_req`）就回 ACK；(5) PSN 大於期望值（中間掉包）——丟棄並回 NAK（sequence error，同一段只回一次，`has_nacked`）；(6) PSN 小於期望值（重複）——丟棄、不回應。新的 PSN / MSN 寫回每通道的狀態 RAM（`sts_ram_*`），回應封包由 `roce_ack_to_axis` 產生，丟棄判定（`pkt_err`）寫進 `err_fifo` 給資料路徑丟包。
+
+- 輸入來自：`u_host_qp_ram`（host_qp_rd_valid）；本模組的輸入埠（i_eth_hdr 等 7 條）；埠 `i_vlan_*`（i_vlan_*）；`roce_ack_to_axis`（resp_busy）
+- 輸出送往：`err_fifo`（pkt_err、pkt_err_wr）；`roce_ack_to_axis`（vlan_tuser_r_*）
+- 詳細說明：[本層邏輯](roce_ack-logic.md)
+
+## 運作細節
 
 ### `roce_ack`
 
@@ -30,16 +93,6 @@
 | 原始碼 | [`roce/roce_ack.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv)（643 行） |
 | 實例 | [`rx_parser.sv#L601`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L601) |
 | 時脈 | `i_pclk`（HIF） |
-
-### 參數
-
-| 參數 | `rx_parser` 傳入 | 說明 |
-|---|---|---|
-| `W_DATA` | `AXI_DWIDTH` | |
-| `W_USER` | `USER_WIDTH`（17） | VLAN 資訊，回應封包沿用 |
-| `HDR_BYTES` | 54 | |
-| `N_QP` | `SENSOR_TX_IF_INST` | 每個 SIF TX 一組 PSN 狀態 |
-| `META_FIFO_DEPTH` / `FIFO_DEPTH` | 同 `rx_parser` | |
 
 ### 介面
 
@@ -106,20 +159,13 @@ NAK 只送一次：送出 NAK 或 RNR NAK 後設 `has_nacked`，之後同一個 
 | RNR NAK | 1 | QP RAM 的 `[28:24]`（RNR timer） |
 | NAK | 3 | 0（PSN sequence error） |
 
-### 暫存器
+## 暫存器
 
-`inst_dec_ack_ctrl`（`0x0200_001C + host × 0x1_0000`），[L138–L143](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L138-L143)：
+[暫存器位址與欄位](roce_ack-regs.md)：`u_host_qp_ram`，共 1 個暫存器。
 
-| Bit | 名稱 | 說明 |
-|---|---|---|
-| 0 | `ack_enable` | |
-| 1 | `inj_err_en` | 錯誤注入（測試用） |
-| 2 | `psn_check_enable` | 錯誤時丟包 |
-| 3 | `ack_first` | |
-| 4 | `inj_err_rnr_en` | 注入的錯誤用 RNR NAK |
-| 5 | `enable_rnr` | `tx_stream_buffer` pause 時回 RNR NAK |
+## 參考
 
-## 參數
+<details markdown="1"><summary>參數（6）</summary>
 
 | 參數 | 預設值 | 原始碼註解 |
 |---|---|---|
@@ -130,25 +176,17 @@ NAK 只送一次：送出 NAK 或 RNR NAK 後設 `has_nacked`，之後同一個 
 | `N_QP` | `32` |  |
 | `FIFO_DEPTH` | `512` |  |
 
-## 各 instance 的設定
+</details>
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`rx_parser`](README.md) | [`u_roce_ack`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L608) | `W_DATA = AXI_DWIDTH`、`W_USER = USER_WIDTH`、`HDR_BYTES = 54`、`N_QP = N_QP`、`META_FIFO_DEPTH = META_FIFO_DEPTH`、`FIFO_DEPTH = INP_FIFO_DEPTH` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `err_fifo` | [`sc_fifo`](../lib/sc_fifo.md) |  | [L411](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L411-L415) |
-| `roce_ack_to_axis` | [`vec_to_axis`](../lib/vec_to_axis.md) |  | [L452](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L452-L456) |
-| `u_host_qp_ram` | [`s_apb_ram`](../lib/s_apb_ram.md) |  | [L549](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L549-L553) |
-| `u_roce_icrc` | [`roce_icrc`](../lib/roce_icrc.md) |  | [L585](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L585-L588) |
-| `u_axis_out_buffer` | [`axis_buffer`](../lib/axis_buffer.md) |  | [L612](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L612-L620) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（16）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -171,9 +209,7 @@ NAK 只送一次：送出 NAK 或 RNR NAK 後設 `has_nacked`，之後同一個 
 
 </details>
 
-## 埠
-
-<details><summary>26 個埠</summary>
+<details markdown="1"><summary>埠（26）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -206,6 +242,4 @@ NAK 只送一次：送出 NAK 或 RNR NAK 後設 `has_nacked`，之後同一個 
 
 </details>
 
-## 被誰使用
-
-- [`rx_parser`](README.md)：`u_roce_ack`
+被誰使用：[`rx_parser`](README.md)（`u_roce_ack`）

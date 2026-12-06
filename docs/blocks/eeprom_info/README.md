@@ -2,7 +2,13 @@
 
 位置：[`HOLOLINK_top`](../README.md) › **`eeprom_info`**（`u_eeprom_info`）
 
-原始碼：[`fpga/nv_hsb_ip/sys_init/eeprom_info.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sys_init/eeprom_info.sv)（430 行）。分類：控制・暫存器（APB）。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+開機時經 I2C 從板上 EEPROM 讀出板級資訊（MAC 位址、序號、base IP 等）並檢查 CRC，整個 IP 一份（定義 `ENUM_EEPROM` 時存在）。
+
+讀取期間由本模組以 APB master 控制 I2C 控制器；讀完後把 APB 交還給系統，並輸出讀到的資訊與有效旗標。
+
+原始碼：[`fpga/nv_hsb_ip/sys_init/eeprom_info.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sys_init/eeprom_info.sv)（430 行）。分類：控制・暫存器（APB）。
 
 ## 方塊圖
 
@@ -10,17 +16,13 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-## 細節
+## 內部運作
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](eeprom_info-logic.md) | 開機時透過 I2C 從板上 EEPROM 讀出板資訊。 |
-
-## 說明
+開機時透過 I2C 從板上 EEPROM 讀出板資訊。讀取期間（`state != SEQ_DONE`）APB 主端由本模組的 `eth_apb_m2s` 控制，讀完才交還給系統（`sys_apb_m2s`）。每次 APB 讀回成功（`penable && pready`）時，依目前讀到的 EEPROM byte 位置 `byte_cntr` 把資料（小端序，逐 byte 反轉）放進對應欄位：0x14–0x27 是 `board_version`（20 byte），0x3C 是 `ip_addr`，0x40 的值等於 0x17 時 `ip_addr_vld` 才成立，0x44–0x49 是 `mac_addr`，0x4A–0x50 是 `board_sn`。未讀到前各欄位用 reset 預設值（例如 MAC `CA:FE:C0:FF:EE:00`）。`eeprom_crc_err` 在 EEPROM 內容的 CRC 檢查不為 0 時成立。
 
 ### `eeprom_info`
 
@@ -61,14 +63,6 @@
 
 沒有定義 `ENUM_EEPROM` 時不實例化，改由板級從 `i_mac_addr`、`i_board_sn`、`i_enum_vld` 提供。
 
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `CLK_FREQ` | `100000000` |  |
-| `I2C_CLK_FREQ` | `400000` |  |
-| `REG_ADDR_BITS` | `8` |  |
-
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
@@ -86,15 +80,27 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `DV_REDUCED`：各板級都未定義
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（3）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `CLK_FREQ` | `100000000` |  |
+| `I2C_CLK_FREQ` | `400000` |  |
+| `REG_ADDR_BITS` | `8` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`HOLOLINK_top`](../README.md) | [`u_eeprom_info`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L825) | `CLK_FREQ = `APB_CLK_FREQ`、`REG_ADDR_BITS = `EEPROM_REG_ADDR_BITS` |
 
-## 埠
+</details>
+
+<details markdown="1"><summary>埠（12）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -111,6 +117,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `board_sn` | 輸出 | `[55:0]` |
 | `eeprom_crc_err` | 輸出 | 1 |
 
-## 被誰使用
+</details>
 
-- [`HOLOLINK_top`](../README.md)：`u_eeprom_info`
+被誰使用：[`HOLOLINK_top`](../README.md)（`u_eeprom_info`）

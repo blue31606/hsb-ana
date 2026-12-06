@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`rx_parser`](../rx_parser/README.md) › **`axis_remove`**（`u_vlan_remove`）
 
-原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_remove.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv)（426 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+從封包固定位置（`BIT_OFFSET`）移除一段資料（例如 VLAN tag），之後的資料往前對齊；被移除的內容另外輸出。
+
+原始碼：[`fpga/nv_hsb_ip/lib_axis/axis_remove.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv)（426 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -10,28 +14,40 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-## 細節
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-| 頁面 | 內容 |
-|---|---|
-| [VLAN 移除](axis_remove-vlan.md) | `rx_parser` 用它去掉 byte 12–15 的 VLAN tag… |
-| [本層邏輯](axis_remove-logic.md) | 從封包固定位置（`BIT_OFFSET`）移除 `REMOVE_WIDTH` bit（例如 VLAN tag）。 |
+## 子區塊
 
-## 運作
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_axis_reg` | [`axis_reg`](axis_reg.md) | 輸出暫存級：移除欄位後的資料、tkeep、tlast 打一拍輸出。 |
+| 本層邏輯「本層邏輯」 | — | 從封包固定位置（`BIT_OFFSET`）移除 `REMOVE_WIDTH` bit（例如 VLAN tag）。 |
+
+### `u_axis_reg`（axis_reg）
+
+輸出暫存級：移除欄位後的資料、tkeep、tlast 打一拍輸出。
+
+- 輸入來自：埠 `i_axis_rx_*`（tkeep_*、tlast_* 等 4 組）；本模組的輸入埠（tkeep 等 3 條）；本層邏輯「本層邏輯」（tdata_*）
+- 輸出送往：埠 `o_axis_tx_*`（o_axis_tx_*）
+- 參數：`DWIDTH = AXI_DWIDTH+W_KEEP+1+W_USER`、`SKID = 1`
+- 所在區塊：if（REG）
+- 原始碼：[L389](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L389-L392)
+
+### 本層邏輯「本層邏輯」
 
 從封包固定位置（`BIT_OFFSET`）移除 `REMOVE_WIDTH` bit（例如 VLAN tag）。輸入資料經 `R_CYCLES` 級暫存（`r_axis_tdata[]`），輸出每拍依 `data_state` 拼接：移除點之前原樣（`S_REG_FILL`），移除點所在那拍把前段接上後段（`S_REG_FIRST`，封裝型用 `S_REG_FIRST_ENCAP`），之後每拍都是「本拍低位 + 上拍高位」往前補齊（`S_REG_STEADY`），封包結束時可能少一拍（`S_REG_LAST` / `S_REG_EMPTY`）。被移除的內容存在 `r_removed_data` 輸出成 `o_removed_data`（例如取出的 VLAN TCI），未致能時清 0。
 
-## 參數
+- 輸入來自：埠 `i_axis_rx_*`（i_axis_rx_*）
+- 輸出送往：本模組的輸出埠（o_removed_data）；`u_axis_reg`（tdata_*）
+- 詳細說明：[本層邏輯](axis_remove-logic.md)
 
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `AXI_DWIDTH` | `64` |  |
-| `REMOVE_OFFSET` | `16` |  |
-| `REMOVE_WIDTH` | `32` |  |
-| `REG` | `1` |  |
-| `W_USER` | `4` |  |
+## 運作細節
+
+機制專頁：
+
+- [VLAN 移除](axis_remove-vlan.md)：`rx_parser` 用它去掉 byte 12–15 的 VLAN tag…
 
 ## 條件分支
 
@@ -112,21 +128,29 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `REG` 預設 `1`
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（5）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `AXI_DWIDTH` | `64` |  |
+| `REMOVE_OFFSET` | `16` |  |
+| `REMOVE_WIDTH` | `32` |  |
+| `REG` | `1` |  |
+| `W_USER` | `4` |  |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`rx_parser`](../rx_parser/README.md) | [`u_vlan_remove`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L751) | `AXI_DWIDTH = AXI_DWIDTH`、`W_USER = NUM_LS_INST+USER_WIDTH+3+72`、`REMOVE_OFFSET = 96`、`REMOVE_WIDTH = 32` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_axis_reg` | [`axis_reg`](axis_reg.md) | if（REG） | [L389](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis/axis_remove.sv#L389-L392) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（9）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -142,9 +166,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 埠
-
-<details><summary>17 個埠</summary>
+<details markdown="1"><summary>埠（17）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -168,6 +190,4 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 被誰使用
-
-- [`rx_parser`](../rx_parser/README.md)：`u_vlan_remove`
+被誰使用：[`rx_parser`](../rx_parser/README.md)（`u_vlan_remove`）

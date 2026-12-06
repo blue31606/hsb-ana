@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`streaming_cdc`](streaming_cdc.md) › [`dc_fifo_stub`](dc_fifo_stub.md) › **`dc_fifo_generic`**（`u_dc_fifo`）
 
-原始碼：[`fpga/nv_hsb_ip/misc/dc_fifo_generic.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv)（399 行）。分類：緩衝・記憶體。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+雙時脈 FIFO：讀寫指標以 Gray code 在兩個時脈之間同步，各自判斷 full / empty 與 almost 旗標；`RST_SYNC = "TRUE"` 時兩端 reset 先握手完成才開始運作。
+
+原始碼：[`fpga/nv_hsb_ip/misc/dc_fifo_generic.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv)（399 行）。分類：緩衝・記憶體。
 
 ## 方塊圖
 
@@ -10,17 +14,45 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-## 細節
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](dc_fifo_generic-logic.md) | 雙時脈 FIFO 的指標與旗標邏輯。 |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_cdc_reset_handshake` | [`cdc_reset_handshake`](cdc_reset_handshake.md) | `RST_SYNC = "TRUE"` 時存在：讀寫兩端 reset 解除的握手，完成前 FIFO 不接受讀寫。 |
+| `rd_ptr_sync_inst`、`wr_ptr_sync_inst`、`rd_ptr_sync_inst`、`wr_ptr_sync_inst` | [`data_sync`](data_sync.md) | Gray code 指標同步器：`wr_ptr_sync_inst` 把寫指標送到讀時脈（判斷空）… |
+| 本層邏輯「本層邏輯」 | — | 雙時脈 FIFO 的指標與旗標邏輯。 |
 
-[dc_fifo_generic.sv#L55–L398](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L55-L398)：
+### `u_cdc_reset_handshake`（cdc_reset_handshake）
+
+`RST_SYNC = "TRUE"` 時存在：讀寫兩端 reset 解除的握手，完成前 FIFO 不接受讀寫。
+
+- 輸出送往：本層邏輯「本層邏輯」（rd_init_done、wr_init_done）
+- 所在區塊：if（RST_SYNC == "TRUE"）
+- 原始碼：[L74](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L74)
+
+### `rd_ptr_sync_inst`、`wr_ptr_sync_inst`、`rd_ptr_sync_inst`、`wr_ptr_sync_inst`（data_sync）
+
+Gray code 指標同步器：`wr_ptr_sync_inst` 把寫指標送到讀時脈（判斷空），`rd_ptr_sync_inst` 把讀指標送到寫時脈（判斷滿）；兩種 `RST_SYNC` 分支各有一組。
+
+- 輸入來自：本層邏輯「本層邏輯」（rd_gray）；本層邏輯「本層邏輯」（rd_gray）；本層邏輯「本層邏輯」（wr_gray）；本層邏輯「本層邏輯」（wr_gray）
+- 輸出送往：本層邏輯「本層邏輯」（rd_gray_wrsync）；本層邏輯「本層邏輯」（rd_gray_wrsync）；本層邏輯「本層邏輯」（wr_gray_rdsync）；本層邏輯「本層邏輯」（wr_gray_rdsync）
+- 參數：`DATA_WIDTH = ADDR_WIDTH`（其餘參數直接沿用本模組的同名參數）
+- 所在區塊：if（RST_SYNC == "TRUE"）
+- 原始碼：[L209](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L209-L213)
+
+### 本層邏輯「本層邏輯」
+
+雙時脈 FIFO 的指標與旗標邏輯。寫入端：`wr_en = wr & ~full`（且 init_done）時寫 `lut_mem[wr_ptr]`，二進位指標 `wr_bin` 與 Gray 指標 `wr_gray` 同時前進；讀出端同理，`rd_en` 時讀出 `dout`，下一拍 `dval`。Gray 指標經 `wr_ptr_sync_inst` / `rd_ptr_sync_inst` 同步到對方時脈，再以 XOR 還原成二進位（`rd_bin_wrsync`、`wr_bin_rdsync`）算出各自看到的數量 `wrcount` / `rdcount`。`full` / `afull` / `empty` / `aempty` 都是暫存器輸出，用「下一拍的數量」加上本拍是否還在讀寫提前算好；對方的指標是經同步器延遲後的值。`over` / `under` 標出在滿 / 空時的寫入 / 讀取請求。reset 有同步與非同步兩種寫法。
+
+- 輸入來自：本模組的輸入埠（din）；`rd_ptr_sync_inst`（rd_gray_wrsync）；`rd_ptr_sync_inst`（rd_gray_wrsync）；`u_cdc_reset_handshake`（rd_init_done、wr_init_done）；`wr_ptr_sync_inst`（wr_gray_rdsync）；`wr_ptr_sync_inst`（wr_gray_rdsync）
+- 輸出送往：本模組的輸出埠（aempty 等 8 條）；`rd_ptr_sync_inst`（rd_gray）；`rd_ptr_sync_inst`（rd_gray）；`wr_ptr_sync_inst`（wr_gray）；`wr_ptr_sync_inst`（wr_gray）
+- 詳細說明：[本層邏輯](dc_fifo_generic-logic.md)
+
+## 運作細節
 
 | 項目 | 行為 |
 |---|---|
@@ -33,18 +65,6 @@
 | RAM | `MEM_STYLE`：LUT、BLOCK 或 AUTO。AUTO 時 `BUF_DEPTH < 128` 指定分散式、`FIFO_DEPTH ≥ 128` 指定 block，`FIFO_DEPTH` 在 65–127 之間時不加屬性（[dc_fifo_generic.sv#L357–L370](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L357-L370)） |
 
 `dc_fifo_stub` 是包裝層，註解說明可替換為廠商原生 FIFO。
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `DATA_WIDTH` | `16` |  |
-| `FIFO_DEPTH` | `512` |  |
-| `ALMOST_FULL` | `FIFO_DEPTH-4` |  |
-| `ALMOST_EMPTY` | `4` |  |
-| `SYNC_DEPTH` | `2` |  |
-| `RST_SYNC` | `"TRUE"` | "TRUE"\|"FALSE" |
-| `MEM_STYLE` | `"BLOCK"` | "LUT"\|"BLOCK" |
 
 ## 條件分支
 
@@ -98,25 +118,31 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `MEM_STYLE` 預設 `"BLOCK"`
 - `dc_fifo_stub` 的 `u_dc_fifo` 傳入 `MEM_STYLE`
 
-## 各 instance 的設定
+## 參考
 
-上層實例化時覆寫的參數（沒列的用預設值）：
+<details markdown="1"><summary>參數（7）</summary>
+
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `DATA_WIDTH` | `16` |  |
+| `FIFO_DEPTH` | `512` |  |
+| `ALMOST_FULL` | `FIFO_DEPTH-4` |  |
+| `ALMOST_EMPTY` | `4` |  |
+| `SYNC_DEPTH` | `2` |  |
+| `RST_SYNC` | `"TRUE"` | "TRUE"\|"FALSE" |
+| `MEM_STYLE` | `"BLOCK"` | "LUT"\|"BLOCK" |
+
+</details>
+
+<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
 
 | 上層 | instance | 覆寫的參數 |
 |---|---|---|
 | [`dc_fifo_stub`](dc_fifo_stub.md) | [`u_dc_fifo`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_stub.sv#L58) | `DATA_WIDTH = DATA_WIDTH`、`FIFO_DEPTH = FIFO_DEPTH`、`ALMOST_FULL = ALMOST_FULL`、`ALMOST_EMPTY = ALMOST_EMPTY`、`MEM_STYLE = MEM_STYLE` |
 
-## Instance
+</details>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_cdc_reset_handshake` | [`cdc_reset_handshake`](cdc_reset_handshake.md) | if（RST_SYNC == "TRUE"） | [L74](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L74) |
-| `rd_ptr_sync_inst` | [`data_sync`](data_sync.md) | if（RST_SYNC == "TRUE"） | [L209](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L209-L213) |
-| `wr_ptr_sync_inst` | [`data_sync`](data_sync.md) | if（RST_SYNC == "TRUE"） | [L220](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L220-L224) |
-| `rd_ptr_sync_inst` | [`data_sync`](data_sync.md) | else | [L232](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L232-L236) |
-| `wr_ptr_sync_inst` | [`data_sync`](data_sync.md) | else | [L243](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dc_fifo_generic.sv#L243-L247) |
-
-<details><summary>連線明細</summary>
+<details markdown="1"><summary>連線明細（12）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -135,9 +161,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 埠
-
-<details><summary>18 個埠</summary>
+<details markdown="1"><summary>埠（18）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -162,6 +186,4 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 </details>
 
-## 被誰使用
-
-- [`dc_fifo_stub`](dc_fifo_stub.md)：`u_dc_fifo`
+被誰使用：[`dc_fifo_stub`](dc_fifo_stub.md)（`u_dc_fifo`）

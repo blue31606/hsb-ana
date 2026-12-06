@@ -2,7 +2,11 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`ptp_top`](README.md) › **`ptp_sync`**（`u_ptp_sync`）
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_sync.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_sync.sv)（132 行）。分類：時間・同步・reset。圖的顏色與畫法見[圖的讀法](../system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](../viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+處理 Sync / Follow_Up，位於 `ptp_top` 內。記下本地接收時間 t2 與 master 送出時間 t1（one-step 取自 Sync、two-step 取自 Follow_Up），首次同步時要求 `ptp_timer` 直接載入時間；E2E 模式下觸發 Delay_Req。
+
+原始碼：[`fpga/nv_hsb_ip/ptp/ptp_sync.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_sync.sv)（132 行）。分類：時間・同步・reset。
 
 ## 方塊圖
 
@@ -10,21 +14,15 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在下方的埠表）。
+沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
-## 細節
-
-| 頁面 | 內容 |
-|---|---|
-| [本層邏輯](ptp_sync-logic.md) | 處理收到的 Sync / Follow_Up 訊息。 |
-
-## 運作
+## 內部運作
 
 處理收到的 Sync / Follow_Up 訊息。IDLE 收到 Sync 時記下序號、來源 port / clock ID、本地收到時間 t2（`{i_sec, i_nano_sec}`）與 correctionField。若是 one-step（`flag[9]` two_step 為 0），Sync 本身就帶 t1，立即輸出 `sync_ld` 並發 `dly_req`（觸發送 Delay_Req）。two-step 時進 SYNC 狀態等 Follow_Up：序號、來源 port、clock ID 都與剛才的 Sync 相符才採用它帶的 t1 與 correctionField，然後輸出 `sync_ld` / `dly_req`；等待中又來新的 Sync 就以新的取代。
 
-## 埠
+## 參考
 
-<details><summary>18 個埠</summary>
+<details markdown="1"><summary>埠（18）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|
@@ -49,6 +47,4 @@
 
 </details>
 
-## 被誰使用
-
-- [`ptp_top`](README.md)：`u_ptp_sync`
+被誰使用：[`ptp_top`](README.md)（`u_ptp_sync`）

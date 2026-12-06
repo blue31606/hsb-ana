@@ -1,6 +1,22 @@
 # `HOLOLINK_top`
 
-原始碼：[`fpga/nv_hsb_ip/top/HOLOLINK_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv)（1934 行）。分類：封包資料路徑。圖的顏色與畫法見[圖的讀法](system/reading.md)；要自由縮放與點擊換頁，下載 [`viewer.html`](viewer.html) 用瀏覽器開啟。
+## 功能綜觀
+
+Holoscan Sensor Bridge IP 的頂層。一邊是 `HOST_IF_INST` 個 host 乙太網路埠（AXIS，`i_hif_axis_*` / `o_hif_axis_*`），另一邊是感測器介面（sensor RX、sensor TX）與周邊（SPI、I2C、UART、GPIO）。
+
+資料與控制分成幾條路徑：
+
+| 路徑 | 方向 | 經過的子區塊 |
+|---|---|---|
+| 感測器資料上傳 | sensor RX → host | （`data_gen`）→ `packetizer_top` → `dp_pkt_top` → `eth_pkt` |
+| 感測器資料下傳 | host → sensor TX | `rx_parser` → `sensor_tx_pkt_proc` → `tx_stream_buffer`；`pause_gen` 依 buffer 水位送 PAUSE |
+| 控制平面 | host ↔ 暫存器 | `rx_parser` → `rx_ls_parser`（ECB 讀寫、ARP / ping、BOOTP、事件）→ `apb_intc_top` → 各模組 APB 暫存器；回應經 `eth_pkt` |
+| 時間同步 | host ↔ PTP | `rx_parser` → `ptp_top` → `eth_pkt`；PTP 時間經 `streaming_cdc` 送到 host 與 APB 時脈 |
+| Bridge 模式 | 封包轉送 | 定義 `BRIDGE_IF_INST` 時改用 `bridge_pkt_proc` / `routing_table`，取代 packetizer 與 sensor TX 路徑 |
+
+開機時 `reset_gen` 產生各時脈域的 reset，`sys_init` 依表寫入初始暫存器，`eeprom_info` 讀出 MAC / IP 等板級資訊；兩者都完成後 `init_done` 拉高，host 輸入才開始被接收。哪些子區塊存在由 `HOLOLINK_def.svh` 的巨集決定（見「條件分支」）。
+
+原始碼：[`fpga/nv_hsb_ip/top/HOLOLINK_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv)（1934 行）。分類：封包資料路徑。
 
 ## 方塊圖
 
@@ -8,17 +24,282 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-圖中標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見本頁「條件分支」。
+每個方塊的功能見下一節「子區塊」；雙框方塊可點進下一層。
 
-## 細節
+標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-| 頁面 | 內容 |
-|---|---|
-| [頂層 glue](HOLOLINK_top-logic.md) | 頂層自己的 always / assign… |
+## 子區塊
 
-## 說明
+| 子區塊 | 模組 | 功能 |
+|---|---|---|
+| `u_rst_gen` | [`reset_gen`](reset_gen/README.md) | 產生各時脈域的同步 reset。 |
+| `rx_parser` | [`rx_parser`](rx_parser/README.md) | 每個 host 埠一份，解析從 host 收到的封包並分流。 |
+| `u_rx_ls_parser` | [`rx_ls_parser`](rx_ls_parser/README.md) | 控制平面（low-speed）封包處理。 |
+| `u_sys_init` | [`sys_init`](sys_init/README.md) | 開機時的暫存器初始化。 |
+| `u_init_done_sync` | [`data_sync`](lib/data_sync.md) | 把 APB 時脈下的 `init_done` 同步到 HIF 時脈（`init_done_hif_clk`）。 |
+| `u_apb_intc` | [`apb_intc_top`](lib/apb_intc_top.md) | APB 互連。 |
+| `u_ptp_top` | [`ptp_top`](ptp_top/README.md) | IEEE 1588 PTP 時鐘。 |
+| `u_glb_ctrl` | [`glb_ctrl_top`](glb_ctrl_top/README.md) | 全域控制、狀態暫存器與 GPIO。 |
+| `u_eeprom_info` | [`eeprom_info`](eeprom_info/README.md) | 開機時經 I2C 讀取板上 EEPROM，取得 MAC 位址、序號、base IP 等板級資訊，並檢查 CRC。 |
+| `u_eeprom_ip_addr_vld_sync` | [`data_sync`](lib/data_sync.md) | 把 EEPROM 讀出的 IP 位址有效旗標從 APB 時脈同步到 HIF 時脈，送給 `rx_ls_parser`。 |
+| `u_eth_pkt` | [`eth_pkt`](eth_pkt/README.md) | 每個 host 埠一份，把所有要送往 host 的封包來源以優先順序仲裁成一條輸出串流… |
+| `u_ptp_hif_cdc` | [`streaming_cdc`](lib/streaming_cdc.md) | 把 PTP 時間（秒 + 奈秒，80 位元）從 PTP 時脈連續搬到 HIF 時脈… |
+| `u_ptp_apb_cdc` | [`streaming_cdc`](lib/streaming_cdc.md) | 把 PTP 時間從 PTP 時脈連續搬到 APB 時脈，供頂層邏輯與 APB 時脈下的模組使用。 |
+| `spi_ctrl_inst` | [`spi_ctrl_fsm`](spi_ctrl_fsm/README.md) | SPI 主控制器。 |
+| `i2c_ctrl_inst` | [`i2c_ctrl_fsm`](i2c_ctrl_fsm/README.md) | I2C 主控制器。 |
+| `uart_ctrl_inst` | [`uart_ctrl_fsm`](uart_ctrl_fsm/README.md) | UART 控制器，含收發 FIFO 與流量控制（CTS / RTS） |
+| `u_axis_sif_rx_buffer` | [`axis_buffer`](lib/axis_buffer.md) | Bridge 模式下每個感測器介面一份的輸入緩衝… |
+| `u_routing_table` | [`routing_table`](routing_table/README.md) | Bridge 模式的 MAC 位址表。 |
+| `u_bridge_pkt_proc` | [`bridge_pkt_proc`](bridge_pkt_proc/README.md) | Bridge 模式的封包轉送：把感測器介面收到的封包送往 host 埠、把 host 收到的封包送往感測器介面… |
+| `u_sen_rx_data_gen` | [`data_gen`](data_gen/README.md) | 每個 sensor RX 一份的測試資料產生器（PRBS 等）。 |
+| `packetizer_top_inst` | [`packetizer_top`](packetizer_top/README.md) | 每個 sensor RX 一份。 |
+| `u_dp_pkt_top` | [`dp_pkt_top`](dp_pkt_top/README.md) | 感測器資料的封包化。 |
+| `u_sensor_tx_pkt_proc` | [`sensor_tx_pkt_proc`](sensor_tx_pkt_proc/README.md) | host 往 sensor TX 的資料前處理：去掉封包 header 與 ICRC，依目的 QP 分到對應的 sensor TX 通道。 |
+| `u_tx_stream_buffer` | [`tx_stream_buffer`](tx_stream_buffer/README.md) | 每個 sensor TX 一份的輸出緩衝：從 HIF 時脈跨到感測器時脈，預填到 almost-full 後開始送出 |
+| `u_pause_gen` | [`pause_gen`](pause_gen/README.md) | 每個 host 埠一份，在 `tx_stream_buffer` 要求時產生乙太網路 PAUSE 封包，送往 `eth_pkt`。 |
+| 本層邏輯「頂層 glue」 | — | 頂層自己的 always / assign… |
 
-HSB IP 的頂層。左邊是 host 埠（HIF）與感測器埠（SIF）的輸入，右邊是送往 MAC 的輸出；中間依功能分成 Data Plane（`packetizer_top` → `dp_pkt_top` → `eth_pkt`）、控制平面（`rx_parser` → `rx_ls_parser`、APB 暫存器）、PTP、感測器 TX、周邊控制器。每個方塊都可以點進去，一路往下到沒有子 instance 的模組。
+### `u_rst_gen`（reset_gen）
+
+產生各時脈域的同步 reset。輸入是非同步的系統 reset 與軟體 reset（`i_cfg_rst`），對 HIF、APB、PTP 與每個 sensor RX / TX 時脈各產生一個在該時脈下解除的 reset。
+
+- 參數：全部直接沿用本模組的同名參數
+- 原始碼：[L231](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L231-L234)
+
+### `rx_parser`（rx_parser）
+
+每個 host 埠一份，解析從 host 收到的封包並分流。依 Ethernet / IP / UDP / RoCE 欄位把封包送往：控制平面（`rx_ls_parser`）、PTP（`ptp_top`）、sensor TX（`sensor_tx_pkt_proc`）、bridge（`bridge_pkt_proc`）；RoCE ACK 送往 `eth_pkt`。`stx_is_ready` 為 0 時不接收 sensor TX 資料。
+
+- 輸入來自：`u_rx_ls_parser`（dev_ip_addr）；埠 `i_hif_axis_*`（i_hif_axis_*）；`u_tx_stream_buffer`（stx_is_ready）；本層邏輯「頂層 glue」（dev_mac_addr）
+- 輸出送往：`u_eth_pkt`（tx_axis_*）；`u_bridge_pkt_proc`（brx_axis_*、＋dest_mac_addr、is_ptp_sync_msg）；`u_sensor_tx_pkt_proc`（stx_axis_*、＋dest_info）；`u_rx_ls_parser`（lsi_axis_*）；`u_ptp_top`（ptp_rx_axis_*）
+- 參數：`AXI_DWIDTH = `HOST_WIDTH`、`AXI_LS_DWIDTH = 8`、`MTU = `HOST_MTU`、`USER_WIDTH = VLAN_TUSER`、`NUM_LS_INST = NUM_LS_RX_INST`（其餘參數直接沿用本模組的同名參數）
+- 所在區塊：for `gen_rx_parser`（i<HOST_IF_INST）
+- 原始碼：[L383](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L383-L397)
+
+### `u_rx_ls_parser`（rx_ls_parser）
+
+控制平面（low-speed）封包處理。處理 ECB 暫存器讀寫（成為 APB master 1 存取全部暫存器）、ARP / ICMP ping、BOOTP、周邊事件通知，回應封包送往 `eth_pkt`；也輸出本機 IP 位址 `dev_ip_addr` 給 `rx_parser` 與 `dp_pkt_top`。
+
+- 輸入來自：`u_eeprom_info`（eeprom_base_ip_addr、enum_data）；`i2c_ctrl_inst`（event_vec）；本模組的輸入埠（enum_data 等 3 條）；`rx_parser`（lsi_axis_*）；`u_eth_pkt`（pkt_inc）；`u_ptp_top`（hsb_stat 等 4 條）；`u_ptp_hif_cdc`（ptp_nano_sec_sync_hif、ptp_sec_sync_hif）；`spi_ctrl_inst`（event_vec）；`uart_ctrl_inst`（event_vec）；本層邏輯「頂層 glue」（dev_mac_addr）
+- 輸出送往：`rx_parser`（dev_ip_addr）；`u_dp_pkt_top`（dev_ip_addr）；`u_eth_pkt`（tx_axis_*）；`u_apb_intc`（APB）
+- 參數：`AXI_DWIDTH = `HOST_WIDTH`、`AXI_UWIDTH = VLAN_TUSER`、`AXI_LS_DWIDTH = 8`、`MTU = `HOST_MTU`、`NUM_HOST = `HOST_IF_INST`、`UUID = `UUID`、`SYNC_CLK = SYNC_CLK_HIF_APB`（其餘參數直接沿用本模組的同名參數）
+- 原始碼：[L466](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L466-L477)
+
+### `u_sys_init`（sys_init）
+
+開機時的暫存器初始化。依 `init_reg` 表以 APB master 寫入 `N_INIT_REG` 筆暫存器，完成後 `sys_init_done` 拉高。
+
+- 輸出送往：`u_apb_intc`（APB）；`u_eeprom_info`（sys_init_done）
+- 參數：`N_REG = `N_INIT_REG`
+- 所在區塊：`ifdef N_INIT_REG`
+- 原始碼：[L539](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L539-L541)
+
+### `u_init_done_sync`（data_sync）
+
+把 APB 時脈下的 `init_done` 同步到 HIF 時脈（`init_done_hif_clk`）。它為 0 時 `o_hif_axis_tready` 為 0，`rx_parser` 的輸入 `tvalid` 也被遮掉，host 封包不被接收。
+
+- 輸入來自：本層邏輯「頂層 glue」（init_done）
+- 原始碼：[L583](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L583)
+
+### `u_apb_intc`（apb_intc_top）
+
+APB 互連。把各 APB master（ECB 的 `rx_ls_parser`、`sys_init`、`eeprom_info`）的存取，依位址分到各模組的暫存器：全域控制、周邊、PTP、每個 host 埠、每個 sensor RX / TX，以及頂層的使用者 APB 埠。
+
+- 輸入來自：本模組的輸入埠（apb_prdata 等 3 條）；`u_rx_ls_parser`（APB）；`u_sys_init`（APB）；`u_eeprom_info`（APB）
+- 輸出送往：本模組的輸出埠（o_apb_paddr 等 5 條）
+- 參數：`N_EXT_APB = NUM_REG_INST`、`N_SENSOR_RX = NUM_SENSOR_RX`、`N_SENSOR_RX_MOD = num_sen_rx_mod`、`N_SENSOR_TX = NUM_SENSOR_TX`、`N_SENSOR_TX_MOD = num_sen_tx_mod`、`N_HOST = `HOST_IF_INST`、`N_HOST_MOD = num_host_mod`、`N_PER = 3`、`N_MPORT = 4`
+- 原始碼：[L619](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L619-L629)
+
+### `u_ptp_top`（ptp_top）
+
+IEEE 1588 PTP 時鐘。從 `rx_parser` 收 PTP 封包、經 `eth_pkt` 送出 PTP 封包，維護秒與奈秒時間（`ptp_sec`、`ptp_nano_sec`）並輸出到頂層。只在未定義 `EXT_PTP` 時存在。
+
+- 輸入來自：`rx_parser`（ptp_rx_axis_*）；`u_eth_pkt`（ptp_val）；本層邏輯「頂層 glue」（dev_mac_addr）
+- 輸出送往：`u_rx_ls_parser`（hsb_stat 等 4 條）；本層邏輯「頂層 glue」（ptp_tx_axis_*、＋ptp_frac_nano_sec）；本模組的輸出埠（o_ptp_nanosec、o_ptp_sec）；`u_ptp_hif_cdc`（ptp_nano_sec、ptp_sec）；`u_ptp_apb_cdc`（ptp_nano_sec、ptp_sec）；`u_eth_pkt`（tx_axis_*）
+- 參數：`HIF_CLK_FREQ = `HIF_CLK_FREQ`、`PTP_CLK_FREQ = `PTP_CLK_FREQ`、`AXI_DWIDTH = `HOST_WIDTH`、`NUM_HOST = `HOST_IF_INST`、`SYNC_CLK = SYNC_CLK_HIF_PTP`、`W_USER = VLAN_TUSER`
+- 所在區塊：`ifndef EXT_PTP`
+- 原始碼：[L690](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L690-L697)
+
+### `u_glb_ctrl`（glb_ctrl_top）
+
+全域控制、狀態暫存器與 GPIO。輸出全域控制字 `hsb_ctrl` 給頂層邏輯，狀態字含 UUID；GPIO 的輸出值與方向也由它的暫存器設定。
+
+- 輸入來自：本模組的輸入埠（i_gpio）
+- 輸出送往：本層邏輯「頂層 glue」（hsb_ctrl）；本模組的輸出埠（o_gpio、o_gpio_dir）
+- 參數：`N_GPIO = `GPIO_INST`、`GPIO_RST_VAL = GPIO_RESET_VALUE`、`SYNC_CLK = SYNC_CLK_HIF_APB`
+- 原始碼：[L776](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L776-L780)
+
+### `u_eeprom_info`（eeprom_info）
+
+開機時經 I2C 讀取板上 EEPROM，取得 MAC 位址、序號、base IP 等板級資訊，並檢查 CRC。讀取在 `sys_init_done` 之後進行，使用 APB master 2。只在定義 `ENUM_EEPROM` 時存在。
+
+- 輸入來自：`u_sys_init`（sys_init_done）
+- 輸出送往：`u_rx_ls_parser`（eeprom_base_ip_addr、enum_data）；本層邏輯「頂層 glue」（eeprom_crc_err 等 3 條）；`u_eeprom_ip_addr_vld_sync`（eeprom_ip_addr_vld）；`u_apb_intc`（APB）
+- 參數：`CLK_FREQ = `APB_CLK_FREQ`、`REG_ADDR_BITS = `EEPROM_REG_ADDR_BITS`
+- 所在區塊：`ifdef ENUM_EEPROM`
+- 原始碼：[L822](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L822-L825)
+
+### `u_eeprom_ip_addr_vld_sync`（data_sync）
+
+把 EEPROM 讀出的 IP 位址有效旗標從 APB 時脈同步到 HIF 時脈，送給 `rx_ls_parser`。
+
+- 輸入來自：`u_eeprom_info`（eeprom_ip_addr_vld）
+- 原始碼：[L886](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L886)
+
+### `u_eth_pkt`（eth_pkt）
+
+每個 host 埠一份，把所有要送往 host 的封包來源以優先順序仲裁成一條輸出串流：感測器資料（`dp_pkt_top`）、PTP、RoCE ACK、控制平面回應、PAUSE、bridge。可選擇插入 VLAN tag，並輸出送出封包計數與 PTP 送出通知。
+
+- 輸入來自：`rx_parser`（tx_axis_*）；`u_bridge_pkt_proc`（tx_axis_*）；`u_dp_pkt_top`（tx_axis_*）；`u_rx_ls_parser`（tx_axis_*）；`u_pause_gen`（tx_axis_*）；`u_ptp_top`（tx_axis_*）
+- 輸出送往：`u_bridge_pkt_proc`（del_req_val）；埠 `o_hif_axis_*`（o_hif_axis_*）；`u_rx_ls_parser`（pkt_inc）；`u_ptp_top`（ptp_val）
+- 參數：`N_INPT = PORT_NUM`、`W_DATA = `HOST_WIDTH`、`W_USER = VLAN_TUSER`、`SYNC_CLK = SYNC_CLK_HIF_APB`（其餘參數直接沿用本模組的同名參數）
+- 所在區塊：for `gen_eth_pkt`（i<HOST_IF_INST）
+- 原始碼：[L966](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L966-L972)
+
+### `u_ptp_hif_cdc`（streaming_cdc）
+
+把 PTP 時間（秒 + 奈秒，80 位元）從 PTP 時脈連續搬到 HIF 時脈，給 `dp_pkt_top`（frame 時間戳）與 `rx_ls_parser` 使用。
+
+- 輸入來自：本模組的輸入埠（ptp_nano_sec）；`u_ptp_top`（ptp_nano_sec、ptp_sec）
+- 輸出送往：`u_rx_ls_parser`（ptp_nano_sec_sync_hif、ptp_sec_sync_hif）；`u_dp_pkt_top`（ptp_nano_sec_sync_hif、ptp_sec_sync_hif）；本層邏輯「頂層 glue」（ptp_sync_hif_valid）
+- 參數：`DATA_WIDTH = 80`、`SRC_FREQ = `PTP_CLK_FREQ`、`DST_FREQ = `HIF_CLK_FREQ`
+- 原始碼：[L1008](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1008-L1012)
+
+### `u_ptp_apb_cdc`（streaming_cdc）
+
+把 PTP 時間從 PTP 時脈連續搬到 APB 時脈，供頂層邏輯與 APB 時脈下的模組使用。
+
+- 輸入來自：本模組的輸入埠（ptp_nano_sec）；`u_ptp_top`（ptp_nano_sec、ptp_sec）
+- 輸出送往：本層邏輯「頂層 glue」（ptp_nano_sec_sync_apb 等 3 條）
+- 參數：`DATA_WIDTH = 80`、`SRC_FREQ = `PTP_CLK_FREQ`、`DST_FREQ = `APB_CLK_FREQ`
+- 原始碼：[L1022](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1022-L1026)
+
+### `spi_ctrl_inst`（spi_ctrl_fsm）
+
+SPI 主控制器。軟體經 APB 寫入命令與資料緩衝，由它產生 SPI 交易；完成時送事件給 `rx_ls_parser`。只在定義 `SPI_INST` 時存在。
+
+- 輸入來自：本模組的輸入埠（spi_sdio_i）
+- 輸出送往：本模組的輸出埠（o_spi_csn 等 4 條）；`u_rx_ls_parser`（event_vec）
+- 所在區塊：`ifdef SPI_INST`
+- 原始碼：[L1055](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1055-L1060)
+
+### `i2c_ctrl_inst`（i2c_ctrl_fsm）
+
+I2C 主控制器。軟體經 APB 寫入命令與資料緩衝，由它產生 I2C 交易；完成時送事件給 `rx_ls_parser`。只在定義 `I2C_INST` 時存在。
+
+- 輸入來自：本模組的輸入埠（i2c_scl_i、i2c_sda_i）
+- 輸出送往：本模組的輸出埠（o_i2c_scl_en、o_i2c_sda_en）；`u_rx_ls_parser`（event_vec）
+- 所在區塊：`ifdef I2C_INST`
+- 原始碼：[L1105](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1105-L1110)
+
+### `uart_ctrl_inst`（uart_ctrl_fsm）
+
+UART 控制器，含收發 FIFO 與流量控制（CTS / RTS）；事件送給 `rx_ls_parser`。只在定義 `UART_INST` 時存在。
+
+- 輸入來自：本模組的輸入埠（i_uart_cts、i_uart_rx）
+- 輸出送往：本模組的輸出埠（o_uart_busy 等 3 條）；`u_rx_ls_parser`（event_vec）
+- 參數：`NUM_INST = `UART_INST`
+- 所在區塊：`ifdef UART_INST`
+- 原始碼：[L1137](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1137-L1145)
+
+### `u_axis_sif_rx_buffer`（axis_buffer）
+
+Bridge 模式下每個感測器介面一份的輸入緩衝：把感測器時脈、`SIF_RX_WIDTH` 寬的串流轉成 HIF 時脈、`HOST_WIDTH` 寬，存滿完整封包才送出（`WAIT2SEND = 1`）。
+
+- 輸入來自：埠 `i_sif_axis_*`（i_sif_axis_*）
+- 輸出送往：`u_routing_table`（sif_buf_axis_*）；`u_bridge_pkt_proc`（sif_buf_axis_*）
+- 參數：`IN_DWIDTH = SIF_RX_WIDTH[m2]`、`OUT_DWIDTH = `HOST_WIDTH`、`WAIT2SEND = 1`、`BUF_DEPTH = HOST_BUF_DEPTH`、`W_USER = 2`、`DUAL_CLOCK = 1`
+- 所在區塊：`ifdef BRIDGE_IF_INST`；for `gen_sif_buffer`（m2<BRIDGE_IF_INST）
+- 原始碼：[L1184](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1184-L1191)
+
+### `u_routing_table`（routing_table）
+
+Bridge 模式的 MAC 位址表。記錄每個 MAC 位址屬於哪個 host 埠或感測器介面，供 `bridge_pkt_proc` 查詢轉送目的地。
+
+- 輸入來自：`u_bridge_pkt_proc`（rt_mac_addr、rt_mac_req）；`u_axis_sif_rx_buffer`（sif_buf_axis_*）
+- 輸出送往：`u_bridge_pkt_proc`（chk_del_req 等 4 條）
+- 參數：`N_INPT = `BRIDGE_IF_INST`、`N_HOST = `HOST_IF_INST`、`W_DATA = `HOST_WIDTH`、`DEPTH = 64`
+- 所在區塊：`ifdef BRIDGE_IF_INST`
+- 原始碼：[L1227](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1227-L1232)
+
+### `u_bridge_pkt_proc`（bridge_pkt_proc）
+
+Bridge 模式的封包轉送：把感測器介面收到的封包送往 host 埠、把 host 收到的封包送往感測器介面，目的地由 `routing_table` 查表決定。
+
+- 輸入來自：`rx_parser`（brx_axis_*、＋dest_mac_addr、is_ptp_sync_msg）；`u_routing_table`（chk_del_req 等 4 條）；`u_eth_pkt`（del_req_val）；`u_axis_sif_rx_buffer`（sif_buf_axis_*）
+- 輸出送往：`u_eth_pkt`（tx_axis_*）；埠 `o_sif_axis_*`（o_sif_axis_*）；`u_routing_table`（rt_mac_addr、rt_mac_req）
+- 參數：`AXI_DWIDTH = `HOST_WIDTH`、`NUM_HOST = `HOST_IF_INST`、`NUM_SENSOR = `BRIDGE_IF_INST`、`FREQ = `HIF_CLK_FREQ`、`SIF_DWIDTH = `DATAPATH_WIDTH`、`W_SIF_TX = SIF_TX_WIDTH`、`HOST_MTU = `HOST_MTU`、`SYNC_CLK = SYNC_CLK_HIF_APB`
+- 所在區塊：`ifdef BRIDGE_IF_INST`
+- 原始碼：[L1261](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1261-L1270)
+
+### `u_sen_rx_data_gen`（data_gen）
+
+每個 sensor RX 一份的測試資料產生器（PRBS 等）。暫存器選擇時，`packetizer_top` 的輸入由感測器改接到它。只在定義 `SIF_RX_DATA_GEN` 時存在。
+
+- 輸出送往：`packetizer_top_inst`（sen_rx_mux_axis_*）
+- 參數：`W_DATA = SIF_RX_WIDTH[i]`
+- 所在區塊：`ifndef BRIDGE_IF_INST`；`ifdef SENSOR_RX_IF_INST`；`ifdef SIF_RX_DATA_GEN`；for `gen_data_gen_inst`（i<SENSOR_RX_IF_INST）
+- 原始碼：[L1380](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1380-L1382)
+
+### `packetizer_top_inst`（packetizer_top）
+
+每個 sensor RX 一份。把感測器串流在位元層級重新排列、分到一或多個 Virtual Port，並從感測器時脈跨到 HIF 時脈；同時輸出 frame 開始脈衝 `sif_sof`。
+
+- 輸入來自：埠 `i_sif_axis_*`（sen_rx_mux_axis_*）；`u_sen_rx_data_gen`（sen_rx_mux_axis_*）
+- 輸出送往：`u_dp_pkt_top`（pkt_rx_axis_*、＋sif_sof）
+- 參數：`DIN_WIDTH = SIF_RX_WIDTH[i]`、`DOUT_WIDTH = `HOST_WIDTH`、`W_USER = `DATAUSER_WIDTH`、`SORT_RESOLUTION = PACK_SORT_RESOLUTION`、`VP_COUNT = PACK_VP_COUNT`、`VP_SIZE = PACK_VP_SIZE`、`MIXED_VP_SIZE = PACK_MIXED_VP_SIZE`、`DYNAMIC_VP = PACK_DYN_VP`、`NUM_CYCLES = PACK_NUM_CYCLES`、`PACKETIZER_ENABLE = SIF_RX_PACKETIZER_EN[i]`、`PATTERN_MASK = PACK_PATTERN_MASK`、`MTU = `HOST_MTU`
+- 所在區塊：`ifndef BRIDGE_IF_INST`；`ifdef SENSOR_RX_IF_INST`；for `gen_pack_inst`（i<SENSOR_RX_IF_INST）
+- 原始碼：[L1482](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1482-L1495)
+
+### `u_dp_pkt_top`（dp_pkt_top）
+
+感測器資料的封包化。把所有 Virtual Port 的資料切成 RoCEv2（或 1722B CoE）封包，加上 Ethernet / IP / UDP / BTH 等 header 與 ICRC，依 config RAM 決定目的 host 與 buffer；frame 結束時另送 metadata 封包。
+
+- 輸入來自：`u_rx_ls_parser`（dev_ip_addr）；`packetizer_top_inst`（pkt_rx_axis_*、＋sif_sof）；`u_ptp_hif_cdc`（ptp_nano_sec_sync_hif、ptp_sec_sync_hif）；本層邏輯「頂層 glue」（dev_mac_addr）
+- 輸出送往：`u_eth_pkt`（tx_axis_*）
+- 參數：`N_INPT = TOTAL_VP_WIDTH`、`W_DATA = `HOST_WIDTH`、`W_USER = VLAN_TUSER`、`N_HOST = `HOST_IF_INST`、`MTU = `HOST_MTU`、`BUFFER_4K_REG = 1`、`DIS_COE = `REMOVE_COE`、`SYNC_CLK = SYNC_CLK_HIF_APB`
+- 所在區塊：`ifndef BRIDGE_IF_INST`；`ifdef SENSOR_RX_IF_INST`
+- 原始碼：[L1555](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1555-L1564)
+
+### `u_sensor_tx_pkt_proc`（sensor_tx_pkt_proc）
+
+host 往 sensor TX 的資料前處理：去掉封包 header 與 ICRC，依目的 QP 分到對應的 sensor TX 通道。
+
+- 輸入來自：`rx_parser`（stx_axis_*、＋dest_info）
+- 輸出送往：`u_tx_stream_buffer`（sbuf_axis_*）
+- 參數：`AXI_DWIDTH = `HOST_WIDTH`、`NUM_HOST = `HOST_IF_INST`、`NUM_SENSOR = `SENSOR_TX_IF_INST`
+- 所在區塊：`ifndef BRIDGE_IF_INST`；`ifdef SENSOR_TX_IF_INST`
+- 原始碼：[L1659](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1659-L1663)
+
+### `u_tx_stream_buffer`（tx_stream_buffer）
+
+每個 sensor TX 一份的輸出緩衝：從 HIF 時脈跨到感測器時脈，預填到 almost-full 後開始送出；依水位產生 PAUSE 請求與 `stx_is_ready`。
+
+- 輸入來自：`u_sensor_tx_pkt_proc`（sbuf_axis_*）
+- 輸出送往：`rx_parser`（stx_is_ready）；埠 `o_sif_axis_*`（o_sif_axis_*）；`u_pause_gen`（tx_pause_quanta）；本層邏輯「頂層 glue」（tx_pause_req）
+- 參數：`HOST_DWIDTH = `HOST_WIDTH`、`NUM_HOSTS = `HOST_IF_INST`、`SENSOR_DWIDTH = SIF_TX_WIDTH[i]`、`FIFO_DEPTH = SIF_TX_BUF_SIZE [i]`、`MTU = `HOST_MTU`
+- 所在區塊：`ifndef BRIDGE_IF_INST`；`ifdef SENSOR_TX_IF_INST`；for `gen_stx_buf`（i<SENSOR_TX_IF_INST）
+- 原始碼：[L1688](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1688-L1695)
+
+### `u_pause_gen`（pause_gen）
+
+每個 host 埠一份，在 `tx_stream_buffer` 要求時產生乙太網路 PAUSE 封包，送往 `eth_pkt`。
+
+- 輸入來自：`u_tx_stream_buffer`（tx_pause_quanta）；本層邏輯「頂層 glue」（dev_mac_addr、host_pause_req）
+- 輸出送往：`u_eth_pkt`（tx_axis_*）
+- 參數：`AXI_DWIDTH = `HOST_WIDTH`
+- 所在區塊：`ifndef BRIDGE_IF_INST`；`ifdef SENSOR_TX_IF_INST`；for `gen_pause`（i<HOST_IF_INST）
+- 原始碼：[L1740](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1740-L1742)
+
+### 本層邏輯「頂層 glue」
+
+頂層自己的 always / assign：`init_done` 閘控（初始化完成前擋住部分輸出）、裝置 MAC / IP 位址的組合，以及把各 SIF TX 的 pause 請求合併成每個 host 埠一個。
+
+- 輸入來自：`u_eeprom_info`（eeprom_crc_err 等 3 條）；`u_glb_ctrl`（hsb_ctrl）；本模組的輸入埠（i_enum_vld、i_mac_addr）；`u_ptp_top`（ptp_tx_axis_*、＋ptp_frac_nano_sec）；`u_ptp_apb_cdc`（ptp_nano_sec_sync_apb 等 3 條）；`u_ptp_hif_cdc`（ptp_sync_hif_valid）；`u_tx_stream_buffer`（tx_pause_req）
+- 輸出送往：`rx_parser`（dev_mac_addr）；`u_rx_ls_parser`（dev_mac_addr）；`u_ptp_top`（dev_mac_addr）；`u_dp_pkt_top`（dev_mac_addr）；`u_pause_gen`（dev_mac_addr、host_pause_req）；本模組的輸出埠（i_ptp_sec、o_init_done）；`u_init_done_sync`（init_done）
+- 詳細說明：[頂層 glue](HOLOLINK_top-logic.md)
+
+## 運作細節
 
 Bridge 模式（`BRIDGE_IF_INST`）、測試資料產生器（`SIF_RX_DATA_GEN`）等由 `ifdef 選擇的 instance 都畫在圖上，以虛線框表示；實際合成哪些由板級的 `HOLOLINK_def.svh` 決定。
 
@@ -45,12 +326,6 @@ Bridge 模式（`BRIDGE_IF_INST`）、測試資料產生器（`SIF_RX_DATA_GEN`�
 | I2C | SCL / SDA 由控制器驅動 | `*_en = 1`（釋放，open-drain 拉高） |
 
 一次只能使用一組匯流排。
-
-## 參數
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `BUILD_REV` | `48'h0` |  |
 
 ## 條件分支
 
@@ -397,43 +672,17 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `ASSERT_ON`：各板級都未定義
 
-## Instance
+## 參考
 
-APB 由 `u_apb_intc` 接到 13 個 instance（不畫）：`u_rx_ls_parser`、`u_bridge_pkt_proc`、`u_ptp_top`、`u_glb_ctrl`、`u_dp_pkt_top`、`rx_parser`、`u_eth_pkt`、`spi_ctrl_inst`、`i2c_ctrl_inst`、`uart_ctrl_inst`、`u_sen_rx_data_gen`、`packetizer_top_inst`、`u_tx_stream_buffer`。
+<details markdown="1"><summary>參數（1）</summary>
 
-| Instance | Module | 所在區塊 | 原始碼 |
-|---|---|---|---|
-| `u_rst_gen` | [`reset_gen`](reset_gen/README.md) |  | [L231](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L231-L234) |
-| `rx_parser` | [`rx_parser`](rx_parser/README.md) | for `gen_rx_parser`（i<HOST_IF_INST） | [L383](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L383-L397) |
-| `u_rx_ls_parser` | [`rx_ls_parser`](rx_ls_parser/README.md) |  | [L466](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L466-L477) |
-| `u_sys_init` | [`sys_init`](sys_init/README.md) | `ifdef N_INIT_REG` | [L539](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L539-L541) |
-| `u_init_done_sync` | [`data_sync`](lib/data_sync.md) |  | [L583](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L583) |
-| `u_apb_intc` | [`apb_intc_top`](lib/apb_intc_top.md) |  | [L619](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L619-L629) |
-| `u_ptp_top` | [`ptp_top`](ptp_top/README.md) | `ifndef EXT_PTP` | [L690](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L690-L697) |
-| `u_glb_ctrl` | [`glb_ctrl_top`](glb_ctrl_top/README.md) |  | [L776](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L776-L780) |
-| `u_eeprom_info` | [`eeprom_info`](eeprom_info/README.md) | `ifdef ENUM_EEPROM` | [L822](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L822-L825) |
-| `u_eeprom_ip_addr_vld_sync` | [`data_sync`](lib/data_sync.md) |  | [L886](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L886) |
-| `u_eth_pkt` | [`eth_pkt`](eth_pkt/README.md) | for `gen_eth_pkt`（i<HOST_IF_INST） | [L966](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L966-L972) |
-| `u_ptp_hif_cdc` | [`streaming_cdc`](lib/streaming_cdc.md) |  | [L1008](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1008-L1012) |
-| `u_ptp_apb_cdc` | [`streaming_cdc`](lib/streaming_cdc.md) |  | [L1022](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1022-L1026) |
-| `spi_ctrl_inst` | [`spi_ctrl_fsm`](spi_ctrl_fsm/README.md) | `ifdef SPI_INST` | [L1055](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1055-L1060) |
-| `i2c_ctrl_inst` | [`i2c_ctrl_fsm`](i2c_ctrl_fsm/README.md) | `ifdef I2C_INST` | [L1105](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1105-L1110) |
-| `uart_ctrl_inst` | [`uart_ctrl_fsm`](uart_ctrl_fsm/README.md) | `ifdef UART_INST` | [L1137](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1137-L1145) |
-| `u_axis_sif_rx_buffer` | [`axis_buffer`](lib/axis_buffer.md) | `ifdef BRIDGE_IF_INST`；for `gen_sif_buffer`（m2<BRIDGE_IF_INST） | [L1184](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1184-L1191) |
-| `u_routing_table` | [`routing_table`](routing_table/README.md) | `ifdef BRIDGE_IF_INST` | [L1227](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1227-L1232) |
-| `u_bridge_pkt_proc` | [`bridge_pkt_proc`](bridge_pkt_proc/README.md) | `ifdef BRIDGE_IF_INST` | [L1261](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1261-L1270) |
-| `u_sen_rx_data_gen` | [`data_gen`](data_gen/README.md) | `ifndef BRIDGE_IF_INST`；`ifdef SENSOR_RX_IF_INST`；`ifdef SIF_RX_DATA_GEN`；for `gen_data_gen_inst`（i<SENSOR_RX_IF_INST） | [L1380](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1380-L1382) |
-| `packetizer_top_inst` | [`packetizer_top`](packetizer_top/README.md) | `ifndef BRIDGE_IF_INST`；`ifdef SENSOR_RX_IF_INST`；for `gen_pack_inst`（i<SENSOR_RX_IF_INST） | [L1482](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1482-L1495) |
-| `u_dp_pkt_top` | [`dp_pkt_top`](dp_pkt_top/README.md) | `ifndef BRIDGE_IF_INST`；`ifdef SENSOR_RX_IF_INST` | [L1555](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1555-L1564) |
-| `u_sensor_tx_pkt_proc` | [`sensor_tx_pkt_proc`](sensor_tx_pkt_proc/README.md) | `ifndef BRIDGE_IF_INST`；`ifdef SENSOR_TX_IF_INST` | [L1659](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1659-L1663) |
-| `u_tx_stream_buffer` | [`tx_stream_buffer`](tx_stream_buffer/README.md) | `ifndef BRIDGE_IF_INST`；`ifdef SENSOR_TX_IF_INST`；for `gen_stx_buf`（i<SENSOR_TX_IF_INST） | [L1688](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1688-L1695) |
-| `u_pause_gen` | [`pause_gen`](pause_gen/README.md) | `ifndef BRIDGE_IF_INST`；`ifdef SENSOR_TX_IF_INST`；for `gen_pause`（i<HOST_IF_INST） | [L1740](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1740-L1742) |
-| `assert_sif_input_axis` | [`axis_checker`](lib/axis_checker.md) | `ifdef ASSERT_ON`；`ifdef SENSOR_RX_IF_INST`；for（n0 < SENSOR_RX_IF_INST）；assertion，不畫 | [L1799](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1799-L1811) |
-| `assert_sif_output_axis` | [`axis_checker`](lib/axis_checker.md) | `ifdef ASSERT_ON`；`ifdef SENSOR_TX_IF_INST`；for（n2 < SENSOR_TX_IF_INST）；assertion，不畫 | [L1837](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1837-L1849) |
-| `assert_hif_input_axis` | [`axis_checker`](lib/axis_checker.md) | `ifdef ASSERT_ON`；for（n1 < HOST_IF_INST）；assertion，不畫 | [L1874](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1874-L1886) |
-| `assert_hif_output_axis` | [`axis_checker`](lib/axis_checker.md) | `ifdef ASSERT_ON`；for（n1 < HOST_IF_INST）；assertion，不畫 | [L1904](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1904-L1916) |
+| 參數 | 預設值 | 原始碼註解 |
+|---|---|---|
+| `BUILD_REV` | `48'h0` |  |
 
-<details><summary>連線明細</summary>
+</details>
+
+<details markdown="1"><summary>連線明細（73）</summary>
 
 | 從 | 到 | 種類 | 訊號 |
 |---|---|---|---|
@@ -513,9 +762,9 @@ APB 由 `u_apb_intc` 接到 13 個 instance（不畫）：`u_rx_ls_parser`、`u_
 
 </details>
 
-## 埠
+Assertion instance（不畫）：`assert_sif_input_axis`（axis_checker）、`assert_sif_output_axis`（axis_checker）、`assert_hif_input_axis`（axis_checker）、`assert_hif_output_axis`（axis_checker）。
 
-<details><summary>71 個埠</summary>
+<details markdown="1"><summary>埠（71）</summary>
 
 | 埠 | 方向 | 寬度或型別 |
 |---|---|---|

@@ -1140,3 +1140,377 @@ LOGIC_MORE.update({
 
 另有 `second_cnt`：APB 時脈下每 `HALF_SECOND` 拍翻轉一次 `heartbeat`。""",
 })
+
+
+# 功能綜觀 of a module page: module -> markdown.
+OVERVIEW = {}
+# What a sub-block does inside its parent: (parent, instance) or (parent, "*" + module) -> markdown.
+SUBBLOCK = {}
+
+OVERVIEW["packetizer_top"] = """\
+每個 sensor RX 通道一份，位於 sensor RX 介面與 `dp_pkt_top` 之間。輸入是感測器時脈（SIF）下的一條 AXIS 串流，一個 AXIS 封包就是一個 frame；輸出是 host 時脈（HIF）下 `VP_COUNT` 條 AXIS 串流（Virtual Port，VP），每個 VP 之後由 `dp_pkt_top` 各自封包化送往 host。
+
+本模組做三件事：
+
+1. **位元重排**：把感測器的打包格式（例如 CSI-2 RAW10 / RAW12）在位元層級重新排列。方式由合成參數 `PACKETIZER_ENABLE` 決定：`0` 不重排、`1` 可程式化排序網路（設定 RAM）、`2` 固定 pattern 查表。
+2. **分配到 VP 並跨時脈**：依排程把資料寫入一或多個 VP；VP 內的 FIFO 把資料從 SIF 時脈搬到 HIF 時脈。
+3. **frame 邊界與背壓**：偵測 frame 第一拍（SOF）送給 `dp_pkt_top` 記錄時間；限制同時在途的 frame 結尾數，並在 VP 快滿時停止接收輸入。
+
+控制與統計經 APB 暫存器（`u_reg_map`）：`pack_ctrl` 設定排程與 bypass，`pack_ram_addr` / `pack_ram_data` 寫設定 RAM，`pack_scratch` 選固定 pattern。"""
+
+SUBBLOCK.update({
+    ("packetizer_top", "u_reg_map"): "本模組的 APB 暫存器。控制字：`pack_scratch`（固定 pattern ID）、`pack_ram_addr`、`pack_ram_data`、`pack_ctrl`（`ld_arr`、`pad_enable`、`duplicate`、`max_addr`、`latency`、啟用位元）；狀態字：輸入 `tvalid` 拍數與 frame 數。APB 時脈寫入，輸出端（`i_pclk`）接 SIF 時脈，控制字直接給排程 FSM 與資料路徑使用。",
+    ("packetizer_top", "u_wr_en_sync"): "把設定 RAM 的寫入脈衝從 APB 時脈同步到 SIF 時脈。寫入 `pack_ram_data`（offset 0x08）的 APB 交易在 APB 時脈產生單拍脈衝 `wr_en_r`；這個 3 級同步器把它送到 SIF 時脈。本層取同步後訊號的下降緣 `wr_en_fall` 作為設定 RAM 的寫入致能，送進 `packetizer_inst`。",
+    ("packetizer_top", "u_sof_sync"): "把 frame 開始脈衝從 SIF 時脈同步到 HIF 時脈。SIF 時脈下的 frame 開始脈衝 `sif_sof` 轉成 HIF 時脈的單拍脈衝，輸出為 `o_sof`（所有 VP 共用同一個）。`dp_pkt_top` 的 `dp_pkt_ts` 用它記錄 frame 開始時的 PTP 時間。",
+    ("packetizer_top", "u_eof_sync"): "把 VP 0 的 frame 結束脈衝從 HIF 時脈同步回 SIF 時脈。VP 0 在 HIF 時脈送出 frame 最後一拍時（`out_is_last`）產生脈衝，同步回 SIF 時脈後讓 `last_buf` 減 1。`last_buf` 計算已收進來、還沒從 VP 0 送出的 frame 結尾數，到 2 時輸入端暫停接收。",
+    ("packetizer_top", "packetizer_static_inst"): "`PACKETIZER_ENABLE = 2` 時的資料路徑。依 `pack_scratch` 選定的固定 pattern，把最近幾拍輸入中的位元逐一路由到輸出位置，再寫入各 VP（VP 在它內部）。該 pattern 的排程長度（`latency`、`max_addr`、`ld_arr`）也由它查表後回傳給排程 FSM，取代 `pack_ctrl` 的對應欄位。",
+    ("packetizer_top", "packetizer_inst"): "`PACKETIZER_ENABLE = 1` 時的資料路徑。內含設定 RAM（由 `wr_en_fall` 與 `pack_ram_addr` 寫入），每一列記錄：排序網路如何置換位元、輸出各段取最近哪一拍、寫入哪個 VP。排程 FSM 每拍給出列號與有效旗標，它依該列產生輸出並寫入 VP（VP 在它內部）。",
+    ("packetizer_top", "bypass_vp"): "`PACKETIZER_ENABLE = 0` 時每個 VP 一份 `virtual_port`。資料不重排：`pack_dvalid` 為 1 的每一拍把整個輸入字寫入 VP。VP 0 一律寫入；其他 VP 只有 `pack_ctrl` 的 `duplicate` 為 1 時才寫入同一份資料。",
+    ("packetizer_top", "logic:rx"): "接收輸入、追蹤 frame 邊界並產生輸入背壓。`pkt_active` 表示正在 frame 中，`sif_sof` 是 frame 第一拍；`last_buf` 計數在途的 frame 結尾。`o_axis_tready` 由三者決定：在途 frame 結尾未滿 2、VP 沒有快滿、排程 FSM 這拍要讀輸入。`pack_ctrl` 的啟用位元為 0 時，所有輸入拍都標成 bypass。",
+    ("packetizer_top", "logic:fsm"): "依排程逐拍控制資料路徑。它決定三件事：要不要從輸入讀一拍、目前在排程的第幾列、送進資料路徑的這一拍是否有效。依據是 `ld_arr`（每列是否讀新輸入）、`max_addr`（排程列數減 1）、`latency`（先累積幾拍）；固定 pattern 模式改用查表值。狀態為 IDLE、WAIT、RUN、WAIT2、PATTERN、PAD：line 結束時以 PATTERN 跑完剩下的列，`pad_enable` 時以 PAD 把 line 的輸出補到 64 byte 的倍數。",
+})
+
+OVERVIEW["HOLOLINK_top"] = """\
+Holoscan Sensor Bridge IP 的頂層。一邊是 `HOST_IF_INST` 個 host 乙太網路埠（AXIS，`i_hif_axis_*` / `o_hif_axis_*`），另一邊是感測器介面（sensor RX、sensor TX）與周邊（SPI、I2C、UART、GPIO）。
+
+資料與控制分成幾條路徑：
+
+| 路徑 | 方向 | 經過的子區塊 |
+|---|---|---|
+| 感測器資料上傳 | sensor RX → host | （`data_gen`）→ `packetizer_top` → `dp_pkt_top` → `eth_pkt` |
+| 感測器資料下傳 | host → sensor TX | `rx_parser` → `sensor_tx_pkt_proc` → `tx_stream_buffer`；`pause_gen` 依 buffer 水位送 PAUSE |
+| 控制平面 | host ↔ 暫存器 | `rx_parser` → `rx_ls_parser`（ECB 讀寫、ARP / ping、BOOTP、事件）→ `apb_intc_top` → 各模組 APB 暫存器；回應經 `eth_pkt` |
+| 時間同步 | host ↔ PTP | `rx_parser` → `ptp_top` → `eth_pkt`；PTP 時間經 `streaming_cdc` 送到 host 與 APB 時脈 |
+| Bridge 模式 | 封包轉送 | 定義 `BRIDGE_IF_INST` 時改用 `bridge_pkt_proc` / `routing_table`，取代 packetizer 與 sensor TX 路徑 |
+
+開機時 `reset_gen` 產生各時脈域的 reset，`sys_init` 依表寫入初始暫存器，`eeprom_info` 讀出 MAC / IP 等板級資訊；兩者都完成後 `init_done` 拉高，host 輸入才開始被接收。哪些子區塊存在由 `HOLOLINK_def.svh` 的巨集決定（見「條件分支」）。"""
+
+SUBBLOCK.update({
+    ("HOLOLINK_top", "u_rst_gen"): "產生各時脈域的同步 reset。輸入是非同步的系統 reset 與軟體 reset（`i_cfg_rst`），對 HIF、APB、PTP 與每個 sensor RX / TX 時脈各產生一個在該時脈下解除的 reset。",
+    ("HOLOLINK_top", "rx_parser"): "每個 host 埠一份，解析從 host 收到的封包並分流。依 Ethernet / IP / UDP / RoCE 欄位把封包送往：控制平面（`rx_ls_parser`）、PTP（`ptp_top`）、sensor TX（`sensor_tx_pkt_proc`）、bridge（`bridge_pkt_proc`）；RoCE ACK 送往 `eth_pkt`。`stx_is_ready` 為 0 時不接收 sensor TX 資料。",
+    ("HOLOLINK_top", "u_rx_ls_parser"): "控制平面（low-speed）封包處理。處理 ECB 暫存器讀寫（成為 APB master 1 存取全部暫存器）、ARP / ICMP ping、BOOTP、周邊事件通知，回應封包送往 `eth_pkt`；也輸出本機 IP 位址 `dev_ip_addr` 給 `rx_parser` 與 `dp_pkt_top`。",
+    ("HOLOLINK_top", "u_sys_init"): "開機時的暫存器初始化。依 `init_reg` 表以 APB master 寫入 `N_INIT_REG` 筆暫存器，完成後 `sys_init_done` 拉高。",
+    ("HOLOLINK_top", "u_init_done_sync"): "把 APB 時脈下的 `init_done` 同步到 HIF 時脈（`init_done_hif_clk`）。它為 0 時 `o_hif_axis_tready` 為 0，`rx_parser` 的輸入 `tvalid` 也被遮掉，host 封包不被接收。",
+    ("HOLOLINK_top", "u_apb_intc"): "APB 互連。把各 APB master（ECB 的 `rx_ls_parser`、`sys_init`、`eeprom_info`）的存取，依位址分到各模組的暫存器：全域控制、周邊、PTP、每個 host 埠、每個 sensor RX / TX，以及頂層的使用者 APB 埠。",
+    ("HOLOLINK_top", "u_ptp_top"): "IEEE 1588 PTP 時鐘。從 `rx_parser` 收 PTP 封包、經 `eth_pkt` 送出 PTP 封包，維護秒與奈秒時間（`ptp_sec`、`ptp_nano_sec`）並輸出到頂層。只在未定義 `EXT_PTP` 時存在。",
+    ("HOLOLINK_top", "u_glb_ctrl"): "全域控制、狀態暫存器與 GPIO。輸出全域控制字 `hsb_ctrl` 給頂層邏輯，狀態字含 UUID；GPIO 的輸出值與方向也由它的暫存器設定。",
+    ("HOLOLINK_top", "u_eeprom_info"): "開機時經 I2C 讀取板上 EEPROM，取得 MAC 位址、序號、base IP 等板級資訊，並檢查 CRC。讀取在 `sys_init_done` 之後進行，使用 APB master 2。只在定義 `ENUM_EEPROM` 時存在。",
+    ("HOLOLINK_top", "u_eeprom_ip_addr_vld_sync"): "把 EEPROM 讀出的 IP 位址有效旗標從 APB 時脈同步到 HIF 時脈，送給 `rx_ls_parser`。",
+    ("HOLOLINK_top", "u_eth_pkt"): "每個 host 埠一份，把所有要送往 host 的封包來源以優先順序仲裁成一條輸出串流：感測器資料（`dp_pkt_top`）、PTP、RoCE ACK、控制平面回應、PAUSE、bridge。可選擇插入 VLAN tag，並輸出送出封包計數與 PTP 送出通知。",
+    ("HOLOLINK_top", "u_ptp_hif_cdc"): "把 PTP 時間（秒 + 奈秒，80 位元）從 PTP 時脈連續搬到 HIF 時脈，給 `dp_pkt_top`（frame 時間戳）與 `rx_ls_parser` 使用。",
+    ("HOLOLINK_top", "u_ptp_apb_cdc"): "把 PTP 時間從 PTP 時脈連續搬到 APB 時脈，供頂層邏輯與 APB 時脈下的模組使用。",
+    ("HOLOLINK_top", "spi_ctrl_inst"): "SPI 主控制器。軟體經 APB 寫入命令與資料緩衝，由它產生 SPI 交易；完成時送事件給 `rx_ls_parser`。只在定義 `SPI_INST` 時存在。",
+    ("HOLOLINK_top", "i2c_ctrl_inst"): "I2C 主控制器。軟體經 APB 寫入命令與資料緩衝，由它產生 I2C 交易；完成時送事件給 `rx_ls_parser`。只在定義 `I2C_INST` 時存在。",
+    ("HOLOLINK_top", "uart_ctrl_inst"): "UART 控制器，含收發 FIFO 與流量控制（CTS / RTS）；事件送給 `rx_ls_parser`。只在定義 `UART_INST` 時存在。",
+    ("HOLOLINK_top", "u_axis_sif_rx_buffer"): "Bridge 模式下每個感測器介面一份的輸入緩衝：把感測器時脈、`SIF_RX_WIDTH` 寬的串流轉成 HIF 時脈、`HOST_WIDTH` 寬，存滿完整封包才送出（`WAIT2SEND = 1`）。",
+    ("HOLOLINK_top", "u_routing_table"): "Bridge 模式的 MAC 位址表。記錄每個 MAC 位址屬於哪個 host 埠或感測器介面，供 `bridge_pkt_proc` 查詢轉送目的地。",
+    ("HOLOLINK_top", "u_bridge_pkt_proc"): "Bridge 模式的封包轉送：把感測器介面收到的封包送往 host 埠、把 host 收到的封包送往感測器介面，目的地由 `routing_table` 查表決定。",
+    ("HOLOLINK_top", "u_sen_rx_data_gen"): "每個 sensor RX 一份的測試資料產生器（PRBS 等）。暫存器選擇時，`packetizer_top` 的輸入由感測器改接到它。只在定義 `SIF_RX_DATA_GEN` 時存在。",
+    ("HOLOLINK_top", "packetizer_top_inst"): "每個 sensor RX 一份。把感測器串流在位元層級重新排列、分到一或多個 Virtual Port，並從感測器時脈跨到 HIF 時脈；同時輸出 frame 開始脈衝 `sif_sof`。",
+    ("HOLOLINK_top", "u_dp_pkt_top"): "感測器資料的封包化。把所有 Virtual Port 的資料切成 RoCEv2（或 1722B CoE）封包，加上 Ethernet / IP / UDP / BTH 等 header 與 ICRC，依 config RAM 決定目的 host 與 buffer；frame 結束時另送 metadata 封包。",
+    ("HOLOLINK_top", "u_sensor_tx_pkt_proc"): "host 往 sensor TX 的資料前處理：去掉封包 header 與 ICRC，依目的 QP 分到對應的 sensor TX 通道。",
+    ("HOLOLINK_top", "u_tx_stream_buffer"): "每個 sensor TX 一份的輸出緩衝：從 HIF 時脈跨到感測器時脈，預填到 almost-full 後開始送出；依水位產生 PAUSE 請求與 `stx_is_ready`。",
+    ("HOLOLINK_top", "u_pause_gen"): "每個 host 埠一份，在 `tx_stream_buffer` 要求時產生乙太網路 PAUSE 封包，送往 `eth_pkt`。",
+    ("HOLOLINK_top", "logic:glue"): "頂層自己的 assign / always：選出本機 MAC 位址（EEPROM 或頂層輸入）、產生 `init_done`、外部 PTP 時間的接入、PAUSE 請求的合併等。",
+})
+
+SUBBLOCK.update({
+    # rx_parser
+    ("rx_parser", "u_reg_map"): "本模組的 APB 暫存器。狀態字是各類封包的接收統計；控制字中的 RoCE ACK 設定（`cfg_ack_ctrl`）送給 `u_roce_ack`。",
+    ("rx_parser", "axis_to_hdr"): "把封包開頭 `HDR_BYTES` byte 收集成一個 header 向量（`hdr`），供 `u_roce_ack` 取出 BTH 等欄位產生 ACK。",
+    ("rx_parser", "ipv4_buffer"): "每個封包一筆的 1 位元 FIFO：存 IPv4 header checksum 是否錯誤。header 解析完成時寫入，輸出端讀出封包時（`hdr_rden`）同步讀出，作為丟包判斷之一。",
+    ("rx_parser", "fcs_buffer"): "每個封包一筆的 2 位元 FIFO：在輸入封包最後一拍寫入 `{低速路徑快滿, FCS 錯誤}`，輸出端讀出封包時同步讀出，用來決定該封包是否丟棄。",
+    ("rx_parser", "hdr_buffer"): "每個封包一筆的 header 結果 FIFO：存解析出的分類旗標與欄位（`hdr_din`）。輸出端以它的非空作為「有封包可讀」，讀出後決定這個封包送往哪個輸出。",
+    ("rx_parser", "u_roce_ack"): "RoCE RC 的 ACK 產生器：依收到封包的 BTH（QP、PSN、opcode）與 QP RAM 的狀態產生 ACK 封包，從 `o_ack_axis_*` 送往 `eth_pkt`。只在 `ENABLE_ROCE_ACK = 1` 時存在。",
+    ("rx_parser", "u_axis_inp_buffer"): "封包資料緩衝。輸入封包整包存入（`WAIT2SEND = 1`，存完整個封包才可讀），讓 header 解析先完成；讀出時依 `hdr_buffer` 的分類送往 sensor TX、PTP、bridge 或低速路徑。輸入端沒有背壓（`NO_BACKPRESSURE = 1`）。",
+    ("rx_parser", "u_vlan_remove"): "從讀出的封包中移除 4 byte VLAN tag（位於 byte 12–15），只對帶 VLAN 的封包作用。只在 `VLAN_DISABLE = 0` 時存在。",
+    ("rx_parser", "u_axis_out_buffer"): "低速（控制平面）路徑的緩衝與寬度轉換：把要送往 `rx_ls_parser` 的封包從 `AXI_DWIDTH` 轉成 8 位元。只寫入分類為低速、且沒有被標記為「緩衝快滿」的封包；快滿旗標回送給 `fcs_buffer` 記錄。",
+    ("rx_parser", "u_ls_axis_reg"): "低速輸出的暫存級，把資料、tlast、tuser、tkeep 一起打一拍後輸出到 `o_ls_axis_*`。",
+    # eth_pkt
+    ("eth_pkt", "u_reg_map"): "本模組的 APB 暫存器：控制字給本層邏輯（資料封包間隔、MAC 逾時等設定），狀態字是送出統計。",
+    ("eth_pkt", "u_data_cmd_arb"): "優先權仲裁器：在所有送往這個 host 埠的封包來源中選出一個，以封包為單位授權（tlast 前不換），同時輸出被選中的來源索引。",
+    ("eth_pkt", "u_arb_axis_reg"): "仲裁輸出的暫存級，資料與來源索引一起打一拍；下游停滯過久時，本層邏輯強制它的 ready 為 1 以丟棄資料。",
+    ("eth_pkt", "u_vlan_add"): "在封包的 byte 12 處插入 4 byte VLAN tag（`0x8100` + `tuser` 的 TCI），只對 `tuser[16]` 為 1 的封包作用。只在 `VLAN_DISABLE = 0` 時存在。",
+    ("eth_pkt", "u_ins_axis_reg"): "插入 VLAN 之後的輸出暫存級，與來源索引一起輸出。只在 `VLAN_DISABLE = 0` 時存在。",
+    # dp_pkt_top
+    ("dp_pkt_top", "u_reg_map"): "每個 host 埠一份的 APB 暫存器：控制字給 header FSM（啟用、封包長度等設定），狀態字是該 host 埠的送出統計。",
+    ("dp_pkt_top", "dp_data_inst"): "每個 host 埠一份的 payload 切割器。從獲得授權的輸入（Virtual Port）讀出目前封包長度（`cur_pkt_len`）的資料，產生 payload 串流與 tlast，同時以 `lfsr_hc` 計算 payload 的 CRC，並回報該輸入是否已失去 frame 同步。",
+    ("dp_pkt_top", "u_dp_pkt_ts"): "frame 開始時間戳。每個輸入的 `i_sof` 到來時記下當時的 PTP 時間，header FSM 讀取（`ram_rd`）被授權輸入的時間戳，放進 metadata 封包。",
+    ("dp_pkt_top", "u_config_ram"): "config RAM（APB 可讀寫）：每個 sensor 輸入 16 個 word，記錄目的 MAC / IP / UDP port、QP、RoCE buffer 位址與長度等。header FSM 在每個封包開始前讀取被授權輸入的設定。",
+    ("dp_pkt_top", "axis_sif_arb"): "在有資料待送的輸入（`sif_req`）之間輪流授權；header FSM 閒置（`arb_idle`）時才換下一個，授權索引決定這次封包屬於哪個輸入。",
+    ("dp_pkt_top", "hdr_formation"): "依 header FSM 給的欄位組出封包 header（RoCEv2：Ethernet / IP / UDP / BTH / RETH，或 1722B CoE），以 AXIS 輸出；header 組完前 `hdr_is_busy` 為 1。",
+    ("dp_pkt_top", "u_axis_reg"): "每個 host 埠一份、在 ICRC 之前的暫存級。只在 `N_INPT > 16` 時存在，其他情況直接連線。",
+    ("dp_pkt_top", "u_roce_icrc"): "每個 host 埠一份：計算 RoCEv2 的 ICRC 並附加在封包尾端（`crc_en` 為 0 的封包，例如 1722B，不附加），輸出到 `o_axis_*`。",
+})
+
+SUBBLOCK.update({
+    # rx_ls_parser
+    ("rx_ls_parser", "u_inp_axis_arb"): "在多個 host 埠的低速輸入之間仲裁，選出一個封包同時送給 ARP / ping、ECB 與 BOOTP 三個處理器；各處理器依封包內容判斷是否由自己處理。",
+    ("rx_ls_parser", "u_arp_ping_pkt_proc"): "回應 ARP 請求與 ICMP echo（ping）：比對目的位址為本機時，產生完整的回應封包。",
+    ("rx_ls_parser", "ecb_rdwr_ctrl_inst"): "ECB（暫存器讀寫）命令處理器。解析 host 送來的讀寫命令，以 APB master 存取 IP 內的暫存器，再產生回應封包的 payload 與 header 欄位。",
+    ("rx_ls_parser", "u_bootp"): "BOOTP 用戶端：週期性送出 BOOTP request 宣告本機（含板級資訊與版本），收到 reply 時取得 IP 位址並輸出為 `o_dev_ip_addr`。",
+    ("rx_ls_parser", "u_evt_int"): "周邊事件通知：`i_evt_vec` 中的事件（例如 I2C / SPI 交易完成）依 APB 設定觸發，產生帶時間戳的通知封包送往 host。",
+    ("rx_ls_parser", "u_out_axis_arb"): "在四個回應來源（ARP / ping、ECB、BOOTP、事件）之間仲裁，選出的封包連同它的 header 資訊送往 `u_axis_hdr`。",
+    ("rx_ls_parser", "u_axis_hdr"): "依選中來源給的 header 欄位，在 payload 前面組上 Ethernet / IP / UDP（以及 RoCE 的 BTH 類）header；ARP / ping 已是完整封包，不加 header。",
+    ("rx_ls_parser", "u_roce_icrc"): "計算 ICRC 並附加在需要的回應封包尾端。",
+    ("rx_ls_parser", "u_axis_buffer"): "回應封包的輸出緩衝，存滿整包後送出，並帶著目的 host 埠索引；本層邏輯依索引把封包送到對應的 `o_axis_*`。",
+    # ptp_top
+    ("ptp_top", "u_reg_map"): "PTP 的 APB 暫存器：設定 profile（1588 / gPTP、E2E / P2P）、domain、DPLL 參數、平均係數；狀態字收集各子區塊的量測值（offset、mean delay、計時器）。",
+    ("ptp_top", "u_tx_vld_pulse_sync"): "把外部送出時間戳有效脈衝 `i_ptp_tx_ts_vld` 同步到 PTP 時脈，送給 `u_ptp_dly`。",
+    ("ptp_top", "u_ptp_ingress"): "從 host 收到的 PTP 封包中取出 PTP 訊息部分（去掉前面的 header），並記錄接收時間。",
+    ("ptp_top", "u_ptp_parser"): "解析 PTP 訊息：依 messageType 分出 Sync、Follow_Up、Delay_Resp、Pdelay 類訊息，取出時間戳、correctionField、source port 等欄位，檢查 domain 與 profile。",
+    ("ptp_top", "u_ptp_timer"): "本地 PTP 時鐘（秒 + 奈秒 + 小數奈秒）。每拍依頻率調整值 `fa_adj` 前進；收到 Sync 時可直接載入主時鐘時間（`sync_ld`）。",
+    ("ptp_top", "u_ptp_sync"): "處理 Sync / Follow_Up：記錄 t1（主時鐘送出時間）與 t2（本地接收時間），首次同步時載入時鐘，並觸發送出 Delay_Req。",
+    ("ptp_top", "u_ptp_dly"): "延遲量測：產生 Delay_Req（E2E）或 Pdelay_Req（P2P）訊息，記錄 t3 / t4（或 Pdelay 的四個時間戳），交給 `u_ptp_calc`。",
+    ("ptp_top", "u_ptp_calc"): "由四個時間戳計算 mean path delay 與 offset from master（`ofm`），含移動平均，輸出給 DPLL。",
+    ("ptp_top", "u_dpll"): "數位鎖相迴路：以 offset 為誤差，計算本地時鐘的頻率 / 相位調整值 `fa_adj` 送給 `u_ptp_timer`。",
+    ("ptp_top", "u_ptp_egress"): "把要送出的 PTP 訊息組成完整封包（加上 Ethernet / IP / UDP header），從 `o_axis_*` 送往 `eth_pkt`。",
+    # bridge_pkt_proc
+    ("bridge_pkt_proc", "u_reg_map"): "bridge 的 APB 暫存器：轉送設定與統計。",
+    ("bridge_pkt_proc", "u_axis_hif_rx_buffer"): "每個 host 埠一份的接收緩衝：存下 host 送來的封包，等目的地決定後送往感測器介面或其他 host 埠。",
+    ("bridge_pkt_proc", "dest_buffer"): "每個 host 埠一份、每個封包一筆的目的地 FIFO：存 `rx_parser` 查得的目的埠，與封包資料一起讀出。",
+    ("bridge_pkt_proc", "u_rrarb_host"): "輪流授權要送往 host 埠的來源。",
+    ("bridge_pkt_proc", "u_rrarb_sensor"): "輪流授權要送往感測器介面的來源，並輸出授權索引。",
+    ("bridge_pkt_proc", "u_axis_hif_tx_buffer"): "每個 host 埠一份的送出緩衝：收集感測器介面或其他 host 埠轉來的封包，送往 `o_hif_axis_*`。",
+    ("bridge_pkt_proc", "axis_ptp_mask"): "每個感測器介面一份：轉送 PTP 封包時，依 `ptp_mask` 改寫封包中的指定位元組（例如 PTP 欄位）。",
+    ("bridge_pkt_proc", "u_axis_sif_tx_buffer"): "每個感測器介面一份的送出緩衝，輸出到 `o_sif_axis_*`。",
+    ("bridge_pkt_proc", "ptp_del_req_buffer"): "記錄感測器端送出的 PTP Delay_Req，供本層邏輯在轉送 Delay_Resp 時比對回應的對象。",
+    # routing_table
+    ("routing_table", "axis_to_destmac"): "每個感測器輸入一份：收集封包開頭的 header，取出來源 MAC 位址，並判斷是否為 PTP Delay_Req。",
+    ("routing_table", "u_rrarb_host"): "在多個 host 埠的查表請求（`i_mac_req`）之間輪流授權，一次處理一個查詢。",
+    ("routing_table", "u_rrarb_sensor"): "在多個感測器輸入的來源 MAC 之間輪流授權，被選中的 MAC 寫入 CAM（`wr_idx` 為該輸入編號）。",
+    ("routing_table", "routing_cam"): "MAC 位址的 CAM（深度 `DEPTH`）：寫入時記錄 MAC → 感測器輸入編號，讀取時以目的 MAC 查出對應的輸入。",
+})
+
+SUBBLOCK.update({
+    # ecb_rdwr_ctrl
+    ("ecb_rdwr_ctrl", "u_reg_map"): "ECB 的 APB 暫存器：統計字，以及回應封包的 RoCE header 內容（`roce_hdr_data`）。",
+    ("ecb_rdwr_ctrl", "u_axis_buffer"): "ECB 命令封包的緩衝。收到的命令封包先存入，本層邏輯逐筆讀出命令（位址、資料），讀出的暫存器值也經由它組回回應的 payload。",
+    ("ecb_rdwr_ctrl", "ecb_to_axis_rdresp"): "把回應的固定欄位（命令、序號、狀態碼等）從向量轉成 AXIS 拍，作為回應封包的開頭。",
+    ("ecb_rdwr_ctrl", "ecb_to_axis_roce_hdr"): "命令以 RoCE 封包送來時，把 RoCE header（來自 `u_reg_map`）轉成 AXIS 拍，放在回應封包前面。",
+    ("ecb_rdwr_ctrl", "*data_sync"): "HIF 時脈（封包處理）與 APB 時脈（暫存器存取）之間的同步器：`u_apb_ctrl_sync` 把「送出 APB 命令」送到 APB 時脈，`u_cmd_addr_sync` 送命令位址與資料，`u_apb_stat_sync` 把「命令完成 / 錯誤」送回 HIF 時脈，`u_rddata_sync` 把讀回的資料送回 HIF 時脈。",
+    # bootp
+    ("bootp", "u_ctrl_cdc_apb"): "把 PTP 時間與 PPS 從外部時脈搬到本模組時脈，放進 BOOTP 封包的 vendor 欄位。",
+    ("bootp", "bootp_to_axis"): "把 BOOTP request 的固定部分（UDP / BOOTP 欄位，含本機 MAC）從向量轉成 AXIS 拍。",
+    ("bootp", "u_hsb_stat_sync"): "把 `i_hsb_stat`（裝置狀態）同步到本模組時脈，放進 vendor 欄位。",
+    ("bootp", "bootp_vend_to_axis"): "把 vendor 欄位（板級資訊、版本、狀態、PTP 時間等）轉成 AXIS 拍，接在 BOOTP 固定部分之後。",
+    ("bootp", "axis_to_ciaddr"): "收集收到的 BOOTP reply header，本層邏輯從中取出分配給本機的 IP 位址。",
+    # ctrl_bus_evt_int
+    ("ctrl_bus_evt_int", "*data_sync"): "時脈之間的同步器：`data_glitch_filter` 把事件向量同步到本模組時脈，`timeout_sync_inst` 把逾時設定送給 FSM，`evt_vec_timeout_sync_inst` 與 `fsm_timeout_sync_inst` 把逾時與錯誤狀態送回暫存器。",
+    ("ctrl_bus_evt_int", "u_reg_map"): "事件中斷的 APB 暫存器：事件致能、逾時、目的 UDP port 等設定，以及錯誤 / 逾時狀態。",
+    ("ctrl_bus_evt_int", "int_det_sync_inst"): "偵測到事件時的脈衝（`int_det_apb`），同步後觸發 `u_ctrl_bus_evt_fsm`。",
+    ("ctrl_bus_evt_int", "u_ctrl_bus_evt_fsm"): "事件觸發後依 config RAM 執行一串 APB 操作（例如讀出周邊狀態），結果寫入事件 FIFO。",
+    ("ctrl_bus_evt_int", "u_ctrl_evt_fifo"): "事件內容 FIFO：存待送出的事件資料，本層邏輯讀出後交給 `int_to_axis` 組成通知封包。",
+    ("ctrl_bus_evt_int", "int_to_axis"): "把一筆事件資料從向量轉成 AXIS 拍，從 `o_int_axis_tx_*` 送出。",
+    # ctrl_bus_evt_fsm
+    ("ctrl_bus_evt_fsm", "u_config_ram"): "事件處理程序 RAM（APB 可寫）：每個事件對應一串 APB 讀寫命令，FSM 依序讀出執行。",
+    ("ctrl_bus_evt_fsm", "u_reg_fifo"): "暫存待處理的事件向量。",
+    ("ctrl_bus_evt_fsm", "u_priority_arb"): "同時有多個事件時，選出編號最小的事件先處理。",
+    # arp_ping_pkt_proc
+    ("arp_ping_pkt_proc", "u_axis_in_reg"): "輸入暫存級，把 ARP、ping、loopback 等輸入合併成一條並打一拍。",
+    ("arp_ping_pkt_proc", "axis_to_ciaddr"): "收集輸入封包的 header 成向量，供產生回應 header（交換來源 / 目的位址）。",
+    ("arp_ping_pkt_proc", "hdr_to_axis"): "把改寫後的回應 header 轉回 AXIS 拍。",
+    ("arp_ping_pkt_proc", "u_axis_reg"): "輸出暫存級：回應 header 之後接原封包的其餘內容，輸出到 `o_axis_*`。",
+    # roce_icrc
+    ("roce_icrc", "axis_drop_hdr"): "去掉 ICRC 不涵蓋的封包開頭（Ethernet header），只把要計算 CRC 的部分往下送。",
+    ("roce_icrc", "axis_mask_data"): "把 ICRC 規定要遮蔽的欄位（IP TTL / TOS / checksum、UDP checksum、BTH 保留位元等）改成全 1。",
+    ("roce_icrc", "u_axis_reg_crc"): "CRC 計算前的暫存級。",
+    ("roce_icrc", "eth_crc_inst"): "並行 CRC-32 計算：每拍依 `crc_s` 與資料算出 `crc_next`。",
+    ("roce_icrc", "crc_buffer"): "每個封包一筆：存算好的 ICRC，等原封包讀到結尾時取出附加。",
+    ("roce_icrc", "u_axis_reg_ftr"): "原封包（未遮蔽、未去 header）的暫存級，與 CRC 計算路徑並行。",
+    ("roce_icrc", "axis_append_ftr"): "在原封包尾端附加 4 byte ICRC（`crc_en` 為 0 的封包不附加），輸出到 `o_axis_tx_*`。",
+    # roce_ack
+    ("roce_ack", "err_fifo"): "每個封包一筆：記錄 PSN / QP 檢查是否錯誤，供 `rx_parser` 決定是否丟棄該封包。",
+    ("roce_ack", "roce_ack_to_axis"): "把 ACK 封包的內容（header 欄位與 AETH）從向量轉成 AXIS 拍。",
+    ("roce_ack", "u_host_qp_ram"): "host QP RAM（APB 可讀寫）：每個 QP 的對方位址、期望 PSN 等，產生 ACK 時讀出。",
+    ("roce_ack", "u_roce_icrc"): "計算 ACK 封包的 ICRC 並附加在尾端。",
+    ("roce_ack", "u_axis_out_buffer"): "ACK 封包的輸出緩衝，輸出到 `o_axis_*`。",
+    # sensor_tx_pkt_proc
+    ("sensor_tx_pkt_proc", "stx_axis_drop"): "每個 host 埠一份：去掉封包開頭 `HDR_BYTES` byte 的 header；目的 QP 的 [8:1] 放在 `tuser` 跟著資料往下走。",
+    ("sensor_tx_pkt_proc", "stx_axis_drop_tail"): "每個 host 埠一份：去掉封包最後 4 byte（ICRC）。",
+    # tx_stream_buffer
+    ("tx_stream_buffer", "u_sensor_tx_data_regs"): "本模組的 APB 暫存器：輸出致能、pause 致能、軟體門檻、pause 對應的 host 埠、pause quanta；狀態字為水位與溢位記錄。",
+    ("tx_stream_buffer", "u_afull_seen_sync"): "把「已預填到 almost-full」旗標從 HIF 時脈同步到感測器時脈；同步後才允許 FIFO 讀出。",
+    ("tx_stream_buffer", "u_axis_tx_buffer"): "雙時脈資料 FIFO：HIF 時脈寫入、感測器時脈讀出，並做寬度轉換（`HOST_DWIDTH` → `SENSOR_DWIDTH`）；目前的資料量 `buffer_count` 給本層邏輯。",
+    ("tx_stream_buffer", "u_dbg_en_sync"): "把 debug 輸出致能同步到感測器時脈；為 1 時不等預填直接放行 FIFO 輸出。",
+    # pause_gen
+    ("pause_gen", "pause_to_axis"): "把 PAUSE 封包（目的 MAC `01-80-C2-00-00-01`、opcode、quanta 等）從向量轉成 AXIS 拍輸出。",
+    # data_gen
+    ("data_gen", "u_s_data_gen_apb_reg"): "資料產生器的 APB 暫存器：模式、長度、致能，以及 `o_data_gen_axis_mux`（是否以產生器取代感測器輸入）。",
+    ("data_gen", "u_prbs_lfsr_hc"): "PRBS 產生器：每拍依目前狀態算出下一組 `DATA_WIDTH` 位元的偽隨機資料。",
+    ("data_gen", "u_axis_buffer"): "產生的資料先存入緩衝，再以 AXIS 輸出到 `o_axis_*`。",
+    # spi_ctrl_fsm / i2c_ctrl_fsm
+    ("spi_ctrl_fsm", "u_reg_map"): "SPI 控制器的 APB 暫存器：除頻值、命令長度、致能等設定，以及忙碌 / 完成狀態。",
+    ("spi_ctrl_fsm", "data_buffer"): "資料緩衝 RAM：APB 寫入要送出的資料，SPI 讀回的資料也寫回這裡供 APB 讀取。",
+    ("spi_ctrl_fsm", "spi"): "SPI 位元層：依設定產生 CS、SCLK，逐位元移出 / 移入 SDIO 資料。",
+    ("i2c_ctrl_fsm", "u_reg_map"): "I2C 控制器的 APB 暫存器：除頻值、裝置位址、讀寫長度等設定，以及忙碌 / 完成 / NACK 狀態。",
+    ("i2c_ctrl_fsm", "data_buffer"): "資料緩衝 RAM：APB 寫入要送出的資料，I2C 讀回的資料也寫回這裡供 APB 讀取。",
+    ("i2c_ctrl_fsm", "i2c_ctrl_byte_inst"): "I2C byte 層：產生 START / STOP、逐位元收送一個 byte 與 ACK，驅動 SCL / SDA 的 open-drain 致能。",
+})
+
+SUBBLOCK.update({
+    # uart_ctrl_fsm
+    ("uart_ctrl_fsm", "u_reg_map"): "UART 的 APB 暫存器：鮑率除數、資料位元數、同位、停止位元、流量控制、中斷致能等設定，以及 FIFO 與錯誤狀態。",
+    ("uart_ctrl_fsm", "tx_fifo"): "送出 FIFO：APB 寫入的資料依序存入，`uart_core` 每送完一個字元讀出下一個。",
+    ("uart_ctrl_fsm", "rx_fifo"): "接收 FIFO：`uart_core` 收到的字元寫入，APB 讀取時讀出。",
+    ("uart_ctrl_fsm", "uart_core"): "UART 位元層：依鮑率除數產生取樣時序，送出 / 接收起始位元、資料、同位與停止位元，並偵測 frame / 同位錯誤與雜訊。",
+    ("uart_ctrl_fsm", "uart_int_pulse_gen"): "把各中斷狀態（接收非空、錯誤等）的上升沿轉成脈衝，合成 `uart_interrupt` 輸出。",
+    # glb_ctrl_top / sys_init / reset_gen
+    ("glb_ctrl_top", "u_reg_map"): "全域控制的 APB 暫存器：控制字輸出為全域控制、GPIO 輸出值與方向；狀態字為版本、UUID 與 GPIO 輸入。",
+    ("sys_init", "u_reg_init"): "APB master：依序取出 `init_addr` / `init_data`，對每筆發出一次 APB 寫入，全部完成後回報 `init_done`（錯誤時 `init_err`）。",
+    ("reset_gen", "*reset_sync"): "每個時脈域一份的 reset 同步器（APB、HIF、PTP、sensor RX、sensor TX）：reset 非同步進入，在該時脈下同步解除。",
+    # apb_intc_top
+    ("apb_intc_top", "*apb_switch"): "APB 位址解碼與多工：每個 switch 依位址把上游存取分到下游的一組 slave（第一層分大區塊，第二層再分到各 host 埠、sensor RX / TX、周邊、RoCE 等），並把被選中 slave 的回應送回；逾時時回應錯誤。",
+    ("apb_intc_top", "u_apb_ff_lvl2"): "第一層與第二層 switch 之間的 APB 暫存級，切斷長路徑的時序。",
+    # streaming_cdc
+    ("streaming_cdc", "u_dst_ready_sync"): "把目的端可接收（`dst_ready`）同步到來源時脈。",
+    ("streaming_cdc", "u_dc_fifo_stub"): "雙時脈 FIFO：來源時脈寫入每筆資料，目的時脈讀出並輸出 `o_dst_data` / `o_dst_valid`。",
+    # axis_buffer
+    ("axis_buffer", "u_axis_in_gearbox"): "輸入端的寬度轉換：`IN_DWIDTH` 轉成 FIFO 的寬度。",
+    ("axis_buffer", "axis_buffer_cdc"): "`DUAL_CLOCK = 1` 時的資料 FIFO：輸入時脈寫、輸出時脈讀。",
+    ("axis_buffer", "axis_buffer_sc"): "`DUAL_CLOCK = 0` 時的資料 FIFO：單一時脈。",
+    ("axis_buffer", "u_pkt_cnt_sync"): "`WAIT2SEND` 且雙時脈時，把寫入端的封包計數（Gray code）同步到讀出端，用來判斷 FIFO 內是否有完整封包。",
+    ("axis_buffer", "latency_buffer"): "`LATENCY_CNT > 0` 時存每個封包的延遲偏移；雙時脈時用 `dc_fifo_stub`，單時脈時用 `sc_fifo`。",
+    ("axis_buffer", "u_latency_cdc"): "把延遲計數從輸出時脈送回輸入時脈。",
+    ("axis_buffer", "u_axis_reg"): "FIFO 讀出端的暫存級（可設定是否有 skid buffer）。",
+    ("axis_buffer", "u_axis_out_gearbox"): "輸出端的寬度轉換：FIFO 寬度轉成 `OUT_DWIDTH`。",
+    # axis_buffer_tx
+    ("axis_buffer_tx", "u_axis_in_gearbox"): "輸入端的寬度轉換。",
+    ("axis_buffer_tx", "axis_buffer_cdc"): "`DUAL_CLOCK = 1` 時的資料 FIFO（雙時脈），並輸出水位與計數。",
+    ("axis_buffer_tx", "axis_buffer_sc"): "`DUAL_CLOCK = 0` 時的資料 FIFO（單時脈）。",
+    ("axis_buffer_tx", "u_pkt_cnt_sync"): "寫入端每收完一個封包產生脈衝，同步到讀出端計數。",
+    ("axis_buffer_tx", "u_axis_reg"): "FIFO 讀出端的暫存級。",
+    ("axis_buffer_tx", "u_axis_out_gearbox"): "輸出端的寬度轉換。",
+    # s_apb_reg / s_apb_ram
+    ("s_apb_reg", "u_ctrl_cdc"): "時脈不同源時（非 `SAME_CLK` 也非 `SYNC_CLK`）的跨時脈暫存器：控制字以 APB 寫入事件為更新點送到使用端時脈；狀態字每拍從使用端時脈送回 APB 時脈。",
+    ("s_apb_ram", "u_wr_en_sync"): "把 APB 時脈的寫入致能同步到使用端時脈。",
+    ("s_apb_ram", "u_rd_en_sync"): "把 APB 時脈的讀取致能同步到使用端時脈。",
+    ("s_apb_ram", "u_rdy_sync"): "把使用端完成的訊號同步回 APB 時脈，產生 `pready`。",
+    # small lib
+    ("axis_remove", "u_axis_reg"): "輸出暫存級：移除欄位後的資料、tkeep、tlast 打一拍輸出。",
+    ("axis_arb", "u_in_axis_reg"): "兩種用途、同名的 `axis_reg`：在輸入端，`REG[i] = 1` 時第 i 個輸入的暫存級；在輸出端，仲裁結果（資料與來源索引）的暫存級。",
+    ("axis_arb", "axis_arb"): "仲裁器本體：`ARB_TYPE = \"ROUND_ROBIN\"` 時為 `rrarb`（輪流），否則為 `priority_arb`（編號小者優先）；封包進行中保持授權。",
+    ("pulse_sync", "u_cdc_reset_handshake"): "兩端 reset 解除的握手：兩邊都完成後才開始傳遞脈衝。",
+    ("pulse_sync", "src_pulse_to_dst_sync"): "來源端每個脈衝翻轉一次電位（toggle），這個同步器把電位送到目的時脈，目的端偵測變化還原成脈衝。",
+    ("cdc_reset_handshake", "dst_ack_to_src_sync"): "把目的端的確認送回來源時脈。",
+    ("cdc_reset_handshake", "dst_ready_to_src_sync"): "把目的端就緒送回來源時脈，作為 `o_src_init_done`。",
+    ("cdc_reset_handshake", "src_ready_to_dst_sync"): "把來源端就緒送到目的時脈。",
+    ("axis_hdr", "u_axis_reg"): "輸出暫存級：header 與 payload 拼接後的資料打一拍輸出。",
+    ("dc_fifo_stub", "u_dc_fifo"): "實際的雙時脈 FIFO 實作；`dc_fifo_stub` 只是把參數與埠轉接過去。",
+    ("dc_fifo_generic", "u_cdc_reset_handshake"): "`RST_SYNC = \"TRUE\"` 時存在：讀寫兩端 reset 解除的握手，完成前 FIFO 不接受讀寫。",
+    ("dc_fifo_generic", "*data_sync"): "Gray code 指標同步器：`wr_ptr_sync_inst` 把寫指標送到讀時脈（判斷空），`rd_ptr_sync_inst` 把讀指標送到寫時脈（判斷滿）；兩種 `RST_SYNC` 分支各有一組。",
+    ("apb_switch", "rrarb_inst"): "多個 APB master 同時存取時，輪流選出一個 master（`apb_midx`）。",
+    # ptp sub-modules
+    ("ptp_ingress", "ptp_axis_drop"): "去掉 PTP 封包前面的 Ethernet / IP / UDP header。",
+    ("ptp_ingress", "u_axis_buffer"): "PTP 訊息的緩衝，並從 HIF 時脈跨到 PTP 時脈。",
+    ("ptp_ingress", "ptp_axis_reg"): "緩衝輸出的暫存級。",
+    ("ptp_ingress", "axis_to_ptp"): "把 PTP 訊息收集成一個向量（`o_ptp_ingress_data`），完成時 `o_ptp_ingress_vld` 拉高。",
+    ("ptp_dly", "u_ptp_egress_data_cdc"): "把要送出的 PTP 訊息欄位（domain、source port、時間戳等）從 PTP 時脈搬到送出端時脈。",
+    ("ptp_calc", "u_moving_avg"): "對 mean path delay 做移動平均，平均長度由 `i_cfg_avg_fact` 設定。",
+    ("moving_avg", "dly_buffer"): "存最近 N 筆樣本；新樣本加入總和時，最舊的樣本由這裡讀出並從總和扣除。",
+    ("ptp_egress", "req_to_axis"): "把 PTP 訊息向量轉成 AXIS 拍，長度依訊息類型（`o_ptp_tx_len`）而定。",
+    # packetizer
+    ("packetizer_static", "u_vp"): "每個 VP 一份的 `virtual_port`：寫入路由後的輸出位元，跨到 HIF 時脈輸出。",
+    ("virtual_port", "u_in_is_last_sync"): "寫入端寫入 frame 最後一筆時產生脈衝，同步到輸出時脈，讓輸出閘控知道 FIFO 內已有完整 frame 結尾。",
+    ("virtual_port", "axis_buffer"): "VP 的雙時脈 FIFO：SIF 時脈寫入、HIF 時脈讀出，並把 `VP_SIZE` 寬度轉成輸出寬度。",
+    ("packetizer", "sort_inst"): "每個保留拍（`NUM_CYCLES` 個）一份的排序網路：依設定 RAM 的 `sort_sel` 置換該拍的 `SORT_RESOLUTION` 單位。只在 `SORT_ENABLE = 1` 時存在。",
+    ("packetizer", "vp_inst"): "每個 VP 一份的 `virtual_port`：依設定 RAM 的 VP 欄位決定這拍是否寫入，寫入重排後的資料並跨到 HIF 時脈。",
+    # dp_pkt family
+    ("dp_pkt", "frame_crc_inst"): "並行 CRC 計算：對 payload 每拍更新 CRC，結果（`o_crc`）供 metadata 封包回報 frame CRC。",
+    ("dp_pkt_ts", "u_reg_fifo"): "暫存各輸入的 SOF 請求與當時的 PTP 時間。",
+    ("dp_pkt_ts", "u_priority_arb"): "多個輸入同時有 SOF 時，依編號優先順序逐一寫入 RAM。",
+    ("dp_pkt_ts", "u_dp_ram"): "時間戳 RAM：每個輸入一格，寫入 SOF 時的 PTP 時間；header FSM 以 `i_ptp_sel` 讀出。",
+    ("dp_pkt_hdr", "u_axis_reg"): "header 輸出的暫存級。",
+})
+
+OVERVIEW.update({
+    # ---- top-level blocks ----
+    "rx_parser": "每個 host 埠一份，接收從 host（Ethernet MAC）來的封包，解析 header、分類後送到對應的處理路徑。\n\n封包整包先存進緩衝，同時逐欄位解析 Ethernet / VLAN / IPv4 / UDP / RoCE BTH，檢查目的位址、IPv4 checksum 與 FCS。整包收完後依分類送往五個輸出之一：sensor TX（RoCE 寫入）、PTP、bridge、低速控制路徑（ECB、ARP、ping、BOOTP），或丟棄。`ENABLE_ROCE_ACK = 1` 時還會對 RoCE RC 封包回 ACK。",
+    "rx_ls_parser": "控制平面（低速，8 位元寬）的封包處理中心，整個 IP 一份，服務所有 host 埠。\n\n收集各 host 埠送來的低速封包，交給四個處理器：ECB 暫存器讀寫、ARP / ping、BOOTP、周邊事件通知。處理器產生的回應統一加上 Ethernet / IPv4 / UDP header 與 ICRC，送回對應的 host 埠。ECB 處理器同時是存取全部暫存器的 APB master。",
+    "eth_pkt": "每個 host 埠一份，是封包送進 Ethernet MAC 前的最後一級。\n\n把所有送往這個 host 埠的來源（感測器資料、PTP、RoCE ACK、控制平面回應、PAUSE、bridge）以封包為單位做優先權仲裁，合成一條輸出串流；視設定插入 VLAN tag；MAC 長時間不接收時丟棄資料，並輸出送出封包計數與 PTP 送出通知。",
+    "dp_pkt_top": "感測器資料的封包化，整個 IP 一份，服務所有 Virtual Port 與 host 埠。\n\n輪流選出有資料的 Virtual Port，依 config RAM 中該 sensor 的設定（目的 MAC / IP / port、QP、RoCE buffer）決定封包長度與 header，把 payload 切成 RoCEv2（或 1722B CoE）封包；加上 header 與 ICRC 後送往對應的 host 埠。frame 結束時另送 metadata 封包，內含 frame 開始時間戳、CRC 與計數。",
+    "ptp_top": "IEEE 1588 / gPTP 的 slave 時鐘，整個 IP 一份。\n\n從 host 收 PTP 訊息（Sync、Follow_Up、Delay_Resp、Pdelay 類），量測與 master 的時間差與路徑延遲，再以數位 PLL 調整本地計時器的頻率；首次同步時直接載入 master 時間。輸出秒、奈秒與 PPS，供時間戳與其他模組使用。Delay_Req / Pdelay_Req 經 `eth_pkt` 送出。",
+    "sensor_tx_pkt_proc": "host 往感測器（sensor TX）方向的封包前處理，整個 IP 一份，服務所有 host 埠。\n\n`rx_parser` 送來的 RoCE 寫入封包在這裡去掉 header 與 ICRC，只留 payload；再依 BTH 目的 QP 的 [8:1] 把 payload 送到對應的 sensor TX 通道。",
+    "tx_stream_buffer": "每個 sensor TX 一份，把 host 時脈下以封包突發到達的資料，轉成感測器時脈下連續輸出的串流。\n\n資料先寫入雙時脈 FIFO，預填到 almost-full 後才開始輸出；FIFO 到 almost-full 時要求 host 暫停（PAUSE），降到 almost-empty 時解除。另記錄水位與溢位、欠位狀態。",
+    "pause_gen": "每個 host 埠一份，在 `tx_stream_buffer` 要求時產生 Ethernet PAUSE 訊框（802.3x），送往 `eth_pkt`。請求持續時，每送出一次就倒數 quanta 對應的時間，數完再送下一次；請求解除（`i_start` 下降）時立即再送一次 PAUSE 以恢復傳輸。",
+    "data_gen": "每個 sensor RX 一份的測試資料產生器（定義 `SIF_RX_DATA_GEN` 時存在）。\n\n依暫存器設定產生 PRBS 或遞增資料，可與 PPS 同步開始；暫存器選擇後取代感測器輸入送進 `packetizer_top`，用來在沒有感測器時測試資料路徑。",
+    "bridge_pkt_proc": "Bridge 模式（定義 `BRIDGE_IF_INST`）的封包轉送，整個 IP 一份。\n\n此模式下感測器介面被當作額外的 Ethernet 埠：host 埠收到的封包依 `routing_table` 查得的目的地送往感測器介面或其他 host 埠，感測器介面收到的封包送往 host 埠；PTP Delay_Req / Delay_Resp 另有對應處理。",
+    "routing_table": "Bridge 模式的 MAC 位址表，整個 IP 一份。\n\n從各感測器介面收到的封包學習來源 MAC（寫入 CAM），`bridge_pkt_proc` 以目的 MAC 查詢時回傳對應的感測器介面；並判斷封包是否為 PTP Delay_Req。",
+    "glb_ctrl_top": "全域控制與狀態暫存器，以及 GPIO，整個 IP 一份。控制字輸出全域控制（`hsb_ctrl`）與 GPIO 的輸出值、方向；狀態字提供版本、UUID 與 GPIO 輸入。",
+    "eeprom_info": "開機時經 I2C 從板上 EEPROM 讀出板級資訊（MAC 位址、序號、base IP 等）並檢查 CRC，整個 IP 一份（定義 `ENUM_EEPROM` 時存在）。\n\n讀取期間由本模組以 APB master 控制 I2C 控制器；讀完後把 APB 交還給系統，並輸出讀到的資訊與有效旗標。",
+    "sys_init": "開機時依初始化表寫入暫存器，整個 IP 一份（定義 `N_INIT_REG` 時存在）。`i_init` 上升後啟動 APB master `m_apb_reg`，依序寫入 `N_INIT_REG` 筆位址 / 資料，完成後 `o_done` 拉高。",
+    "reset_gen": "產生 IP 內各時脈域的 reset，整個 IP 一份。系統 reset 與軟體 reset 非同步進入，對 APB、HIF、PTP 與每個 sensor RX / TX 時脈各以一個 `reset_sync` 在該時脈下同步解除。",
+    "spi_ctrl_fsm": "SPI 主控制器（定義 `SPI_INST` 時存在）。軟體在資料緩衝寫好一筆交易（命令、寫入、讀取、turnaround 長度）後啟動，本模組把交易拆成一連串 byte 命令交給 `spi` 位元層執行，讀回的資料寫回緩衝；完成時送出事件。",
+    "i2c_ctrl_fsm": "I2C 主控制器（定義 `I2C_INST` 時存在）。軟體在資料緩衝寫好一筆交易（裝置位址、寫入 byte 數、讀取 byte 數）後啟動，本模組把交易拆成一連串 byte 命令交給 `i2c` byte 層執行，讀回的資料寫回緩衝；完成時送出事件。",
+    "uart_ctrl_fsm": "UART 控制器（定義 `UART_INST` 時存在）。APB 暫存器設定鮑率與格式，送出 / 接收資料經 FIFO 緩衝，`uart` 核心負責位元層收發；錯誤與 FIFO 狀態可產生中斷。",
+    # ---- packetizer family ----
+    "packetizer": "`PACKETIZER_ENABLE = 1` 時的可程式化資料路徑，位於 `packetizer_top` 內。\n\n保留最近 `NUM_CYCLES` 拍輸入（`din_pipe`），依設定 RAM 每一列的內容：以排序網路置換各拍的位元單位、決定每個輸出區段取哪一拍、決定寫入哪個 VP。設定 RAM 由 APB 寫入，排程 FSM 每拍給出列號。",
+    "packetizer_static": "`PACKETIZER_ENABLE = 2` 時的固定 pattern 資料路徑，位於 `packetizer_top` 內。\n\n依 `pack_scratch` 選定的 pattern ID，從合成時產生的 catalog 查出該 pattern 的排程（列數、每列是否讀新輸入、latency）與逐位元路由；每個輸出位元固定取自最近幾拍輸入中的某一位元。不支援的 ID 走 bypass。",
+    "virtual_port": "Virtual Port（VP）：把資料路徑的輸出累積成 `VP_SIZE` 單位寫入雙時脈 FIFO，從感測器時脈跨到 host 時脈輸出。\n\n寫入方式由 `DYNAMIC_VP` 決定（固定大小或可變長度累積）。輸出端在 FIFO 內有完整 frame 結尾或資料足夠時才放行，並回報 almost-full / empty 給上游做背壓。",
+    "odd_even_gen": "Batcher odd-even merge 排序網路，在 `packetizer` 中當作可程式化的置換網路：依每級的選擇訊號交換相鄰元素，把 `SORT_RESOLUTION` 位元的單位重新排列。每 `PIPE_DEPTH` 級插一級暫存器。",
+    # ---- dp_pkt family ----
+    "dp_pkt": "每個 host 埠一份的 payload 切割器，位於 `dp_pkt_top` 內。\n\n header FSM 決定好要送哪個輸入、送多長後，從該輸入讀出這個長度的資料作為封包 payload，產生 tlast；同時接續計算該輸入整個 frame 的 CRC，並追蹤輸入是否失去 frame 同步。",
+    "dp_pkt_hdr": "封包 header 的產生器，位於 `dp_pkt_top` 內。依 header 類型（RoCE、CoE 等）選擇 header 內容與長度，在 payload 之前以 AXIS 送出；送出期間 `o_busy` 為 1。",
+    "dp_pkt_ts": "frame 開始時間戳的收集，位於 `dp_pkt_top` 內。各輸入的 SOF 到來時記下當時的 PTP 時間，依優先權逐一寫入時間戳 RAM；header FSM 以輸入編號讀出，放進 metadata 封包。",
+    # ---- rx_ls_parser family ----
+    "arp_ping_pkt_proc": "回應 ARP 請求與 ICMP echo（ping），位於 `rx_ls_parser` 內。收到目的位址為本機的請求時，改寫 header（交換來源 / 目的位址、改 opcode / type）後把封包原路送回，來源 MAC 為本機 MAC。",
+    "bootp": "BOOTP 用戶端，位於 `rx_ls_parser` 內。開機後週期性送出 BOOTP request 宣告本機（vendor 欄位含板級資訊、版本、狀態與 PTP 時間），收到 reply 時取得 IP 位址並輸出。",
+    "ecb_rdwr_ctrl": "ECB（Ethernet Control Bus）命令處理器，位於 `rx_ls_parser` 內。host 以 UDP（或 RoCE WRITE）封包送來一串「APB 位址 + 資料」，本模組逐筆以 APB master 執行讀寫，再回一個帶狀態與讀回資料的回應封包。",
+    "ctrl_bus_evt_int": "周邊事件通知，位於 `rx_ls_parser` 內。周邊（I2C、SPI 等）的事件依暫存器致能觸發：先由 `ctrl_bus_evt_fsm` 執行事先設定的 APB 操作，再把事件內容組成通知封包送往 host。",
+    "ctrl_bus_evt_fsm": "事件觸發的 APB 指令序列器，位於 `ctrl_bus_evt_int` 內。事件發生時依優先權選出一個事件，從 config RAM 讀出該事件對應的一段 APB 讀寫程式依序執行；逾時或錯誤時回報。",
+    "roce_ack": "RoCE RC 接收端的 ACK / NAK 產生器，位於 `rx_parser` 內（`ENABLE_ROCE_ACK = 1` 時存在）。依收到封包的 BTH（QP、PSN、opcode）與 QP RAM 中的期望 PSN 判斷是否正確，產生 ACK 或 NAK 封包並附加 ICRC。",
+    # ---- ptp family ----
+    "ptp_ingress": "PTP 收進路徑，位於 `ptp_top` 內。去掉 PTP 封包的 Ethernet / IP / UDP header，把 PTP 訊息從 HIF 時脈搬到 PTP 時脈，收集成一個向量並按 byte 拆開給 `ptp_parser`。",
+    "ptp_parser": "解析 PTP 訊息，位於 `ptp_top` 內。依 messageType 分出 Sync、Follow_Up、Delay_Resp、Pdelay 類訊息，取出時間戳、correctionField、sequenceId 與 source port，檢查 domain 與 profile 後送給 `ptp_sync` / `ptp_dly`。",
+    "ptp_sync": "處理 Sync / Follow_Up，位於 `ptp_top` 內。記下本地接收時間 t2 與 master 送出時間 t1（one-step 取自 Sync、two-step 取自 Follow_Up），首次同步時要求 `ptp_timer` 直接載入時間；E2E 模式下觸發 Delay_Req。",
+    "ptp_dly": "路徑延遲量測，位於 `ptp_top` 內。產生 Delay_Req（E2E）或 Pdelay_Req（P2P / gPTP，每個 PPS 一次）訊息，記錄送出與收到回應的時間戳，交給 `ptp_calc`。",
+    "ptp_calc": "PTP 的 offset 與路徑延遲計算，位於 `ptp_top` 內。由 Sync 與延遲量測的時間戳（扣除 correctionField 與非對稱延遲）算出 mean path delay（經移動平均）與 offset from master，輸出給 `dpll`。",
+    "dpll": "數位 PLL 的迴路濾波器（PI 控制器），位於 `ptp_top` 內。以 offset from master 為相位誤差，比例與積分兩條路徑相加得到頻率調整值 `fa_adj`，送給 `ptp_timer`。",
+    "ptp_timer": "PTP 本地時鐘，位於 `ptp_top` 內。`{sec, nano_sec}` 加上小數奈秒，每拍加上標稱增量與 DPLL 的頻率調整；收到載入要求時直接設為 master 時間；輸出 PPS。",
+    "ptp_egress": "PTP 送出路徑，位於 `ptp_top` 內。把 `ptp_dly` 給的 PTP 訊息向量依訊息長度轉成 AXIS 封包輸出。",
+    # ---- lib ----
+    "apb_intc_top": "APB 互連，整個 IP 一份。把各 APB master（ECB、`sys_init`、`eeprom_info`、事件序列器）的存取依位址分層解碼到所有模組的暫存器：第一層分大區塊，第二層再分到各 host 埠、sensor RX / TX、周邊與 RoCE。另有逾時看門狗：slave 太久沒回應時回錯誤。",
+    "apb_switch": "APB 位址解碼與多工：多個 master 時先以 `rrarb` 選出一個，再依位址選出一個 slave，把請求送過去、把該 slave 的回應送回；逾時時回應錯誤與固定值。",
+    "apb_ff": "APB 請求的一級暫存：`psel`、`penable`、`paddr`、`pwdata`、`pwrite` 晚一拍送出，用來切斷 APB 匯流排上的長路徑。",
+    "s_apb_reg": "APB slave 暫存器組：`N_CTRL` 個控制字（APB 可讀寫）與 `N_STAT` 個狀態字（唯讀），幾乎每個模組都用它當暫存器。依 APB 與使用端時脈的關係（同一時脈、同源、不同源）選擇直接連線、打一拍或 `reg_cdc` 跨時脈。",
+    "s_apb_ram": "APB 可讀寫的 RAM，同時給使用端讀寫（config RAM、QP RAM 等）。APB 端的讀寫請求同步到使用端時脈執行，完成後同步回 APB 時脈產生 `pready`。",
+    "m_apb_reg": "APB master 序列器：啟動後依序對 `N_REG` 筆位址發出 APB 讀寫，資料取自輸入陣列；`sys_init` 用它寫入初始暫存器。",
+    "axis_buffer": "通用的 AXIS 封包緩衝：輸入端寬度轉換 → FIFO（單時脈或雙時脈）→ 輸出暫存 → 輸出端寬度轉換。可選擇存滿整包才送（`WAIT2SEND`）、封包間延遲（`LATENCY_CNT`）、無背壓模式。",
+    "axis_buffer_tx": "TX 方向的封包緩衝（`tx_stream_buffer` 使用），結構與 `axis_buffer` 類似：寬度轉換 → FIFO → 暫存 → 寬度轉換，並輸出 FIFO 水位給上層做預填與 PAUSE 判斷。",
+    "axis_reg": "一級 AXIS 暫存（register slice），可選擇有無 skid buffer：有 skid 時 `tready` 也被暫存，切斷前後兩級的組合路徑。",
+    "axis_arb": "AXIS 封包仲裁器：多路輸入以封包為單位仲裁成一路輸出，並帶出來源索引。仲裁方式由 `ARB_TYPE` 選擇輪流或優先權；每一路可選擇加輸入暫存。",
+    "rrarb": "輪流（round-robin）仲裁器：上一拍的持有者請求還在就繼續授權給它（`idle` 為 1 時才換人），否則從上次授權者的下一個開始找第一個有請求者。",
+    "priority_arb": "優先權仲裁器：與 `rrarb` 相同的鎖定規則，換人時選編號最小的請求者。",
+    "axis_drop": "去掉每個封包開頭 `DROP_WIDTH` 位元（例如 header），其餘資料往前對齊後輸出；`tuser` 可跟著資料走。",
+    "axis_drop_tail": "去掉每個封包最後 `DROP_WIDTH` 位元（例如 FCS、ICRC）：資料延遲幾拍，看到 `tlast` 時就能決定尾端位置，修正最後一拍的 `tkeep` 與 `tlast`。",
+    "axis_insert": "在封包固定位置（`BIT_OFFSET`）插入一段資料（例如 VLAN tag），之後的資料往後錯位；只對 `i_insert` 為 1 的封包作用。",
+    "axis_remove": "從封包固定位置（`BIT_OFFSET`）移除一段資料（例如 VLAN tag），之後的資料往前對齊；被移除的內容另外輸出。",
+    "axis_hdr": "在封包 payload 前面加上 header：第一拍時鎖存 header，依 header 與資料寬度的關係把 header 與 payload 拼接成連續的資料拍。",
+    "axis_ftr": "在封包尾端附加 footer（例如 ICRC）：依最後一拍已用的 byte 數決定 footer 接在哪裡，必要時多出一拍。",
+    "axis_mask": "對封包開頭前 `MASK_CYCLES` 拍的資料套用遮罩（OR / AND / XOR），用於 ICRC 計算時把不參與的欄位設為固定值。",
+    "axis_gearbox": "AXIS 寬度轉換：輸入寬度小於輸出時累積多拍成一拍，大於時把一拍拆成多拍，相等時直接連線。",
+    "axis_to_vec": "把一個 AXIS 封包（或其開頭）收集成一個寬向量，完成時輸出 `o_valid` 與 byte 數；常用來取出 header 欄位。",
+    "vec_to_axis": "把一個固定長度的向量轉成 AXIS 封包：`trigger` 上升沿啟動，資料佔若干拍，必要時補 padding 到最小長度。",
+    "vec_to_axis_dyn_len": "`vec_to_axis` 的可變長度版本：啟動時鎖存資料與 byte 長度，依長度決定送幾拍與最後一拍的 `tkeep`。",
+    "axis_checker": "AXIS 協定檢查（只用於驗證）：以 assertion 檢查 valid 穩定性、封包中間 tkeep、封包最小 / 最大長度等。",
+    "sc_fifo": "單時脈 FIFO：讀寫同一時脈，提供 full / empty、almost-full / almost-empty、筆數與溢位、欠位旗標；記憶體樣式依 `MEM_STYLE` 與深度選擇。",
+    "dc_fifo_stub": "雙時脈 FIFO 的轉接層：把參數與埠直接轉給 `dc_fifo_generic`。",
+    "dc_fifo_generic": "雙時脈 FIFO：讀寫指標以 Gray code 在兩個時脈之間同步，各自判斷 full / empty 與 almost 旗標；`RST_SYNC = \"TRUE\"` 時兩端 reset 先握手完成才開始運作。",
+    "reg_fifo": "以暫存器實作的小型 FIFO（深度小），用於排隊少量請求或結果。",
+    "dp_ram": "雙埠 RAM 的行為模型：依 `MEM_STYLE` 選分散式或 block RAM，依 `RAM_TYPE` 選真雙埠（兩埠都可寫）或簡單雙埠（A 寫 B 讀）。",
+    "cam": "小型 CAM（內容定址記憶體）：以 key 查詢時並行比對所有有效項目，命中時給出項目編號與內容；`routing_table` 用來存 MAC 位址。",
+    "data_sync": "多級同步器：每個位元一條 `SYNC_DEPTH` 級的移位暫存器，帶合成屬性讓工具把它們放在一起、不做最佳化，用於單一位元或 Gray code 跨時脈。",
+    "pulse_sync": "單拍脈衝跨時脈：來源端每個脈衝把一個電位翻轉，翻轉後的電位經同步器送到目的端，目的端偵測變化還原成單拍脈衝。",
+    "reg_cdc": "多位元值的跨時脈：四相握手，來源端鎖存值並送出請求，目的端收到請求後取值並回確認，一次傳一個完整的值。",
+    "streaming_cdc": "持續變化的多位元值（例如 PTP 時間）的跨時脈：來源端把值寫入雙時脈 FIFO，目的端連續讀出；來源較快時以相位累加器限制寫入速率。",
+    "cdc_reset_handshake": "確認跨時脈的兩端都已離開 reset：雙方互送就緒與確認，完成後才讓 FIFO 或脈衝同步器開始運作。",
+    "reset_sync": "reset 同步器：非同步拉入 reset、同步解除；軟體 reset 或 PLL 未鎖定時也維持 reset。",
+    "edge_to_pulse": "偵測輸入的上升沿，輸出單拍脈衝。",
+    "lfsr_hc": "並行 CRC / LFSR 計算：每拍處理 `DATA_WIDTH` 位元，依目前狀態與輸入資料以展開的 XOR 方程式算出下一個狀態。",
+    "prbs_lfsr_hc": "並行 PRBS 產生器：每拍依目前狀態以展開的 XOR 方程式產生 `DATA_WIDTH` 位元的偽隨機序列。",
+    "moving_avg": "2^N 點滑動平均（N 由設定決定）：新樣本加入累加和，最舊的樣本從延遲 FIFO 取出並扣除，輸出累加和右移 N 位。",
+    "roce_icrc": "RoCEv2 ICRC 的計算與附加：封包複製一份去掉 Ethernet header、遮蔽規定的欄位後計算 CRC-32，原封包讀到尾端時把 ICRC 附加上去。",
+    "spi": "SPI 位元層引擎：一次處理一個 byte 命令，依除頻值產生 SCLK 與 CS，移出寫入資料、移入讀取資料，完成時回 `cmd_ack`。",
+    "i2c": "I2C byte 層控制器：一次處理一個 byte，產生 START / STOP、逐位元收送資料與 ACK，以 open-drain 致能驅動 SCL / SDA，並支援 clock stretching。",
+    "uart": "UART 位元層：依鮑率除數收送起始位元、資料、同位與停止位元，偵測 frame / 同位錯誤與雜訊，支援 CTS / RTS 流量控制。",
+})
