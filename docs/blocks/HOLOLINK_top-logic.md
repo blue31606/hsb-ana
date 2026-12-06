@@ -13,8 +13,8 @@
 | 方向 | 對象 | 訊號 |
 |---|---|---|
 | ← | `u_eeprom_info` | `eeprom_crc_err`、`eeprom_dval`、`eeprom_mac_addr` |
-| ← | `其他（輸入埠）` | `endif`、`i_enum_vld`、`i_mac_addr` |
 | ← | `u_glb_ctrl` | `hsb_ctrl` |
+| ← | `其他（輸入埠）` | `i_enum_vld`、`i_mac_addr` |
 | ← | `u_ptp_top` | `ptp_frac_nano_sec`、`ptp_tx_axis_tvalid` |
 | ← | `u_ptp_apb_cdc` | `ptp_nano_sec_sync_apb`、`ptp_sec_sync_apb`、`ptp_sync_apb_valid` |
 | ← | `u_ptp_hif_cdc` | `ptp_sync_hif_valid` |

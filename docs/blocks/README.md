@@ -134,15 +134,18 @@ APB 由 `u_apb_intc` 接到 13 個 instance（不畫）：`u_rx_ls_parser`、`u_
 | `u_eeprom_info` | `u_rx_ls_parser` | eeprom_base_ip_addr、enum_data | `eeprom_base_ip_addr`、`enum_data` |
 | `u_eeprom_info` | `頂層 glue` | eeprom_crc_err 等 3 條 | `eeprom_crc_err`、`eeprom_dval`、`eeprom_mac_addr` |
 | `u_eeprom_info` | `u_eeprom_ip_addr_vld_sync` | eeprom_ip_addr_vld | `eeprom_ip_addr_vld` |
-| `其他（輸入）` | `頂層 glue` | endif 等 3 條 | `endif`、`i_enum_vld`、`i_mac_addr` |
 | `u_glb_ctrl` | `頂層 glue` | hsb_ctrl | `hsb_ctrl` |
 | `i2c_ctrl_inst` | `其他（輸出）` | o_i2c_scl_en、o_i2c_sda_en | `o_i2c_scl_en`、`o_i2c_sda_en` |
 | `i2c_ctrl_inst` | `u_rx_ls_parser` | event_vec | `event_vec` |
 | `其他（輸入）` | `u_apb_intc` | apb_prdata 等 3 條 | `apb_prdata`、`apb_pready`、`apb_pserr` |
-| `其他（輸入）` | `u_rx_ls_parser` | enum_data、event_vec | `enum_data`、`event_vec` |
+| `其他（輸入）` | `u_rx_ls_parser` | enum_data 等 3 條 | `enum_data`、`event_vec`、`ptp_nano_sec` |
+| `其他（輸入）` | `頂層 glue` | i_enum_vld、i_mac_addr | `i_enum_vld`、`i_mac_addr` |
 | `其他（輸入）` | `u_glb_ctrl` | i_gpio | `i_gpio` |
 | `i_hif_axis_*（輸入）` | `rx_parser` | i_hif_axis_* | `i_hif_axis_tdata`、`i_hif_axis_tkeep`、`i_hif_axis_tlast`、`i_hif_axis_tuser`、`i_hif_axis_tvalid` |
 | `其他（輸入）` | `i2c_ctrl_inst` | i2c_scl_i、i2c_sda_i | `i2c_scl_i`、`i2c_sda_i` |
+| `其他（輸入）` | `其他（輸出）` | o_ptp_nanosec | `o_ptp_nanosec` |
+| `其他（輸入）` | `u_ptp_hif_cdc` | ptp_nano_sec | `ptp_nano_sec` |
+| `其他（輸入）` | `u_ptp_apb_cdc` | ptp_nano_sec | `ptp_nano_sec` |
 | `i_sif_axis_*（輸入）` | `u_axis_sif_rx_buffer` | i_sif_axis_* | `i_sif_axis_tdata`、`i_sif_axis_tkeep`、`i_sif_axis_tlast`、`i_sif_axis_tvalid` |
 | `i_sif_axis_*（輸入）` | `packetizer_top_inst` | sen_rx_mux_axis_* | `sen_rx_mux_axis_tdata`、`sen_rx_mux_axis_tkeep`、`sen_rx_mux_axis_tlast`、`sen_rx_mux_axis_tuser`、`sen_rx_mux_axis_tvalid` |
 | `其他（輸入）` | `spi_ctrl_inst` | spi_sdio_i | `spi_sdio_i` |
@@ -214,7 +217,7 @@ APB 由 `u_apb_intc` 接到 13 個 instance（不畫）：`u_rx_ls_parser`、`u_
 | `i_mac_addr` | 輸入 | `[47:0]` |
 | `i_board_sn` | 輸入 | `[55:0]` |
 | `i_enum_vld` | 輸入 | 1 |
-| `o_init_done` | 輸出 | `endif` |
+| `o_init_done` | 輸出 | 1 |
 | `i_sif_rx_clk` | 輸入 | `[`SENSOR_RX_IF_INST-1:0]` |
 | `o_sif_rx_rst` | 輸出 | `[`SENSOR_RX_IF_INST-1:0]` |
 | `i_sif_axis_tvalid` | 輸入 | `[`SENSOR_RX_IF_INST-1:0]` |
@@ -255,7 +258,7 @@ APB 由 `u_apb_intc` 接到 13 個 instance（不畫）：`u_rx_ls_parser`、`u_
 | `i_i2c_sda` | 輸入 | `[`I2C_INST-1:0]` |
 | `o_i2c_scl_en` | 輸出 | `[`I2C_INST-1:0]` |
 | `o_i2c_sda_en` | 輸出 | `[`I2C_INST-1:0]` |
-| `o_uart_tx` | 輸出 | `UART_INST` |
+| `o_uart_tx` | 輸出 | 1 |
 | `i_uart_rx` | 輸入 | 1 |
 | `o_uart_busy` | 輸出 | 1 |
 | `i_uart_cts` | 輸入 | 1 |
@@ -270,6 +273,6 @@ APB 由 `u_apb_intc` 接到 13 個 instance（不畫）：`u_rx_ls_parser`、`u_
 | `o_ptp_sec` | 輸出 | `[47:0]` |
 | `o_ptp_nanosec` | 輸出 | `[31:0]` |
 | `i_ptp_sec` | 輸出 | `[47:0]` |
-| `endif` | 輸入 | `[31:0]` |
+| `i_ptp_nanosec` | 輸入 | `[31:0]` |
 
 </details>

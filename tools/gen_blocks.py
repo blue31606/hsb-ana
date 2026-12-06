@@ -56,7 +56,8 @@ CLKRST = re.compile(r"(^|_)(clk|clock|rst|rstn|reset|resetn|rst_n|aresetn|srst)(
 KEYWORDS = set("""assign begin end if else for case endcase default logic wire reg input output inout
     signed unsigned int integer genvar localparam parameter generate endgenerate module endmodule
     always always_ff always_comb posedge negedge or and not typedef struct packed enum function
-    endfunction return automatic var bit byte""".split())
+    endfunction return automatic var bit byte
+    ifdef ifndef elsif endif define undef include timescale""".split())   # `directives are not signals
 
 
 # ---------------------------------------------------------------------------------------
@@ -145,6 +146,7 @@ def parse(files):
             pend = balanced(text, i)
             ports, widths, cur, cur_w = {}, {}, None, ""
             for tok in split_top(text[i + 1:pend - 1]):
+                tok = re.sub(r"`(?:ifdef|ifndef|elsif)\s+\w+|`(?:endif|else)\b", " ", tok)   # directives are not ports
                 d = re.search(r"\b(input|output|inout)\b", tok)
                 if d:
                     cur = d.group(1)
