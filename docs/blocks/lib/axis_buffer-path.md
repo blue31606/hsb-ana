@@ -1,8 +1,6 @@
-# `axis_buffer`：路徑與 WAIT2SEND
+# `axis_buffer`：資料路徑與整包送出
 
-位置：[`HOLOLINK_top`](../README.md) › [`axis_buffer`](axis_buffer.md) › **路徑與 WAIT2SEND**
-
-細節頁：方塊圖上這個模組的一段機制。回到模組頁：[`axis_buffer`](axis_buffer.md)。
+位置：[`HOLOLINK_top`](../README.md) › [`axis_buffer`](axis_buffer.md) › **資料路徑與整包送出**
 
 ## 概要
 
@@ -16,7 +14,7 @@
 
 ## 圖
 
-[![路徑與 WAIT2SEND](axis_buffer-path.svg)](axis_buffer-path.svg)
+[![資料路徑與整包送出](axis_buffer-path.svg)](axis_buffer-path.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 

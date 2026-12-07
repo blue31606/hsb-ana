@@ -12,7 +12,7 @@
 <text x="60.0" y="68.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
 <rect x="20.0" y="498.0" width="80.0" height="60.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="530.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/ecb_rdwr_ctrl-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/ecb_rdwr_ctrl.md#本層邏輯本層邏輯" target="_top">
 <polygon points="1039.1,379.0 1143.1,379.0 1151.1,505.0 1143.1,631.0 1039.1,631.0 1031.1,505.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="1091.1" y="507.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

@@ -2,11 +2,9 @@
 
 位置：[`HOLOLINK_top`](../README.md) › [`dp_pkt_top`](README.md) › **狀態 RAM（sts_ram）**
 
-本層邏輯：本模組自己的 always / assign（方塊圖上的黃色六角形），psn・buf_ptr・vaddr・frame_num。回到模組頁：[`dp_pkt_top`](README.md)。
-
 ## 概要
 
-每個 VP 一筆、89 bit 的**狀態 RAM**（分散式 RAM，`sts_ram[N_INPT]`，[L305–L330](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L305-L330)），記住這個 VP 送到哪裡了。header FSM 在 IDLE 選出 VP 後，下一拍以 VP 編號讀出（`sts_ram_rden`）；在 STORE 把算好的下一個狀態寫回（`sts_ram_wren`）。欄位見下表（讀出 `sts_ram_data` [L405–L413](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L405-L413)、寫回 `sts_ram_wrdata` [L415–L423](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L415-L423)）。`vaddr` 以 128 byte page 為單位，是這個 VP 下一包要寫進 host buffer 的位置；新 frame（bit 3 = 0）時 FSM 不用 `vaddr`，改從設定 RAM 算 buffer 起點；frame 結束送 metadata（imm 封包）時 `buf_ptr` 換到下一個 buffer、`frame_num` 加一。reset 清 0，所以每個 VP 的第一包一定是新 frame。
+每個 VP 一筆、89 bit 的**狀態 RAM**（分散式 RAM，`sts_ram[N_INPT]`），記住這個 VP 送到哪裡了。header FSM 在 IDLE 選出 VP 後，下一拍以 VP 編號讀出（`sts_ram_rden`）；在 STORE 把算好的下一個狀態寫回（`sts_ram_wren`）。欄位見下表（讀出 `sts_ram_data` 寫回 `sts_ram_wrdata` ）。`vaddr` 以 128 byte page 為單位，是這個 VP 下一包要寫進 host buffer 的位置；新 frame（bit 3 = 0）時 FSM 不用 `vaddr`，改從設定 RAM 算 buffer 起點；frame 結束送 metadata（imm 封包）時 `buf_ptr` 換到下一個 buffer、`frame_num` 加一。reset 清 0，所以每個 VP 的第一包一定是新 frame。
 
 ## 運作
 

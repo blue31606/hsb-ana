@@ -6,7 +6,7 @@
 <rect width="670" height="310" fill="#ffffff"/>
 <rect x="513.7" y="10.0" width="144.0" height="103.0" rx="6" fill="none" stroke="#888888" stroke-dasharray="6,4"/>
 <text x="521.7" y="23.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">else</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_reg-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/s_apb_reg.md#本層邏輯本層邏輯" target="_top">
 <polygon points="28.0,46.0 132.0,46.0 140.0,74.0 132.0,102.0 28.0,102.0 20.0,74.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="80.0" y="76.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

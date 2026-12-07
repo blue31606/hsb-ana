@@ -8,7 +8,7 @@
 <text x="60.0" y="82.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*</text>
 <rect x="20.0" y="198.0" width="80.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="216.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">其他</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/dp_pkt_top/dp_pkt-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/dp_pkt_top/dp_pkt.md#本層邏輯本層邏輯" target="_top">
 <polygon points="511.8,144.0 615.8,144.0 623.8,200.0 615.8,256.0 511.8,256.0 503.8,200.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="563.8" y="202.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

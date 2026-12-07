@@ -135,7 +135,7 @@ def dp_pkt_fsm():
     cm.node("arm", "commit_arm_comb", ["host 不忙，且 metadata 或 VP 有資料", "→ commit_pending_r = 1"], kind="inst")
     cm.node("commit", "pkt_commit（下一拍）", ["pending、host 不忙、", "沒被 preempt、資料仍有效"], kind="inst")
     cm.node("o1", "pkt_len_en[h] → dp_pkt", ["開始搬 pkt_len 拍 payload（metadata 不送）"], kind="good", align="left")
-    cm.node("o2", "hdr_trigger → dp_pkt_hdr", ["開始送 header（第 3 張細節圖）"], kind="good", align="left")
+    cm.node("o2", "hdr_trigger → dp_pkt_hdr", ["開始送 header（第 3 張圖）"], kind="good", align="left")
     cm.node("o3", "hif_busy[h] = 1", ["直到這個 host 送出 tlast"], kind="good", align="left")
     cm.edge("at", "stall", "host 忙", "loop")
     cm.edge("at", "arm", "host 不忙", "loop")
@@ -180,7 +180,7 @@ def dp_pkt_header():
     flow.node("dp", "dp_data_inst × N_HOST", ["dp_pkt：pkt_len 拍 payload", "VP 提早 tlast → 補 0"], kind="hier", col=3)
     flow.node("mux", "gen_hdr_mux × N_HOST", ["header 最後一拍的空位", "用 payload 開頭補上"], kind="logic", col=4)
     flow.node("icrc", "u_roce_icrc × N_HOST", ["RoCE：附加 4 B ICRC", "CoE：直通"], kind="hier", col=5)
-    flow.node("eth", "eth_pkt", ["byte 12 插入 VLAN", "（見 eth_pkt 的細節圖）"], kind="hier", col=6)
+    flow.node("eth", "eth_pkt", ["byte 12 插入 VLAN", "（見 eth_pkt 的「VLAN 插入」）"], kind="hier", col=6)
     for v in ("roce", "imm", "meta", "coe"):
         flow.edge("src", v, "", "ctrl")
         flow.edge(v, "be", "")
@@ -379,7 +379,7 @@ def axis_arb_pkt():
         ["*實例", "ARB_TYPE", "說明"],
         ["eth_pkt：u_data_cmd_arb", "PRIORITY", "SKID = 5'b01011：資料、PTP、pause、bridge 等高速路徑有 skid"],
         ["rx_ls_parser：輸入與輸出仲裁", "ROUND_ROBIN", "所有 host 埠共用一份 ECB / ARP / BOOTP 引擎"],
-        ["grant 規則（何時換人、持有者 req 不掉時）見 rrarb 的細節圖", "", ""],
+        ["授權規則（何時換人、持有者 req 不掉時）見 rrarb 的「授權規則」", "", ""],
     ], kind="table")
     return [p, t]
 

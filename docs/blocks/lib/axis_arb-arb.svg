@@ -83,7 +83,7 @@
 <text x="283.7" y="333.5" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">所有 host 埠共用一份 ECB / ARP / BOOTP 引擎</text>
 <line x1="277.7" y1="319.4" x2="277.7" y2="340.1" stroke="#bbbbbb" stroke-width="0.8"/>
 <line x1="20.0" y1="340.1" x2="621.4" y2="340.1" stroke="#bbbbbb" stroke-width="0.8"/>
-<text x="26.0" y="354.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">grant 規則（何時換人、持有者 req 不掉時）見 rrarb 的細節圖</text>
+<text x="26.0" y="354.2" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">授權規則（何時換人、持有者 req 不掉時）見 rrarb 的「授權規則」</text>
 <rect x="20.0" y="278.0" width="601.4" height="83.8" rx="4" fill="none" stroke="#666666"/>
 <line x1="14" y1="389.8" x2="2232.2" y2="389.8" stroke="#dddddd"/>
 <text x="14.0" y="409.8" font-size="12" font-weight="bold" text-anchor="start" fill="#444444">圖例</text>

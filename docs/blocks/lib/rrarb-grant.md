@@ -1,8 +1,6 @@
-# `rrarb`：grant 規則
+# `rrarb`：授權規則
 
-位置：[`HOLOLINK_top`](../README.md) › [`routing_table`](../routing_table/README.md) › [`rrarb`](rrarb.md) › **grant 規則**
-
-細節頁：方塊圖上這個模組的一段機制。回到模組頁：[`rrarb`](rrarb.md)。
+位置：[`HOLOLINK_top`](../README.md) › [`routing_table`](../routing_table/README.md) › [`rrarb`](rrarb.md) › **授權規則**
 
 ## 概要
 
@@ -16,7 +14,7 @@
 
 ## 圖
 
-[![grant 規則](rrarb-grant.svg)](rrarb-grant.svg)
+[![授權規則](rrarb-grant.svg)](rrarb-grant.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 

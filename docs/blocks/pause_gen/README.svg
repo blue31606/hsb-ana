@@ -4,7 +4,7 @@
 <marker id="arr_bus_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#333333"/></marker>
 </defs>
 <rect width="400" height="308" fill="#ffffff"/>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/pause_gen/pause_gen-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/pause_gen/README.md#本層邏輯本層邏輯" target="_top">
 <polygon points="28.0,42.0 132.0,42.0 140.0,70.0 132.0,98.0 28.0,98.0 20.0,70.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="80.0" y="72.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

@@ -4,7 +4,7 @@
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
 <rect width="745" height="416" fill="#ffffff"/>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/cdc_reset_handshake-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/cdc_reset_handshake.md#本層邏輯本層邏輯" target="_top">
 <polygon points="28.0,144.0 132.0,144.0 140.0,200.0 132.0,256.0 28.0,256.0 20.0,200.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="80.0" y="202.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

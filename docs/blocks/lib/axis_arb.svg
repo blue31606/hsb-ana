@@ -14,7 +14,7 @@
 <text x="770.6" y="327.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">else</text>
 <rect x="20.0" y="433.0" width="80.0" height="116.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="493.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_arb-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/axis_arb.md#本層邏輯本層邏輯" target="_top">
 <polygon points="268.0,44.0 372.0,44.0 380.0,72.0 372.0,100.0 268.0,100.0 260.0,72.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="320.0" y="74.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

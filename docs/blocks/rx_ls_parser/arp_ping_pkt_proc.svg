@@ -12,7 +12,7 @@
 <text x="80.0" y="314.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_lpb_axis_*</text>
 <rect x="20.0" y="416.0" width="120.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="80.0" y="434.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_ping_axis_*</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/arp_ping_pkt_proc-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/arp_ping_pkt_proc.md#本層邏輯本層邏輯" target="_top">
 <polygon points="1099.4,192.0 1203.4,192.0 1211.4,234.0 1203.4,276.0 1099.4,276.0 1091.4,234.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="1151.4" y="236.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

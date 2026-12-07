@@ -12,7 +12,7 @@
 <text x="60.0" y="116.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
 <rect x="20.0" y="510.0" width="80.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="528.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/ptp_top/ptp_top-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/ptp_top/README.md#本層邏輯本層邏輯" target="_top">
 <polygon points="1414.9,172.0 1518.9,172.0 1526.9,200.0 1518.9,228.0 1414.9,228.0 1406.9,200.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="1466.9" y="202.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

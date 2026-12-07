@@ -1,8 +1,6 @@
-# `axis_reg`：skid
+# `axis_reg`：Skid buffer 暫存
 
-位置：[`HOLOLINK_top`](../README.md) › [`rx_parser`](../rx_parser/README.md) › [`axis_reg`](axis_reg.md) › **skid**
-
-細節頁：方塊圖上這個模組的一段機制。回到模組頁：[`axis_reg`](axis_reg.md)。
+位置：[`HOLOLINK_top`](../README.md) › [`rx_parser`](../rx_parser/README.md) › [`axis_reg`](axis_reg.md) › **Skid buffer 暫存**
 
 ## 概要
 
@@ -17,7 +15,7 @@
 
 ## 圖
 
-[![skid](axis_reg-skid.svg)](axis_reg-skid.svg)
+[![Skid buffer 暫存](axis_reg-skid.svg)](axis_reg-skid.svg)
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 

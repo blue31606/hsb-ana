@@ -6,7 +6,7 @@
 <marker id="arr_sig_s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
 </defs>
 <rect width="665" height="282" fill="#ffffff"/>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/sys_init/sys_init-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/sys_init/README.md#本層邏輯本層邏輯" target="_top">
 <polygon points="533.2,166.0 637.2,166.0 645.2,194.0 637.2,222.0 533.2,222.0 525.2,194.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="585.2" y="196.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

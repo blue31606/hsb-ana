@@ -10,7 +10,7 @@
 <rect width="2470" height="743" fill="#ffffff"/>
 <rect x="20.0" y="387.0" width="80.0" height="60.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="419.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/ctrl_bus_evt_int-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_ls_parser/ctrl_bus_evt_int.md#本層邏輯本層邏輯" target="_top">
 <polygon points="1781.2,343.0 1885.2,343.0 1893.2,399.0 1885.2,455.0 1781.2,455.0 1773.2,399.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="1833.2" y="401.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

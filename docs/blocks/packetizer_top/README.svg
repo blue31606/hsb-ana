@@ -18,7 +18,7 @@
 <text x="60.0" y="492.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
 <rect x="20.0" y="784.0" width="80.0" height="60.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="816.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_*</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/packetizer_top-rx.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/packetizer_top/README.md#本層邏輯輸入接收sof-偵測背壓" target="_top">
 <polygon points="1713.3,562.0 1897.3,562.0 1905.3,618.0 1897.3,674.0 1713.3,674.0 1705.3,618.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="1805.3" y="620.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">輸入接收・SOF 偵測・背壓</text>
 </a>

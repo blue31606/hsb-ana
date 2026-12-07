@@ -706,8 +706,9 @@ def block_panel(mod, drawn, edges, note, labels, pages):
         lines = b["label"].split("<br/>")
         tag, many, frame = tag_for(path)
         lp = logic_path(mod.name, b["id"], pages)
-        p.node(nid[k], lines[0], tag, kind="logic", stack=many, frame=frame,
-               url=REPO + str(lp) if lp else None)
+        url = REPO + str(lp) if lp else (REPO + str(pages[mod.name]) + "#" + heading_id(f"本層邏輯：{lines[0]}")
+                                         if pages and mod.name in pages else None)
+        p.node(nid[k], lines[0], tag, kind="logic", stack=many, frame=frame, url=url)
     for inst in drawn:
         k = nid[id(inst)]
         p = main if k in wired else rest
@@ -796,7 +797,7 @@ def symbol_panel(mod, pages=None):
     dets = NOTES.get(mod.name, {}).get("details", [])
     lp = logic_path(mod.name, "logic", pages) if pages and logic_desc(mod.name, "logic") else None
     goto = detail_path(mod.name, dets[0], pages) if dets and pages else lp    # the box opens its explanation
-    hint = [f"點方塊：細節「{dets[0]['title']}」" if dets else "點方塊：運作說明"] if goto else []
+    hint = [f"點方塊：{dets[0]['title']}" if dets else "點方塊：運作說明"] if goto else []
     p.node("m", mod.name, ["~" + CAT_NAME.get(cat, cat)] + hint, kind="inst", color=CAT_COLOR[cat], width=200,
            height=min(rows, 15) * 48 - 8, url=REPO + str(goto) if goto else None)
     for side in ("input", "output"):
@@ -870,6 +871,12 @@ def logic_desc(name, lid):
     return LOGIC_DESC.get((name, "default" if lid == "logic" else lid), "")
 
 
+def heading_id(text):
+    """The id doc_html gives a heading with this text."""
+    import html as _h
+    return re.sub(r"[^\w\- ]", "", _h.unescape(re.sub(r"[`*]", "", text)).strip().lower()).replace(" ", "-")
+
+
 def logic_path(name, lid, pages):
     """Page that explains a logic block: its detail page, or a page of its own."""
     desc = logic_desc(name, lid)
@@ -880,7 +887,10 @@ def logic_path(name, lid, pages):
                 if d.get("slug") == slug and (mname == name or mname in SUB_OF.get(name, ())):
                     return detail_path(mname, d, pages)
         return None
-    return pages[name].parent / f"{name}-{lid}.md"      # described or not: its RTL is listed
+    key = (name, lid if lid != "logic" else "default")
+    if key in LOGIC_MORE or key in LOGIC_TABLES:
+        return pages[name].parent / f"{name}-{lid}.md"
+    return None                                          # explained in the module page's 子區塊
 
 
 SUB_OF = {"packetizer_top": ("packetizer",)}     # a logic block explained on a child module's page
@@ -1235,13 +1245,12 @@ def sub_pages(mod, mods, pages, crumbs):
         The reading part is about the mechanism (概要, 重點, 圖, 運作, 相關); signals and code are reference,
         folded at the end."""
         demote = lambda ls: [("#" + l) if l.startswith("#") else l for x in ls for l in str(x).split("\n")]
-        md = [f"# `{name}`：{title}", "", "位置：" + " › ".join(trail + [f"**{title}**"]), "",
-              f"{kind}。回到模組頁：[`{name}`]({page_of.name})。", ""]
+        md = [f"# `{name}`：{title}", "", "位置：" + " › ".join(trail + [f"**{title}**"]), ""]
         pts = [f"- {relink(p, path)}" for p in (points or [])] + ([""] if points else [])
         for head, body in (("概要", overview), ("重點", pts), ("圖", fig), ("運作", demote(how)), ("相關", rel)):
             if body and any(str(x).strip() for x in body):
                 md += [f"## {head}", ""] + body + ([""] if body[-1] != "" else [])
-        ref = ([("### 訊號", sig)] if sig else []) + ([("### 原始碼", code)] if code else [])
+        ref = []                                   # pages explain mechanisms; no signal / source listing
         if ref:
             md += ["## 參考：訊號與原始碼", "", '<details markdown="1"><summary>點開：這段邏輯的進出訊號與 RTL</summary>', ""]
             for head, body in ref:
@@ -1275,7 +1284,7 @@ def sub_pages(mod, mods, pages, crumbs):
                 for k, b in plabels.items():
                     if logic_desc(parent, b["id"]) == f"detail:{d['slug']}" and any(k in e for e in pedges):
                         rel += [f"- 本頁也說明上層 [`{parent}`]({link(path, pages[parent])}) 的「{b['label'].split('<br/>')[0]}」。", ""]
-        out[path] = (compose(d["title"], "細節頁：方塊圖上這個模組的一段機制", path,
+        out[path] = (compose(d["title"], "", path,
                           [relink(d["text"], path), ""], figure(path.stem, d["title"]), how, sig, code, rel,
                           DETAIL_POINTS.get((name, d["slug"]))), d)
     for k, b in labels.items():
@@ -1343,14 +1352,12 @@ def sub_pages(mod, mods, pages, crumbs):
         md += ["## 概要", "",
                f"`{name}` 的 APB 暫存器" + ("：" + "、".join(f"`{r['inst'].name}`（{r['inst'].mod.name}）" for r in regs_i) if regs_i else "") + "。" +
                ("基底：" + "、".join(f"`0x{b0:08X}`（{bn}）" for b0, bn, *_ in bases_i) + "。" if bases_i else "") +
-               "每個 instance 一節：先列位址對照表（位址、名稱、讀寫類型、reset 值、位元欄位與接到的訊號），RAM 則列內容配置與使用端接線。", ""]
+               "每個 instance 一節：暫存器列位址對照表（位址、名稱、讀寫類型、reset 值、位元欄位與它控制或反映的邏輯），RAM 列內容配置。", ""]
         panels = []
         for r in RTL_REGS.get(name, []):
             inst, pe = r["inst"], r["penv"]
             iname, tname = inst.name, inst.mod.name
-            md += [f"## `{iname}`（{tname}）", "",
-                   f"[原始碼 L{r['line']}]({URL}{src}#L{r['line']})。參數：" +
-                   ("、".join(f"`{k} = {v}`" + (f"（= {pe[k]}）" if k in pe and str(pe[k]) != v else "") for k, v in r["params"].items()) or "預設值") + "。", ""]
+            md += [f"## `{iname}`（{tname}）", ""]
             sheet = REG_ROWS.get(name, [])
             bases = BLOCK_BASE.get(name, [])
             is_ram = tname == "s_apb_ram"
@@ -1447,7 +1454,7 @@ def sub_pages(mod, mods, pages, crumbs):
                         extra.append(p2)
                     panels.extend(extra)
                     trows = "done"
-                md += ["使用端的接線：", "", "| 埠 | 接到 |", "|---|---|"] + [f"| `{k}` | `{mdesc(v)}` |" for k, v in conns] + [""]
+                pass
                 if trows is None:
                     trows = [["*埠", "接到"]] + [[k, v[:48]] for k, v in conns]
             if trows != "done":
@@ -1508,7 +1515,7 @@ def overview_of(name):
 
 
 def tidy_hand(text, mod, has_regs):
-    """Hand text under 運作細節, put into one shape on every page:
+    """Hand text under 運作機制, put into one shape on every page:
     an optional 時脈 line, then ### sections named after mechanisms (### 介面 first, ### 時序 last).
     Dropped: what the page shows elsewhere (file / source / instance tables, the structure sketch,
     parameter and register tables), wrapper headings that only repeat the module name or say
@@ -1532,7 +1539,7 @@ def tidy_hand(text, mod, has_regs):
             continue
         keep.append(blk)
     text = "\n\n".join(keep)
-    drop = ["參數"] + (["內部結構"] if mod.insts else []) + (["暫存器"] if has_regs else [])
+    drop = ["參數", "介面"] + (["內部結構"] if mod.insts else []) + (["暫存器"] if has_regs else [])
     names = {mod.name} | {i.mod.name for i in mod.insts}
     # parse into (level, title, body) sections
     secs, cur = [], [0, "", []]
@@ -1604,7 +1611,7 @@ def demote(text, by=None):
 
 def endpoint_name(x, name_of, labels, io):
     if isinstance(x, tuple) and x[0] == "LOGIC":
-        return "本層邏輯「" + labels[x]["label"].split("<br/>")[0] + "」"
+        return "本層邏輯：" + labels[x]["label"].split("<br/>")[0]
     if isinstance(x, tuple):
         if x[1] == "其他":
             return "本模組的" + ("輸入埠" if x[0] == "IN" else "輸出埠")
@@ -1638,30 +1645,7 @@ def subblock_section(mod, page, pages, drawn, edges, labels, note):
         body += [f"### {title}（{child}）", ""]
         if role:
             body += [relink(role, page) + ("（模組本身的功能）" if auto else ""), ""]
-        facts = []
-        ins, outs = [], []
-        for (a, z), lst in edges.items():
-            if any(z == id(i) for i in insts):
-                ins.append(f"{endpoint_name(a, name_of, labels, '')}（{label_of(lst, '、')}）")
-            if any(a == id(i) for i in insts):
-                outs.append(f"{endpoint_name(z, name_of, labels, '')}（{label_of(lst, '、')}）")
-        if ins:
-            facts.append("輸入來自：" + "；".join(ins))
-        if outs:
-            facts.append("輸出送往：" + "；".join(outs))
-        over = inst_params(first)
-        setv = {k: v for k, v in over.items() if v != k}
-        if setv:
-            facts.append("參數：" + "、".join(f"`{k} = {mdesc(v)}`" for k, v in setv.items()) +
-                         ("（其餘參數直接沿用本模組的同名參數）" if len(setv) < len(over) else ""))
-        elif over:
-            facts.append("參數：全部直接沿用本模組的同名參數")
-        where = ctx_text(first.ctx)
-        if where:
-            facts.append("所在區塊：" + where)
-        facts.append(f"原始碼：[L{first.mline}]({URL}{rel_src(mod)}#L{first.mline}" +
-                     ("" if first.mline == first.line else f"-L{first.line}") + ")")
-        body += [f"- {f}" for f in facts] + [""]
+
     seen = set()
     for k, b in labels.items():
         if not logic_used(k, b, edges, note):
@@ -1676,16 +1660,13 @@ def subblock_section(mod, page, pages, drawn, edges, labels, note):
         if text.startswith("detail:"):
             d = next((d for d in note.get("details", []) if d["slug"] == desc.split(":", 1)[1]), None)
             text = d["text"].split("\n\n")[0] if d else ""
-        summary.append(f"| 本層邏輯「{lbl}」 | — | {first_sentence(relink(text, page)) if text else '本模組自己的 assign / always'} |")
-        body += [f"### 本層邏輯「{lbl}」", ""]
+        summary.append(f"| 本層邏輯：{lbl} | — | {first_sentence(relink(text, page)) if text else '本模組自己的 assign / always'} |")
+        body += [f"### 本層邏輯：{lbl}", ""]
         if text:
             body += [relink(text, page), ""]
-        ins = [endpoint_name(a, name_of, labels, "") + f"（{label_of(l, '、')}）" for (a, z), l in edges.items() if z == k]
-        outs = [endpoint_name(z, name_of, labels, "") + f"（{label_of(l, '、')}）" for (a, z), l in edges.items() if a == k]
-        facts = (["輸入來自：" + "；".join(ins)] if ins else []) + (["輸出送往：" + "；".join(outs)] if outs else [])
         if lp:
-            facts.append(f"詳細說明：[{lbl}]({lp.name})")
-        body += [f"- {f}" for f in facts] + [""]
+            body += [f"詳細說明見「[{lbl}]({lp.name})」。", ""]
+
     if not summary:
         return []
     return (["## 子區塊", "", "| 子區塊 | 模組 | 功能 |", "|---|---|---|"] + summary + [""] + body)
@@ -1705,8 +1686,7 @@ def render(mod, mods, pages, crumbs):
         out += ["位置：" + " › ".join(trail + [f"**`{mod.name}`**（`{inst}`）"]), ""]
     # 1. overview
     ov = overview_of(mod.name)
-    out += ["## 功能綜觀", "", relink(ov, page) if ov else "（無）", "",
-            f"原始碼：[`{src}`]({URL}{src})（{nlines} 行）。分類：{category(mod.name)}。", ""]
+    out += ["## 功能綜觀", "", relink(ov, page) if ov else "（無）", ""]
     # 2. block view
     panel = block_panel(mod, drawn, edges, note, labels, pages) if drawn else symbol_panel(mod, pages)
     out += ["## 方塊圖", ""] + figure(page.stem, f"{mod.name} block view")
@@ -1729,9 +1709,9 @@ def render(mod, mods, pages, crumbs):
     dets = [f"- [{d['title']}]({detail_path(mod.name, d, pages).name})：{first_sentence(d['text'])}"
             for d in note.get("details", [])]
     if work or dets:
-        out += ["## 運作細節" if drawn else "## 內部運作", ""]
+        out += ["## 運作機制", ""]
         if dets:
-            out += ["機制專頁：", ""] + dets + [""]
+            out += ["各機制的說明頁：", ""] + dets + [""]
         out += [demote(relink(w, page)) + "\n" for w in work]
     # 4. branches
     params = module_params(mod)
@@ -1789,7 +1769,7 @@ def render(mod, mods, pages, crumbs):
     if users:
         ref += ["被誰使用：" + "；".join(f"[`{m}`]({link(page, pages[m])})（" + "、".join(f"`{x}`" for x in xs) + "）"
                                       for m, xs in users.items()), ""]
-    out += ["## 參考", ""] + ref
+    out += (["## 相關", ""] + [ref[-2], ""]) if users else []
     return "\n".join(out), panel
 
 
@@ -1936,7 +1916,7 @@ def branch_section(mod, page, params, over):
         groups.setdefault((c["kind"], names), []).append(c)
     lnk = lambda a, z: f"[L{a}–L{z}]({URL}{src}#L{a}-L{z})"
     md = ["## 條件分支", "",
-          "RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。", ""]
+          "RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。", ""]
     for (kind, names), cs in groups.items():
         md += [f"### " + (" / ".join(f"`{n}`" for n in names) or f"`{cs[0]['items'][0][0]}`（generate 迴圈內）"), ""]
         note = COND_NOTES.get((mod.name, "/".join(names))) or \
@@ -1956,13 +1936,13 @@ def branch_section(mod, page, params, over):
                     cd = f"`{cond}`" if cond else "以上條件都不成立（`else`）"
                 insts = [i for i in mod.insts if a <= i.line <= (z or a)]
                 if insts:
-                    rows.append(f"| {cd} | " + "、".join(f"`{i.name}`（{i.mod.name}）" for i in insts) + f" | {lnk(a, z)} |")
+                    rows.append(f"| {cd} | " + "、".join(f"`{i.name}`（{i.mod.name}）" for i in insts) + " |")
                 else:
-                    rest.setdefault(cd, []).append(lnk(a, z))
+                    rest.setdefault(cd, []).append(1)
         if rows:
-            md += ["| 條件 | 包含的 instance | 原始碼 |", "|---|---|---|"] + rows + [""]
+            md += ["| 條件 | 產生的子區塊 |", "|---|---|"] + list(OrderedDict.fromkeys(rows)) + [""]
         if rest:
-            md += ["只有宣告、assign 或 always 的分支：", ""] + [f"- {cd}：" + "、".join(v) for cd, v in rest.items()] + [""]
+            md += ["只改變本模組自己邏輯的條件：" + "、".join(rest) + "。", ""]
         vals = []
         for n in names:
             if n in pnames:
@@ -2019,35 +1999,33 @@ def reading_page():
         "| 顏色 | 代表 | 例 |",
         "|---|---|---|",
     ] + [f"| `{fill}` | {c} | {CAT_EXAMPLE[c]} |" for c, fill, _s, _r in CATEGORIES] + [
-        "| `#fff3d6` 六角形 | 本模組自己的 always / assign 邏輯（FSM、RAM 陣列、拼接等），名稱取自人工註解 | header FSM、狀態 RAM |",
+        "| `#fff3d6` 六角形 | 本模組自己的 always / assign 邏輯（狀態機、RAM 陣列、拼接等），名稱取自人工註解 | Header 狀態機、狀態 RAM |",
         "| `#eeeeee` 圓角框 | 本模組的埠 | `i_hif_axis_*` |",
         "",
         "沒有子 instance 的模組畫成符號圖：中間是模組，左邊是輸入埠、右邊是輸出埠，同一個 axis bus 或 APB 合成一個框；"
-        "時脈與 reset 只列在頁面的埠表。圖上每個方塊都可以點：instance 連到該模組的頁面；"
-        "黃色六角形（本層邏輯）連到解釋它的頁面（細節圖，或列出用途、進出訊號與原始碼行號的說明頁）；暫存器方塊"
-        "（`s_apb_reg`、`s_apb_ram`）連到所在模組的暫存器表；細節圖裡寫到 instance 或模組名稱的方塊也連到該模組。",
+        "時脈與 reset 不畫。圖上每個方塊都可以點：instance 連到該模組的頁面；"
+        "黃色六角形（本層邏輯）連到說明它的機制頁，沒有機制頁時連到模組頁「子區塊」中的那一項；暫存器方塊"
+        "（`s_apb_reg`、`s_apb_ram`）連到所在模組的暫存器頁；機制圖裡寫到 instance 或模組名稱的方塊也連到該模組。",
         "",
         "連線由埠的方向與 net 名稱推出：兩個 instance 之間直接相連（或只經過 `assign`）時畫在兩者之間，"
-        "經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。細節圖另有自己的圖例，畫在圖下方。",
+        "經過本模組暫存器、FSM 的訊號接到六角形；時脈與 reset 不畫。機制圖另有自己的圖例，畫在圖下方。",
         "",
-        "**模組頁的順序**（每頁都一樣）：位置（從 `HOLOLINK_top` 往下的路徑）→ 功能綜觀（這個模組做什麼）→ 方塊圖 → "
-        "子區塊（先一張總表，再逐一說明每個 instance 與本層邏輯：功能、輸入來自、輸出送往、參數、所在條件區塊、原始碼行號）→ "
-        "運作細節（沒有子 instance 的模組叫「內部運作」）→ 條件分支 → 暫存器 → 參考（參數、上層覆寫、連線明細、埠，預設收合；被誰使用）。"
-        "功能綜觀、子區塊的功能與運作細節是依原廠 RTL 整理的描述，其餘由 "
+        "文字頁只說明功能與機制，不列原始碼行號、埠與訊號清單。頁面分三種，各有固定的章節順序（沒有內容的章節省略）：",
+        "",
+        "| 頁面 | 標題 | 章節 |",
+        "|---|---|---|",
+        "| 模組頁 | `模組` | 功能綜觀 → 方塊圖 → 子區塊（總表，再逐一說明每個 instance 與本層邏輯的功能）→ 運作機制 → 條件分支 → 暫存器 → 相關 |",
+        "| 機制頁 | `模組`：機制名稱 | 概要 → 重點 → 圖 → 運作 → 相關 |",
+        "| 暫存器頁 | `模組`：暫存器 | 概要 → 圖 → 每個暫存器 instance 一節 → 相關 |",
+        "",
+        "功能綜觀、子區塊與運作機制是依原廠 RTL 整理的描述，其餘由 "
         "[`tools/gen_blocks.py`](../../../tools/gen_blocks.py) 從固定 commit 的原始碼產生。"
         "在 `viewer.html` 的文字模式，模組頁的方塊圖直接畫在頁面中，點方塊進入該子區塊的頁面。"
-        "細節頁的檔名一律是 `<模組>-<短名>.md`（例如 `dp_pkt_top-fsm`、`eth_pkt-vlan`、`axis_reg-skid`），"
-        "暫存器頁是 `<模組>-regs.md`，標題是「`模組`：短名」。",
-        "",
-        "**細節頁與本層邏輯頁的章節一律是**：概要 → 重點 → 圖 → 運作（機制、欄位表、逐拍例子）→ 相關 → 參考：訊號與原始碼；"
-        "前面幾章講機制，最後的參考預設收合；沒有內容的章節省略，所以順序永遠相同。",
-        "",
-        "**本層邏輯頁**（`<模組>-<id>.md`，點黃色六角形）：每個六角形都有，列出進出訊號、相關宣告，"
-        "以及用到這些訊號的 assign / always 原始碼全文（附行號連結）；有人工說明的放在最前面。",
+        "機制頁的檔名是 `<模組>-<短名>.md`（例如 `dp_pkt_top-fsm`、`eth_pkt-vlan`），暫存器頁是 `<模組>-regs.md`。",
         "",
         "**暫存器頁**（點 `u_reg_map`、`u_config_ram` 等 APB 暫存器方塊）：從 RTL 直接整理——"
         "`s_apb_reg` 列出每個用到的控制字與狀態字、偏移（控制字從 0x00、狀態字從 `R_CTRL × 4` 起）與使用它的那一行；"
-        "`s_apb_ram` 列出深度、寬度與使用端的接線；總表裡有的區塊再附上總表的欄位。"
+        "`s_apb_ram` 列出深度、寬度與內容配置；總表裡有的區塊再附上總表的欄位。"
         "暫存器頁有一張位址對照圖；本層邏輯頁只有文字。在 viewer 裡點方塊會切到該頁的圖，沒有圖的頁面直接顯示文字，上方「文字」按鈕可看任何一張圖所屬頁面的內容。",
         "",
     ]) + "\n"
@@ -2251,7 +2229,7 @@ def viewer(svgs, meta, out=None):
             "group": "總覽" if not top else top,
             "dir": top,
             "label": f"{name}：{detail}" if detail else name,
-            "short": f"細節：{detail}" if detail else name,
+            "short": detail if detail else name,
             "svg": svgs[p],
         })
     docs = []
@@ -2268,12 +2246,32 @@ def viewer(svgs, meta, out=None):
     return tpl.replace("/*FIGS*/[]", data).replace("/*DOCS*/[]", ddata).replace('/*REPO*/""', json.dumps(REPO))
 
 
+LLINK = r"\[(?:原始碼 )?`?(?:[\w./]+\.s?vh?#)?L\d+(?:[–-]L?\d+)?`?\]\([^)]*\)"
+
+
+def strip_src(md):
+    """Pages explain mechanisms; source line references are left out."""
+    seq = LLINK + r"(?:\s*[、，,]\s*" + LLINK + r")*"
+    md = re.sub(r"（\s*" + seq + r"\s*）", "", md)                       # （[L12–L30](…)）
+    md = re.sub(r"\(\s*" + seq + r"\s*\)", "", md)
+    md = re.sub(r"(?m)^" + seq + r"\s*[。：:]\s*", "", md)                # [L12–L30](…)。 at the start
+    md = re.sub(r"\s*[、，,；]\s*" + seq, "", md)                          # …，[L12](…)
+    md = re.sub(seq + r"\s*[、，,；]\s*", "", md)
+    md = re.sub(seq, "", md)
+    md = re.sub(r"\[((?:[^\[\]]|\[[^\]]*\])+)\]\(" + re.escape(URL) + r"[^)]*\)", r"\1", md)   # other source links: text only
+    md = md.replace("（）", "").replace("（，", "（").replace("()", "")
+    return md
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
     if not args:
         print(__doc__)
         return 2
     out, figs, meta, n_mod, n_inst, n_pages = build(args[0])
+    for p in list(out):
+        if p.suffix == ".md" and p.parts[0] != "system":
+            out[p] = strip_src(out[p])
     write = "--write" in sys.argv
     stale = []
     drawn = available()

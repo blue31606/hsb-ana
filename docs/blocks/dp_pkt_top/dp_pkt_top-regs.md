@@ -4,7 +4,7 @@
 
 ## 概要
 
-`dp_pkt_top` 的 APB 暫存器：`u_reg_map`（s_apb_reg）、`u_config_ram`（s_apb_ram）。基底：`0x00001000`（Data Plane 設定 RAM（APB RAM 0））、`0x02000300`（Dataplane Packetizer）。每個 instance 一節：先列位址對照表（位址、名稱、讀寫類型、reset 值、位元欄位與接到的訊號），RAM 則列內容配置與使用端接線。
+`dp_pkt_top` 的 APB 暫存器：`u_reg_map`（s_apb_reg）、`u_config_ram`（s_apb_ram）。基底：`0x00001000`（Data Plane 設定 RAM（APB RAM 0））、`0x02000300`（Dataplane Packetizer）。每個 instance 一節：暫存器列位址對照表（位址、名稱、讀寫類型、reset 值、位元欄位與它控制或反映的邏輯），RAM 列內容配置。
 ## 圖
 
 [![暫存器](dp_pkt_top-regs.svg)](dp_pkt_top-regs.svg)
@@ -14,33 +14,29 @@
 
 ## `u_reg_map`（s_apb_reg）
 
-[原始碼 L131](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L131)。參數：`N_CTRL = dp_pkt_nctrl`（= 6）、`N_STAT = dp_pkt_nstat`（= 1）、`W_OFST = w_ofst`（= 8）、`RST_VAL = RST_VAL`（= 0）、`SYNC_CLK = SYNC_CLK`（= 0）。
-
 **位址對照表**：基底 `0x02000300`（Dataplane Packetizer）。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
 | 位址 | 偏移 | 名稱 | 類型 | Reset | 位元 | 欄位 / 訊號 | 說明 |
 |---|---|---|---|---|---|---|---|
 | `0x02000300` | `0x00` | `dp_pkt_scratch` | RW | `0x00000000` |  | （RTL 沒有用到） |  |
-| `0x02000304` | `0x04` | `dp_pkt_len` | RW | `0x000005CE` | [7:0] | `ctrl_reg[dp_pkt_len]` → [`eth_pkt_len[i]`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L146) |  |
-| `0x02000308` | `0x08` | `dp_pkt_dev_udp_port` | RW | `0x00003000` | [15:0] | `ctrl_reg[dp_pkt_dev_udp_port]` → [`w_dev_udp_port[i]`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L144) |  |
-| `0x0200030C` | `0x0C` | `dp_pkt_vip_mask` | RW | `0x00000000` | [31:0] | `ctrl_reg[dp_pkt_vip_mask]` → [`vp_mask[i]`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L145) |  |
-| `0x02000310` | `0x10` | `dp_pkt_crc_xor` | RW | `0x00000000` | [31:0] | `ctrl_reg[dp_pkt_crc_xor]` → [`crc_xor[i]`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L147) |  |
+| `0x02000304` | `0x04` | `dp_pkt_len` | RW | `0x000005CE` | [7:0] | `ctrl_reg[dp_pkt_len]` → `eth_pkt_len[i]` |  |
+| `0x02000308` | `0x08` | `dp_pkt_dev_udp_port` | RW | `0x00003000` | [15:0] | `ctrl_reg[dp_pkt_dev_udp_port]` → `w_dev_udp_port[i]` |  |
+| `0x0200030C` | `0x0C` | `dp_pkt_vip_mask` | RW | `0x00000000` | [31:0] | `ctrl_reg[dp_pkt_vip_mask]` → `vp_mask[i]` |  |
+| `0x02000310` | `0x10` | `dp_pkt_crc_xor` | RW | `0x00000000` | [31:0] | `ctrl_reg[dp_pkt_crc_xor]` → `crc_xor[i]` |  |
 | `0x02000314` | `0x14` | `dp_pkt_1722B` | RW | `0x00000000` |  | （RTL 沒有用到） |  |
-| `0x02000380` | `0x80` | `dp_pkt_stat` | RO |  | [31:0] | `stat_reg[0]` ← [`'0`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L148) |  |
+| `0x02000380` | `0x80` | `dp_pkt_stat` | RO |  | [31:0] | `stat_reg[0]` ← `'0` |  |
 
 `N_CTRL` = 6（RTL 用到 4 個）、`N_STAT` = 1（RTL 用到 1 個）。表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
 
 ## `u_config_ram`（s_apb_ram）
 
-[原始碼 L253](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L253)。參數：`R_CTRL = 512`、`R_WIDTH = 32`、`R_TOTL = 2**ADDR_SW_ROCE`（= 4096）。
-
 APB 可讀寫的 RAM：512 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀出（APB 存取時優先）。基底 `0x00001000`（Data Plane 設定 RAM（APB RAM 0））。
 
 ### 兩種配置
 
-每個虛擬埠（VP）一段 16 word（`0x40` byte），VP `n` 的位址 = 基底 + `n × 0x40`，最多 32 個 VP（`R_CTRL = 512` word）；下表都是 VP 0。同一段 16 word 有**兩種配置**，由參數 `BUFFER_4K_REG` 決定（[dp_pkt_top.sv#L269–L297](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L269-L297)）：
+每個虛擬埠（VP）一段 16 word（`0x40` byte），VP `n` 的位址 = 基底 + `n × 0x40`，最多 32 個 VP（`R_CTRL = 512` word）；下表都是 VP 0。同一段 16 word 有**兩種配置**，由參數 `BUFFER_4K_REG` 決定：
 
-- **4K 模式**（`BUFFER_4K_REG = 1`，**`HOLOLINK_top` 用的就是這個**，[HOLOLINK_top.sv#L1561](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L1561)）：host buffer 是一個等間距的環——第 `n` 個 buffer 的起點 = `PAGE_LSB/MSB` + `n × PAGE_INC`，`n` 從 `MAX_BUFF` 的起始指標數到結束指標再繞回；指標 12 bit，所以最多 4096（4K）個 buffer。
+- **4K 模式**（`BUFFER_4K_REG = 1`，**`HOLOLINK_top` 用的就是這個**）：host buffer 是一個等間距的環——第 `n` 個 buffer 的起點 = `PAGE_LSB/MSB` + `n × PAGE_INC`，`n` 從 `MAX_BUFF` 的起始指標數到結束指標再繞回；指標 12 bit，所以最多 4096（4K）個 buffer。
 - **非 4K 模式**（`BUFFER_4K_REG = 0`，RTL 的預設值；RTL 註解 L221–L236 寫的是這個配置）：最多 4 個 buffer，各自一個起點位址（word 2–5），用 `roce_buf_mask` 的 4 個 bit 選哪些啟用，依序輪流。
 
 位址單位：buffer 起點、間距與狀態 RAM 的 `vaddr` 都以 **page = 128 byte**（`NUM_PAD_BITS = 7`）為單位；送出的 RETH 位址 = `vaddr << 7`，再接上 `PAGE_MSB[31:1]` 當 VA[63:33]。
@@ -101,17 +97,6 @@ header FSM 從 `cfg_ram_addr[3:0]` = 0 開始逐拍加一，經上面的對照�
 | `步 5→6` |  | 4K：`DP_RKEY`（0x04）<br/>非 4K：`roce_buf_mask`（0x1C） |  | → `rkey`<br/>→ `roce_buf_mask` |
 | `步 6→7` |  | 4K：`DP_MAX_BUFF`（0x14）<br/>非 4K：`host_mac_lo`（0x20） |  | → 起始 / 結束指標<br/>→ MAC [31:0] |
 | `步 7–B` |  | 其餘：IP、UDP、MAC、VLAN |  | 只在 frame 第一包讀 |
-
-使用端的接線：
-
-| 埠 | 接到 |
-|---|---|
-| `i_addr` | `w_cfg_ram_addr` |
-| `o_rd_data` | `cfg_ram_data` |
-| `o_rd_data_valid` | `cfg_ram_rd_valid` |
-| `i_wr_data` | `cfg_ram_wrdata` |
-| `i_wr_en` | `cfg_ram_wr_en` |
-| `i_rd_en` | `cfg_ram_rd_en` |
 
 ## 相關
 

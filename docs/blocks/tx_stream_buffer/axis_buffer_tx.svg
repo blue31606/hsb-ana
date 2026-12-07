@@ -12,7 +12,7 @@
 <text x="20.0" y="285.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#555555">if DUAL_CLOCK == 0</text>
 <rect x="20.0" y="56.0" width="120.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="80.0" y="74.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_*</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/tx_stream_buffer/axis_buffer_tx-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/tx_stream_buffer/axis_buffer_tx.md#本層邏輯本層邏輯" target="_top">
 <polygon points="1183.0,44.0 1287.0,44.0 1295.0,86.0 1287.0,128.0 1183.0,128.0 1175.0,86.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="1235.0" y="88.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

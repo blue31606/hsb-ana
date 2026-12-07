@@ -8,7 +8,7 @@
 <rect width="2804" height="445" fill="#ffffff"/>
 <rect x="20.0" y="198.0" width="120.0" height="88.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="80.0" y="244.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_*</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/roce_icrc-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/lib/roce_icrc.md#本層邏輯本層邏輯" target="_top">
 <polygon points="2173.7,44.0 2277.7,44.0 2285.7,72.0 2277.7,100.0 2173.7,100.0 2165.7,72.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="2225.7" y="74.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

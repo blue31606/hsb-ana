@@ -139,7 +139,12 @@ const REPO = /*REPO*/"";
       box.addEventListener('click', e => {
         const a = e.target.closest('a'); if (!a) return;
         e.preventDefault();
-        const dp = docPath(a); if (dp) { showDoc(dp, '', true); return; }
+        const dp = docPath(a);
+        if (dp) {
+          const hash = decodeURIComponent((a.getAttribute('href') || '').split('#')[1] || '');
+          if (dp === (cur || '').slice(4) && hash) { document.getElementById(hash)?.scrollIntoView({behavior: 'smooth'}); return; }
+          showDoc(dp, hash, true); return;
+        }
         const k = target(a); if (k) { const f = byKey.get(k); if (!showDoc(f.doc, '', true)) show(k, true); return; }
         window.open(a.getAttribute('href'), '_blank', 'noopener');
       });

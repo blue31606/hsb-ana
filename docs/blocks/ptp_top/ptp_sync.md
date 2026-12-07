@@ -6,8 +6,6 @@
 
 處理 Sync / Follow_Up，位於 `ptp_top` 內。記下本地接收時間 t2 與 master 送出時間 t1（one-step 取自 Sync、two-step 取自 Follow_Up），首次同步時要求 `ptp_timer` 直接載入時間；E2E 模式下觸發 Delay_Req。
 
-原始碼：[`fpga/nv_hsb_ip/ptp/ptp_sync.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_sync.sv)（132 行）。分類：時間・跨時脈・reset。
-
 ## 方塊圖
 
 [![ptp_sync block view](ptp_sync.svg)](ptp_sync.svg)
@@ -16,35 +14,10 @@
 
 沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
-## 內部運作
+## 運作機制
 
 處理收到的 Sync / Follow_Up 訊息。IDLE 收到 Sync 時記下序號、來源 port / clock ID、本地收到時間 t2（`{i_sec, i_nano_sec}`）與 correctionField。若是 one-step（`flag[9]` two_step 為 0），Sync 本身就帶 t1，立即輸出 `sync_ld` 並發 `dly_req`（觸發送 Delay_Req）。two-step 時進 SYNC 狀態等 Follow_Up：序號、來源 port、clock ID 都與剛才的 Sync 相符才採用它帶的 t1 與 correctionField，然後輸出 `sync_ld` / `dly_req`；等待中又來新的 Sync 就以新的取代。
 
-## 參考
-
-<details markdown="1"><summary>埠（18）</summary>
-
-| 埠 | 方向 | 寬度或型別 |
-|---|---|---|
-| `i_pclk` | 輸入 | 1 |
-| `i_prst` | 輸入 | 1 |
-| `i_sec` | 輸入 | `[47:0]` |
-| `i_nano_sec` | 輸入 | `[31:0]` |
-| `i_sync_msg_vld` | 輸入 | 1 |
-| `i_follow_up_msg_vld` | 輸入 | 1 |
-| `i_flag` | 輸入 | `[15:0]` |
-| `i_cf_ns` | 輸入 | `[47:0]` |
-| `i_timestamp` | 輸入 | `[79:0]` |
-| `i_seq_id` | 輸入 | `[15:0]` |
-| `i_src_portid` | 輸入 | `[15:0]` |
-| `i_src_clkid` | 輸入 | `[63:0]` |
-| `o_dly_req` | 輸出 | 1 |
-| `o_sync_t1_ts` | 輸出 | `[79:0]` |
-| `o_sync_t2_ts` | 輸出 | `[79:0]` |
-| `o_sync_cf_ns` | 輸出 | `[47:0]` |
-| `o_follow_up_cf_ns` | 輸出 | `[47:0]` |
-| `o_sync_ld` | 輸出 | 1 |
-
-</details>
+## 相關
 
 被誰使用：[`ptp_top`](README.md)（`u_ptp_sync`）

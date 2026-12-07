@@ -43,14 +43,14 @@ NOTES = {
             ("fsm", "ethram", "寫（fsm_cnt 17）／讀", "<-->"),
         ],
         "details": [
-            {"title": "header FSM", "slug": "fsm", "file": "dp_pkt_fsm",
+            {"title": "Header 狀態機", "slug": "fsm", "file": "dp_pkt_fsm",
              "text": "一個 FSM 服務所有 VP 與 host 埠。IDLE 時 rrarb 選出 VP；LOAD_STS 到 CALC 逐拍讀這個 VP 的設定 "
                      "word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）"
                      "與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。中間封包只讀 "
                      "7 個 word，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊"
                      "。紅色是 preempt："
                      "有 frame 結束待送時放棄資料封包的計算，改送 metadata。"},
-            {"title": "header 組裝", "slug": "header", "file": "dp_pkt_header",
+            {"title": "Header 組裝", "slug": "header", "file": "dp_pkt_header",
              "text": "FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B）、CoE（46 B）、ImmDt 與 metadata "
                      "四種向量，位元組反轉後交給唯一一個 `hdr_formation` 依 header 類型逐拍送出；每個 host 埠的 "
                      "`gen_hdr_mux` 再把 header 與 `dp_pkt` 的 payload 接成一個封包，經 `roce_icrc` 送往 `eth_pkt`。"},
@@ -69,7 +69,7 @@ NOTES = {
             "可做任意位元重排）、**0 = bypass**（`bypass_vp`，資料不重排直接寫 VP，只有 VP 0 或 `duplicate` 複製）。"
             "三種模式共用本層的輸入接收、SOF 偵測、背壓與排程 FSM；VP（`virtual_port`）在 static / programmable "
             "時包在子模組裡，bypass 時直接在本層。programmable 模式怎麼用 `pack_ctrl` 與 CLEAR / SORT / VP RAM "
-            "排程，見 [packetizer](packetizer.md) 的細節圖。"
+            "排程，見 [packetizer](packetizer.md) 的「排程與設定 RAM」。"
         ),
         "logic": [
             {"id": "rx", "label": "輸入接收・SOF 偵測・背壓<br/>pkt_active・last_buf・pack_tready",
@@ -144,7 +144,7 @@ NOTES = {
             "每個 host 埠一份，封包進 MAC 前的最後一級：`u_data_cmd_arb` 以封包為單位做 6 埠固定優先權仲裁"
             "（0 DP、1 PTP、2 ACK、3 LS、4 PAUSE、5 Bridge），`u_vlan_add` 依 `tuser` 插入 VLAN。"
         ),
-        "default": "DP 間隔・MAC 逾時・統計",
+        "default": "資料封包間隔・MAC 逾時・統計",
         "modes": {"u_vlan_add": "VLAN_DISABLE = 0（插入 VLAN）"},
         "details": [
             {"title": "VLAN 插入", "slug": "vlan", "file": "eth_pkt_vlan",
@@ -159,12 +159,12 @@ NOTES = {
             "每個 SIF TX 一份。`u_axis_tx_buffer` 是雙時脈 FIFO（HIF → SIF），本層邏輯依寫入端水位判斷 almost full / "
             "almost empty：第一次到 almost full 時設 `afull_seen` 開始輸出（預填），並以遲滯產生 pause 請求。"
         ),
-        "default": "門檻・預填・pause 遲滯<br/>afull_seen",
+        "default": "水位門檻・預填・PAUSE 遲滯<br/>afull_seen",
     },
 
     "sensor_tx_pkt_proc": {
         "intro": "整個 HSB 一份。每個 host 埠去掉 54 byte header 與 4 byte ICRC，再依 BTH dest QP[8:1] 分給對應的 SIF TX。",
-        "default": "demux<br/>QP[8:1] == i + 1",
+        "default": "依 QP 分流<br/>QP[8:1] == i + 1",
         "modes": {"gen_stx_pre_proc": "每個 host 埠 × NUM_HOST"},
     },
 }
@@ -185,26 +185,26 @@ CATEGORIES = [
 # Detail diagrams for library modules (drawn in blocks_detail.py). Modules without instances of
 # their own get a page in lib/ because of these.
 LIB_DETAILS = {
-    "axis_reg": ("skid", "skid", "axis_reg_skid",
+    "axis_reg": ("Skid buffer 暫存", "skid", "axis_reg_skid",
                  "一級 AXIS 暫存。`SKID = 1`（預設）時有兩格：輸出暫存 `r` 卡住時，上游在同一拍已經送出的 beat 由 `sr` 接住，"
                  "`tready` 下一拍才降下來，所以 `tready` 也是暫存器輸出，下游的 ready 不會一路組合傳到上游；`r` 送出時從 `sr` 補回，"
                  "輸出沒有空拍。`SKID = 0` 時只有一格，`tready` 直接由下游 ready 組合而成。"),
-    "rrarb": ("grant 規則", "grant", "arb_lock",
+    "rrarb": ("授權規則", "grant", "arb_lock",
               "上一拍的持有者 req 還在就繼續給它；不在且 `idle` 時才挑新的：round-robin 從 `ptr` 起找第一個 req（8 個一組分層搜尋），"
               "`ptr` 移到這次 grant 的下一個。何時算 `idle` 由使用端決定。"),
-    "priority_arb": ("grant 規則", "grant", "arb_lock",
+    "priority_arb": ("授權規則", "grant", "arb_lock",
                      "與 `rrarb` 同樣的 lock 規則，挑新的時取 index 最小的 req。"),
     "axis_arb": ("封包仲裁", "arb", "axis_arb_pkt",
                  "每一路可選一級輸入暫存，`pkt_active` 讓仲裁器只在封包之間換人，選中的那一路經輸出 skid 暫存送出，並帶出來源 index。"),
-    "axis_buffer": ("路徑與 WAIT2SEND", "path", "axis_buffer_path",
+    "axis_buffer": ("資料路徑與整包送出", "path", "axis_buffer_path",
                     "寬度只在兩端轉換（輸入端放寬、輸出端縮窄），中間 FIFO 可單時脈或跨時脈；`WAIT2SEND` 用寫入與讀出兩端的封包計數判斷"
                     "FIFO 裡有沒有完整封包。"),
-    "virtual_port": ("選段與閘控", "flow", "virtual_port_flow",
+    "virtual_port": ("資料選段與輸出閘控", "flow", "virtual_port_flow",
                      "從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO；輸出 `tvalid` 要等 FIFO 夠一包、下游正在取，"
                      "或已有 frame 結尾時才放行，所以 `dp_pkt_top` 取一包時不會斷流。"),
     "axis_remove": ("VLAN 移除", "vlan", "axis_remove_vlan",
                     "`rx_parser` 用它去掉 byte 12–15 的 VLAN tag：每個封包在第一拍決定要不要移除，之後的資料整體提前 4 byte，"
-                    "原最後一拍放不下時多送一拍。插入的對應機制見 `eth_pkt` 的 VLAN 細節圖。"),
+                    "原最後一拍放不下時多送一拍。插入的對應機制見 `eth_pkt` 的「VLAN 插入」圖。"),
 }
 for _m, (_title, _slug, _file, _text) in LIB_DETAILS.items():
     NOTES.setdefault(_m, {}).setdefault("details", []).append(
@@ -270,7 +270,7 @@ LOGIC_DESC.update({
     ('axis_hdr', "default"): '在封包前面插入 header 的控制。封包第一拍（`i_axis_rx_tvalid && !is_packet`）時把 `i_hdr` 鎖進 `hdr`，並把 `is_packet` 設起來直到該包的 `tlast` 被接受；`r_axis_tuser` 在 FSM 啟動時取第一拍的 `tuser`。`append_state` 在下游 ready 時前進，`cnt` 計算目前送到 header 的第幾拍（回 IDLE 時清 0）。因為 header 讓資料往後錯位，原封包的 `tlast` 可能落在多出來的一拍：在非 HDR / IDLE 狀態看到輸入 `tlast` 就設 `tlast_flag`，並把錯位後的最後一拍 `tkeep`（`tkeep_final` 的上半）存在 `r_tkeep`，供多出的尾拍使用。',
     ('axis_insert', "default"): '在封包的固定位置（`BIT_OFFSET`）插入 `i_insert_data`。上一拍資料存在 `r_axis_tdata`，輸出每拍依 `data_state` 選一種拼法：`S_DATA` 原樣通過；`S_DATA_INSERT` 是插入點所在的那拍（插入值的前段接在原資料前 `BIT_OFFSET` bit 之後）；插入值很長時 `S_INSERT_FULL` 送整拍插入值、`S_INSERT_LAST` 送插入值的尾段接新資料；之後原資料整體往後錯位，用 `S_REG_DATA`（本拍低位接上拍高位）拼接；插入值完全落在一拍內時用 `S_DATA_INSERT_DATA`（原資料-插入值-原資料）。未致能（`effective_enable` 為 0）時整包原樣通過。',
     ('axis_mask', "default"): '對封包開頭的前 `MASK_CYCLES` 拍套用遮罩：`STATE_MASK` 時每拍把 `i_mask` 的第 `cnt` 段依參數 `OP` 做 OR / AND / XOR 到 `tdata`，`cnt` 每拍加一；數完後（封包還沒結束）進 `STATE_SEND` 原樣通過，看到 `tlast` 回 `STATE_MASK` 並把 `cnt` 清 0，等下一個封包。`i_mask_en` 為 0 時完全不改資料。常用來改寫 header 欄位（例如把某些位元強制成固定值）。',
-    ('axis_reg', "default"): 'AXI-Stream 暫存級，`SKID` 參數決定是否帶 skid buffer。`load`（下游 ready 或輸出暫存器是空的）時把輸入載入輸出暫存器 `r_axis_*`；下游不 ready 而上游又送來一拍時，若有 skid，就把這一拍存進 `sr_axis_*`、`skid` 設 1、對上游的 ready 拉低；之後一能載入就先送 skid 裡的那拍。如此 ready 在上下游間也被打斷一拍，時序路徑不會穿過整條管線，又不丟資料。細節圖見 [skid buffer](@/lib/axis_reg-skid.md)。',
+    ('axis_reg', "default"): 'AXI-Stream 暫存級，`SKID` 參數決定是否帶 skid buffer。`load`（下游 ready 或輸出暫存器是空的）時把輸入載入輸出暫存器 `r_axis_*`；下游不 ready 而上游又送來一拍時，若有 skid，就把這一拍存進 `sr_axis_*`、`skid` 設 1、對上游的 ready 拉低；之後一能載入就先送 skid 裡的那拍。如此 ready 在上下游間也被打斷一拍，時序路徑不會穿過整條管線，又不丟資料。機制說明見 [Skid buffer 暫存](@/lib/axis_reg-skid.md)。',
     ('axis_remove', "default"): '從封包固定位置（`BIT_OFFSET`）移除 `REMOVE_WIDTH` bit（例如 VLAN tag）。輸入資料經 `R_CYCLES` 級暫存（`r_axis_tdata[]`），輸出每拍依 `data_state` 拼接：移除點之前原樣（`S_REG_FILL`），移除點所在那拍把前段接上後段（`S_REG_FIRST`，封裝型用 `S_REG_FIRST_ENCAP`），之後每拍都是「本拍低位 + 上拍高位」往前補齊（`S_REG_STEADY`），封包結束時可能少一拍（`S_REG_LAST` / `S_REG_EMPTY`）。被移除的內容存在 `r_removed_data` 輸出成 `o_removed_data`（例如取出的 VLAN TCI），未致能時清 0。',
     ('axis_to_vec', "default"): '把一個 AXI-Stream 封包收成一個寬向量。第 `cnt` 拍的資料寫進 `data_buffer[cnt]`，`byte_cnt` 累加 `tkeep` 的 1 數。狀態機：`A2V_IDLE` 收資料；收滿 `D_CYCLES` 拍或看到 `tlast` 時，向量完成並拉 `o_valid`——`A2V_WAIT`（滿了但封包還沒完）或 `A2V_HOLD`（封包結束，等使用端）；使用端處理完回 `i_done` 後清除 buffer 回 IDLE；若使用端在封包還沒結束時就 done，進 `A2V_DONE` 丟掉其餘 beat 直到 `tlast`。封包短到第一拍就是 `tlast` 且 `i_done` 已成立時走 `early_pkt` 捷徑。`o_busy` 表示向量還沒被消化。',
     ('bootp', "default"): '開機時主動宣告自己、並取得 IP 位址。狀態機：`i_init` 後進 BOOTP_REQ，觸發 `bootp_to_axis`（以及帶廠商資訊的 `bootp_vend_to_axis`）送出一個 BOOTP request，依序對每個 host 埠各送一次（`out_host_idx` 輪流）；BOOTP_WAIT 等送完；所有埠都送過後在 BOOTP_RPT 等待，直到 PTP 同步事件（`ptp_sync_vld`，約每秒一次）才再送一輪，同時 `psn` 加一——所以 BOOTP request 也充當週期性的廣播宣告。request 內容（`axis_data`）包含裝置 MAC、目前 IP、每個埠的封包計數 `pkt_cnt` 等。IP 位址 `ciaddr` 的來源：收到 BOOTP reply（opcode 2）時採用 reply 中的 ciaddr；或 EEPROM 讀到有效 IP 時（上升沿），各埠取 EEPROM IP 加上埠號。輸出的 host MAC / IP 固定為全 1（廣播），UDP port 固定 12267 / 12268，payload 長度固定 0x12C。',

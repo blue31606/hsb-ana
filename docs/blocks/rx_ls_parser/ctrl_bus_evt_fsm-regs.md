@@ -4,7 +4,7 @@
 
 ## 概要
 
-`ctrl_bus_evt_fsm` 的 APB 暫存器：`u_config_ram`（s_apb_ram）。基底：`0x00002000`（事件序列 RAM（APB RAM 1））。每個 instance 一節：先列位址對照表（位址、名稱、讀寫類型、reset 值、位元欄位與接到的訊號），RAM 則列內容配置與使用端接線。
+`ctrl_bus_evt_fsm` 的 APB 暫存器：`u_config_ram`（s_apb_ram）。基底：`0x00002000`（事件序列 RAM（APB RAM 1））。每個 instance 一節：暫存器列位址對照表（位址、名稱、讀寫類型、reset 值、位元欄位與它控制或反映的邏輯），RAM 列內容配置。
 ## 圖
 
 [![暫存器](ctrl_bus_evt_fsm-regs.svg)](ctrl_bus_evt_fsm-regs.svg)
@@ -13,8 +13,6 @@
 
 
 ## `u_config_ram`（s_apb_ram）
-
-[原始碼 L79](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv#L79)。參數：`R_CTRL = 1024`、`R_WIDTH = 32`、`R_TOTL = 2**12`（= 4096）。
 
 APB 可讀寫的 RAM：1024 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀出（APB 存取時優先）。基底 `0x00002000`（事件序列 RAM（APB RAM 1））。
 
@@ -33,17 +31,6 @@ APB 可讀寫的 RAM：1024 字 × 32 bit，APB 寫入、使用端用 `i_addr` �
 | `程式：每條指令` |  | APB 位址 | [31:0] | `0xFFFF_FFFF` 表示程式結束 |
 |  |  | 資料 | [31:0] | WRITE 的寫入值；POLL 的比對值；READ 時這格被寫回讀到的值 |
 |  |  | 遮罩（只有 POLL） | [31:0] | POLL 重複讀，直到 `讀值 & 遮罩 == 比對值` |
-
-使用端的接線：
-
-| 埠 | 接到 |
-|---|---|
-| `i_addr` | `ram_addr[9:0]` |
-| `o_rd_data` | `ram_data` |
-| `o_rd_data_valid` | `ram_data_valid` |
-| `i_wr_data` | `ram_wr_data` |
-| `i_wr_en` | `ram_wr_en` |
-| `i_rd_en` | `ram_rd_en` |
 
 ## 相關
 

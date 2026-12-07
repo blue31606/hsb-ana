@@ -14,7 +14,7 @@
 <text x="80.0" y="90.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_hif_axis_*</text>
 <rect x="20.0" y="216.0" width="120.0" height="32.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="80.0" y="234.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_sif_axis_*</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/bridge_pkt_proc/bridge_pkt_proc-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/bridge_pkt_proc/README.md#本層邏輯本層邏輯" target="_top">
 <polygon points="590.9,317.0 734.9,317.0 742.9,387.0 734.9,457.0 590.9,457.0 582.9,387.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="662.9" y="389.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

@@ -111,7 +111,7 @@
 <a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/dp_pkt_top/dp_pkt_hdr.md" target="_top">
 <rect x="1405.3" y="548.3" width="200.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
 <text x="1505.3" y="566.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hdr_trigger → dp_pkt_hdr</text>
-<text x="1414.3" y="582.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">開始送 header（第 3 張細節圖）</text>
+<text x="1414.3" y="582.1" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">開始送 header（第 3 張圖）</text>
 </a>
 <rect x="1405.3" y="624.3" width="160.0" height="48.0" rx="4" fill="#ffffff" stroke="#555555" stroke-width="1"/>
 <text x="1485.3" y="642.9" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">hif_busy[h] = 1</text>

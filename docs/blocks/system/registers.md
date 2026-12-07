@@ -6,7 +6,7 @@
 
 所有 APB 可存取的暫存器依絕對位址排列（多實例的區塊列實例 0 的位址）。
 
-- 位元細節請點各區塊的文件連結。`regmap_pkg.sv` 內的暫存器名稱連到原始碼那一行；位址 = 基底 + index × 4，index ≥ 32 是狀態暫存器（`stat_ofst = 32`）；原始碼註解寫的位址不同時標 。
+- 位元欄位見各區塊的暫存器頁。`regmap_pkg.sv` 內的暫存器名稱連到原始碼那一行；位址 = 基底 + index × 4，index ≥ 32 是狀態暫存器（`stat_ofst = 32`）；原始碼註解寫的位址不同時標 。
 - 基底位址取自 `apb_intc_top.sv` 的 `apb_switch` 設定，host 的位址常數由 `tools/check_host_regs.py` 逐一比對。
 - 類型：RW = 控制暫存器；RO = 狀態暫存器（`s_apb_reg` 的 index ≥ 32）；RW* = RTL 也會寫入；W = 只寫。
 - 未定義位址讀回 `0xBADADD12`（[apb.md](../lib/apb_switch.md#watchdog)）。

@@ -8,7 +8,7 @@
 <rect width="1605" height="444" fill="#ffffff"/>
 <rect x="20.0" y="198.0" width="80.0" height="60.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="60.0" y="230.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/uart_ctrl_fsm/uart_ctrl_fsm-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/uart_ctrl_fsm/README.md#本層邏輯本層邏輯" target="_top">
 <polygon points="1472.8,144.0 1576.8,144.0 1584.8,186.0 1576.8,228.0 1472.8,228.0 1464.8,186.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="1524.8" y="188.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">本層邏輯</text>
 </a>

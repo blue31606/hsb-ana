@@ -16,15 +16,15 @@
 <text x="60.0" y="163.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">APB</text>
 <rect x="20.0" y="394.0" width="120.0" height="88.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="80.0" y="440.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_axis_rx_*</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_parser/rx_parser-cls.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_parser/README.md#本層邏輯欄位抽取分類ipv4-checksum" target="_top">
 <polygon points="308.0,198.0 532.0,198.0 540.0,254.0 532.0,310.0 308.0,310.0 300.0,254.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="420.0" y="256.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">欄位抽取・分類・IPv4 checksum</text>
 </a>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_parser/rx_parser-rd.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_parser/README.md#本層邏輯讀出控制分流" target="_top">
 <polygon points="1025.5,1021.0 1209.5,1021.0 1217.5,1049.0 1209.5,1077.0 1025.5,1077.0 1017.5,1049.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="1117.5" y="1051.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">讀出控制・分流</text>
 </a>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_parser/rx_parser-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/rx_parser/README.md#本層邏輯暫存器統計" target="_top">
 <polygon points="308.0,93.0 532.0,93.0 540.0,121.0 532.0,149.0 308.0,149.0 300.0,121.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="420.0" y="123.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">暫存器・統計</text>
 </a>

@@ -35,8 +35,6 @@
 
 ### `u_reg_map`（s_apb_reg）
 
-[原始碼 L86](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/glb_ctrl/glb_ctrl_top.sv#L86)。參數：`N_CTRL = glb_nctrl`（= 19）、`N_STAT = glb_nstat_with_uuid`（= 4）、`W_OFST = w_ofst`（= 8）、`RST_VAL = RST_VAL`（= 0）、`SYNC_CLK = SYNC_CLK`（= 0）。
-
 **位址對照表**：基底 `0x00000000`（Global Register）。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
 | 位址 | 偏移 | 名稱 | 類型 | Reset | 位元 | 欄位 / 訊號 | 說明 |
@@ -85,8 +83,6 @@
 
 ### `u_reg_map`（s_apb_reg）
 
-[原始碼 L202](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ptp/ptp_top.sv#L202)。參數：`N_CTRL = ptp_nctrl`（= 9）、`N_STAT = ptp_nstat`（= 9）、`W_OFST = w_ofst`（= 8）、`RST_VAL = RST_VAL`（= 0）、`SYNC_CLK = SYNC_CLK`（= 0）。
-
 **位址對照表**：基底 `0x00000100`（PTP Register）。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
 | 位址 | 偏移 | 名稱 | 類型 | Reset | 位元 | 欄位 / 訊號 | 說明 |
@@ -120,8 +116,6 @@
 
 ### `u_reg_map`（s_apb_reg）
 
-[原始碼 L110](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_int.sv#L110)。參數：`N_CTRL = ctrl_evt_nctrl`（= 13）、`N_STAT = ctrl_evt_nstat`（= 2）、`W_OFST = w_ofst`（= 8）、`SYNC_CLK = SYNC_CLK`（= 0）。
-
 **位址對照表**：基底 `0x00000200`（Control Bus Event）。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
 | 位址 | 偏移 | 名稱 | 類型 | Reset | 位元 | 欄位 / 訊號 | 說明 |
@@ -154,8 +148,6 @@
 
 ### `u_reg_map`（s_apb_reg）
 
-[原始碼 L80](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L80)。參數：`N_CTRL = ecb_nctrl`（= 6）、`N_STAT = ecb_nstat`（= 1）、`W_OFST = w_ofst`（= 8）、`SYNC_CLK = SYNC_CLK`（= 0）。
-
 **位址對照表**：基底 `0x00000300`（ECB）。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
 | 位址 | 偏移 | 名稱 | 類型 | Reset | 位元 | 欄位 / 訊號 | 說明 |
@@ -177,8 +169,6 @@
 
 ### `u_reg_map`（s_apb_reg）
 
-[原始碼 L131](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L131)。參數：`N_CTRL = dp_pkt_nctrl`（= 6）、`N_STAT = dp_pkt_nstat`（= 1）、`W_OFST = w_ofst`（= 8）、`RST_VAL = RST_VAL`（= 0）、`SYNC_CLK = SYNC_CLK`（= 0）。
-
 **位址對照表**：基底 `0x02000300`（Dataplane Packetizer）。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
 | 位址 | 偏移 | 名稱 | 類型 | Reset | 位元 | 欄位 / 訊號 | 說明 |
@@ -194,8 +184,6 @@
 `N_CTRL` = 6（RTL 用到 4 個）、`N_STAT` = 1（RTL 用到 1 個）。表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
 
 ### `u_config_ram`（s_apb_ram）
-
-[原始碼 L253](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_top.sv#L253)。參數：`R_CTRL = 512`、`R_WIDTH = 32`、`R_TOTL = 2**ADDR_SW_ROCE`（= 4096）。
 
 APB 可讀寫的 RAM：512 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀出（APB 存取時優先）。基底 `0x00001000`（Data Plane 設定 RAM（APB RAM 0））。
 
@@ -265,25 +253,12 @@ header FSM 從 `cfg_ram_addr[3:0]` = 0 開始逐拍加一，經上面的對照�
 | `步 6→7` |  | 4K：`DP_MAX_BUFF`（0x14）<br/>非 4K：`host_mac_lo`（0x20） |  | → 起始 / 結束指標<br/>→ MAC [31:0] |
 | `步 7–B` |  | 其餘：IP、UDP、MAC、VLAN |  | 只在 frame 第一包讀 |
 
-使用端的接線：
-
-| 埠 | 接到 |
-|---|---|
-| `i_addr` | `w_cfg_ram_addr` |
-| `o_rd_data` | `cfg_ram_data` |
-| `o_rd_data_valid` | `cfg_ram_rd_valid` |
-| `i_wr_data` | `cfg_ram_wrdata` |
-| `i_wr_en` | `cfg_ram_wr_en` |
-| `i_rd_en` | `cfg_ram_rd_en` |
-
 
 ## ctrl_bus_evt_fsm
 
 頁面：[`rx_ls_parser/ctrl_bus_evt_fsm-regs.md`](../rx_ls_parser/ctrl_bus_evt_fsm-regs.md)，原始碼 [`fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv)。
 
 ### `u_config_ram`（s_apb_ram）
-
-[原始碼 L79](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ctrl_bus_evt/ctrl_bus_evt_fsm.sv#L79)。參數：`R_CTRL = 1024`、`R_WIDTH = 32`、`R_TOTL = 2**12`（= 4096）。
 
 APB 可讀寫的 RAM：1024 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀出（APB 存取時優先）。基底 `0x00002000`（事件序列 RAM（APB RAM 1））。
 
@@ -303,25 +278,12 @@ APB 可讀寫的 RAM：1024 字 × 32 bit，APB 寫入、使用端用 `i_addr` �
 |  |  | 資料 | [31:0] | WRITE 的寫入值；POLL 的比對值；READ 時這格被寫回讀到的值 |
 |  |  | 遮罩（只有 POLL） | [31:0] | POLL 重複讀，直到 `讀值 & 遮罩 == 比對值` |
 
-使用端的接線：
-
-| 埠 | 接到 |
-|---|---|
-| `i_addr` | `ram_addr[9:0]` |
-| `o_rd_data` | `ram_data` |
-| `o_rd_data_valid` | `ram_data_valid` |
-| `i_wr_data` | `ram_wr_data` |
-| `i_wr_en` | `ram_wr_en` |
-| `i_rd_en` | `ram_rd_en` |
-
 
 ## roce_ack
 
 頁面：[`rx_parser/roce_ack-regs.md`](../rx_parser/roce_ack-regs.md)，原始碼 [`fpga/nv_hsb_ip/roce/roce_ack.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv)。
 
 ### `u_host_qp_ram`（s_apb_ram）
-
-[原始碼 L553](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/roce/roce_ack.sv#L553)。參數：`R_CTRL = 2`、`R_WIDTH = 32`、`R_TOTL = 2*4`（= 8）。
 
 APB 可讀寫的 RAM：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀出（APB 存取時優先）。基底 `0x00003000`（RoCE QP RAM（APB RAM 2））。
 
@@ -334,25 +296,12 @@ APB 可讀寫的 RAM：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀�
 | `0x00003000` | `0x000` | SIF TX 0（以及 2） | [23:0]<br/>[28:24] | host 端 QP（ACK / NAK 的目的 QP）<br/>RNR NAK 的 RNR timer |
 | `0x00003004` | `0x004` | SIF TX 1（以及 3） | [23:0]<br/>[28:24] | 同上 |
 
-使用端的接線：
-
-| 埠 | 接到 |
-|---|---|
-| `i_addr` | `host_qp_addr` |
-| `o_rd_data` | `host_qp_data` |
-| `o_rd_data_valid` | `host_qp_rd_valid` |
-| `i_wr_data` | `'0` |
-| `i_wr_en` | `'0` |
-| `i_rd_en` | `host_qp_rd_en` |
-
 
 ## packetizer_top
 
 頁面：[`packetizer_top/packetizer_top-regs.md`](../packetizer_top/packetizer_top-regs.md)，原始碼 [`fpga/nv_hsb_ip/packetizer/packetizer_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv)。
 
 ### `u_reg_map`（s_apb_reg）
-
-[原始碼 L90](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/packetizer/packetizer_top.sv#L90)。參數：`N_CTRL = pack_nctrl`（= 4）、`N_STAT = pack_nstat`（= 2）、`W_OFST = w_ofst`（= 8）。
 
 **位址對照表**：基底 `0x01000000`（Packetizer Register）。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
@@ -376,8 +325,6 @@ APB 可讀寫的 RAM：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀�
 
 ### `u_s_data_gen_apb_reg`（s_apb_reg）
 
-[原始碼 L105](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/data_gen/data_gen.sv#L105)。參數：`N_CTRL = sen_rx_data_gen_nctrl`（= 10）、`N_STAT = sen_rx_data_gen_nstat`（= 1）、`W_OFST = w_ofst`（= 8）、`R_CTRL = 48`。
-
 **位址對照表**：基底 `0x01000100`（Sensor RX Data Generator）。控制字從偏移 0x00 起，狀態字從 0xC0 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
 | 位址 | 偏移 | 名稱 | 類型 | Reset | 位元 | 欄位 / 訊號 | 說明 |
@@ -400,8 +347,6 @@ APB 可讀寫的 RAM：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀�
 頁面：[`tx_stream_buffer/tx_stream_buffer-regs.md`](../tx_stream_buffer/tx_stream_buffer-regs.md)，原始碼 [`fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv)。
 
 ### `u_sensor_tx_data_regs`（s_apb_reg）
-
-[原始碼 L121](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/sensor_tx/tx_stream_buffer.sv#L121)。參數：`N_CTRL = N_CTRL_REG`（= 5）、`N_STAT = N_STAT_REG`（= 3）。
 
 **位址對照表**：基底 `0x01200000`（SIF TX（tx_stream_buffer））。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
@@ -429,8 +374,6 @@ APB 可讀寫的 RAM：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀�
 
 ### `u_reg_map`（s_apb_reg）
 
-[原始碼 L172](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_parser.sv#L172)。參數：`N_CTRL = inst_dec_nctrl`（= 10）、`N_STAT = inst_dec_nstat`（= 2）、`W_OFST = w_ofst`（= 8）、`RST_VAL = RST_VAL`（= 0）、`SYNC_CLK = SYNC_CLK`（= 0）。
-
 **位址對照表**：基底 `0x02000000`（Instruction Decoder Registers）。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
 | 位址 | 偏移 | 名稱 | 類型 | Reset | 位元 | 欄位 / 訊號 | 說明 |
@@ -457,8 +400,6 @@ APB 可讀寫的 RAM：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀�
 
 ### `u_reg_map`（s_apb_reg）
 
-[原始碼 L64](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/eth_pkt/eth_pkt.sv#L64)。參數：`N_CTRL = eth_pkt_nctrl`（= 3）、`N_STAT = eth_pkt_nstat`（= 1）、`W_OFST = w_ofst`（= 8）、`SYNC_CLK = SYNC_CLK`（= 0）。
-
 **位址對照表**：基底 `0x02000100`（Ethernet Packet）。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
 | 位址 | 偏移 | 名稱 | 類型 | Reset | 位元 | 欄位 / 訊號 | 說明 |
@@ -476,8 +417,6 @@ APB 可讀寫的 RAM：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀�
 頁面：[`spi_ctrl_fsm/spi_ctrl_fsm-regs.md`](../spi_ctrl_fsm/spi_ctrl_fsm-regs.md)，原始碼 [`fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv)。
 
 ### `u_reg_map`（s_apb_reg）
-
-[原始碼 L53](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L53)。參數：`N_CTRL = 5`、`N_STAT = 1`、`W_OFST = w_ofst`（= 8）、`SAME_CLK = 1`。
 
 **位址對照表**：基底 `0x03000000`（SPI）。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
@@ -506,8 +445,6 @@ APB 可讀寫的 RAM：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀�
 
 ### `u_reg_map`（s_apb_reg）
 
-[原始碼 L65](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv#L65)。參數：`N_CTRL = 6`、`N_STAT = 1`、`W_OFST = w_ofst`（= 8）、`RST_VAL = RST_VAL`（= 0）、`SAME_CLK = 1`。
-
 **位址對照表**：基底 `0x03000200`（I2C）。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
 | 位址 | 偏移 | 名稱 | 類型 | Reset | 位元 | 欄位 / 訊號 | 說明 |
@@ -534,8 +471,6 @@ APB 可讀寫的 RAM：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀�
 頁面：[`uart_ctrl_fsm/uart_ctrl_fsm-regs.md`](../uart_ctrl_fsm/uart_ctrl_fsm-regs.md)，原始碼 [`fpga/nv_hsb_ip/uart/uart_ctrl_fsm.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart_ctrl_fsm.sv)。
 
 ### `u_reg_map`（s_apb_reg）
-
-[原始碼 L70](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/uart/uart_ctrl_fsm.sv#L70)。參數：`N_CTRL = 5`、`N_STAT = 2`、`W_OFST = 8`、`SAME_CLK = 1`。
 
 **位址對照表**：基底 `0x03000400`（UART）。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 
@@ -574,8 +509,6 @@ APB 可讀寫的 RAM：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀�
 頁面：[`bridge_pkt_proc/bridge_pkt_proc-regs.md`](../bridge_pkt_proc/bridge_pkt_proc-regs.md)，原始碼 [`fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv)。
 
 ### `u_reg_map`（s_apb_reg）
-
-[原始碼 L117](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/routing_table/bridge_pkt_proc.sv#L117)。參數：`N_CTRL = bridge_nctrl`（= 5）、`N_STAT = bridge_nstat`（= 1）、`W_OFST = w_ofst`（= 8）、`SYNC_CLK = SYNC_CLK`（= 0）。
 
 **位址對照表**：基底 `0x06000000`（Bridge（BRIDGE_IF_INST））。控制字從偏移 0x00 起，狀態字從 0x80 起。欄位與訊號取自 RTL：→ 表示控制位元送到哪個訊號，← 表示狀態位元來自哪裡。
 

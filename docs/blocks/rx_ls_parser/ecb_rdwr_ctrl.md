@@ -6,8 +6,6 @@
 
 ECB（Ethernet Control Bus）命令處理器，位於 `rx_ls_parser` 內。host 以 UDP（或 RoCE WRITE）封包送來一串「APB 位址 + 資料」，本模組逐筆以 APB master 執行讀寫，再回一個帶狀態與讀回資料的回應封包。
 
-原始碼：[`fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv)（777 行）。分類：控制・暫存器・周邊。
-
 ## 方塊圖
 
 [![ecb_rdwr_ctrl block view](ecb_rdwr_ctrl.svg)](ecb_rdwr_ctrl.svg)
@@ -25,62 +23,33 @@ ECB（Ethernet Control Bus）命令處理器，位於 `rx_ls_parser` 內。host 
 | `ecb_to_axis_rdresp` | [`vec_to_axis`](../lib/vec_to_axis.md) | 把回應的固定欄位（命令、序號、狀態碼等）從向量轉成 AXIS 拍，作為回應封包的開頭。 |
 | `ecb_to_axis_roce_hdr` | [`vec_to_axis`](../lib/vec_to_axis.md) | 命令以 RoCE 封包送來時，把 RoCE header（來自 `u_reg_map`）轉成 AXIS 拍，放在回應封包前面。 |
 | `u_apb_stat_sync`、`u_apb_ctrl_sync`、`u_rddata_sync`、`u_cmd_addr_sync` | [`data_sync`](../lib/data_sync.md) | HIF 時脈（封包處理）與 APB 時脈（暫存器存取）之間的同步器… |
-| 本層邏輯「本層邏輯」 | — | ECB（Ethernet Control Bus）命令的解碼與執行… |
+| 本層邏輯：本層邏輯 | — | ECB（Ethernet Control Bus）命令的解碼與執行… |
 
 ### `u_reg_map`（s_apb_reg）
 
 ECB 的 APB 暫存器：統計字，以及回應封包的 RoCE header 內容（`roce_hdr_data`）。
 
-- 輸入來自：埠 `APB`（APB）；本層邏輯「本層邏輯」（stat_reg）
-- 輸出送往：`ecb_to_axis_roce_hdr`（roce_hdr_data）
-- 參數：`N_CTRL = ecb_nctrl`、`N_STAT = ecb_nstat`、`W_OFST = w_ofst`（其餘參數直接沿用本模組的同名參數）
-- 原始碼：[L75](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L75-L80)
-
 ### `u_axis_buffer`（axis_buffer）
 
 ECB 命令封包的緩衝。收到的命令封包先存入，本層邏輯逐筆讀出命令（位址、資料），讀出的暫存器值也經由它組回回應的 payload。
-
-- 輸入來自：`u_rddata_sync`（apb_axis_tdata）；埠 `i_axis_*`（apb_axis_*）；本層邏輯「本層邏輯」（apb_axis_*）
-- 輸出送往：埠 `o_axis_*`（o_axis_*）；本層邏輯「本層邏輯」（rsp_axis_*）
-- 參數：`IN_DWIDTH = 8`、`OUT_DWIDTH = AXI_DWIDTH`、`WAIT2SEND = 1`、`BUF_DEPTH = MTU`、`ALMOST_FULL_DEPTH = MTU-40`、`DUAL_CLOCK = 0`
-- 原始碼：[L506](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L506-L513)
 
 ### `ecb_to_axis_rdresp`（vec_to_axis）
 
 把回應的固定欄位（命令、序號、狀態碼等）從向量轉成 AXIS 拍，作為回應封包的開頭。
 
-- 輸入來自：本層邏輯「本層邏輯」（resp_data、resp_trigger）
-- 輸出送往：本層邏輯「本層邏輯」（vec_axis_*、＋resp_vec_is_busy）；埠 `o_axis_*`（o_axis_*）
-- 參數：`DATA_WIDTH = RESP_WIDTH*8`（其餘參數直接沿用本模組的同名參數）
-- 原始碼：[L579](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L579-L582)
-
 ### `ecb_to_axis_roce_hdr`（vec_to_axis）
 
 命令以 RoCE 封包送來時，把 RoCE header（來自 `u_reg_map`）轉成 AXIS 拍，放在回應封包前面。
-
-- 輸入來自：`u_reg_map`（roce_hdr_data）；本層邏輯「本層邏輯」（ecb_is_roce、resp_trigger）
-- 輸出送往：埠 `o_axis_*`（o_axis_*）；本層邏輯「本層邏輯」（roce_axis_*、＋roce_hdr_is_busy）
-- 參數：`DATA_WIDTH = ROCE_HDR_WIDTH*8`（其餘參數直接沿用本模組的同名參數）
-- 原始碼：[L605](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L605-L608)
 
 ### `u_apb_stat_sync`、`u_apb_ctrl_sync`、`u_rddata_sync`、`u_cmd_addr_sync`（data_sync）
 
 HIF 時脈（封包處理）與 APB 時脈（暫存器存取）之間的同步器：`u_apb_ctrl_sync` 把「送出 APB 命令」送到 APB 時脈，`u_cmd_addr_sync` 送命令位址與資料，`u_apb_stat_sync` 把「命令完成 / 錯誤」送回 HIF 時脈，`u_rddata_sync` 把讀回的資料送回 HIF 時脈。
 
-- 輸入來自：本層邏輯「本層邏輯」（apb_cmd_done、cmd_err）；本層邏輯「本層邏輯」（apb_send_cmd）；本層邏輯「本層邏輯」（cmd_addr）；本層邏輯「本層邏輯」（cmd_rddata）
-- 輸出送往：本層邏輯「本層邏輯」（apb_cmd_done_sync、cmd_err_sync）；本層邏輯「本層邏輯」（apb_send_cmd_sync）；埠 `APB`（APB）；`u_axis_buffer`（apb_axis_tdata）
-- 參數：`DATA_WIDTH = 2`、`RESET_VALUE = 1'b0`、`SYNC_DEPTH = 2`
-- 原始碼：[L651](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L651-L655)
-
-### 本層邏輯「本層邏輯」
+### 本層邏輯：本層邏輯
 
 ECB（Ethernet Control Bus）命令的解碼與執行：host 用 UDP（或 RoCE WRITE）封包送來「APB 位址 + 資料」對，FPGA 逐對執行 APB 讀寫，再回一個回應封包。(1) header 解碼（DCD_HDR）：逐 byte 計數，取出 host 的 MAC（byte 6–11）、IP（26–29）、UDP port（34–37，ECB 與 RoCE 兩種情況下 host / device 的 port 方向相反）、UDP 長度（38–39），以及 ECB 命令、旗標、序號（一般 ECB 在 byte 42–45，RoCE 封裝在 54–57，因為前面多了 BTH）。由 UDP 長度扣掉 header 算出這個封包帶幾對位址 / 資料（`total_pairs`）。(2) DCD_CHK_HDR 檢查命令與序號：序號不連續或命令不合法時不執行，直接回錯誤回應（DCD_FLUSH 丟掉其餘資料）；正確則記下序號。(3) DCD_DATA 每 8 byte 取一對：前 4 byte 是 `cmd_addr`、後 4 byte 是寫入資料 `cmd_dout`；DCD_WAIT 透過 `u_apb_ctrl_sync` 發 `apb_send_cmd` 跨到 APB 時脈執行，等 `apb_cmd_done` 回來；DCD_WAIT_STATUS 看是否出錯，若是區塊命令（`ecb_block`）且還有下一對就繼續，否則觸發回應。(4) 回應：`ecb_to_axis_roce_hdr`（RoCE 時）與 `ecb_to_axis_rdresp` 組出回應封包，讀命令帶回讀到的資料 `cmd_rddata`；APB 的讀值也經 `u_axis_buffer` 暫存。輸出的 host MAC / IP / port 與 `o_pld_len` 用來填回應封包的 header。
 
-- 輸入來自：`u_apb_stat_sync`（apb_cmd_done_sync、cmd_err_sync）；`u_apb_ctrl_sync`（apb_send_cmd_sync）；埠 `i_axis_*`（i_axis_*）；`ecb_to_axis_rdresp`（vec_axis_*、＋resp_vec_is_busy）；`ecb_to_axis_roce_hdr`（roce_axis_*、＋roce_hdr_is_busy）；`u_axis_buffer`（rsp_axis_*）
-- 輸出送往：`u_axis_buffer`（apb_axis_*）；`u_apb_stat_sync`（apb_cmd_done、cmd_err）；`u_apb_ctrl_sync`（apb_send_cmd）；`u_cmd_addr_sync`（cmd_addr）；`u_rddata_sync`（cmd_rddata）；`ecb_to_axis_roce_hdr`（ecb_is_roce、resp_trigger）；本模組的輸出埠（o_axis_is_roce_*、＋o_dev_udp_port 等 5 條）；埠 `o_axis_*`（o_axis_*）；`ecb_to_axis_rdresp`（resp_data、resp_trigger）；`u_reg_map`（stat_reg）
-- 詳細說明：[本層邏輯](ecb_rdwr_ctrl-logic.md)
-
-## 運作細節
+## 運作機制
 
 ### ECB 協定
 
@@ -104,11 +73,11 @@ RTL 的 `total_pairs = (udp_len − 22) >> 3`（RoCE：`(udp_len − 38) >> 3`�
 
 | Flags | 意義 |
 |---|---|
-| bit 0 | `ACK_REQUEST`：**寫入命令沒有設這個 bit 時不送回應**（`drop_packet = !(flags[0] \|\| 讀取)`，[ecb_rdwr_ctrl.sv#L715](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L715)）；讀取命令一律回應 |
-| bit 1 | `SEQUENCE_CHECK`：要求 `sequence == seq_num_latch + 1`。`seq_num_latch` 在 header 檢查通過時更新為這次的 sequence；之後若 APB 回錯誤，恢復成前一個值，host 可以用同一個 sequence 重送（[ecb_rdwr_ctrl.sv#L329–L347](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L329-L347)、[ecb_rdwr_ctrl.sv#L387–L389](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L387-L389)） |
+| bit 0 | `ACK_REQUEST`：**寫入命令沒有設這個 bit 時不送回應**（`drop_packet = !(flags[0] \|\| 讀取)`）；讀取命令一律回應 |
+| bit 1 | `SEQUENCE_CHECK`：要求 `sequence == seq_num_latch + 1`。`seq_num_latch` 在 header 檢查通過時更新為這次的 sequence；之後若 APB 回錯誤，恢復成前一個值，host 可以用同一個 sequence 重送 |
 | bit 7:2 | 必須為 0，否則回 `INVALID_FLAGS` |
 
-回應碼（[L558–L574](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L558-L574)），依優先順序：
+回應碼，依優先順序：
 
 | 條件 | 回應碼 |
 |---|---|
@@ -119,8 +88,6 @@ RTL 的 `total_pairs = (udp_len − 22) >> 3`（RoCE：`(udp_len − 38) >> 3`�
 | 其他 | 0x00 `SUCCESS` |
 
 ### 回應格式
-
-[ecb_rdwr_ctrl.sv#L697–L765](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L697-L765)：
 
 | 部分 | 長度 | 內容 |
 |---|---|---|
@@ -136,7 +103,7 @@ RTL 的 `total_pairs = (udp_len − 22) >> 3`（RoCE：`(udp_len − 38) >> 3`�
 - header 檢查就失敗時（命令、flags、sequence 錯誤），FSM 進 `DCD_FLUSH` 時仍會寫 8 byte 到 pairs 緩衝區（`apb_cnt` 0–7），所以錯誤回應也帶一組 pair；data 為 0，addr 位置是 flush 當下的輸入 byte。
 - APB 在 block 命令中途回錯誤：已完成的 pairs 與出錯的那一組都在回應中，之後的 pairs **不執行**，回應碼 `INVALID_ADDR`。
 
-**RoCE-ECB 回應**（[ecb_rdwr_ctrl.sv#L598–L643](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L598-L643)）：前面加 BTH + RETH + ImmDt，整個回應以 **RDMA WRITE with Immediate**（opcode `0x2B`）寫到 host 記憶體：
+**RoCE-ECB 回應**：前面加 BTH + RETH + ImmDt，整個回應以 **RDMA WRITE with Immediate**（opcode `0x2B`）寫到 host 記憶體：
 
 | 欄位 | 來源 |
 |---|---|
@@ -148,7 +115,7 @@ RTL 的 `total_pairs = (udp_len − 22) >> 3`（RoCE：`(udp_len − 38) >> 3`�
 
 ### 兩個狀態機
 
-**解碼（HIF 時脈，[L277–L424](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L277-L424)）**：
+**解碼（HIF 時脈）**：
 
 | 狀態 | 動作 |
 |---|---|
@@ -160,9 +127,9 @@ RTL 的 `total_pairs = (udp_len − 22) >> 3`（RoCE：`(udp_len − 38) >> 3`�
 | `DCD_WAIT_STATUS` | APB 錯誤 → `DCD_FLUSH`；block 命令且還有資料 → `DCD_LATCH_WRITE` 再回 `DCD_DATA`；否則 `DCD_FLUSH` |
 | `DCD_FLUSH` | 吃掉封包剩餘部分，送出回應 |
 
-**APB（APB 時脈，[L437–L482](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L437-L482)）**：`CMD_IDLE → CMD_SEND → CMD_DONE`，一次一個 APB transaction。位址低 2 bit 強制為 0（只支援 32-bit 對齊）。
+**APB（APB 時脈）**：`CMD_IDLE → CMD_SEND → CMD_DONE`，一次一個 APB transaction。位址低 2 bit 強制為 0（只支援 32-bit 對齊）。
 
-握手是四相式（[ecb_rdwr_ctrl.sv#L651–L692](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/ecb/ecb_rdwr_ctrl.sv#L651-L692)）：HIF 端拉高 `apb_send_cmd` 並保持 → APB 端同步後執行一次 transaction，`CMD_DONE` 拉高 `apb_cmd_done` → HIF 端同步後放下 `apb_send_cmd` → APB 端看到放下才回 `CMD_IDLE`。每組 addr/data 都要一次完整往返（2 個方向各 2 級同步）。
+握手是四相式：HIF 端拉高 `apb_send_cmd` 並保持 → APB 端同步後執行一次 transaction，`CMD_DONE` 拉高 `apb_cmd_done` → HIF 端同步後放下 `apb_send_cmd` → APB 端看到放下才回 `CMD_IDLE`。每組 addr/data 都要一次完整往返（2 個方向各 2 級同步）。
 
 跨時脈的資料：
 
@@ -187,89 +154,6 @@ RTL 的 `total_pairs = (udp_len − 22) >> 3`（RoCE：`(udp_len − 38) >> 3`�
 
 [暫存器位址與欄位](ecb_rdwr_ctrl-regs.md)：`u_reg_map`，共 7 個暫存器。
 
-## 參考
-
-<details markdown="1"><summary>參數（4）</summary>
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `AXI_DWIDTH` | `64` |  |
-| `W_USER` | `1` |  |
-| `MTU` | `1500` |  |
-| `SYNC_CLK` | `0` |  |
-
-</details>
-
-<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
-
-| 上層 | instance | 覆寫的參數 |
-|---|---|---|
-| [`rx_ls_parser`](README.md) | [`ecb_rdwr_ctrl_inst`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/rx_parser/rx_ls_parser.sv#L224) | `AXI_DWIDTH = AXI_LS_DWIDTH`、`W_USER = AXI_UWIDTH+W_NUM_HOST`、`MTU = MTU`、`SYNC_CLK = SYNC_CLK` |
-
-</details>
-
-<details markdown="1"><summary>連線明細（24）</summary>
-
-| 從 | 到 | 種類 | 訊號 |
-|---|---|---|---|
-| `u_apb_stat_sync` | `本層邏輯` | apb_cmd_done_sync、cmd_err_sync | `apb_cmd_done_sync`、`cmd_err_sync` |
-| `u_apb_ctrl_sync` | `本層邏輯` | apb_send_cmd_sync | `apb_send_cmd_sync` |
-| `u_cmd_addr_sync` | `APB（輸出）` | APB | `o_apb_m2s` |
-| `u_rddata_sync` | `u_axis_buffer` | apb_axis_tdata | `apb_axis_tdata` |
-| `u_reg_map` | `ecb_to_axis_roce_hdr` | roce_hdr_data | `roce_hdr_data` |
-| `APB（輸入）` | `u_reg_map` | APB | `i_apb_m2s` |
-| `i_axis_*（輸入）` | `u_axis_buffer` | apb_axis_* | `apb_axis_tdata` |
-| `i_axis_*（輸入）` | `本層邏輯` | i_axis_* | `i_axis_tlast`、`i_axis_tuser`、`i_axis_tvalid` |
-| `ecb_to_axis_rdresp` | `本層邏輯` | vec_axis_*<br/>＋resp_vec_is_busy | `resp_vec_is_busy`、`vec_axis_tlast`、`vec_axis_tvalid` |
-| `ecb_to_axis_roce_hdr` | `o_axis_*（輸出）` | o_axis_* | `o_axis_tdata` |
-| `ecb_to_axis_roce_hdr` | `本層邏輯` | roce_axis_*<br/>＋roce_hdr_is_busy | `roce_axis_tlast`、`roce_axis_tvalid`、`roce_hdr_is_busy` |
-| `u_axis_buffer` | `o_axis_*（輸出）` | o_axis_* | `o_axis_tdata` |
-| `u_axis_buffer` | `本層邏輯` | rsp_axis_* | `rsp_axis_tlast`、`rsp_axis_tvalid` |
-| `ecb_to_axis_rdresp` | `o_axis_*（輸出）` | o_axis_* | `o_axis_tdata` |
-| `本層邏輯` | `u_axis_buffer` | apb_axis_* | `apb_axis_tlast`、`apb_axis_tvalid` |
-| `本層邏輯` | `u_apb_stat_sync` | apb_cmd_done、cmd_err | `apb_cmd_done`、`cmd_err` |
-| `本層邏輯` | `u_apb_ctrl_sync` | apb_send_cmd | `apb_send_cmd` |
-| `本層邏輯` | `u_cmd_addr_sync` | cmd_addr | `cmd_addr` |
-| `本層邏輯` | `u_rddata_sync` | cmd_rddata | `cmd_rddata` |
-| `本層邏輯` | `ecb_to_axis_roce_hdr` | ecb_is_roce、resp_trigger | `ecb_is_roce`、`resp_trigger` |
-| `本層邏輯` | `其他（輸出）` | o_axis_is_roce_*<br/>＋o_dev_udp_port 等 5 條 | `o_axis_is_roce`、`o_dev_udp_port`、`o_host_ip_addr`、`o_host_mac_addr`、`o_host_udp_port`、`o_pld_len` |
-| `本層邏輯` | `o_axis_*（輸出）` | o_axis_* | `o_axis_tkeep`、`o_axis_tlast`、`o_axis_tuser`、`o_axis_tvalid` |
-| `本層邏輯` | `ecb_to_axis_rdresp` | resp_data、resp_trigger | `resp_data`、`resp_trigger` |
-| `本層邏輯` | `u_reg_map` | stat_reg | `stat_reg` |
-
-</details>
-
-<details markdown="1"><summary>埠（26）</summary>
-
-| 埠 | 方向 | 寬度或型別 |
-|---|---|---|
-| `i_aclk` | 輸入 | 1 |
-| `i_arst` | 輸入 | 1 |
-| `i_pclk` | 輸入 | 1 |
-| `i_prst` | 輸入 | 1 |
-| `i_apb_m2s` | 輸入 | `apb_m2s` |
-| `o_apb_s2m` | 輸出 | `apb_s2m` |
-| `i_axis_tvalid` | 輸入 | `[1:0]` |
-| `i_axis_tdata` | 輸入 | `[AXI_DWIDTH-1:0]` |
-| `i_axis_tlast` | 輸入 | 1 |
-| `i_axis_tuser` | 輸入 | `[W_USER-1:0]` |
-| `i_axis_tkeep` | 輸入 | `[(AXI_DWIDTH/8)-1:0]` |
-| `o_axis_tready` | 輸出 | `[1:0]` |
-| `o_host_mac_addr` | 輸出 | `[47:0]` |
-| `o_host_ip_addr` | 輸出 | `[31:0]` |
-| `o_host_udp_port` | 輸出 | `[15:0]` |
-| `o_pld_len` | 輸出 | `[15:0]` |
-| `o_dev_udp_port` | 輸出 | `[15:0]` |
-| `o_apb_m2s` | 輸出 | `apb_m2s` |
-| `i_apb_s2m` | 輸入 | `apb_s2m` |
-| `o_axis_tvalid` | 輸出 | 1 |
-| `o_axis_tdata` | 輸出 | `[AXI_DWIDTH-1:0]` |
-| `o_axis_tlast` | 輸出 | 1 |
-| `o_axis_tuser` | 輸出 | `[W_USER-1:0]` |
-| `o_axis_tkeep` | 輸出 | `[(AXI_DWIDTH/8)-1:0]` |
-| `o_axis_is_roce` | 輸出 | 1 |
-| `i_axis_tready` | 輸入 | 1 |
-
-</details>
+## 相關
 
 被誰使用：[`rx_ls_parser`](README.md)（`ecb_rdwr_ctrl_inst`）

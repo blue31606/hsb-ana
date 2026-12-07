@@ -6,8 +6,6 @@
 
 雙埠 RAM 的行為模型：依 `MEM_STYLE` 選分散式或 block RAM，依 `RAM_TYPE` 選真雙埠（兩埠都可寫）或簡單雙埠（A 寫 B 讀）。
 
-原始碼：[`fpga/nv_hsb_ip/misc/dp_ram.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv)（159 行）。分類：資料路徑・緩衝。
-
 ## 方塊圖
 
 [![dp_ram block view](dp_ram.svg)](dp_ram.svg)
@@ -18,23 +16,19 @@
 
 標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
-## 內部運作
+## 運作機制
 
 雙埠 RAM 的行為模型，依參數選三種記憶體樣式（`lut_mem` 分散式、`blk_mem` block RAM、`mem` 一般）與兩種結構：TDP（真雙埠，A、B 各自時脈、各自可寫）或 SDP（簡單雙埠，A 寫、B 讀，同用 `clk_a`）。每個埠在 `en` 時讀出（read-first：同拍寫入時讀到舊值），寫入由 `we` 控制；讀出延遲一拍（`rd_data_*` 暫存）。
 
 ## 條件分支
 
-RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個分支包含的 instance、程式範圍，以及設定值。
+RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
 ### `MEM_STYLE`
 
 `MEM_STYLE == "LUT"` 時 A、B 兩埠使用 `lut_mem`，`"BLOCK"` 時使用 `blk_mem`。
 
-只有宣告、assign 或 always 的分支：
-
-- `MEM_STYLE == "LUT"`：[L50–L59](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv#L50-L59)、[L93–L111](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv#L93-L111)
-- `MEM_STYLE == "BLOCK"`：[L61–L70](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv#L61-L70)、[L113–L131](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv#L113-L131)
-- 以上條件都不成立（`else`）：[L72–L81](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv#L72-L81)、[L133–L151](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv#L133-L151)
+只改變本模組自己邏輯的條件：`MEM_STYLE == "LUT"`、`MEM_STYLE == "BLOCK"`、以上條件都不成立（`else`）。
 
 設定值：
 
@@ -47,10 +41,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 `RAM_TYPE == "TRUE"`（true dual-port）時 B 埠可讀可寫；其他值時 B 埠只讀（simple dual-port）。
 
-只有宣告、assign 或 always 的分支：
-
-- `RAM_TYPE == "TRUE"`：[L94–L103](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv#L94-L103)、[L114–L123](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv#L114-L123)、[L134–L143](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv#L134-L143)
-- 以上條件都不成立（`else`）：[L104–L110](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv#L104-L110)、[L124–L130](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv#L124-L130)、[L144–L150](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc/dp_ram.sv#L144-L150)
+只改變本模組自己邏輯的條件：`RAM_TYPE == "TRUE"`、以上條件都不成立（`else`）。
 
 設定值：
 
@@ -59,47 +50,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `i2c_ctrl_fsm` 的 `data_buffer` 傳入 `"SIMPLE"`
 - `spi_ctrl_fsm` 的 `data_buffer` 傳入 `"SIMPLE"`
 
-## 參考
-
-<details markdown="1"><summary>參數（5）</summary>
-
-| 參數 | 預設值 | 原始碼註解 |
-|---|---|---|
-| `DATA_WIDTH` | `32` | bit width of data |
-| `RAM_DEPTH` | `256` | bit width of internal ram addressing |
-| `ADDR_WIDTH` | `$clog2(RAM_DEPTH)` | bit width of address |
-| `RAM_TYPE` | `"SIMPLE"` | "SIMPLE" or "TRUE" |
-| `MEM_STYLE` | `"AUTO"` | "LUT" / "BLOCK" / "AUTO" |
-
-</details>
-
-<details markdown="1"><summary>上層實例化時覆寫的參數</summary>
-
-| 上層 | instance | 覆寫的參數 |
-|---|---|---|
-| [`dp_pkt_ts`](../dp_pkt_top/dp_pkt_ts.md) | [`u_dp_ram`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/dp_pkt/dp_pkt_ts.sv#L183) | `DATA_WIDTH = W_PTP`、`RAM_DEPTH = N_INPT*4`、`ADDR_WIDTH = W_INPT+2`、`RAM_TYPE = "SIMPLE"`、`MEM_STYLE = "BLOCK"` |
-| [`i2c_ctrl_fsm`](../i2c_ctrl_fsm/README.md) | [`data_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/i2c/i2c_ctrl_fsm.sv#L197) | `DATA_WIDTH = 32`、`RAM_DEPTH = RAM_DEPTH`、`RAM_TYPE = "SIMPLE"`、`MEM_STYLE = "BLOCK"` |
-| [`spi_ctrl_fsm`](../spi_ctrl_fsm/README.md) | [`data_buffer`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/spi/spi_ctrl_fsm.sv#L190) | `DATA_WIDTH = 32`、`RAM_DEPTH = RAM_DEPTH`、`RAM_TYPE = "SIMPLE"`、`MEM_STYLE = "BLOCK"` |
-
-</details>
-
-<details markdown="1"><summary>埠（12）</summary>
-
-| 埠 | 方向 | 寬度或型別 |
-|---|---|---|
-| `clk_a` | 輸入 | 1 |
-| `en_a` | 輸入 | 1 |
-| `we_a` | 輸入 | 1 |
-| `din_a` | 輸入 | `[DATA_WIDTH-1:0]` |
-| `addr_a` | 輸入 | `[ADDR_WIDTH-1:0]` |
-| `dout_a` | 輸出 | `[DATA_WIDTH-1:0]` |
-| `clk_b` | 輸入 | 1 |
-| `en_b` | 輸入 | 1 |
-| `we_b` | 輸入 | 1 |
-| `din_b` | 輸入 | `[DATA_WIDTH-1:0]` |
-| `addr_b` | 輸入 | `[ADDR_WIDTH-1:0]` |
-| `dout_b` | 輸出 | `[DATA_WIDTH-1:0]` |
-
-</details>
+## 相關
 
 被誰使用：[`dp_pkt_ts`](../dp_pkt_top/dp_pkt_ts.md)（`u_dp_ram`）；[`i2c_ctrl_fsm`](../i2c_ctrl_fsm/README.md)（`data_buffer`）；[`spi_ctrl_fsm`](../spi_ctrl_fsm/README.md)（`data_buffer`）

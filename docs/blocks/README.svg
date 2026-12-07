@@ -40,7 +40,7 @@
 <text x="80.0" y="936.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_hif_axis_*</text>
 <rect x="20.0" y="69.0" width="120.0" height="60.0" rx="13.0" fill="#eeeeee" stroke="#888888"/>
 <text x="80.0" y="101.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">i_sif_axis_*</text>
-<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/HOLOLINK_top-logic.md" target="_top">
+<a href="https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/README.md#本層邏輯頂層-glue" target="_top">
 <polygon points="2040.8,144.0 2224.8,144.0 2232.8,200.0 2224.8,256.0 2040.8,256.0 2032.8,200.0" fill="#fff3d6" stroke="#b07a00"/>
 <text x="2132.8" y="202.6" font-size="12" font-weight="bold" text-anchor="middle" fill="#222222">頂層 glue</text>
 </a>
