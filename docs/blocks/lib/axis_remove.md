@@ -26,7 +26,7 @@
 
 **從封包固定位置（`BIT_OFFSET`）移除 `REMOVE_WIDTH` bit（例如 VLAN tag）。**
 
-- 輸入資料經 `R_CYCLES` 級暫存（`r_axis_tdata[]`），輸出每拍依 `data_state` 拼接：移除點之前原樣（`S_REG_FILL`），移除點所在那拍把前段接上後段（`S_REG_FIRST`，封裝型用 `S_REG_FIRST_ENCAP`），之後每拍都是「本拍低位 + 上拍高位」往前補齊（`S_REG_STEADY`），封包結束時可能少一拍（`S_REG_LAST` / `S_REG_EMPTY`）。
+- **輸入資料經 `R_CYCLES` 級暫存（`r_axis_tdata[]`）**，輸出每拍依 `data_state` 拼接：移除點之前原樣（`S_REG_FILL`），移除點所在那拍把前段接上後段（`S_REG_FIRST`，封裝型用 `S_REG_FIRST_ENCAP`），之後每拍都是「本拍低位 + 上拍高位」往前補齊（`S_REG_STEADY`），封包結束時可能少一拍（`S_REG_LAST` / `S_REG_EMPTY`）。
 - 被移除的內容存在 `r_removed_data` 輸出成 `o_removed_data`（例如取出的 VLAN TCI），未致能時清 0。
 
 ## 運作機制
@@ -43,7 +43,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 ### `REMOVE_IS_ENCAPSULATED` / `REMOVE_IS_FIRST_CYCLE` / `REMOVE_IS_MULTI_CYCLE`
 
-這組 generate 依移除欄位在資料拍中的位置選擇各狀態的資料拼接方式。相關 localparam：
+**這組 generate 依移除欄位在資料拍中的位置選擇各狀態的資料拼接方式。** 相關 localparam：
 
 | localparam | 定義 |
 |---|---|
@@ -55,33 +55,33 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `REMOVE_FITS_IN_FIRST_CYCLE` | 在第一拍且不跨拍 |
 | `REMOVE_ENDS_ON_CYCLE_BOUNDARY` | 移除後的剩餘位元剛好對齊拍邊界 |
 
-本組：欄位在第一拍、完全被包住且不跨拍時，`d_reg_fill` 由前一拍去掉欄位後的前後兩段拼成；其他情況直接用暫存的最後一拍。
+**本組**：欄位在第一拍、完全被包住且不跨拍時，`d_reg_fill` 由前一拍去掉欄位後的前後兩段拼成；其他情況直接用暫存的最後一拍。
 
-只改變本模組自己邏輯的條件：`REMOVE_IS_FIRST_CYCLE && REMOVE_IS_ENCAPSULATED && !REMOVE_IS_MULTI_CYCLE`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`REMOVE_IS_FIRST_CYCLE && REMOVE_IS_ENCAPSULATED && !REMOVE_IS_MULTI_CYCLE`、以上條件都不成立（`else`）。
 
 ### `REMOVE_ENDS_ON_CYCLE_BOUNDARY` / `REMOVE_IS_EVEN_START`
 
-穩定狀態（`S_REG_STEADY`）的資料：欄位從 bit 0 開始且結束於拍邊界時直接用輸入；只有結束於拍邊界時用前一拍的剩餘部分；否則把輸入低位與前一拍剩餘部分拼接。
+**穩定狀態（`S_REG_STEADY`）的資料**：欄位從 bit 0 開始且結束於拍邊界時直接用輸入；只有結束於拍邊界時用前一拍的剩餘部分；否則把輸入低位與前一拍剩餘部分拼接。
 
-只改變本模組自己邏輯的條件：`REMOVE_ENDS_ON_CYCLE_BOUNDARY && REMOVE_IS_EVEN_START`、`REMOVE_ENDS_ON_CYCLE_BOUNDARY`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`REMOVE_ENDS_ON_CYCLE_BOUNDARY && REMOVE_IS_EVEN_START`、`REMOVE_ENDS_ON_CYCLE_BOUNDARY`、以上條件都不成立（`else`）。
 
 ### `REMOVE_IS_EVEN_FILL` / `REMOVE_IS_EVEN_START` / `REMOVE_IS_MULTI_CYCLE`
 
-第一拍（`S_REG_FIRST`）的資料：欄位從 bit 0 開始時等同穩定狀態；欄位結束於拍邊界且不跨拍時為 `{輸入接續部分, 前一拍欄位前的位元}`；其他情況用一般的 `d_reg`。
+**第一拍（`S_REG_FIRST`）的資料**：欄位從 bit 0 開始時等同穩定狀態；欄位結束於拍邊界且不跨拍時為 `{輸入接續部分, 前一拍欄位前的位元}`；其他情況用一般的 `d_reg`。
 
-只改變本模組自己邏輯的條件：`REMOVE_IS_EVEN_START`、`REMOVE_IS_EVEN_FILL && !REMOVE_IS_MULTI_CYCLE`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`REMOVE_IS_EVEN_START`、`REMOVE_IS_EVEN_FILL && !REMOVE_IS_MULTI_CYCLE`、以上條件都不成立（`else`）。
 
 ### `REMOVE_IS_ENCAPSULATED` / `REMOVE_IS_MULTI_CYCLE`
 
 欄位被包在一拍內且不跨拍時，`S_REG_FIRST_ENCAP` 的資料為 `{輸入低位, 欄位之後的位元, 欄位之前的位元}`；其他情況用一般的 `d_reg`。
 
-只改變本模組自己邏輯的條件：`REMOVE_IS_ENCAPSULATED && !REMOVE_IS_MULTI_CYCLE`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`REMOVE_IS_ENCAPSULATED && !REMOVE_IS_MULTI_CYCLE`、以上條件都不成立（`else`）。
 
 ### `REMOVE_FITS_IN_FIRST_CYCLE`
 
 欄位在第一拍且不跨拍時，在該拍直接把 `i_axis_rx_tdata[BIT_OFFSET +: REMOVE_WIDTH]` 存入 `r_removed_data`；其他情況逐拍收集被移除的資料。
 
-只改變本模組自己邏輯的條件：`REMOVE_FITS_IN_FIRST_CYCLE`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`REMOVE_FITS_IN_FIRST_CYCLE`、以上條件都不成立（`else`）。
 
 ### `REG`
 
@@ -91,7 +91,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | `REG` | `u_axis_reg`（axis_reg） |
 
-只改變本模組自己邏輯的條件：以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：以上條件都不成立（`else`）。
 
 設定值：
 

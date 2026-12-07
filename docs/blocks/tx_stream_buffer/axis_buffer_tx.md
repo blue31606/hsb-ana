@@ -59,7 +59,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 ### `DUAL_CLOCK`
 
-`1` 時 FIFO 用 `dc_fifo_stub`（雙時脈），`0` 時用 `sc_fifo`（單時脈）。`tx_stream_buffer` 傳入 `DUAL_CLOCK = 1`。
+**`1` 時 FIFO 用 `dc_fifo_stub`（雙時脈），`0` 時用 `sc_fifo`（單時脈）。** `tx_stream_buffer` 傳入 `DUAL_CLOCK = 1`。
 
 | 條件 | 產生的子區塊 |
 |---|---|

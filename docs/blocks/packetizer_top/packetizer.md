@@ -6,7 +6,7 @@
 
 **`PACKETIZER_ENABLE = 1` 時的可程式化資料路徑，位於 `packetizer_top` 內。** 
 
-保留最近 `NUM_CYCLES` 拍輸入（`din_pipe`），依設定 RAM 每一列的內容：以排序網路置換各拍的位元單位、決定每個輸出區段取哪一拍、決定寫入哪個 VP。設定 RAM 由 APB 寫入，排程 FSM 每拍給出列號。
+**保留最近 `NUM_CYCLES` 拍輸入（`din_pipe`），依設定 RAM 每一列的內容：以排序網路置換各拍的位元單位、決定每個輸出區段取哪一拍、決定寫入哪個 VP。** 設定 RAM 由 APB 寫入，排程 FSM 每拍給出列號。
 
 ## 方塊圖
 
@@ -32,7 +32,7 @@
 
 **排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列，每一列決定這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。**
 
-- CLEAR 與 VP 的列號延遲 `PACK_PIPE_COUNT` 拍，和排序網路的輸出對齊。
+- **CLEAR 與 VP 的列號延遲 `PACK_PIPE_COUNT` 拍**，和排序網路的輸出對齊。
 - RAW10 排程的逐拍時序見 [packetizer_raw10](../timing/packetizer_raw10.svg)。
 
 詳細說明見「[輸入歷史 din_pipe](packetizer-prog.md)」。
@@ -41,7 +41,7 @@
 
 **排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列，每一列決定這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。**
 
-- CLEAR 與 VP 的列號延遲 `PACK_PIPE_COUNT` 拍，和排序網路的輸出對齊。
+- **CLEAR 與 VP 的列號延遲 `PACK_PIPE_COUNT` 拍**，和排序網路的輸出對齊。
 - RAW10 排程的逐拍時序見 [packetizer_raw10](../timing/packetizer_raw10.svg)。
 
 詳細說明見「[設定 RAM](packetizer-prog.md)」。
@@ -66,7 +66,7 @@
 | NV MIPI 參考 | 64 / 2 / 64 / 3 / 1 | 191 | 15 | 4 | 2 / 18 / 1 | 21 | 336 |
 | Terasic S10（512-bit，預設） | 512 / 16 / 128 / 1 / 4 | 191 | 15 | 4 | 1 / 6 / 1 | 8 | 128 |
 
-（CPNX100 SIF 2 是 32-bit，`SIF_RX_PACKETIZER_EN = 0`，只有 bypass VP。）
+**（CPNX100 SIF 2 是 32-bit，`SIF_RX_PACKETIZER_EN = 0`，只有 bypass VP。** ）
 
 **輸入歷史**：`din_pipe[0..NUM_CYCLES−1]` 是移位暫存器，`adv_pipe = din_valid && (!din_stall || din_wait)` 時前移；`WAIT` 期間即使 stall 也前移，用來累積歷史。
 
@@ -83,7 +83,7 @@
 | bypass beat | VP 0 寫 `{select = 0, commit = 1}` |
 | 其他 | VP RAM 該列的值 |
 
-bypass 的副作用：`VP_SIZE < DIN_WIDTH` 時，bypass beat 只把 `din[VP_SIZE−1:0]` 寫進 VP 0，上半部被丟掉。
+**bypass 的副作用**：`VP_SIZE < DIN_WIDTH` 時，bypass beat 只把 `din[VP_SIZE−1:0]` 寫進 VP 0，上半部被丟掉。
 
 ## 條件分支
 
@@ -104,7 +104,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | `SORT_ENABLE == 1` | `sort_inst`（odd_even_gen） |
 
-只改變本模組自己邏輯的條件：以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：以上條件都不成立（`else`）。
 
 設定值：
 
@@ -113,9 +113,9 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 ### `CTRL_WIDTH_VP` / `W_USER`
 
-`CTRL_WIDTH_VP == 2` 且 `W_USER > 2` 時，每個 VP 的寫入選擇改由 `tuser[3:2]` 等於 VP 編號決定；否則由 schedule RAM 的 VP 欄位決定，`duplicate` 為 1 時所有 VP 都寫入。兩者在 `bp_wr_en` 時都寫 VP0。
+**`CTRL_WIDTH_VP == 2` 且 `W_USER > 2` 時**，每個 VP 的寫入選擇改由 `tuser[3:2]` 等於 VP 編號決定；否則由 schedule RAM 的 VP 欄位決定，`duplicate` 為 1 時所有 VP 都寫入。兩者在 `bp_wr_en` 時都寫 VP0。
 
-只改變本模組自己邏輯的條件：`(CTRL_WIDTH_VP == 2) && (W_USER > 2)`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`(CTRL_WIDTH_VP == 2) && (W_USER > 2)`、以上條件都不成立（`else`）。
 
 設定值：
 

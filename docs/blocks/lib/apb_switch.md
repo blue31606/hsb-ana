@@ -26,9 +26,9 @@
 
 **APB 一對多（以及可選的多對一）交換。**
 
-- 目標從端由位址高位決定：`apb_sidx = paddr[W_OFSET+W_SW-1:W_OFSET]`，超出 `N_SPORT` 時不選任何從端；送給從端的 `paddr` 只保留低 `W_OFSET` 位。
-- 有多個主端時由 `rrarb_inst` 輪流授權（`apb_midx`），單主端時固定為 0。
-- 暫存版本的狀態機：IDLE 看到授權的 `psel` 就鎖存位址與資料並選中從端 → REQUESTED 拉 `penable` 等 `pready`（或逾時 / 主端放棄）→ 清掉輸出 → DELAY 等 10 拍再回 IDLE（讓同一主端有時間排下一筆，維持仲裁）。
+- **目標從端由位址高位決定**：`apb_sidx = paddr[W_OFSET+W_SW-1:W_OFSET]`，超出 `N_SPORT` 時不選任何從端；送給從端的 `paddr` 只保留低 `W_OFSET` 位。
+- **有多個主端時由 `rrarb_inst` 輪流授權（`apb_midx`）**，單主端時固定為 0。
+- **暫存版本的狀態機**：IDLE 看到授權的 `psel` 就鎖存位址與資料並選中從端 → REQUESTED 拉 `penable` 等 `pready`（或逾時 / 主端放棄）→ 清掉輸出 → DELAY 等 10 拍再回 IDLE（讓同一主端有時間排下一筆，維持仲裁）。
 - 回應方向把選中從端的 `pready` / `prdata` / `pserr` 送回；`i_apb_timeout` 時強制回 `pready`、`pserr` 與讀值 `0xBADADD12`。
 
 ## 運作機制
@@ -61,7 +61,7 @@ flowchart TB
 
 ### Watchdog
 
-任何 transaction 的 `penable` 持續 256 個 APB 時脈沒有完成，`apb_timeout` 拉高；各級 `apb_switch` 收到後回 `pready = 1`、`pserr = 1`、`prdata = 0xBADADD12`。ECB 因此回 `INVALID_ADDR`。
+**任何 transaction 的 `penable` 持續 256 個 APB 時脈沒有完成**，`apb_timeout` 拉高；各級 `apb_switch` 收到後回 `pready = 1`、`pserr = 1`、`prdata = 0xBADADD12`。ECB 因此回 `INVALID_ADDR`。
 
 ## 條件分支
 
@@ -77,7 +77,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | 以上條件都不成立（`else`） | `rrarb_inst`（rrarb） |
 
-只改變本模組自己邏輯的條件：`N_MPORT == 1`。
+**只改變本模組自己邏輯的條件**：`N_MPORT == 1`。
 
 設定值：
 
@@ -102,7 +102,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `MERGE_COMPLETER_SIG` | 所有 slave 的 `pserr / pready / prdata` 以 OR 合併（未被選中的 slave 回應為 0）。 |
 | `N_MPORT != 1`（且不合併） | 依目前 slave `apb_sidx` 與狀態機選擇回應；timeout 時 `pserr = 1`、`pready = 1`、`prdata = 32'hBADADD12`。 |
 
-只改變本模組自己邏輯的條件：`MERGE_COMPLETER_SIG`、`N_MPORT != 1`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`MERGE_COMPLETER_SIG`、`N_MPORT != 1`、以上條件都不成立（`else`）。
 
 設定值：
 

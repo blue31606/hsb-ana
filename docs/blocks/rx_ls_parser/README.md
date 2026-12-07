@@ -6,7 +6,7 @@
 
 **控制平面（低速，8 位元寬）的封包處理中心，整個 IP 一份，服務所有 host 埠。** 
 
-收集各 host 埠送來的低速封包，交給四個處理器：ECB 暫存器讀寫、ARP / ping、BOOTP、周邊事件通知。處理器產生的回應統一加上 Ethernet / IPv4 / UDP header 與 ICRC，送回對應的 host 埠。ECB 處理器同時是存取全部暫存器的 APB master。
+**收集各 host 埠送來的低速封包，交給四個處理器：ECB 暫存器讀寫、ARP / ping、BOOTP、周邊事件通知。** 處理器產生的回應統一加上 Ethernet / IPv4 / UDP header 與 ICRC，送回對應的 host 埠。ECB 處理器同時是存取全部暫存器的 APB master。
 
 ## 方塊圖
 
@@ -59,7 +59,7 @@
 **低速（控制面）回覆封包共用一條輸出路徑，這裡做三件事。**
 
 - (1) 每個產生回覆的子模組（ECB、BOOTP、事件中斷）各自提供目的 host IP 與 payload 長度，依目前送出的來源 `out_axis_idx` 選一組（`hif_ip_addr`、`hdr_pld_len`）給 `u_axis_hdr` 組 IP / UDP header；ARP / ping 回覆自己帶完整 header，所以這兩項填 0。
-- (2) 組好的封包經 `u_axis_buffer` 緩衝後，依封包附帶的 host 索引 `wout_axis_thost_idx` 只把 `tvalid` 送到那一個 host 埠的 `o_axis_tvalid[i]`，並把該埠的 `tready` 接回——資料匯流排對所有埠共用，以 valid 選埠。
+- **(2) 組好的封包經 `u_axis_buffer` 緩衝後**，依封包附帶的 host 索引 `wout_axis_thost_idx` 只把 `tvalid` 送到那一個 host 埠的 `o_axis_tvalid[i]`，並把該埠的 `tready` 接回——資料匯流排對所有埠共用，以 valid 選埠。
 
 ## 運作機制
 
@@ -81,7 +81,7 @@
 | IPv4 | version 4、IHL 5、DSCP / ECN 0、total length = payload + 28、ID 0、flags `010`（DF）、TTL 64、protocol 17 |
 | UDP | src = 本機埠、dest = 請求者埠、length = payload + 8、checksum 0 |
 
-IPv4 checksum 用 4 級管線算 `src IP + dst IP + 0xC52D + pld_len`，常數與 `dp_pkt_top` 相同（見 [dp_pkt_top §7](../dp_pkt_top/README.md#rocev2-header)）。每個封包開始時 `ipv4_chksum_state` 先數 4 拍，等 checksum 算好才放行輸出。
+**IPv4 checksum 用 4 級管線算 `src IP + dst IP + 0xC52D + pld_len`**，常數與 `dp_pkt_top` 相同（見 [dp_pkt_top §7](../dp_pkt_top/README.md#rocev2-header)）。每個封包開始時 `ipv4_chksum_state` 先數 4 拍，等 checksum 算好才放行輸出。
 
 ### 暫存器
 

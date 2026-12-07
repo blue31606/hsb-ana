@@ -14,7 +14,7 @@
 | 時間同步 | host ↔ PTP | `rx_parser` → `ptp_top` → `eth_pkt`；PTP 時間經 `streaming_cdc` 送到 HIF 時脈 |
 | Bridge 模式 | 封包轉送 | 定義 `BRIDGE_IF_INST` 時改用 `bridge_pkt_proc` / `routing_table`，取代 packetizer 與 sensor TX 路徑 |
 
-開機時 `reset_gen` 產生各時脈域的 reset，`sys_init` 依表寫入初始暫存器，`eeprom_info` 讀出 MAC / IP 等板級資訊；兩者都完成後 `init_done` 拉高，host 輸入才開始被接收。哪些子區塊存在由 `HOLOLINK_def.svh` 的巨集決定（見「條件分支」）。
+**開機時 `reset_gen` 產生各時脈域的 reset**，`sys_init` 依表寫入初始暫存器，`eeprom_info` 讀出 MAC / IP 等板級資訊；兩者都完成後 `init_done` 拉高，host 輸入才開始被接收。哪些子區塊存在由 `HOLOLINK_def.svh` 的巨集決定（見「條件分支」）。
 
 ## 方塊圖
 
@@ -70,7 +70,7 @@
 
 **開機時經 I2C 讀取板上 EEPROM，取得 MAC 位址、序號、base IP 等板級資訊，並檢查 CRC。**
 
-- 讀取在 `sys_init_done` 之後進行，使用 APB master 2。
+- **讀取在 `sys_init_done` 之後進行**，使用 APB master 2。
 - 只在定義 `ENUM_EEPROM` 時存在。
 
 ### `u_eeprom_ip_addr_vld_sync`（[`data_sync`](lib/data_sync.md)）
@@ -89,14 +89,14 @@
 
 **SPI 主控制器。**
 
-- 軟體經 APB 寫入命令與資料緩衝，由它產生 SPI 交易；完成時送事件給 `rx_ls_parser`。
+- **軟體經 APB 寫入命令與資料緩衝**，由它產生 SPI 交易；完成時送事件給 `rx_ls_parser`。
 - 只在定義 `SPI_INST` 時存在。
 
 ### `i2c_ctrl_inst`（[`i2c_ctrl_fsm`](i2c_ctrl_fsm/README.md)）
 
 **I2C 主控制器。**
 
-- 軟體經 APB 寫入命令與資料緩衝，由它產生 I2C 交易；完成時送事件給 `rx_ls_parser`。
+- **軟體經 APB 寫入命令與資料緩衝**，由它產生 I2C 交易；完成時送事件給 `rx_ls_parser`。
 - 只在定義 `I2C_INST` 時存在。
 
 ### `uart_ctrl_inst`（[`uart_ctrl_fsm`](uart_ctrl_fsm/README.md)）
@@ -185,11 +185,11 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | 定義（值 N） | 頂層有 `o_apb_psel[N-1:0]` 等 APB 埠，內部 APB 匯流排接出給使用者的 N 個 register 區塊；`NUM_REG_INST = N`。 |
 | 未定義 | 沒有這組埠，內部回應 `pready / prdata / pserr` 綁 0；`NUM_REG_INST = 0`。 |
 
-只改變本模組自己邏輯的條件：定義了 `REG_INST`、`else`：未定義 REG_INST。
+**只改變本模組自己邏輯的條件**：定義了 `REG_INST`、`else`：未定義 REG_INST。
 
 設定值：
 
-- `REG_INST`：定義於 cpnx100-eth-sensor-bridge（`8`）、mfp200-eth-sensor-bridge（`1`）、mipi_cpnx_ref_design（`8`）、rfsoc-pynq（`8`）、s10_sensor_bridge（`8`）
+- **`REG_INST`**：定義於 cpnx100-eth-sensor-bridge（`8`）、mfp200-eth-sensor-bridge（`1`）、mipi_cpnx_ref_design（`8`）、rfsoc-pynq（`8`）、s10_sensor_bridge（`8`）
 
 ### `ENUM_EEPROM`
 
@@ -202,11 +202,11 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | 定義了 `ENUM_EEPROM` | `u_eeprom_info`（eeprom_info） |
 
-只改變本模組自己邏輯的條件：未定義 `ENUM_EEPROM`、`else`：未定義 ENUM_EEPROM。
+**只改變本模組自己邏輯的條件**：未定義 `ENUM_EEPROM`、`else`：未定義 ENUM_EEPROM。
 
 設定值：
 
-- `ENUM_EEPROM`：定義於 cpnx100-eth-sensor-bridge、mfp200-eth-sensor-bridge、mipi_cpnx_ref_design、s10_sensor_bridge；未定義於 rfsoc-pynq
+- **`ENUM_EEPROM`**：定義於 cpnx100-eth-sensor-bridge、mfp200-eth-sensor-bridge、mipi_cpnx_ref_design、s10_sensor_bridge；未定義於 rfsoc-pynq
 
 ### `SENSOR_RX_IF_INST`
 
@@ -220,11 +220,11 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | 定義了 `SENSOR_RX_IF_INST` | `u_sen_rx_data_gen`（data_gen） |
 | 定義了 `SENSOR_RX_IF_INST` | `packetizer_top_inst`（packetizer_top）、`u_dp_pkt_top`（dp_pkt_top） |
 
-只改變本模組自己邏輯的條件：定義了 `SENSOR_RX_IF_INST`、`else`：未定義 SENSOR_RX_IF_INST。
+**只改變本模組自己邏輯的條件**：定義了 `SENSOR_RX_IF_INST`、`else`：未定義 SENSOR_RX_IF_INST。
 
 設定值：
 
-- `SENSOR_RX_IF_INST`：定義於 cpnx100-eth-sensor-bridge（`3`）、mfp200-eth-sensor-bridge（`2`）、mipi_cpnx_ref_design（`2`）、rfsoc-pynq（`4`）、s10_sensor_bridge（`1`）
+- **`SENSOR_RX_IF_INST`**：定義於 cpnx100-eth-sensor-bridge（`3`）、mfp200-eth-sensor-bridge（`2`）、mipi_cpnx_ref_design（`2`）、rfsoc-pynq（`4`）、s10_sensor_bridge（`1`）
 
 ### `SENSOR_TX_IF_INST`
 
@@ -237,11 +237,11 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | 定義了 `SENSOR_TX_IF_INST` | `u_sensor_tx_pkt_proc`（sensor_tx_pkt_proc）、`u_tx_stream_buffer`（tx_stream_buffer）、`u_pause_gen`（pause_gen） |
 
-只改變本模組自己邏輯的條件：定義了 `SENSOR_TX_IF_INST`、`else`：未定義 SENSOR_TX_IF_INST。
+**只改變本模組自己邏輯的條件**：定義了 `SENSOR_TX_IF_INST`、`else`：未定義 SENSOR_TX_IF_INST。
 
 設定值：
 
-- `SENSOR_TX_IF_INST`：定義於 cpnx100-eth-sensor-bridge（`1`）、rfsoc-pynq（`4`）、s10_sensor_bridge（`1`）；未定義於 mfp200-eth-sensor-bridge、mipi_cpnx_ref_design
+- **`SENSOR_TX_IF_INST`**：定義於 cpnx100-eth-sensor-bridge（`1`）、rfsoc-pynq（`4`）、s10_sensor_bridge（`1`）；未定義於 mfp200-eth-sensor-bridge、mipi_cpnx_ref_design
 
 ### `SPI_INST`
 
@@ -251,11 +251,11 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | 定義了 `SPI_INST` | `spi_ctrl_inst`（spi_ctrl_fsm） |
 
-只改變本模組自己邏輯的條件：定義了 `SPI_INST`、`else`：未定義 SPI_INST。
+**只改變本模組自己邏輯的條件**：定義了 `SPI_INST`、`else`：未定義 SPI_INST。
 
 設定值：
 
-- `SPI_INST`：定義於 cpnx100-eth-sensor-bridge（`2`）、mfp200-eth-sensor-bridge（`1`）、mipi_cpnx_ref_design（`1`）、rfsoc-pynq（`1`）、s10_sensor_bridge（`2`）
+- **`SPI_INST`**：定義於 cpnx100-eth-sensor-bridge（`2`）、mfp200-eth-sensor-bridge（`1`）、mipi_cpnx_ref_design（`1`）、rfsoc-pynq（`1`）、s10_sensor_bridge（`2`）
 
 ### `I2C_INST`
 
@@ -265,11 +265,11 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | 定義了 `I2C_INST` | `i2c_ctrl_inst`（i2c_ctrl_fsm） |
 
-只改變本模組自己邏輯的條件：定義了 `I2C_INST`、`else`：未定義 I2C_INST。
+**只改變本模組自己邏輯的條件**：定義了 `I2C_INST`、`else`：未定義 I2C_INST。
 
 設定值：
 
-- `I2C_INST`：定義於 cpnx100-eth-sensor-bridge（`4`）、mfp200-eth-sensor-bridge（`3`）、mipi_cpnx_ref_design（`4`）、rfsoc-pynq（`1`）、s10_sensor_bridge（`2`）
+- **`I2C_INST`**：定義於 cpnx100-eth-sensor-bridge（`4`）、mfp200-eth-sensor-bridge（`3`）、mipi_cpnx_ref_design（`4`）、rfsoc-pynq（`1`）、s10_sensor_bridge（`2`）
 
 ### `UART_INST`
 
@@ -279,11 +279,11 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | 定義了 `UART_INST` | `uart_ctrl_inst`（uart_ctrl_fsm） |
 
-只改變本模組自己邏輯的條件：定義了 `UART_INST`、`else`：未定義 UART_INST。
+**只改變本模組自己邏輯的條件**：定義了 `UART_INST`、`else`：未定義 UART_INST。
 
 設定值：
 
-- `UART_INST`：定義於 cpnx100-eth-sensor-bridge（`1`）；未定義於 mfp200-eth-sensor-bridge、mipi_cpnx_ref_design、rfsoc-pynq、s10_sensor_bridge
+- **`UART_INST`**：定義於 cpnx100-eth-sensor-bridge（`1`）；未定義於 mfp200-eth-sensor-bridge、mipi_cpnx_ref_design、rfsoc-pynq、s10_sensor_bridge
 
 ### `EXT_PTP`
 
@@ -296,51 +296,51 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | 未定義 `EXT_PTP` | `u_ptp_top`（ptp_top） |
 
-只改變本模組自己邏輯的條件：未定義 `EXT_PTP`、`else`：定義了 EXT_PTP。
+**只改變本模組自己邏輯的條件**：未定義 `EXT_PTP`、`else`：定義了 EXT_PTP。
 
 設定值：
 
-- `EXT_PTP`：各板級都未定義
+- **`EXT_PTP`**：各板級都未定義
 
 ### `SYNC_CLK_HIF_APB`
 
 定義時 `localparam SYNC_CLK_HIF_APB = 1`，否則 0；傳給 `dp_pkt_top` 的 `SYNC_CLK`，表示 host 時脈與 APB 時脈同源。
 
-只改變本模組自己邏輯的條件：定義了 `SYNC_CLK_HIF_APB`、`else`：未定義 SYNC_CLK_HIF_APB。
+**只改變本模組自己邏輯的條件**：定義了 `SYNC_CLK_HIF_APB`、`else`：未定義 SYNC_CLK_HIF_APB。
 
 設定值：
 
-- `SYNC_CLK_HIF_APB`：各板級都未定義
+- **`SYNC_CLK_HIF_APB`**：各板級都未定義
 
 ### `SYNC_CLK_HIF_PTP`
 
 定義時 `localparam SYNC_CLK_HIF_PTP = 1`，否則 0，表示 host 時脈與 PTP 時脈同源。
 
-只改變本模組自己邏輯的條件：定義了 `SYNC_CLK_HIF_PTP`、`else`：未定義 SYNC_CLK_HIF_PTP。
+**只改變本模組自己邏輯的條件**：定義了 `SYNC_CLK_HIF_PTP`、`else`：未定義 SYNC_CLK_HIF_PTP。
 
 設定值：
 
-- `SYNC_CLK_HIF_PTP`：各板級都未定義
+- **`SYNC_CLK_HIF_PTP`**：各板級都未定義
 
 ### `DISABLE_VLAN`
 
 定義時 `localparam VLAN_DISABLE = 1`，否則 0；傳給每個 `rx_parser` 與 `eth_pkt` 的 `VLAN_DISABLE`（各值的行為見這兩個模組頁）。
 
-只改變本模組自己邏輯的條件：定義了 `DISABLE_VLAN`、`else`：未定義 DISABLE_VLAN。
+**只改變本模組自己邏輯的條件**：定義了 `DISABLE_VLAN`、`else`：未定義 DISABLE_VLAN。
 
 設定值：
 
-- `DISABLE_VLAN`：各板級都未定義
+- **`DISABLE_VLAN`**：各板級都未定義
 
 ### `SIF_TX_ROCE_RC_ENABLE`
 
 定義時傳給 `rx_parser` `ENABLE_ROCE_ACK = 1`（產生 `roce_ack`），否則不傳入、使用預設 0。
 
-只改變本模組自己邏輯的條件：定義了 `SIF_TX_ROCE_RC_ENABLE`。
+**只改變本模組自己邏輯的條件**：定義了 `SIF_TX_ROCE_RC_ENABLE`。
 
 設定值：
 
-- `SIF_TX_ROCE_RC_ENABLE`：各板級都未定義
+- **`SIF_TX_ROCE_RC_ENABLE`**：各板級都未定義
 
 ### `N_INIT_REG`
 
@@ -353,11 +353,11 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | 定義了 `N_INIT_REG` | `u_sys_init`（sys_init） |
 
-只改變本模組自己邏輯的條件：`else`：未定義 N_INIT_REG。
+**只改變本模組自己邏輯的條件**：`else`：未定義 N_INIT_REG。
 
 設定值：
 
-- `N_INIT_REG`：定義於 cpnx100-eth-sensor-bridge（`22`）、mfp200-eth-sensor-bridge（`1`）、mipi_cpnx_ref_design（`16`）、rfsoc-pynq（`1`）、s10_sensor_bridge（`2`）
+- **`N_INIT_REG`**：定義於 cpnx100-eth-sensor-bridge（`22`）、mfp200-eth-sensor-bridge（`1`）、mipi_cpnx_ref_design（`16`）、rfsoc-pynq（`1`）、s10_sensor_bridge（`2`）
 
 ### `BRIDGE_IF_INST`
 
@@ -373,21 +373,21 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | 未定義 `BRIDGE_IF_INST` | `packetizer_top_inst`（packetizer_top）、`u_dp_pkt_top`（dp_pkt_top） |
 | 未定義 `BRIDGE_IF_INST` | `u_sensor_tx_pkt_proc`（sensor_tx_pkt_proc）、`u_tx_stream_buffer`（tx_stream_buffer）、`u_pause_gen`（pause_gen） |
 
-只改變本模組自己邏輯的條件：定義了 `BRIDGE_IF_INST`、`else`：未定義 BRIDGE_IF_INST、`else`：定義了 BRIDGE_IF_INST。
+**只改變本模組自己邏輯的條件**：定義了 `BRIDGE_IF_INST`、`else`：未定義 BRIDGE_IF_INST、`else`：定義了 BRIDGE_IF_INST。
 
 設定值：
 
-- `BRIDGE_IF_INST`：各板級都未定義
+- **`BRIDGE_IF_INST`**：各板級都未定義
 
 ### `PERI_RAM_DEPTH`
 
 定義時把值傳給 `spi_ctrl_fsm` / `i2c_ctrl_fsm` 的 `RAM_DEPTH`；未定義時兩者使用各自的預設深度。
 
-只改變本模組自己邏輯的條件：定義了 `PERI_RAM_DEPTH`。
+**只改變本模組自己邏輯的條件**：定義了 `PERI_RAM_DEPTH`。
 
 設定值：
 
-- `PERI_RAM_DEPTH`：各板級都未定義
+- **`PERI_RAM_DEPTH`**：各板級都未定義
 
 ### `SIF_RX_DATA_GEN`
 
@@ -400,27 +400,27 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | 定義了 `SIF_RX_DATA_GEN` | `u_sen_rx_data_gen`（data_gen） |
 
-只改變本模組自己邏輯的條件：`else`：未定義 SIF_RX_DATA_GEN。
+**只改變本模組自己邏輯的條件**：`else`：未定義 SIF_RX_DATA_GEN。
 
 設定值：
 
-- `SIF_RX_DATA_GEN`：定義於 rfsoc-pynq；未定義於 cpnx100-eth-sensor-bridge、mfp200-eth-sensor-bridge、mipi_cpnx_ref_design、s10_sensor_bridge
+- **`SIF_RX_DATA_GEN`**：定義於 rfsoc-pynq；未定義於 cpnx100-eth-sensor-bridge、mfp200-eth-sensor-bridge、mipi_cpnx_ref_design、s10_sensor_bridge
 
 ### `DATAPATH_WIDTH` / `SIF_RX_WIDTH`
 
 `SIF_RX_WIDTH[i]` 小於 `DATAPATH_WIDTH` 時，`data_gen` 輸出的 tdata / tkeep 高於 `SIF_RX_WIDTH[i]` 的部分補 0。
 
-只改變本模組自己邏輯的條件：`SIF_RX_WIDTH[i] != DATAPATH_WIDTH`。
+**只改變本模組自己邏輯的條件**：`SIF_RX_WIDTH[i] != DATAPATH_WIDTH`。
 
 ### `SIF_RX_PCK_PATTERNS`
 
 定義時以其值作為每個 sensor RX 的 `PACK_PATTERN_MASKS`，否則全部為 64 位元全 1；傳給 `packetizer_top` 的 `PATTERN_MASK`，只在 `PACKETIZER_ENABLE = 2` 時使用。
 
-只改變本模組自己邏輯的條件：定義了 `SIF_RX_PCK_PATTERNS`、`else`：未定義 SIF_RX_PCK_PATTERNS。
+**只改變本模組自己邏輯的條件**：定義了 `SIF_RX_PCK_PATTERNS`、`else`：未定義 SIF_RX_PCK_PATTERNS。
 
 設定值：
 
-- `SIF_RX_PCK_PATTERNS`：各板級都未定義
+- **`SIF_RX_PCK_PATTERNS`**：各板級都未定義
 
 ### `DISABLE_COE`
 
@@ -431,10 +431,10 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | 未定義 `SIMULATION` 且定義 `DISABLE_COE` | `1` | COE header 輸入綁 0，header type 的 bit 0 固定為 0（只產生 RoCE 類 header）。 |
 | 其他 | `0` | 依 config RAM 選擇 RoCE 或 COE header。 |
 
-只改變本模組自己邏輯的條件：定義了 `DISABLE_COE`、`else`：未定義 DISABLE_COE。
+**只改變本模組自己邏輯的條件**：定義了 `DISABLE_COE`、`else`：未定義 DISABLE_COE。
 
 設定值：
 
-- `DISABLE_COE`：定義於 s10_sensor_bridge（`1`）；未定義於 cpnx100-eth-sensor-bridge、mfp200-eth-sensor-bridge、mipi_cpnx_ref_design、rfsoc-pynq
+- **`DISABLE_COE`**：定義於 s10_sensor_bridge（`1`）；未定義於 cpnx100-eth-sensor-bridge、mfp200-eth-sensor-bridge、mipi_cpnx_ref_design、rfsoc-pynq
 
 </details>

@@ -4,13 +4,13 @@
 
 ## 概要
 
-排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列，每一列決定這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。CLEAR 與 VP 的列號延遲 `PACK_PIPE_COUNT` 拍，和排序網路的輸出對齊。RAW10 排程的逐拍時序見 [packetizer_raw10](../timing/packetizer_raw10.svg)。
+**排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列**，每一列決定這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。CLEAR 與 VP 的列號延遲 `PACK_PIPE_COUNT` 拍，和排序網路的輸出對齊。RAW10 排程的逐拍時序見 [packetizer_raw10](../timing/packetizer_raw10.svg)。
 
 ## 重點
 
 - 排程由三組 16 列的 RAM（SORT、CLEAR、VP）與 `pack_ctrl` 定義，FSM 依序執行 0 到 `max_addr` 列。
-- 每一列由 `ld_arr` 決定是否讀入新的輸入拍，SORT / CLEAR RAM 決定位元組排列，VP RAM 決定寫到哪個 VP。
-- `ld_arr` 某列為 0 時，該列不讀輸入（`o_axis_tready` 為 0）。
+- **每一列由 `ld_arr` 決定是否讀入新的輸入拍**，SORT / CLEAR RAM 決定位元組排列，VP RAM 決定寫到哪個 VP。
+- **`ld_arr` 某列為 0 時**，該列不讀輸入（`o_axis_tready` 為 0）。
 - 寫 RAM 時重新載入 `ld_arr` 的移位暫存器。
 
 ## 圖
@@ -39,10 +39,10 @@
 
 ### 每一列發生什麼
 
-1. 排程 FSM 在列 `r`：若 `ld_arr[r]` = 1，讀進一拍新的輸入，歷史管線往前推一格；否則這一列不讀（輸入端 stall）。
-2. SORT RAM 第 `r` 列：每個歷史拍內的位元怎麼重新排列（例如 RAW10 解包）。
+1. **排程 FSM 在列 `r`**：若 `ld_arr[r]` = 1，讀進一拍新的輸入，歷史管線往前推一格；否則這一列不讀（輸入端 stall）。
+2. **SORT RAM 第 `r` 列**：每個歷史拍內的位元怎麼重新排列（例如 RAW10 解包）。
 3. CLEAR RAM 第 `r` 列（延遲 `PACK_PIPE_COUNT` 拍對齊）：每個輸出單位要從哪一個歷史拍取。
-4. VP RAM 第 `r` 列：這一拍的結果屬於哪個 VP（`select`），是否 commit 寫入。
+4. **VP RAM 第 `r` 列**：這一拍的結果屬於哪個 VP（`select`），是否 commit 寫入。
 5. 列號加一，到 `max_addr` 繞回 0。一個 line 結束時，若 `latency` ≠ 0 進 WAIT2，不讀輸入、把歷史排空。
 
 ## 相關

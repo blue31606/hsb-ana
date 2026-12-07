@@ -66,7 +66,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `SRC_FREQ <= DST_FREQ` | 目的端不慢於來源端：只要目的端 ready（已同步）且 FIFO 未 almost-full，`src_valid` 每拍為 1。 |
 | `SRC_FREQ > DST_FREQ` | 來源端較快：以相位累加器 `phase_accumulator + PHASE_INCREMENT` 的進位作為 `src_valid`，限制寫入速率不超過目的端；不 ready 時累加器清 0。 |
 
-只改變本模組自己邏輯的條件：`SRC_FREQ <= DST_FREQ`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`SRC_FREQ <= DST_FREQ`、以上條件都不成立（`else`）。
 
 設定值：
 

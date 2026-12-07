@@ -50,7 +50,7 @@
 
 - 進來的封包先經 `axis_mask_data` 把 IP / UDP / BTH 中規定不參與 ICRC 的欄位（TTL、checksum、FECN 等）以 `mask`（由六段 `hdr_mask` 組成）蓋成 1，再進 CRC：每個成交的 beat 由 `eth_crc_inst` 算出「累積到第 j 個 byte」的 `crc_next[j]`，`crc_s` 存整拍之後的值；最後一拍依 `tkeep` 找到最後一個有效 byte，取該位置的 CRC 取反成 `fcs_w`。
 - `tkeep_reduced` 把幾種已知的 RoCE 尾拍長度（WRITE、WRITE IMM、AETH）對應成固定樣式。
-- 算好的 ICRC 寫進 `crc_buffer`，資料路徑到封包尾端時（`crc_pkt_done`）彈出，附加到封包後面。
+- **算好的 ICRC 寫進 `crc_buffer`**，資料路徑到封包尾端時（`crc_pkt_done`）彈出，附加到封包後面。
 
 ## 運作機制
 
@@ -79,8 +79,8 @@ RoCEv2 的 ICRC 是 CRC-32，計算範圍從 IP header 開始，前面加上一�
    | 32 byte frame 的 WRITE with Immediate | 100 | 4 byte | 36 byte |
    | ACK（BTH + AETH） | 52 | 4 byte | 52 byte |
 
-5. 原始資料經 4 級 `axis_reg` 延遲線對齊，CRC 存進 2 筆的 `reg_fifo`；同時在途的 CRC 達 2 個時暫停接收新封包（`fifo_tready`）。最後用 `axis_ftr` 在封包尾端附加 4 byte ICRC。
-6. `i_crc_en = 0` 的封包（例如 1722B CoE）直接通過，不附加 ICRC。
+5. **原始資料經 4 級 `axis_reg` 延遲線對齊**，CRC 存進 2 筆的 `reg_fifo`；同時在途的 CRC 達 2 個時暫停接收新封包（`fifo_tready`）。最後用 `axis_ftr` 在封包尾端附加 4 byte ICRC。
+6. **`i_crc_en = 0` 的封包（例如 1722B CoE）直接通過**，不附加 ICRC。
 
 ## 相關
 

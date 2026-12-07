@@ -6,7 +6,7 @@
 
 **感測器資料的封包化，整個 IP 一份，服務所有 Virtual Port 與 host 埠。** 
 
-輪流選出有資料的 Virtual Port，依 config RAM 中該 sensor 的設定（目的 MAC / IP / port、QP、RoCE buffer）決定封包長度與 header，把 payload 切成 RoCEv2（或 1722B CoE）封包；加上 header 與 ICRC 後送往對應的 host 埠。frame 結束時另送 metadata 封包，內含 frame 開始時間戳、CRC 與計數。
+**輪流選出有資料的 Virtual Port**，依 config RAM 中該 sensor 的設定（目的 MAC / IP / port、QP、RoCE buffer）決定封包長度與 header，把 payload 切成 RoCEv2（或 1722B CoE）封包；加上 header 與 ICRC 後送往對應的 host 埠。frame 結束時另送 metadata 封包，內含 frame 開始時間戳、CRC 與計數。
 
 ## 方塊圖
 
@@ -56,9 +56,9 @@
 
 **一個 FSM 服務所有 VP 與 host 埠。**
 
-- IDLE 時 rrarb 選出 VP；LOAD_STS 到 CALC 逐拍讀這個 VP 的設定 word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。
-- 中間封包只讀 7 個 word，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊。
-- 紅色是 preempt：有 frame 結束待送時放棄資料封包的計算，改送 metadata。
+- **IDLE 時 rrarb 選出 VP**；LOAD_STS 到 CALC 逐拍讀這個 VP 的設定 word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。
+- **中間封包只讀 7 個 word**，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊。
+- **紅色是 preempt**：有 frame 結束待送時放棄資料封包的計算，改送 metadata。
 
 詳細說明見「[header FSM（roce_state）](dp_pkt_top-fsm.md)」。
 
@@ -66,9 +66,9 @@
 
 每個 VP 一筆、89 bit 的**狀態 RAM**（分散式 RAM，`sts_ram[N_INPT]`），記住這個 VP 送到哪裡了。
 
-- header FSM 在 IDLE 選出 VP 後，下一拍以 VP 編號讀出（`sts_ram_rden`）；在 STORE 把算好的下一個狀態寫回（`sts_ram_wren`）。
+- **header FSM 在 IDLE 選出 VP 後**，下一拍以 VP 編號讀出（`sts_ram_rden`）；在 STORE 把算好的下一個狀態寫回（`sts_ram_wren`）。
 - 欄位見下表（讀出 `sts_ram_data` 寫回 `sts_ram_wrdata` ）。
-- `vaddr` 以 128 byte page 為單位，是這個 VP 下一包要寫進 host buffer 的位置；新 frame（bit 3 = 0）時 FSM 不用 `vaddr`，改從設定 RAM 算 buffer 起點；frame 結束送 metadata（imm 封包）時 `buf_ptr` 換到下一個 buffer、`frame_num` 加一。
+- **`vaddr` 以 128 byte page 為單位**，是這個 VP 下一包要寫進 host buffer 的位置；新 frame（bit 3 = 0）時 FSM 不用 `vaddr`，改從設定 RAM 算 buffer 起點；frame 結束送 metadata（imm 封包）時 `buf_ptr` 換到下一個 buffer、`frame_num` 加一。
 - reset 清 0，所以每個 VP 的第一包一定是新 frame。
 
 詳細說明見「[狀態 RAM（sts_ram）](dp_pkt_top-sts.md)」。
@@ -77,9 +77,9 @@
 
 每個 VP 一筆 32 bit 的 **frame CRC 中間值**（`crc_ram[N_INPT]`）。
 
-- CRC 涵蓋整個 frame 的 payload，但 frame 被切成很多個封包、而且不同 VP 的封包交錯送出，所以每個 VP 的進度要存起來。
-- 流程：header FSM 啟動一個封包時，`dp_pkt` 以 `crc_idx`（這個 VP）讀出存著的 CRC 當起始值——新 frame 時改用全 1（`crc_in = is_new ? '1 : crc_ram_data`）；封包送完時 `dp_pkt` 回報 `crc_valid`，把算到這一包為止的 CRC（`crc_out`）寫回同一格。
-- frame 最後送 metadata 時讀出最終值，與暫存器 `dp_pkt_crc_xor` 做 XOR 成 `frame_crc`，放進 metadata 讓 host 檢查資料完整。
+- **CRC 涵蓋整個 frame 的 payload**，但 frame 被切成很多個封包、而且不同 VP 的封包交錯送出，所以每個 VP 的進度要存起來。
+- **流程**：header FSM 啟動一個封包時，`dp_pkt` 以 `crc_idx`（這個 VP）讀出存著的 CRC 當起始值——新 frame 時改用全 1（`crc_in = is_new ? '1 : crc_ram_data`）；封包送完時 `dp_pkt` 回報 `crc_valid`，把算到這一包為止的 CRC（`crc_out`）寫回同一格。
+- **frame 最後送 metadata 時讀出最終值**，與暫存器 `dp_pkt_crc_xor` 做 XOR 成 `frame_crc`，放進 metadata 讓 host 檢查資料完整。
 
 詳細說明見「[CRC RAM（crc_ram）](dp_pkt_top-crcram.md)」。
 
@@ -87,8 +87,8 @@
 
 每個 VP 一筆的 **Ethernet / IPv4 / UDP 標頭快取**（`eth_ram[N_INPT]`），欄位見下表。
 
-- 目的 MAC、IP、UDP 埠與 VLAN 是設定 RAM 的內容，IPv4 header checksum 由加法樹算出；header FSM 只在 frame 第一包把整段設定讀完、算好 checksum，在 CALC 狀態的 `fsm_cnt` = 17 那拍寫進 Eth RAM；同一個 frame 的中間封包只讀前 7 個設定 word，MAC / IP / UDP / checksum / VLAN 直接從這裡讀出（FSM 不在 IDLE 時持續讀）。
-- 例外：單包模式（`md_disable`）送 imm 封包時保留舊的 checksum。
+- **目的 MAC、IP、UDP 埠與 VLAN 是設定 RAM 的內容**，IPv4 header checksum 由加法樹算出；header FSM 只在 frame 第一包把整段設定讀完、算好 checksum，在 CALC 狀態的 `fsm_cnt` = 17 那拍寫進 Eth RAM；同一個 frame 的中間封包只讀前 7 個設定 word，MAC / IP / UDP / checksum / VLAN 直接從這裡讀出（FSM 不在 IDLE 時持續讀）。
+- **例外**：單包模式（`md_disable`）送 imm 封包時保留舊的 checksum。
 
 詳細說明見「[Eth RAM（eth_ram）](dp_pkt_top-ethram.md)」。
 
@@ -120,7 +120,7 @@
 `dp_pkt` 送出 payload 時**不看 VP 的 `tvalid`**：封包開始後每拍都把 `i_axis_tdata[gnt_idx]` 當成有效資料。assertion 對 VP 端的規定：
 
 - `tkeep` 必須全 1。
-- `tready` 為 1 時 `tvalid` 必須為 1，除非上一拍是 `tlast`。
+- **`tready` 為 1 時 `tvalid` 必須為 1**，除非上一拍是 `tlast`。
 - `tvalid` 只能在 `tlast` 之後或 `tready` 掉下來之後才掉。
 
 這就是 `virtual_port` 輸出閘控（almost empty 時先不放行，見 [packetizer §6](../packetizer_top/virtual_port.md)）存在的原因。
@@ -137,9 +137,9 @@
 | 仲裁器 | `rrarb`（round-robin），`idle = (roce_state == ROCE_IDLE)` |
 | `hif_gnt_idx` | 被選中 VP 所屬的 host；VP 同時屬於多個 host 時取編號最大的 |
 
-`hif_busy[h]`：`pkt_commit` 時設 1，送出 `tlast` 或 metadata 被略過（`imm_is_done`）時清 0。`hif_not_busy_soon`：封包長度 ≥ 8 拍且剩不到 10 拍時拉高，讓 FSM 在目前封包結束前就開始準備下一個。
+**`hif_busy[h]`：`pkt_commit` 時設 1，送出 `tlast` 或 metadata 被略過（`imm_is_done`）時清 0。** `hif_not_busy_soon`：封包長度 ≥ 8 拍且剩不到 10 拍時拉高，讓 FSM 在目前封包結束前就開始準備下一個。
 
-`hif_preempt[h]`：FSM 拿到 grant 時目標 host 仍忙，就設 1；commit 或 preempt 後清 0。設 1 期間該 host 被視為保留，不再接受新請求。
+**`hif_preempt[h]`：FSM 拿到 grant 時目標 host 仍忙，就設 1；commit 或 preempt 後清 0。** 設 1 期間該 host 被視為保留，不再接受新請求。
 
 ### 三個內部 RAM
 
@@ -149,7 +149,7 @@
 | CRC RAM | 32 | 每個 VP 的 frame CRC 中間值 |  |
 | Eth RAM | 112 + `W_USER` | 目標 MAC、IP、UDP 埠、**預先算好的 IPv4 checksum**、VLAN `tuser` |  |
 
-三者都是分散式 RAM，讀取延遲 1 拍。狀態 RAM 在 `ROCE_STORE`、`fsm_cnt ≥ 9` 時回寫。
+**三者都是分散式 RAM，讀取延遲 1 拍。** 狀態 RAM 在 `ROCE_STORE`、`fsm_cnt ≥ 9` 時回寫。
 
 狀態 RAM 回寫規則：
 
@@ -171,9 +171,9 @@ RTL 檔頭的註解是舊版（`BUFFER_4K_REG = 0`、4 個固定 buffer + mask�
 | RAM word | 6 | 4 | 2 | 3 | 0 | 1 | 5 | A | B | 8 | 9 | D |
 | 內容 | 長度 | 增量 | 起點 | 高位 | QP | rkey | 指標 | IP | UDP | MAC lo | MAC hi | VLAN |
 
-RAM 讀取延遲 1 拍，所以  中 `cfg_ram_addr[3:0] == N` 拿到的是 `fsm_cnt = N − 1` 的資料（例如 `N = 5` 時是 QP、`is_1722b` 與 line 長度 log2）。CoE 模式（`pkt_is_1722b`）下 buffer 起點、增量、高位強制為 0。
+**RAM 讀取延遲 1 拍**，所以  中 `cfg_ram_addr[3:0] == N` 拿到的是 `fsm_cnt = N − 1` 的資料（例如 `N = 5` 時是 QP、`is_1722b` 與 line 長度 log2）。CoE 模式（`pkt_is_1722b`）下 buffer 起點、增量、高位強制為 0。
 
-PSN 回寫：`ROCE_CALC` 且 `fsm_cnt == 15` 時把目前 PSN 寫回 word F，只有讀完整 18 個 word 的封包才會到達這個計數，所以 host 讀到的 PSN 只在 frame 邊界附近更新。
+**PSN 回寫**：`ROCE_CALC` 且 `fsm_cnt == 15` 時把目前 PSN 寫回 word F，只有讀完整 18 個 word 的封包才會到達這個計數，所以 host 讀到的 PSN 只在 frame 邊界附近更新。
 
 ### Header FSM
 
@@ -239,7 +239,7 @@ commit 之後若 `fsm_cnt < fsm_cnt_max`，FSM 繼續讀剩下的 word，與 hea
 
 `buf_ptr_nxt`：`buf_ptr == DP_MAX_BUFF[11:0]` 時回到 `DP_MAX_BUFF[27:16]`，否則加 1。
 
-RETH 虛擬位址：`VA[32:0] = 位址（page）× 128`、`VA[63:33] = DP_PAGE_MSB[31:1]`。
+**RETH 虛擬位址**：`VA[32:0] = 位址（page）× 128`、`VA[63:33] = DP_PAGE_MSB[31:1]`。
 
 **Line 結束旗標**（CoE 用）：`DP_QP[31:25]` 是 line 長度的 log2（byte）。`r_threshold_idx` 換算成 page 位元，比較這個封包與下一個封包的位址在該位元是否不同（`nxt_pkt_le`）、或最後封包時比較 frame 長度（`le_last`）；line 長度小於封包長度時（`threshold_is_lt`）每個封包都標 line 結束。
 
@@ -288,7 +288,7 @@ RETH 虛擬位址：`VA[32:0] = 位址（page）× 128`、`VA[63:33] = DP_PAGE_M
 | 41 | flags | `[3:0]`：1 = frame 開始、2 = metadata（`md_disable` 時也用於以 WRITE with Immediate 送出的最後一個資料封包，`is_data_wr_imm`）、0 = 其他；`[7:4]`：1 = line 結束 |
 | 42–45 | `2'b00`、`frame_num[1:0]`、`byte_offset[27:0]` | frame 內 byte 位置 |
 
-RTL 中定義了 VLAN（`0x8100`、PCP 6、DEI 1、VID `0xCCC`）與 `line_type = 0x3F` 等常數，但在 concat 裡被註解掉，不會出現在封包中；VLAN 由 `eth_pkt` 依 `DP_VLAN` 插入。CoE 封包不計算 ICRC（`crc_en = !hif_is_1722b`）。
+**RTL 中定義了 VLAN（`0x8100`、PCP 6、DEI 1、VID `0xCCC`）與 `line_type = 0x3F` 等常數**，但在 concat 裡被註解掉，不會出現在封包中；VLAN 由 `eth_pkt` 依 `DP_VLAN` 插入。CoE 封包不計算 ICRC（`crc_en = !hif_is_1722b`）。
 
 ### Metadata 封包
 
@@ -322,7 +322,7 @@ RTL 中定義了 VLAN（`0x8100`、PCP 6、DEI 1、VID `0xCCC`）與 `line_type 
 
 ### Header 輸出
 
-全系統只有一份（`hdr_formation`），所有 host 埠共用；FSM 在 `ROCE_HDR_WAIT` 等它不忙才回 `ROCE_IDLE`，所以各 host 埠的 header 是輪流產生的。每個 host 埠一份的是 §11 的拼接（`gen_hdr_mux`）。
+**全系統只有一份（`hdr_formation`）**，所有 host 埠共用；FSM 在 `ROCE_HDR_WAIT` 等它不忙才回 `ROCE_IDLE`，所以各 host 埠的 header 是輪流產生的。每個 host 埠一份的是 §11 的拼接（`gen_hdr_mux`）。
 
 `i_header_type` 3 bit：`{is_data_wr_imm, hdr_type}`（`DIS_COE` 時 bit 0 強制為 0）。
 
@@ -334,7 +334,7 @@ RTL 中定義了 VLAN（`0x8100`、PCP 6、DEI 1、VID `0xCCC`）與 `line_type 
 | `?11` | CoE + 128 byte | 1392 | 22 | 3 |
 | `100` | RoCE + ImmDt（之後接資料） | 592 | 10 | 2 |
 
-狀態機 `IDLE → SEND → LAST`：`hdr_trigger` 上升緣啟動，依 `cnt` 逐拍輸出 `hdr[W_DATA × cnt +: W_DATA]`；最後一拍 `tkeep` 只標有效 byte。輸出經 `axis_reg`（skid buffer）。`o_busy = r_busy || o_axis_tvalid`。
+**狀態機 `IDLE → SEND → LAST`**：`hdr_trigger` 上升緣啟動，依 `cnt` 逐拍輸出 `hdr[W_DATA × cnt +: W_DATA]`；最後一拍 `tkeep` 只標有效 byte。輸出經 `axis_reg`（skid buffer）。`o_busy = r_busy || o_axis_tvalid`。
 
 ### Header 與 payload 拼接
 
@@ -342,7 +342,7 @@ RTL 中定義了 VLAN（`0x8100`、PCP 6、DEI 1、VID `0xCCC`）與 `line_type 
 
 - header 最後一拍的空位用 payload 的開頭補上：`dwh = {payload[PAD_BITS−1:0], header 剩餘位元}`。例如 64-bit 時 RoCE header 70 byte = 8 拍 + 6 byte，第 9 拍是 6 byte header + 2 byte payload。
 - 之後每拍輸出 `dwd = {本拍 payload 低位, 上一拍 payload 高位}`，整個 payload 錯位 `PAD_BITS`。
-- metadata（`hdr_type[1] = 1`）只輸出 header，不讀 payload（`dp_axis_tready = 0`）。
+- **metadata（`hdr_type[1] = 1`）只輸出 header**，不讀 payload（`dp_axis_tready = 0`）。
 - 最後一拍的 `tkeep` 依 header 類型預先算好（`dp_axis_tkeep_r`），因為 payload 長度都是 page 的整數倍，錯位後最後一拍的有效 byte 數是常數。
 - `cycle_32byte`（`W_DATA ≥ 512` 且 `DP_BUFFER_LENGTH == 32`）：32 byte 的極小 frame，header 與資料在同一拍結束。
 
@@ -358,15 +358,15 @@ RTL 中定義了 VLAN（`0x8100`、PCP 6、DEI 1、VID `0xCCC`）與 `line_type 
 | 結束 | `pkt_cnt == pkt_len` 時輸出 `tlast` |
 | `o_tlast[vp]` | 看到 VP 的 `tlast` 後保持，直到 FSM 確認（`i_tlast_done`）；這是 `sif_wtlast` 的來源 |
 
-Frame CRC：`lfsr_hc`（CRC-32，每拍 `W_DATA` bit），只累加非補 0 的拍。`pkt_len_en` 後第 2 拍從 CRC RAM 載入（新 frame 載入全 1），每拍前進；中間值在下次 FSM 處理同一 host 時寫回 CRC RAM。
+**Frame CRC**：`lfsr_hc`（CRC-32，每拍 `W_DATA` bit），只累加非補 0 的拍。`pkt_len_en` 後第 2 拍從 CRC RAM 載入（新 frame 載入全 1），每拍前進；中間值在下次 FSM 處理同一 host 時寫回 CRC RAM。
 
 ### SOF 時間戳
 
-1. 任一 VP 的 `i_sof` 拉高時，把 `{SOF 遮罩, PTP[63:0]}` 推入深度 `N_INPT` 的 FIFO。
-2. 依優先權把 FIFO 頭的遮罩逐一分配：每個 VP 有 4 筆的環狀時間戳 RAM，寫入 `wr_ptr[vp]`；所有 VP 都分配完才彈出 FIFO。
+1. **任一 VP 的 `i_sof` 拉高時**，把 `{SOF 遮罩, PTP[63:0]}` 推入深度 `N_INPT` 的 FIFO。
+2. **依優先權把 FIFO 頭的遮罩逐一分配**：每個 VP 有 4 筆的環狀時間戳 RAM，寫入 `wr_ptr[vp]`；所有 VP 都分配完才彈出 FIFO。
 3. FSM 在 `IDLE` 且上一個 metadata 封包時 VP 有 `tlast`（`tlast_aligned`）時，讀指標前進。
 
-時間戳以「感測器 frame」為單位（一個 SOF 對應一個 `tlast`），不是以 buffer 為單位：`bpw_only` 的 buffer 不會讓讀指標前進。輸出 `{16'h0, PTP[63:0]}`：秒只保留低 32 bit。
+**時間戳以「感測器 frame」為單位（一個 SOF 對應一個 `tlast`），不是以 buffer 為單位：`bpw_only` 的 buffer 不會讓讀指標前進。** 輸出 `{16'h0, PTP[63:0]}`：秒只保留低 32 bit。
 
 ## 條件分支
 
@@ -385,7 +385,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 模組預設 `0`；`HOLOLINK_top` 傳入 `1`（`HOLOLINK_top.sv` L1561）。
 
-只改變本模組自己邏輯的條件：`BUFFER_4K_REG`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`BUFFER_4K_REG`、以上條件都不成立（`else`）。
 
 設定值：
 
@@ -400,7 +400,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `W_DATA <= 16` | header 與資料直接各自成拍（`dwh = hdr_axis_tdata`、`dwd = dp_axis_tdata_r`）。 |
 | 其他（`W_DATA > 16`） | header 最後一拍與資料第一拍合併：依 `hif_is_1722b`（COE）、`hif_is_data_wr_imm`（RoCE write-immediate）或一般 RoCE 選擇對應的 pad 寬度拼接。 |
 
-只改變本模組自己邏輯的條件：`W_DATA >= 512`、以上條件都不成立（`else`）、`W_DATA <= 16`。
+**只改變本模組自己邏輯的條件**：`W_DATA >= 512`、以上條件都不成立（`else`）、`W_DATA <= 16`。
 
 設定值：
 
@@ -416,7 +416,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `1` | `round_cur_pkt_len = 0`：封包長度換算成 page 數時不做進位。 |
 | `0` | `round_cur_pkt_len = |cur_pkt_len[0 +: CYCLES_TO_PAGES]`：長度低位不為 0 就多算一個 page。 |
 
-只改變本模組自己邏輯的條件：`WIDE_DATA`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`WIDE_DATA`、以上條件都不成立（`else`）。
 
 ### `N_INPT`
 
@@ -429,7 +429,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | `N_INPT > 16` | `u_axis_reg`（axis_reg） |
 
-只改變本模組自己邏輯的條件：以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：以上條件都不成立（`else`）。
 
 設定值：
 

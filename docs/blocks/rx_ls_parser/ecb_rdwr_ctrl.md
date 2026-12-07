@@ -40,18 +40,18 @@
 
 **ECB（Ethernet Control Bus）命令的解碼與執行：host 用 UDP（或 RoCE WRITE）封包送來「APB 位址 + 資料」對，FPGA 逐對執行 APB 讀寫，再回一個回應封包。**
 
-- (1) header 解碼（DCD_HDR）：逐 byte 計數，取出 host 的 MAC（byte 6–11）、IP（26–29）、UDP port（34–37，ECB 與 RoCE 兩種情況下 host / device 的 port 方向相反）、UDP 長度（38–39），以及 ECB 命令、旗標、序號（一般 ECB 在 byte 42–45，RoCE 封裝在 54–57，因為前面多了 BTH）。
+- **(1) header 解碼（DCD_HDR）**：逐 byte 計數，取出 host 的 MAC（byte 6–11）、IP（26–29）、UDP port（34–37，ECB 與 RoCE 兩種情況下 host / device 的 port 方向相反）、UDP 長度（38–39），以及 ECB 命令、旗標、序號（一般 ECB 在 byte 42–45，RoCE 封裝在 54–57，因為前面多了 BTH）。
 - 由 UDP 長度扣掉 header 算出這個封包帶幾對位址 / 資料（`total_pairs`）。
-- (2) DCD_CHK_HDR 檢查命令與序號：序號不連續或命令不合法時不執行，直接回錯誤回應（DCD_FLUSH 丟掉其餘資料）；正確則記下序號。
+- **(2) DCD_CHK_HDR 檢查命令與序號**：序號不連續或命令不合法時不執行，直接回錯誤回應（DCD_FLUSH 丟掉其餘資料）；正確則記下序號。
 - (3) DCD_DATA 每 8 byte 取一對：前 4 byte 是 `cmd_addr`、後 4 byte 是寫入資料 `cmd_dout`；DCD_WAIT 透過 `u_apb_ctrl_sync` 發 `apb_send_cmd` 跨到 APB 時脈執行，等 `apb_cmd_done` 回來；DCD_WAIT_STATUS 看是否出錯，若是區塊命令（`ecb_block`）且還有下一對就繼續，否則觸發回應。
-- (4) 回應：`ecb_to_axis_roce_hdr`（RoCE 時）與 `ecb_to_axis_rdresp` 組出回應封包，讀命令帶回讀到的資料 `cmd_rddata`；APB 的讀值也經 `u_axis_buffer` 暫存。
+- **(4) 回應**：`ecb_to_axis_roce_hdr`（RoCE 時）與 `ecb_to_axis_rdresp` 組出回應封包，讀命令帶回讀到的資料 `cmd_rddata`；APB 的讀值也經 `u_axis_buffer` 暫存。
 - 輸出的 host MAC / IP / port 與 `o_pld_len` 用來填回應封包的 header。
 
 ## 運作機制
 
 ### ECB 協定
 
-ECB 是 host 讀寫 HSB 所有暫存器的協定。每個 ECB 封包被拆成一或多個 APB transaction，由 `m_apb[0]` 執行。
+**ECB 是 host 讀寫 HSB 所有暫存器的協定。** 每個 ECB 封包被拆成一或多個 APB transaction，由 `m_apb[0]` 執行。
 
 ### 請求格式
 
@@ -95,10 +95,10 @@ RTL 的 `total_pairs = (udp_len − 22) >> 3`（RoCE：`(udp_len − 38) >> 3`�
 | sequence | 2 byte | `seq_num_latch`：最後一次被接受的 sequence |
 | 補齊 | 0 或 2 byte | N ≤ 1 時補 2 byte 0，讓 UDP payload 固定 18 byte（整個 Ethernet frame 60 byte） |
 
-- `cmd_code`：命令有效時為 `{3'b100, is_read, cmd[3:0]}`，例如 `WR_DWORD` → 0x84、`RD_DWORD` → 0x94；無效時原樣送回。
+- **`cmd_code`**：命令有效時為 `{3'b100, is_read, cmd[3:0]}`，例如 `WR_DWORD` → 0x84、`RD_DWORD` → 0x94；無效時原樣送回。
 - `pld_len = 6 + 2 + 8 × N`（N ≤ 1 時固定 18）。
 - 回應的 pairs 先寫進 `axis_buffer`（深度 MTU、`WAIT2SEND = 1`），整個請求處理完才開始送，所以回應一定在所有 APB 存取之後。
-- header 檢查就失敗時（命令、flags、sequence 錯誤），FSM 進 `DCD_FLUSH` 時仍會寫 8 byte 到 pairs 緩衝區（`apb_cnt` 0–7），所以錯誤回應也帶一組 pair；data 為 0，addr 位置是 flush 當下的輸入 byte。
+- **header 檢查就失敗時（命令、flags、sequence 錯誤）**，FSM 進 `DCD_FLUSH` 時仍會寫 8 byte 到 pairs 緩衝區（`apb_cnt` 0–7），所以錯誤回應也帶一組 pair；data 為 0，addr 位置是 flush 當下的輸入 byte。
 - APB 在 block 命令中途回錯誤：已完成的 pairs 與出錯的那一組都在回應中，之後的 pairs **不執行**，回應碼 `INVALID_ADDR`。
 
 **RoCE-ECB 回應**：前面加 BTH + RETH + ImmDt，整個回應以 **RDMA WRITE with Immediate**（opcode `0x2B`）寫到 host 記憶體：
@@ -127,7 +127,7 @@ RTL 的 `total_pairs = (udp_len − 22) >> 3`（RoCE：`(udp_len − 38) >> 3`�
 
 **APB（APB 時脈）**：`CMD_IDLE → CMD_SEND → CMD_DONE`，一次一個 APB transaction。位址低 2 bit 強制為 0（只支援 32-bit 對齊）。
 
-握手是四相式：HIF 端拉高 `apb_send_cmd` 並保持 → APB 端同步後執行一次 transaction，`CMD_DONE` 拉高 `apb_cmd_done` → HIF 端同步後放下 `apb_send_cmd` → APB 端看到放下才回 `CMD_IDLE`。每組 addr/data 都要一次完整往返（2 個方向各 2 級同步）。
+**握手是四相式**：HIF 端拉高 `apb_send_cmd` 並保持 → APB 端同步後執行一次 transaction，`CMD_DONE` 拉高 `apb_cmd_done` → HIF 端同步後放下 `apb_send_cmd` → APB 端看到放下才回 `CMD_IDLE`。每組 addr/data 都要一次完整往返（2 個方向各 2 級同步）。
 
 跨時脈的資料：
 

@@ -4,13 +4,13 @@
 
 ## 概要
 
-一級 AXIS 暫存。`SKID = 1`（預設）時有兩格：輸出暫存 `r` 卡住時，上游在同一拍已經送出的 beat 由 `sr` 接住，`tready` 下一拍才降下來，所以 `tready` 也是暫存器輸出，下游的 ready 不會一路組合傳到上游；`r` 送出時從 `sr` 補回，輸出沒有空拍。`SKID = 0` 時只有一格，`tready` 直接由下游 ready 組合而成。
+**一級 AXIS 暫存。** `SKID = 1`（預設）時有兩格：輸出暫存 `r` 卡住時，上游在同一拍已經送出的 beat 由 `sr` 接住，`tready` 下一拍才降下來，所以 `tready` 也是暫存器輸出，下游的 ready 不會一路組合傳到上游；`r` 送出時從 `sr` 補回，輸出沒有空拍。`SKID = 0` 時只有一格，`tready` 直接由下游 ready 組合而成。
 
 ## 重點
 
 - `tdata` / `tvalid` 與 `tready` 都由暫存器輸出（`SKID = 1`）。
-- 輸出暫存器 `r` 不能載入時，上游送來的一拍存進 `sr`，`skid` 設為 1。
-- `o_axis_rx_tready = r_axis_ready`，其值恆等於 `!skid`。
+- **輸出暫存器 `r` 不能載入時**，上游送來的一拍存進 `sr`，`skid` 設為 1。
+- **`o_axis_rx_tready = r_axis_ready`**，其值恆等於 `!skid`。
 - `load` 成立時先把 `sr` 搬進 `r`，再接收上游。
 
 ## 圖

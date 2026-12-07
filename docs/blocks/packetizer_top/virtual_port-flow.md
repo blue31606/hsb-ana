@@ -8,9 +8,9 @@
 
 ## 重點
 
-- 寫入端每拍依 `select` 取寬向量的一段，寫進該 VP 的雙時脈 FIFO。
-- 讀出端只在 FIFO 不是 almost empty、下游已在讀取，或 FIFO 中已有 frame 結尾時放行 `tvalid`。
-- FIFO 設定 `NO_BACKPRESSURE`，almost full 送回上游（`pack_tready`）。
+- **寫入端每拍依 `select` 取寬向量的一段**，寫進該 VP 的雙時脈 FIFO。
+- **讀出端只在 FIFO 不是 almost empty、下游已在讀取**，或 FIFO 中已有 frame 結尾時放行 `tvalid`。
+- **FIFO 設定 `NO_BACKPRESSURE`**，almost full 送回上游（`pack_tready`）。
 
 ## 圖
 
@@ -22,7 +22,7 @@
 
 ### 寫入端（packetizer 時脈）
 
-`HOLOLINK_top` 使用 `DYNAMIC_VP = 0`：packetizer 每拍輸出一個寬向量和 `ctrl = {select, commit}`；`commit && din_valid` 時取 `din[select × VP_SIZE +: VP_SIZE]` 這一段寫進跨時脈 FIFO。FIFO 不對寫入端背壓（`NO_BACKPRESSURE`），上游要看 `almost_full`（約 7/8）停止讀取。
+**`HOLOLINK_top` 使用 `DYNAMIC_VP = 0`：packetizer 每拍輸出一個寬向量和 `ctrl = {select, commit}`**；`commit && din_valid` 時取 `din[select × VP_SIZE +: VP_SIZE]` 這一段寫進跨時脈 FIFO。FIFO 不對寫入端背壓（`NO_BACKPRESSURE`），上游要看 `almost_full`（約 7/8）停止讀取。
 
 ### 讀出端（host 時脈）的閘控
 

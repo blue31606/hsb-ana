@@ -12,7 +12,7 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
+**沒有子 instance**：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
 標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
@@ -27,7 +27,7 @@ AXI-Stream 寬度轉換。
 | 縮窄且為整數倍（例如 512 → 64） | 一拍輸入拆成多拍輸出，依 `tkeep` 送到最後一個有效 byte 為止 |
 | 非整數倍 | 用 `DIN + DOUT` 寬的暫存區累積 byte，夠一拍輸出就送；`tlast` 時把剩餘的一次清出（flush） |
 
-`tuser`：整數倍時直接帶過；`USER_LAST_BEAT_MASK` 標出只在封包最後一拍有效的 `tuser` 位元。用在 `axis_buffer` 與 `axis_buffer_tx` 的兩端（進 FIFO 前放寬、出 FIFO 後縮回）。
+**`tuser`：整數倍時直接帶過；`USER_LAST_BEAT_MASK` 標出只在封包最後一拍有效的 `tuser` 位元。** 用在 `axis_buffer` 與 `axis_buffer_tx` 的兩端（進 FIFO 前放寬、出 FIFO 後縮回）。
 
 ## 條件分支
 
@@ -43,7 +43,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `DOUT_WIDTH > DIN_WIDTH` | 放大：累積多拍輸入組成一拍輸出。 |
 | `DOUT_WIDTH < DIN_WIDTH` | 縮小：一拍輸入拆成多拍輸出。 |
 
-只改變本模組自己邏輯的條件：`DOUT_WIDTH == DIN_WIDTH`、`DOUT_WIDTH > DIN_WIDTH`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`DOUT_WIDTH == DIN_WIDTH`、`DOUT_WIDTH > DIN_WIDTH`、以上條件都不成立（`else`）。
 
 設定值：
 
@@ -62,7 +62,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 寬度為整數倍時（`EVEN_MULTIPLE`），以比例 `MW_RATIO` 與計數器 `cnt` 直接定位每拍的位置；非整數倍時改用位元累積緩衝處理餘數。
 
-只改變本模組自己邏輯的條件：`EVEN_MULTIPLE`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`EVEN_MULTIPLE`、以上條件都不成立（`else`）。
 
 </details>
 

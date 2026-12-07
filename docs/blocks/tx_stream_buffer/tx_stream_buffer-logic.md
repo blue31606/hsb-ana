@@ -4,7 +4,7 @@
 
 ## 概要
 
-緩衝門檻、預填與 pause 遲滯：FIFO 高於門檻時發出 pause 請求，低於下限才解除（`afull_seen`）。
+**緩衝門檻、預填與 pause 遲滯**：FIFO 高於門檻時發出 pause 請求，低於下限才解除（`afull_seen`）。
 
 ## 運作
 
@@ -23,9 +23,9 @@
 
 #### 門檻與旗標（`i_hif_clk`）
 
-- 門檻 reset 值：almost-full = `FIFO_DEPTH × 3/4`，almost-empty = `FIFO_DEPTH / 4`；`prog_thresh_ena` 上升沿時換成軟體值。
+- **門檻 reset 值**：almost-full = `FIFO_DEPTH × 3/4`，almost-empty = `FIFO_DEPTH / 4`；`prog_thresh_ena` 上升沿時換成軟體值。
 - `buffer_afull = buffer_count >= almost_full_thresh`，`buffer_aempty = buffer_count <= almost_empty_thresh`（各打一拍）。
-- `afull_seen`：輸出允許期間第一次到 almost-full 後保持 1，直到 `tx_data_output_ena` 清 0；經 `u_afull_seen_sync` 同步到 sensor 時脈。
+- **`afull_seen`**：輸出允許期間第一次到 almost-full 後保持 1，直到 `tx_data_output_ena` 清 0；經 `u_afull_seen_sync` 同步到 sensor 時脈。
 
 #### 預填
 
@@ -33,7 +33,7 @@
 
 #### Pause 遲滯
 
-`pause_ena` 時：`buffer_afull` → `pause = 1`；`buffer_aempty` → `pause = 0`；介於兩門檻之間保持原值。`o_eth_pause = pause` 送到 `host_pause_mapping` 為 1 的 host 埠，`o_stx_is_ready = !pause` 回給 `rx_parser`。
+**`pause_ena` 時：`buffer_afull` → `pause = 1`；`buffer_aempty` → `pause = 0`；介於兩門檻之間保持原值。** `o_eth_pause = pause` 送到 `host_pause_mapping` 為 1 的 host 埠，`o_stx_is_ready = !pause` 回給 `rx_parser`。
 
 #### 統計
 

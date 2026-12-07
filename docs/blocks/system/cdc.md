@@ -2,7 +2,7 @@
 
 [← top view](../README.md)
 
-各元件的運作見各自的頁面：[`dc_fifo_generic`](../lib/dc_fifo_generic.md)、[`streaming_cdc`](../lib/streaming_cdc.md)、[`reg_cdc`](../lib/reg_cdc.md)、[`data_sync`](../lib/data_sync.md)、[`pulse_sync`](../lib/pulse_sync.md)、[`cdc_reset_handshake`](../lib/cdc_reset_handshake.md)。
+**各元件的運作見各自的頁面**：[`dc_fifo_generic`](../lib/dc_fifo_generic.md)、[`streaming_cdc`](../lib/streaming_cdc.md)、[`reg_cdc`](../lib/reg_cdc.md)、[`data_sync`](../lib/data_sync.md)、[`pulse_sync`](../lib/pulse_sync.md)、[`cdc_reset_handshake`](../lib/cdc_reset_handshake.md)。
 
 ## HSB 中的使用位置
 

@@ -59,7 +59,7 @@
 **這段是 axis_buffer 的封包計數與延遲控制。**
 
 - (1) `gbx_axis_tkcnt` 把 gearbox 輸出的 `tkeep` 轉成「最後一個有效 byte 的索引」，跟資料一起存進 FIFO；讀出端再把 `reg_axis_tkcnt` 還原成連續的 `reg_axis_tkeep`（索引以下全 1）——FIFO 裡只存索引，省寬度。
-- (2) 寫入端每寫完一個封包，封包計數（Gray code）`in_pkt_cnt_gray` 打一拍成 `in_pkt_cnt_gray_r` 送到 `u_pkt_cnt_sync` 跨到讀出端；讀出端比較同步後的計數與自己的 `out_pkt_cnt_gray_nxt`，不同就表示有完整封包可讀（`packet_available`），所以輸出一律是整包。
+- **(2) 寫入端每寫完一個封包**，封包計數（Gray code）`in_pkt_cnt_gray` 打一拍成 `in_pkt_cnt_gray_r` 送到 `u_pkt_cnt_sync` 跨到讀出端；讀出端比較同步後的計數與自己的 `out_pkt_cnt_gray_nxt`，不同就表示有完整封包可讀（`packet_available`），所以輸出一律是整包。
 - (3) `wait_latency` / `latency_cnt`：FIFO 空或剛送完一包時進入等待，計數到 `LATENCY_CNT` 才再開始讀；之後的封包用 `latency_buffer` 存下的偏移（`latency_offset_out`）接續，讓封包之間保持固定延遲。
 
 ## 運作機制
@@ -68,9 +68,9 @@
 
 - [資料路徑與整包送出](axis_buffer-path.md)：寬度只在兩端轉換（輸入端放寬、輸出端縮窄），中間 FIFO 可單時脈或跨時脈
 
-- FIFO 裡 `tkeep` 存成最高有效 byte 的 index，假設 `tkeep` 是連續低位 1。
-- `WAIT2SEND`：輸入端每寫入一個 `tlast` 計數 + 1，雙時脈時以 Gray code 經 2 級同步器送到輸出端；計數不同代表有完整封包可讀。送出 `tlast` 的那一拍不預讀，所以封包間至少一拍空檔。
-- `NO_BACKPRESSURE = 1`：FIFO 滿時 `sc_fifo` 丟掉 beat（`wr_en = wr & ~full`），但 `WAIT2SEND` 的封包計數 `in_pkt_cnt` 加的是 `fifo_wren && tlast`，`fifo_wren` 不看 `full`。
+- **FIFO 裡 `tkeep` 存成最高有效 byte 的 index**，假設 `tkeep` 是連續低位 1。
+- **`WAIT2SEND`**：輸入端每寫入一個 `tlast` 計數 + 1，雙時脈時以 Gray code 經 2 級同步器送到輸出端；計數不同代表有完整封包可讀。送出 `tlast` 的那一拍不預讀，所以封包間至少一拍空檔。
+- **`NO_BACKPRESSURE = 1`**：FIFO 滿時 `sc_fifo` 丟掉 beat（`wr_en = wr & ~full`），但 `WAIT2SEND` 的封包計數 `in_pkt_cnt` 加的是 `fifo_wren && tlast`，`fifo_wren` 不看 `full`。
 - `NO_BACKPRESSURE = 0` 但 `o_axis_rx_tready` 沒有接出去時（Bridge 的 host RX 緩衝）：almost full 後 `gbx_axis_tready = 0`，上游送來的 beat 不寫入，`tlast` 也不計數。
 
 `sensor_tx/axis_buffer_tx.sv` 是它的修改版：拿掉 `WAIT2SEND`、輸入端 `tready` 綁 1、讀出端等下游 `tready` 才預讀，讓輸出 `tvalid` 連續。
@@ -96,7 +96,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `DUAL_CLOCK == 1` | `latency_buffer`（dc_fifo_stub）、`u_latency_cdc`（reg_cdc） |
 | `DUAL_CLOCK == 0` | `latency_buffer`（sc_fifo） |
 
-只改變本模組自己邏輯的條件：以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：以上條件都不成立（`else`）。
 
 設定值：
 
@@ -119,7 +119,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | `WAIT2SEND` | `u_pkt_cnt_sync`（data_sync） |
 
-只改變本模組自己邏輯的條件：以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：以上條件都不成立（`else`）。
 
 設定值：
 
@@ -147,7 +147,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | `LATENCY_CNT > 0` | `latency_buffer`（dc_fifo_stub）、`u_latency_cdc`（reg_cdc）、`latency_buffer`（sc_fifo） |
 
-只改變本模組自己邏輯的條件：以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：以上條件都不成立（`else`）。
 
 設定值：
 

@@ -43,12 +43,12 @@
 - 資料寬度設定 `data_width_sel`（00 / 01 / 10 / 11）轉成實際位元數 8 / 7 / 6 / 5 給核心。
 - 資料暫存器（APB 位址 0x40 / 0x44 / 0x48）：寫 0x40 把一個 byte 推進 TX FIFO（讀它可知 TX FIFO 是否滿）；讀 0x44 從 RX FIFO 取出一個 byte（FIFO 空時不取）；讀 0x48 得到最後一次讀出的 RX byte（`last_rx_byte`，不會從 FIFO 取）；其他位址讀到 `0xDEADBEEF`。
 - APB 回應延遲兩拍（`data_pready_reg`）。
-- 狀態旗標都是 sticky：TX FIFO 空 / 幾乎滿 / 幾乎空、RX 同位元錯、frame 錯、glitch 錯、TX / RX 溢位，一旦發生就保持，直到軟體寫對應的清除位元（FIFO reset 也會清除 FIFO 相關的旗標）。
-- `rx_fifo_level` 自己追蹤 RX FIFO 筆數（寫加一、讀減一）。
+- **狀態旗標都是 sticky**：TX FIFO 空 / 幾乎滿 / 幾乎空、RX 同位元錯、frame 錯、glitch 錯、TX / RX 溢位，一旦發生就保持，直到軟體寫對應的清除位元（FIFO reset 也會清除 FIFO 相關的旗標）。
+- **`rx_fifo_level` 自己追蹤 RX FIFO 筆數（寫加一、讀減一）**。
 
 ## 運作機制
 
-FIFO 深度 256（模擬 64）。`uart_irq` 進事件向量 bit 4。
+**FIFO 深度 256（模擬 64）。** `uart_irq` 進事件向量 bit 4。
 
 ### UART 收發
 

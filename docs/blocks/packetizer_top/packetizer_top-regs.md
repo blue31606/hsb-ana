@@ -27,11 +27,11 @@
 | `0x01000080` | `0x80` | `pack_tvalid_cnt` | RO |  | [31:0] | `stat_reg[pack_tvalid_cnt-stat_ofst]` ← `{'0,sif_tvalid_cnt}` |  |
 | `0x01000084` | `0x84` | `pack_psn_cnt` | RO |  | [31:0] | `stat_reg[pack_psn_cnt-stat_ofst]` ← `{'0,sif_psn}` |  |
 
-`N_CTRL` = 4（RTL 用到 4 個）、`N_STAT` = 2（RTL 用到 2 個）。表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
+**`N_CTRL` = 4（RTL 用到 4 個）、`N_STAT` = 2（RTL 用到 2 個）。** 表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
 
 ## 相關
 
-取自[暫存器總表](../system/registers.md)。多實例的區塊列實例 0 的位址。
+**取自[暫存器總表](../system/registers.md)。** 多實例的區塊列實例 0 的位址。
 
 | 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |
 |---|---|---|---|---:|

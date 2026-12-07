@@ -52,15 +52,15 @@
 
 - [VLAN 插入](eth_pkt-vlan.md)：每個來源用自己的 `tuser`（17 bit：`{插入, TCI}`）決定要不要帶 VLAN
 
-時脈：`i_pclk`（HIF）。
+**時脈**：`i_pclk`（HIF）。
 
 ### Data plane 間隔
 
-index 0 每送完一個封包（`tlast` 被接受），下一拍把它的 `tvalid` 與 `tready` 遮掉。因為仲裁是固定優先權，沒有這一拍，連續的影像資料會讓其他來源永遠拿不到匯流排。
+**index 0 每送完一個封包（`tlast` 被接受），下一拍把它的 `tvalid` 與 `tready` 遮掉。** 因為仲裁是固定優先權，沒有這一拍，連續的影像資料會讓其他來源永遠拿不到匯流排。
 
 ### 仲裁
 
-`axis_arb`，`ARB_TYPE = "PRIORITY"`。以封包為單位，封包中途不換來源。`SKID = 5'b01011` 依輸入編號逐位元對應：6 個輸入時是 index 0（DP）、1（PTP）、3（LS）有 skid buffer，2（ACK）、4（pause）、5（bridge）沒有。
+**`axis_arb`，`ARB_TYPE = "PRIORITY"`。** 以封包為單位，封包中途不換來源。`SKID = 5'b01011` 依輸入編號逐位元對應：6 個輸入時是 index 0（DP）、1（PTP）、3（LS）有 skid buffer，2（ACK）、4（pause）、5（bridge）沒有。
 
 ### MAC 逾時
 
@@ -71,7 +71,7 @@ drop_pkt <= (tready_cnt == '1);
 assign arb_axis_tready = drop_pkt ? '1 : w_arb_axis_tready;
 ```
 
-下游連續 2^16 拍（模擬時 2^12）不接收，就強制 `tready = 1` 把資料倒掉，直到下游恢復。以 156.25 MHz 計約 0.42 ms。
+**下游連續 2^16 拍（模擬時 2^12）不接收，就強制 `tready = 1` 把資料倒掉，直到下游恢復。** 以 156.25 MHz 計約 0.42 ms。
 
 ### VLAN 插入
 
@@ -81,7 +81,7 @@ assign vlan_tag[15:0]  = reg_axis_tuser[15:0];   // TCI
 assign ins_vlan        = reg_axis_tuser[16];
 ```
 
-每個來源用自己的 `tuser` 決定要不要帶 VLAN。Data plane 的 `tuser` 來自 VP 設定 RAM 的 `DP_VLAN`；Event 封包來自 `ctrl_evt_vlan`。
+**每個來源用自己的 `tuser` 決定要不要帶 VLAN。** Data plane 的 `tuser` 來自 VP 設定 RAM 的 `DP_VLAN`；Event 封包來自 `ctrl_evt_vlan`。
 
 ## 條件分支
 
@@ -100,7 +100,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | 以上條件都不成立（`else`） | `u_vlan_add`（axis_insert）、`u_ins_axis_reg`（axis_reg） |
 
-只改變本模組自己邏輯的條件：`VLAN_DISABLE`。
+**只改變本模組自己邏輯的條件**：`VLAN_DISABLE`。
 
 設定值：
 
@@ -119,7 +119,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 兩者都要求輸出來源索引 `out_idx == 4`。
 
-只改變本模組自己邏輯的條件：`W_DATA == 64`、`W_DATA >= 128`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`W_DATA == 64`、`W_DATA >= 128`、以上條件都不成立（`else`）。
 
 設定值：
 

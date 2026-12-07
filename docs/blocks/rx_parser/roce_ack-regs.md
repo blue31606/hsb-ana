@@ -14,11 +14,11 @@
 
 ## `u_host_qp_ram`（s_apb_ram）
 
-APB 可讀寫的 RAM：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀出（APB 存取時優先）。基底 `0x00003000`（RoCE QP RAM（APB RAM 2））。
+**APB 可讀寫的 RAM**：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀出（APB 存取時優先）。基底 `0x00003000`（RoCE QP RAM（APB RAM 2））。
 
 ### 位址對照表
 
-固定只有 2 word（`R_CTRL = 2`），以 SIF TX 編號的最低位讀取，所以 SIF TX 2、3 會讀到 0、1 的內容。只有 host 埠 0 的 RAM 回應 APB 讀取。
+**固定只有 2 word（`R_CTRL = 2`），以 SIF TX 編號的最低位讀取，所以 SIF TX 2、3 會讀到 0、1 的內容。** 只有 host 埠 0 的 RAM 回應 APB 讀取。
 
 | 位址 | 偏移 | 內容 | 位元 | 說明 |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@ APB 可讀寫的 RAM：2 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀�
 
 ## 相關
 
-取自[暫存器總表](../system/registers.md)。多實例的區塊列實例 0 的位址。
+**取自[暫存器總表](../system/registers.md)。** 多實例的區塊列實例 0 的位址。
 
 | 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |
 |---|---|---|---|---:|

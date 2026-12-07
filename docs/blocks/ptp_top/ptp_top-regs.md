@@ -38,11 +38,11 @@
 | `0x0000019C` | `0x9C` | `ptp_dly_cf_0` | RO |  | [31:0] | `stat_reg[ptp_dly_cf_0  - stat_ofst]` ← `dly_cf_ns[31:0]` |  |
 | `0x000001A0` | `0xA0` | `ptp_ip_dly_asymm` | RO |  | [31:0] | `stat_reg[ptp_ip_dly_asymm - stat_ofst]` ← `ip_dly_asymm` |  |
 
-`N_CTRL` = 9（RTL 用到 8 個）、`N_STAT` = 9（RTL 用到 9 個）。表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
+**`N_CTRL` = 9（RTL 用到 8 個）、`N_STAT` = 9（RTL 用到 9 個）。** 表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
 
 ## 相關
 
-取自[暫存器總表](../system/registers.md)。多實例的區塊列實例 0 的位址。
+**取自[暫存器總表](../system/registers.md)。** 多實例的區塊列實例 0 的位址。
 
 | 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |
 |---|---|---|---|---:|

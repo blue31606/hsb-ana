@@ -4,7 +4,7 @@
 
 ## 概要
 
-依 BTH 的目的 QP 分流：`QP[8:1] == i + 1` 的封包送往第 i 個感測器 TX。
+**依 BTH 的目的 QP 分流**：`QP[8:1] == i + 1` 的封包送往第 i 個感測器 TX。
 
 ## 運作
 
@@ -15,7 +15,7 @@
 
 #### 分流（本層邏輯）
 
-每個 sensor TX 輸出 `i` 是一個 `always_comb`：預設全 0；逐一檢查每個 host 埠 `j`，若 `raw_axis_tuser[j] == i + 1` 且 `raw_axis_tvalid[j]`，就把該 host 埠的 tvalid / tdata / tlast / tkeep 接到輸出 `i`（`tuser` 輸出為 0）。迴圈中後面的 `j` 會覆蓋前面的，所以多個 host 埠同時送往同一個 sensor 時取編號最大者。
+**每個 sensor TX 輸出 `i` 是一個 `always_comb`：預設全 0**；逐一檢查每個 host 埠 `j`，若 `raw_axis_tuser[j] == i + 1` 且 `raw_axis_tvalid[j]`，就把該 host 埠的 tvalid / tdata / tlast / tkeep 接到輸出 `i`（`tuser` 輸出為 0）。迴圈中後面的 `j` 會覆蓋前面的，所以多個 host 埠同時送往同一個 sensor 時取編號最大者。
 
 | QP[8:1] | 送往 |
 |---|---|

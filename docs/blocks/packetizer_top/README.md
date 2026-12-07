@@ -30,15 +30,15 @@
 
 **本模組的 APB 暫存器。**
 
-- 控制字：`pack_scratch`（固定 pattern ID）、`pack_ram_addr`、`pack_ram_data`、`pack_ctrl`（`ld_arr`、`pad_enable`、`duplicate`、`max_addr`、`latency`、啟用位元）；狀態字：輸入 `tvalid` 拍數與 frame 數。
-- APB 時脈寫入，輸出端（`i_pclk`）接 SIF 時脈，控制字直接給排程 FSM 與資料路徑使用。
+- **控制字**：`pack_scratch`（固定 pattern ID）、`pack_ram_addr`、`pack_ram_data`、`pack_ctrl`（`ld_arr`、`pad_enable`、`duplicate`、`max_addr`、`latency`、啟用位元）；狀態字：輸入 `tvalid` 拍數與 frame 數。
+- **APB 時脈寫入**，輸出端（`i_pclk`）接 SIF 時脈，控制字直接給排程 FSM 與資料路徑使用。
 
 ### `u_wr_en_sync`（[`data_sync`](../lib/data_sync.md)）
 
 **把設定 RAM 的寫入脈衝從 APB 時脈同步到 SIF 時脈。**
 
 - 寫入 `pack_ram_data`（offset 0x08）的 APB 交易在 APB 時脈產生單拍脈衝 `wr_en_r`；這個 3 級同步器把它送到 SIF 時脈。
-- 本層取同步後訊號的下降緣 `wr_en_fall` 作為設定 RAM 的寫入致能，送進 `packetizer_inst`。
+- **本層取同步後訊號的下降緣 `wr_en_fall` 作為設定 RAM 的寫入致能**，送進 `packetizer_inst`。
 
 ### `u_sof_sync`（[`pulse_sync`](../lib/pulse_sync.md)）
 
@@ -52,13 +52,13 @@
 **把 VP 0 的 frame 結束脈衝從 HIF 時脈同步回 SIF 時脈。**
 
 - VP 0 在 HIF 時脈送出 frame 最後一拍時（`out_is_last`）產生脈衝，同步回 SIF 時脈後讓 `last_buf` 減 1。
-- `last_buf` 計算已收進來、還沒從 VP 0 送出的 frame 結尾數，到 2 時輸入端暫停接收。
+- **`last_buf` 計算已收進來、還沒從 VP 0 送出的 frame 結尾數**，到 2 時輸入端暫停接收。
 
 ### `packetizer_static_inst`（[`packetizer_static`](packetizer_static.md)）
 
 **`PACKETIZER_ENABLE = 2` 時的資料路徑。**
 
-- 依 `pack_scratch` 選定的固定 pattern，把最近幾拍輸入中的位元逐一路由到輸出位置，再寫入各 VP（VP 在它內部）。
+- **依 `pack_scratch` 選定的固定 pattern**，把最近幾拍輸入中的位元逐一路由到輸出位置，再寫入各 VP（VP 在它內部）。
 - 該 pattern 的排程長度（`latency`、`max_addr`、`ld_arr`）也由它查表後回傳給排程 FSM，取代 `pack_ctrl` 的對應欄位。
 
 ### `packetizer_inst`（[`packetizer`](packetizer.md)）
@@ -66,28 +66,28 @@
 **`PACKETIZER_ENABLE = 1` 時的資料路徑。**
 
 - 內含設定 RAM（由 `wr_en_fall` 與 `pack_ram_addr` 寫入），每一列記錄：排序網路如何置換位元、輸出各段取最近哪一拍、寫入哪個 VP。
-- 排程 FSM 每拍給出列號與有效旗標，它依該列產生輸出並寫入 VP（VP 在它內部）。
+- **排程 FSM 每拍給出列號與有效旗標**，它依該列產生輸出並寫入 VP（VP 在它內部）。
 
 ### `bypass_vp`（[`virtual_port`](virtual_port.md)）
 
 **`PACKETIZER_ENABLE = 0` 時每個 VP 一份 `virtual_port`。**
 
-- 資料不重排：`pack_dvalid` 為 1 的每一拍把整個輸入字寫入 VP。
-- VP 0 一律寫入；其他 VP 只有 `pack_ctrl` 的 `duplicate` 為 1 時才寫入同一份資料。
+- **資料不重排**：`pack_dvalid` 為 1 的每一拍把整個輸入字寫入 VP。
+- **VP 0 一律寫入**；其他 VP 只有 `pack_ctrl` 的 `duplicate` 為 1 時才寫入同一份資料。
 
 ### 本層邏輯：輸入接收・SOF 偵測・背壓
 
 **接收輸入、追蹤 frame 邊界並產生輸入背壓。**
 
-- `pkt_active` 表示正在 frame 中，`sif_sof` 是 frame 第一拍；`last_buf` 計數在途的 frame 結尾。
-- `o_axis_tready` 由三者決定：在途 frame 結尾未滿 2、VP 沒有快滿、排程 FSM 這拍要讀輸入。
+- **`pkt_active` 表示正在 frame 中**，`sif_sof` 是 frame 第一拍；`last_buf` 計數在途的 frame 結尾。
+- **`o_axis_tready` 由三者決定**：在途 frame 結尾未滿 2、VP 沒有快滿、排程 FSM 這拍要讀輸入。
 - `pack_ctrl` 的啟用位元為 0 時，所有輸入拍都標成 bypass。
 
 ### 本層邏輯：排程 FSM
 
 **依排程逐拍控制資料路徑。**
 
-- 它決定三件事：要不要從輸入讀一拍、目前在排程的第幾列、送進資料路徑的這一拍是否有效。
+- **它決定三件事**：要不要從輸入讀一拍、目前在排程的第幾列、送進資料路徑的這一拍是否有效。
 - 依據是 `ld_arr`（每列是否讀新輸入）、`max_addr`（排程列數減 1）、`latency`（先累積幾拍）；固定 pattern 模式改用查表值。
 - 狀態為 IDLE、WAIT、RUN、WAIT2、PATTERN、PAD：line 結束時以 PATTERN 跑完剩下的列，`pad_enable` 時以 PAD 把 line 的輸出補到 64 byte 的倍數。
 
@@ -130,7 +130,7 @@
 - **`pack_stall`**：上一列不讀輸入，資料路徑的歷史暫存器不前移。
 - **`cnt`**：每條 line 的輸出拍數，用來決定補齊長度。`PAD_CYCLES = 64 / (DIN_WIDTH / 8)`：64-bit 輸入時 8 拍；`DIN_WIDTH ≥ 512` 時 `NO_PAD`。
 
-下圖是一個 RAW10 排程的例子：每 16 列有 1 列不讀輸入，所以每 15 個輸入 beat（120 byte）產生 16 個輸出 beat（128 byte）。
+**下圖是一個 RAW10 排程的例子**：每 16 列有 1 列不讀輸入，所以每 15 個輸入 beat（120 byte）產生 16 個輸出 beat（128 byte）。
 
 ![packetizer RAW10 排程](../timing/packetizer_raw10.svg)
 
@@ -149,7 +149,7 @@
 
 ### SOF
 
-`sif_sof` 經 `pulse_sync` 到 HIF 時脈，所有 VP 共用同一個 `o_sof`。`dp_pkt_ts` 用它記錄 frame 開始的 PTP 時間。
+**`sif_sof` 經 `pulse_sync` 到 HIF 時脈，所有 VP 共用同一個 `o_sof`。** `dp_pkt_ts` 用它記錄 frame 開始的 PTP 時間。
 
 ## 條件分支
 
@@ -167,7 +167,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `1`（非 0 且非 2） | `gen_pack_inst` ＋ `gen_sw_schedule` | `packetizer`：schedule RAM 驅動的 odd-even 排序網路（`SORT_ENABLE_INT`）、CLEAR 欄位與 VP 選擇；每個 row 由 RAM 決定要把哪幾段位元送到哪個 VP。`SORT_ENABLE_INT = (SORT_RESOLUTION == DIN_WIDTH) ? 0 : SORT_ENABLE`。 | 同上，暫存器 |
 | `2` | `gen_static_pack_inst` ＋ `gen_static_schedule` | `packetizer_static`：沒有 pattern RAM，排序網路由固定 catalog 決定；`static_pattern_index[5:0]`（`pack_scratch[7:0]`）選 pattern，`PATTERN_MASK` 可在合成時刪掉不用的 pattern。 | 由 catalog 查表；在 `PACK_IDLE` 收到第一拍時鎖存，整個傳輸期間維持；不支援的 ID（ID 0 或被 mask 掉）→ `buf_bypass = 1`，排程改為 `ld_arr = 16'hFFFF`、`max_addr = 0`、`latency = 0`（每個 row 讀一拍） |
 
-三種模式共用的部分：輸入 `axis_buffer`、`pack_ctrl` bit 28（`bypass_packetizer = !bit28`）與 `tuser[0]` 的 bypass 判斷、pack FSM。
+**三種模式共用的部分**：輸入 `axis_buffer`、`pack_ctrl` bit 28（`bypass_packetizer = !bit28`）與 `tuser[0]` 的 bypass 判斷、pack FSM。
 
 `HOLOLINK_top` 以 `SIF_RX_PACKETIZER_EN[i]` 傳入；`SIF_RX_PACKETIZER_EN[i]` 為 0 時，`HOLOLINK_top` 同時把 `VP_COUNT` 設為 1、`VP_SIZE` 設為 32、`SORT_RESOLUTION` 設為 2、`NUM_CYCLES` 設為 1（`HOLOLINK_top.sv` L1465–L1471），為非 0 時使用 `SIF_RX_VP_COUNT` / `SIF_RX_VP_SIZE` / `SIF_RX_SORT_RESOLUTION` / `SIF_RX_NUM_CYCLES[i]`。
 
@@ -177,7 +177,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `PACKETIZER_ENABLE` | `packetizer_inst`（packetizer） |
 | 以上條件都不成立（`else`） | `bypass_vp`（virtual_port） |
 
-只改變本模組自己邏輯的條件：`PACKETIZER_ENABLE == 2`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`PACKETIZER_ENABLE == 2`、以上條件都不成立（`else`）。
 
 設定值：
 

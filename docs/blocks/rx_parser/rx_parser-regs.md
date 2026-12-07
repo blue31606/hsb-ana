@@ -31,11 +31,11 @@
 | `0x02000080` | `0x80` | `inst_dec_stat` | RO |  | [31:0] | `stat_reg[inst_dec_stat-stat_ofst]` ← `'{default:0}` |  |
 | `0x02000084` | `0x84` | `ipv4_chksum_err_cnt` | RO |  | [31:0] | `stat_reg[ipv4_chksum_err_cnt-stat_ofst]` ← `parser_ipv4_chksum_err_cnt[31:0]` |  |
 
-`N_CTRL` = 10（RTL 用到 6 個）、`N_STAT` = 2（RTL 用到 2 個）。表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
+**`N_CTRL` = 10（RTL 用到 6 個）、`N_STAT` = 2（RTL 用到 2 個）。** 表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
 
 ## 相關
 
-取自[暫存器總表](../system/registers.md)。多實例的區塊列實例 0 的位址。
+**取自[暫存器總表](../system/registers.md)。** 多實例的區塊列實例 0 的位址。
 
 | 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |
 |---|---|---|---|---:|

@@ -26,11 +26,11 @@
 | `0x00000314` | `0x14` | `ecb_dest_qp` | RW | `0x00000000` | [23:0] | `ctrl_reg[ecb_dest_qp]` → `roce_dest_qp` |  |
 | `0x00000380` | `0x80` | `ecb_stat` | RO |  | [31:0] | `stat_reg[ecb_stat-stat_ofst]` ← `'{default:0}` |  |
 
-`N_CTRL` = 6（RTL 用到 5 個）、`N_STAT` = 1（RTL 用到 1 個）。表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
+**`N_CTRL` = 6（RTL 用到 5 個）、`N_STAT` = 1（RTL 用到 1 個）。** 表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
 
 ## 相關
 
-取自[暫存器總表](../system/registers.md)。多實例的區塊列實例 0 的位址。
+**取自[暫存器總表](../system/registers.md)。** 多實例的區塊列實例 0 的位址。
 
 | 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |
 |---|---|---|---|---:|

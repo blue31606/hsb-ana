@@ -12,13 +12,13 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
+**沒有子 instance**：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
 標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
 ## 運作機制
 
-雙埠 RAM 的行為模型，依參數選三種記憶體樣式（`lut_mem` 分散式、`blk_mem` block RAM、`mem` 一般）與兩種結構：TDP（真雙埠，A、B 各自時脈、各自可寫）或 SDP（簡單雙埠，A 寫、B 讀，同用 `clk_a`）。每個埠在 `en` 時讀出（read-first：同拍寫入時讀到舊值），寫入由 `we` 控制；讀出延遲一拍（`rd_data_*` 暫存）。
+**雙埠 RAM 的行為模型**，依參數選三種記憶體樣式（`lut_mem` 分散式、`blk_mem` block RAM、`mem` 一般）與兩種結構：TDP（真雙埠，A、B 各自時脈、各自可寫）或 SDP（簡單雙埠，A 寫、B 讀，同用 `clk_a`）。每個埠在 `en` 時讀出（read-first：同拍寫入時讀到舊值），寫入由 `we` 控制；讀出延遲一拍（`rd_data_*` 暫存）。
 
 ## 條件分支
 
@@ -30,7 +30,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 `MEM_STYLE == "LUT"` 時 A、B 兩埠使用 `lut_mem`，`"BLOCK"` 時使用 `blk_mem`。
 
-只改變本模組自己邏輯的條件：`MEM_STYLE == "LUT"`、`MEM_STYLE == "BLOCK"`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`MEM_STYLE == "LUT"`、`MEM_STYLE == "BLOCK"`、以上條件都不成立（`else`）。
 
 設定值：
 
@@ -43,7 +43,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 `RAM_TYPE == "TRUE"`（true dual-port）時 B 埠可讀可寫；其他值時 B 埠只讀（simple dual-port）。
 
-只改變本模組自己邏輯的條件：`RAM_TYPE == "TRUE"`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`RAM_TYPE == "TRUE"`、以上條件都不成立（`else`）。
 
 設定值：
 

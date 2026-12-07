@@ -2,11 +2,11 @@
 
 [← top view](../README.md)
 
-原始碼：[`top/HOLOLINK_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv)（1933 行，逐行分析）
+**原始碼**：[`top/HOLOLINK_top.sv`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv)（1933 行，逐行分析）
 
 ## 1. HSB IP 在 FPGA 裡的位置
 
-`HOLOLINK_top` 不含 MAC、PCS 或感測器 PHY。板級 top 實例化這些 IP，再用 AXIS 接到 `HOLOLINK_top`。
+**`HOLOLINK_top` 不含 MAC、PCS 或感測器 PHY。** 板級 top 實例化這些 IP，再用 AXIS 接到 `HOLOLINK_top`。
 
 ```mermaid
 flowchart LR
@@ -28,7 +28,7 @@ flowchart LR
 
 ## 2. 頂層方塊圖
 
-非 Bridge 模式（沒有定義 `BRIDGE_IF_INST`）。圖中方塊依實例化次數分三種外框：
+**非 Bridge 模式（沒有定義 `BRIDGE_IF_INST`）。** 圖中方塊依實例化次數分三種外框：
 
 - **雙框** `[[ ]]`：每個 host 埠一份（`HOST_IF_INST` 份）。
 - **圓角** `( )`：每個感測器介面一份（`SENSOR_RX_IF_INST` / `SENSOR_TX_IF_INST` 份）。
@@ -94,7 +94,7 @@ flowchart LR
 共用資源：
 
 - `rx_ls_parser` 把所有 host 埠的控制封包合成一條 8-bit 路徑；它的輸出是一條共用的串流，只有 `tvalid` 依 host 分開（[L922–L960](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L922-L960) 中 `lso_axis_tdata` 沒有 index）。
-- PTP 只在 host 0 收發：其他 host 埠的 PTP 輸出固定為 0（[L733–L740](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L733-L740)），`eth_pkt` 第 1 埠的 `tvalid` 也只在 host 0 接通（`ptp_tx_axis_tvalid_gated`，[L680–L687](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L680-L687)）。
+- **PTP 只在 host 0 收發**：其他 host 埠的 PTP 輸出固定為 0（[L733–L740](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L733-L740)），`eth_pkt` 第 1 埠的 `tvalid` 也只在 host 0 接通（`ptp_tx_axis_tvalid_gated`，[L680–L687](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L680-L687)）。
 
 ## 3. 時脈域
 
@@ -271,7 +271,7 @@ flowchart LR
 
 ## 6. `eth_pkt` 輸入埠分配
 
-每個 host 埠的 `eth_pkt` 有 6 個輸入，固定優先權（index 小的優先）。以 [`HOLOLINK_top.sv#L924–L964`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L924-L964) 的 concat 為準：
+**每個 host 埠的 `eth_pkt` 有 6 個輸入，固定優先權（index 小的優先）。** 以 [`HOLOLINK_top.sv#L924–L964`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L924-L964) 的 concat 為準：
 
 | Index | 來源 | 說明 |
 |---|---|---|
@@ -329,15 +329,15 @@ sequenceDiagram
   BP->>BP: 對每個 host 埠送出 BOOTP request（含 enumeration 資料）
 ```
 
-- `init_done` 之前，`rx_parser` 的 `tvalid` 被 `init_done_hif_clk` 遮掉（[L415](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L415)），`o_hif_axis_tready = init_done_hif_clk`（[L381](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L381)）。
+- **`init_done` 之前**，`rx_parser` 的 `tvalid` 被 `init_done_hif_clk` 遮掉（[L415](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L415)），`o_hif_axis_tready = init_done_hif_clk`（[L381](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L381)）。
 - host 埠 `i` 的 MAC = EEPROM MAC + `i`（[L847](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L847)）。
-- IP：EEPROM 有值就用；否則預設 `192.168.0.2`，之後可由 BOOTP reply 改寫。
+- **IP**：EEPROM 有值就用；否則預設 `192.168.0.2`，之後可由 BOOTP reply 改寫。
 
 ## 9. Reset 與軟體控制
 
 詳見 [boot_and_reset §glb_ctrl_top](../glb_ctrl_top/README.md#glb_ctrl_top)。
 
-- `o_sw_sys_rst = hsb_ctrl[3]`：軟體系統 reset，回接 `reset_gen.i_cfg_rst`（[L801](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L801)）。
+- **`o_sw_sys_rst = hsb_ctrl[3]`：軟體系統 reset**，回接 `reset_gen.i_cfg_rst`（[L801](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L801)）。
 - `o_sw_sen_rst = ~hsb_ctrl[63:32]`：32 個感測器 reset 給板級（[L800](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L800)）。
 
 ## 10. 事件向量
@@ -346,7 +346,7 @@ sequenceDiagram
 event_vec = { i_sif_event[15:0], 11'h0, uart_irq, 2'b00(內部), spi_busy, i2c_busy }
 ```
 
-詳見 [event](../rx_ls_parser/ctrl_bus_evt_int.md)。（[L528](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L528)）板級可以用 `i_sif_event` 把感測器事件送給 host。
+**詳見 [event](../rx_ls_parser/ctrl_bus_evt_int.md)。** （[L528](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/top/HOLOLINK_top.sv#L528)）板級可以用 `i_sif_event` 把感測器事件送給 host。
 
 ## 11. 系統層級文件
 

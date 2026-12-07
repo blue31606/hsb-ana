@@ -47,9 +47,9 @@
 
 ## 說明
 
-本章是 `lib_axis/`（18 個檔案，3749 行）與 `misc/`（21 個檔案，2763 行）的目錄。每個元件列出功能、主要參數與使用位置。重要的元件另有詳細說明。
+**本章是 `lib_axis/`（18 個檔案，3749 行）與 `misc/`（21 個檔案，2763 行）的目錄。** 每個元件列出功能、主要參數與使用位置。重要的元件另有詳細說明。
 
-原始碼：[`lib_axis/`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/tree/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis)、[`misc/`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/tree/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc)
+**原始碼**：[`lib_axis/`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/tree/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/lib_axis)、[`misc/`](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/tree/41cecaa81ab906a55e7ec22e5e6989f7e602a4c8/fpga/nv_hsb_ip/misc)
 
 ### AXIS 元件（`lib_axis`）
 

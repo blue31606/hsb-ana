@@ -31,11 +31,11 @@
 | `0x01200084` | `0x84` | `low_watermark` | RO |  | [31:0] | `stat_reg[1]` ← `low_watermark` |  |
 | `0x01200088` | `0x88` | `status` | RO |  | [31:0] | `stat_reg[2]` ← `{saw_overflow, saw_underflow}` | [1] overflow、[0] underflow |
 
-`N_CTRL` = 5（RTL 用到 5 個）、`N_STAT` = 3（RTL 用到 3 個）。表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
+**`N_CTRL` = 5（RTL 用到 5 個）、`N_STAT` = 3（RTL 用到 3 個）。** 表中沒有欄位的字可以讀寫，但沒有接到任何邏輯。
 
 ## 相關
 
-取自[暫存器總表](../system/registers.md)。多實例的區塊列實例 0 的位址。
+**取自[暫存器總表](../system/registers.md)。** 多實例的區塊列實例 0 的位址。
 
 | 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |
 |---|---|---|---|---:|

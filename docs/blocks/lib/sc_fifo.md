@@ -12,16 +12,16 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
+**沒有子 instance**：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
 標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
 ## 運作機制
 
-單時脈 FIFO：`wr_en = wr & ~full` 時寫 `mem[wr_ptr]`、指標前進；`rd_en = rd & ~empty` 時讀出 `dout`，下一拍 `dval`。`count` 是目前筆數；`full` / `empty` / `afull` / `aempty` 都是暫存器輸出，由「下一拍的筆數」加上這拍是否還在讀寫算出，不會有組合路徑。依參數選擇記憶體樣式（LUT / block RAM / 一般）與同步或非同步 reset。`over` / `under` 標出滿時寫、空時讀的錯誤請求。
+**單時脈 FIFO**：`wr_en = wr & ~full` 時寫 `mem[wr_ptr]`、指標前進；`rd_en = rd & ~empty` 時讀出 `dout`，下一拍 `dval`。`count` 是目前筆數；`full` / `empty` / `afull` / `aempty` 都是暫存器輸出，由「下一拍的筆數」加上這拍是否還在讀寫算出，不會有組合路徑。依參數選擇記憶體樣式（LUT / block RAM / 一般）與同步或非同步 reset。`over` / `under` 標出滿時寫、空時讀的錯誤請求。
 
-- 深度向上取 2 的冪次；`dout` 是暫存輸出（`rd` 的下一拍有效，`dval` 同時拉高）。
-- `empty`、`full`、`afull`、`aempty` 都是暫存輸出，比 `count` 晚一拍。
+- **深度向上取 2 的冪次**；`dout` 是暫存輸出（`rd` 的下一拍有效，`dval` 同時拉高）。
+- **`empty`、`full`、`afull`、`aempty` 都是暫存輸出**，比 `count` 晚一拍。
 - 寫滿 / 讀空時忽略操作，`over` / `under` 指示。
 
 ## 條件分支
@@ -34,7 +34,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 `"TRUE"` 時指標、計數與旗標暫存器使用同步 reset（`always @(posedge clk)`），否則使用非同步 reset。
 
-只改變本模組自己邏輯的條件：`RST_SYNC == "TRUE"`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`RST_SYNC == "TRUE"`、以上條件都不成立（`else`）。
 
 設定值：
 
@@ -47,7 +47,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `MEM_STYLE == "LUT"`，或 `"AUTO"` 且 `BUF_DEPTH < 128` | `DISTRIBUTED_RAM`：`lut_mem` |
 | `MEM_STYLE == "BLOCK"`，或 `"AUTO"` 且 `BUF_DEPTH >= 128` | `BLOCK_RAM`：`blk_mem` |
 
-只改變本模組自己邏輯的條件：`((BUF_DEPTH < 128) && (MEM_STYLE == "AUTO")) || MEM_STYLE == "LUT"`、`((BUF_DEPTH >= 128) && (MEM_STYLE == "AUTO")) || MEM_STYLE == "BLOCK"`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`((BUF_DEPTH < 128) && (MEM_STYLE == "AUTO")) || MEM_STYLE == "LUT"`、`((BUF_DEPTH >= 128) && (MEM_STYLE == "AUTO")) || MEM_STYLE == "BLOCK"`、以上條件都不成立（`else`）。
 
 設定值：
 

@@ -8,7 +8,7 @@
 
 ## 重點
 
-- `pkt_active` 從被選中輸入的第一拍到 `tlast` 為 1，期間不換輸入。
+- **`pkt_active` 從被選中輸入的第一拍到 `tlast` 為 1**，期間不換輸入。
 - 被選中的輸入編號由 `o_axis_idx` 隨資料送出。
 - `ARB_TYPE` 選擇 `rrarb` 或 `priority_arb`。
 
@@ -24,5 +24,5 @@
 
 1. 每一路輸入可選一級 `axis_reg`（`REG[i]`），切斷時序。
 2. 仲裁器（`ARB_TYPE` 選 rrarb 或 priority_arb）的 `req` = 各路 `tvalid`，`idle` = `!pkt_active`：`pkt_active` 在授權的那一路送第一拍時設起，看到它的 `tlast` 清掉，所以封包中途不換人。
-3. 授權的那一路經多工器接到輸出 `axis_reg`，同時把它的 index 放在 `o_axis_idx`，下游可據此知道封包來源（例如 `rx_ls_parser` 依此選 host IP）。
+3. **授權的那一路經多工器接到輸出 `axis_reg`**，同時把它的 index 放在 `o_axis_idx`，下游可據此知道封包來源（例如 `rx_ls_parser` 依此選 host IP）。
 4. 只有被授權那一路的 `tready` 會拉起，其他路被反壓。

@@ -27,8 +27,8 @@
 **在封包前面插入 header 的控制。**
 
 - 封包第一拍（`i_axis_rx_tvalid && !is_packet`）時把 `i_hdr` 鎖進 `hdr`，並把 `is_packet` 設起來直到該包的 `tlast` 被接受；`r_axis_tuser` 在 FSM 啟動時取第一拍的 `tuser`。
-- `append_state` 在下游 ready 時前進，`cnt` 計算目前送到 header 的第幾拍（回 IDLE 時清 0）。
-- 因為 header 讓資料往後錯位，原封包的 `tlast` 可能落在多出來的一拍：在非 HDR / IDLE 狀態看到輸入 `tlast` 就設 `tlast_flag`，並把錯位後的最後一拍 `tkeep`（`tkeep_final` 的上半）存在 `r_tkeep`，供多出的尾拍使用。
+- **`append_state` 在下游 ready 時前進**，`cnt` 計算目前送到 header 的第幾拍（回 IDLE 時清 0）。
+- **因為 header 讓資料往後錯位**，原封包的 `tlast` 可能落在多出來的一拍：在非 HDR / IDLE 狀態看到輸入 `tlast` 就設 `tlast_flag`，並把錯位後的最後一拍 `tkeep`（`tkeep_final` 的上半）存在 `r_tkeep`，供多出的尾拍使用。
 
 ## 條件分支
 
@@ -44,7 +44,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `HDR_DATA_BITS != DWIDTH`（header 多拍且最後一拍未滿） | 前幾拍純 header，最後一拍 `{資料低位, header 剩餘}`，之後資料需錯位拼接。 |
 | `HDR_DATA_BITS == DWIDTH` | header 最後一拍剛好填滿，下一拍起資料不需錯位（`APPEND_DATA_EVEN`）。 |
 
-只改變本模組自己邏輯的條件：`HDR_WIDTH < DWIDTH`、`HDR_DATA_BITS != DWIDTH`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`HDR_WIDTH < DWIDTH`、`HDR_DATA_BITS != DWIDTH`、以上條件都不成立（`else`）。
 
 設定值：
 

@@ -34,7 +34,7 @@
 
 ## 運作機制
 
-時脈：`host_clk`（HIF）。
+**時脈**：`host_clk`（HIF）。
 
 ### 帶著目的地走
 
@@ -42,17 +42,17 @@
 
 ### 去 header
 
-[`axis_drop`](../lib/axis_drop.md#axis_drop)，`DROP_WIDTH = 54 × 8 = 432`。以 64-bit 為例：
+**[`axis_drop`](../lib/axis_drop.md#axis_drop)，`DROP_WIDTH = 54 × 8 = 432`。** 以 64-bit 為例：
 
 - `DROP_CYCLES = 7`、`VAL_BITS = 432 mod 64 = 48`。
-- 前 6 個 beat 整個丟掉；第 7 個 beat 的前 6 byte 是 header，後 2 byte 是 payload。
-- 之後每個輸出 beat = `{本拍 [47:0], 前一拍 [63:48]}`，也就是把 payload 往前對齊 6 byte。
-- 最後可能多一個 `STATE_SEND_PAD` beat 送出剩下的 byte。
-- 輸出是組合邏輯（同一拍），`o_axis_rx_tready = i_axis_tx_tready`（這裡綁 1）。
+- **前 6 個 beat 整個丟掉**；第 7 個 beat 的前 6 byte 是 header，後 2 byte 是 payload。
+- **之後每個輸出 beat = `{本拍 [47:0], 前一拍 [63:48]}`**，也就是把 payload 往前對齊 6 byte。
+- **最後可能多一個 `STATE_SEND_PAD` beat 送出剩下的 byte**。
+- **輸出是組合邏輯（同一拍）**，`o_axis_rx_tready = i_axis_tx_tready`（這裡綁 1）。
 
 ### 去 ICRC
 
-[`axis_drop_tail`](../lib/axis_drop_tail.md#axis_drop_tail)，去掉最後 4 byte。它是 `DROP_CYCLES = 2` 級的延遲線：看到 `tlast` 後回頭調整最後 1～2 個 beat 的 `tkeep` / `tlast`。如果最後一個 beat 只剩 ICRC，那個 beat 整個不送，`tlast` 提早到前一個 beat。
+**[`axis_drop_tail`](../lib/axis_drop_tail.md#axis_drop_tail)，去掉最後 4 byte。** 它是 `DROP_CYCLES = 2` 級的延遲線：看到 `tlast` 後回頭調整最後 1～2 個 beat 的 `tkeep` / `tlast`。如果最後一個 beat 只剩 ICRC，那個 beat 整個不送，`tlast` 提早到前一個 beat。
 
 ### Demux
 
@@ -75,7 +75,7 @@ for (int j=0; j<NUM_HOST; j=j+1) begin
 
 ![sensor_tx_pkt_proc 時序](../timing/sensor_tx_pkt_proc.svg)
 
-64-bit、10 beat 輸入的示意。`H0`–`H5` 整拍丟掉，`H6|P` 是 header 與 payload 交界的 beat，`I` 是 ICRC。依 RTL 推導，未經模擬。
+**64-bit、10 beat 輸入的示意。** `H0`–`H5` 整拍丟掉，`H6|P` 是 header 與 payload 交界的 beat，`I` 是 ICRC。依 RTL 推導，未經模擬。
 
 ## 相關
 

@@ -12,15 +12,15 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
+**沒有子 instance**：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
 標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
 ## 運作機制
 
-把一個 AXI-Stream 封包收成一個寬向量。第 `cnt` 拍的資料寫進 `data_buffer[cnt]`，`byte_cnt` 累加 `tkeep` 的 1 數。狀態機：`A2V_IDLE` 收資料；收滿 `D_CYCLES` 拍或看到 `tlast` 時，向量完成並拉 `o_valid`——`A2V_WAIT`（滿了但封包還沒完）或 `A2V_HOLD`（封包結束，等使用端）；使用端處理完回 `i_done` 後清除 buffer 回 IDLE；若使用端在封包還沒結束時就 done，進 `A2V_DONE` 丟掉其餘 beat 直到 `tlast`。封包短到第一拍就是 `tlast` 且 `i_done` 已成立時走 `early_pkt` 捷徑。`o_busy` 表示向量還沒被消化。
+**把一個 AXI-Stream 封包收成一個寬向量。** 第 `cnt` 拍的資料寫進 `data_buffer[cnt]`，`byte_cnt` 累加 `tkeep` 的 1 數。狀態機：`A2V_IDLE` 收資料；收滿 `D_CYCLES` 拍或看到 `tlast` 時，向量完成並拉 `o_valid`——`A2V_WAIT`（滿了但封包還沒完）或 `A2V_HOLD`（封包結束，等使用端）；使用端處理完回 `i_done` 後清除 buffer 回 IDLE；若使用端在封包還沒結束時就 done，進 `A2V_DONE` 丟掉其餘 beat 直到 `tlast`。封包短到第一拍就是 `tlast` 且 `i_done` 已成立時走 `early_pkt` 捷徑。`o_busy` 表示向量還沒被消化。
 
-把封包前 `DATA_WIDTH` bit 收成向量；第 `i` 個 beat 放在 `[i×AXI_DWIDTH +: AXI_DWIDTH]`（低位是封包開頭）。收滿或封包提早結束的下一拍 `o_valid` 脈衝。狀態：`IDLE → WAIT（收滿）→ DONE（等 tlast）`。封包結束後清除高位，所以短封包的未收部分讀到 0。
+**把封包前 `DATA_WIDTH` bit 收成向量；第 `i` 個 beat 放在 `[i×AXI_DWIDTH +: AXI_DWIDTH]`（低位是封包開頭）。** 收滿或封包提早結束的下一拍 `o_valid` 脈衝。狀態：`IDLE → WAIT（收滿）→ DONE（等 tlast）`。封包結束後清除高位，所以短封包的未收部分讀到 0。
 
 ## 條件分支
 
@@ -32,13 +32,13 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 在 `D_CYCLES` 個 `data_buffer` 的 generate 迴圈中：第 0 個 buffer 只在 `cnt == 0` 時載入新資料，不受 `clear_r` 影響；其餘 buffer 在 `clear_r` 時清 0，否則在 `cnt == i` 時載入。
 
-只改變本模組自己邏輯的條件：`i == 0`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`i == 0`、以上條件都不成立（`else`）。
 
 ### `AXI_DWIDTH` / `DATA_WIDTH`
 
 `DATA_WIDTH < AXI_DWIDTH` 時向量只取第一拍的低 `DATA_WIDTH` 位，位元組數由該範圍的 tkeep 計數；否則由多拍資料累積成向量。
 
-只改變本模組自己邏輯的條件：`DATA_WIDTH < AXI_DWIDTH`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`DATA_WIDTH < AXI_DWIDTH`、以上條件都不成立（`else`）。
 
 設定值：
 

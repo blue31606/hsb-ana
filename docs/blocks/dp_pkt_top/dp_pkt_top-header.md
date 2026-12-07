@@ -9,9 +9,9 @@ FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B�
 ## 重點
 
 - `hdr_type` 選擇 RoCEv2 RDMA WRITE header（70 byte）或 CoE header（46 byte，EtherType `0x22F0`）。
-- RETH 位址 = 狀態 RAM 的 `vaddr << 7`，VA[63:33] 取自設定 RAM 的 `PAGE_MSB`。
+- **RETH 位址 = 狀態 RAM 的 `vaddr << 7`**，VA[63:33] 取自設定 RAM 的 `PAGE_MSB`。
 - IPv4 checksum 在 frame 第一包、最後一包與 metadata 時計算並存入 Eth RAM，frame 中間的資料包使用存下的值；資料包長度固定為 `dp_pkt_len`。
-- metadata 內容：旗標、PSN、frame CRC、frame 開始的 PTP 時間、buffer 位址、frame 編號、目前 PTP 時間。
+- **metadata 內容**：旗標、PSN、frame CRC、frame 開始的 PTP 時間、buffer 位址、frame 編號、目前 PTP 時間。
 
 ## 圖
 

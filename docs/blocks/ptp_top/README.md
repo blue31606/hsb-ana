@@ -6,7 +6,7 @@
 
 **IEEE 1588 / gPTP 的 slave 時鐘，整個 IP 一份。** 
 
-從 host 收 PTP 訊息（Sync、Follow_Up、Delay_Resp、Pdelay 類），量測與 master 的時間差與路徑延遲，再以數位 PLL 調整本地計時器的頻率；首次同步時直接載入 master 時間。輸出秒、奈秒與 PPS，供時間戳與其他模組使用。Delay_Req / Pdelay_Req 經 `eth_pkt` 送出。
+**從 host 收 PTP 訊息（Sync、Follow_Up、Delay_Resp、Pdelay 類）**，量測與 master 的時間差與路徑延遲，再以數位 PLL 調整本地計時器的頻率；首次同步時直接載入 master 時間。輸出秒、奈秒與 PPS，供時間戳與其他模組使用。Delay_Req / Pdelay_Req 經 `eth_pkt` 送出。
 
 ## 方塊圖
 
@@ -62,7 +62,7 @@
 
 **PTP 鎖定流程的控制旗標。**
 
-- `pps_det` 是一個 3 位移位暫存器：每個 PPS 移入 1，收到 Sync（`sync_ld`）就清 0——連續 3 個 PPS 都沒收到 Sync（`pps_det[2]`）視為失鎖。
+- **`pps_det` 是一個 3 位移位暫存器**：每個 PPS 移入 1，收到 Sync（`sync_ld`）就清 0——連續 3 個 PPS 都沒收到 Sync（`pps_det[2]`）視為失鎖。
 - `latch_sync` / `latch_dly` 在 DPLL 致能的上升沿或失鎖時拉起，表示「下一個 Sync / Delay 結果要拿來重新粗同步」；用掉後清 0。
 - `first_sync_rx` / `first_dly_rx` 記錄是否收到過 Sync / Delay 結果，`*_dpll_en` 版本表示 DPLL 致能後是否已完成第一次，失鎖或關閉 DPLL 時清除。
 - `first_sync_rx_dpll_en` 輸出成 `o_ptp_en_sync_rx`，這四個旗標也放在狀態暫存器 `ptp_sync_stat` 供軟體查詢。
@@ -74,9 +74,9 @@
 ### 接收（`ptp_ingress`、`ptp_parser`）
 
 1. `axis_drop` 去掉 14 byte Ethernet header（VLAN 已由 `rx_parser` 移除）。
-2. 雙時脈 `axis_buffer` 跨到 PTP 時脈，深度依時脈比與寬度決定（16 / 8 / 32 / 64 / 128）。
+2. **雙時脈 `axis_buffer` 跨到 PTP 時脈**，深度依時脈比與寬度決定（16 / 8 / 32 / 64 / 128）。
 3. `axis_to_vec` 攤平前 76 byte（`PTP_INGRESS_WIDTH`；RTL 註解寫「68 byte 的 Delay_Resp」，但 Delay_Resp message 只有 54 byte，L2 header 在 `axis_to_vec` 之前已經由 `axis_drop` 去掉，所以 76 byte 有餘裕）。
-4. `ptp_parser` 是純組合邏輯，固定 offset 解析：messageType（byte 0）、majorSdoId、versionPTP、domain、flags、correctionField、sourcePortIdentity、sequenceId、timestamp（byte 34–43）、requestingPortIdentity（byte 44–53）。
+4. **`ptp_parser` 是純組合邏輯**，固定 offset 解析：messageType（byte 0）、majorSdoId、versionPTP、domain、flags、correctionField、sourcePortIdentity、sequenceId、timestamp（byte 34–43）、requestingPortIdentity（byte 44–53）。
 5. 訊息有效條件：
 
    | 條件 | 說明 |
@@ -103,11 +103,11 @@ NUM_CLK_DLY_ASYMM_HIF = (64/AXIS_BYTE) + mod + 8 + (64/AXIS_BYTE) + mod       //
 dly_asymm_tot = NUM_CLK_DLY_ASYMM_PTP × ptp_inc + NUM_CLK_DLY_ASYMM_HIF × hif_inc
 ```
 
-它是固定的拍數估計，不包含 MAC 內部延遲與 FIFO 佔用量變化。剩下的誤差用 `ptp_ctrl_dly`（軟體設定的不對稱補償，預設 `0x38` = 56 ns）修正。
+**它是固定的拍數估計，不包含 MAC 內部延遲與 FIFO 佔用量變化。** 剩下的誤差用 `ptp_ctrl_dly`（軟體設定的不對稱補償，預設 `0x38` = 56 ns）修正。
 
 ### 傳送時間戳
 
-TX 時間戳取在 PTP 封包的 `tlast` 被 `eth_pkt` 仲裁器接受時（`eth_pkt.o_ptp_val`），經 `pulse_sync` 跨到 PTP 時脈後取樣計時器。這和 MAC 實際送出 SFD 的時間也有固定差距。
+**TX 時間戳取在 PTP 封包的 `tlast` 被 `eth_pkt` 仲裁器接受時（`eth_pkt.o_ptp_val`）**，經 `pulse_sync` 跨到 PTP 時脈後取樣計時器。這和 MAC 實際送出 SFD 的時間也有固定差距。
 
 ### Sync 處理
 
@@ -121,7 +121,7 @@ TX 時間戳取在 PTP 封包的 `tlast` 被 `eth_pkt` 仲裁器接受時（`eth
 | `SYNC` 中又收到 Sync | 以新的 Sync 取代 |
 | `SYNC` 中收到不相符的 Follow_Up | 忽略，繼續等 |
 
-Follow_Up 相符的條件是 sequenceId、sourcePortIdentity 的 clockIdentity 與 portNumber 都與 Sync 相同。`dly_req` 只在 E2E 模式觸發 Delay_Req（每個 Sync 一次）。
+**Follow_Up 相符的條件是 sequenceId、sourcePortIdentity 的 clockIdentity 與 portNumber 都與 Sync 相同。** `dly_req` 只在 E2E 模式觸發 Delay_Req（每個 Sync 一次）。
 
 ### 延遲量測
 
@@ -163,7 +163,7 @@ sequenceDiagram
 
 ### 計算
 
-兩個獨立的狀態機：Sync 路徑 `IDLE → TS1 → TS2 → SUB → CF_ADD → CORR → ADD_DLY`，Delay 路徑 `IDLE → TS1 → TS2 → SUB_SM → CF_SM →（P2P：TS3 → TS4 → SUB_MS）→ ADD_SM_MS → ABS → MEAN`。每個時間戳先轉成單一奈秒數 `sec[31:0] × 10^9 + ns[29:0]`（共用一組 DSP 乘法，輸入、乘法、輸出各一級暫存器，每個時間戳佔 5 拍（`sync_timer` 從 0 數到 4 才離開）），再取低 `W_OFM = 24` bit 做差。correctionField 以 `{1'b0, cf[23:0]}` 加入，結果存回 24 bit，所以整個運算是 mod 2²⁴。負的 correctionField 的低 24 bit 就是它的二補數，截斷後的結果仍然正確；只有結果超出 ±2²³ ns（約 ±8.4 ms）時才會回捲。
+**兩個獨立的狀態機**：Sync 路徑 `IDLE → TS1 → TS2 → SUB → CF_ADD → CORR → ADD_DLY`，Delay 路徑 `IDLE → TS1 → TS2 → SUB_SM → CF_SM →（P2P：TS3 → TS4 → SUB_MS）→ ADD_SM_MS → ABS → MEAN`。每個時間戳先轉成單一奈秒數 `sec[31:0] × 10^9 + ns[29:0]`（共用一組 DSP 乘法，輸入、乘法、輸出各一級暫存器，每個時間戳佔 5 拍（`sync_timer` 從 0 數到 4 才離開）），再取低 `W_OFM = 24` bit 做差。correctionField 以 `{1'b0, cf[23:0]}` 加入，結果存回 24 bit，所以整個運算是 mod 2²⁴。負的 correctionField 的低 24 bit 就是它的二補數，截斷後的結果仍然正確；只有結果超出 ±2²³ ns（約 ±8.4 ms）時才會回捲。
 
 `ptp_calc` 只在首次同步之後才啟動：`i_sync_ld = sync_ld && first_sync_rx_dpll_en`、`i_dly_ld = dly_ld && first_dly_rx_dpll_en`（`#L462`）。
 
@@ -173,17 +173,17 @@ mean_delay    = | (t1' − t2') + cf_dly + (t3 − t4) | / 2        // P2P
 mean_delay    = | (t1' − t2') + cf_dly + (t1 − t2 + cf_sync) | / 2   // E2E
 ```
 
-正負號：`ofm ≈ master 時間 − 本地時間`。`ofm > 0` 表示本地落後，DPLL 會加快計時器。E2E 的 `dly_ms` 是 Delay 狀態機在 `IDLE` 時持續追蹤的最新 `ofm_no_dly`，也就是「最近一次 Sync」的 t1 − t2 + cf，與這次 Delay_Req 之間沒有配對。`dly` 取絕對值後再除以 2，負的結果會被翻正而不是報錯。
+**正負號**：`ofm ≈ master 時間 − 本地時間`。`ofm > 0` 表示本地落後，DPLL 會加快計時器。E2E 的 `dly_ms` 是 Delay 狀態機在 `IDLE` 時持續追蹤的最新 `ofm_no_dly`，也就是「最近一次 Sync」的 t1 − t2 + cf，與這次 Delay_Req 之間沒有配對。`dly` 取絕對值後再除以 2，負的結果會被翻正而不是報錯。
 
-`mean_delay` 經 `moving_avg`（視窗 2^`avg_fact` 筆，最多 8）平滑。RX 方向的內部延遲 `dly_asymm` 只加在 offset 上；不對稱補償 `ptp_ctrl_dly` 由軟體設定。
+**`mean_delay` 經 `moving_avg`（視窗 2^`avg_fact` 筆，最多 8）平滑。** RX 方向的內部延遲 `dly_asymm` 只加在 offset 上；不對稱補償 `ptp_ctrl_dly` 由軟體設定。
 
 ### 首次同步與 DPLL
 
 `ptp_top` 的首次同步邏輯：
 
-1. DPLL 啟用（`ptp_ctrl[1:0] != 0`）的上升緣，或連續 3 個 PPS 沒收到 Sync，設定 `latch_sync`。
+1. **DPLL 啟用（`ptp_ctrl[1:0] != 0`）的上升緣**，或連續 3 個 PPS 沒收到 Sync，設定 `latch_sync`。
 2. 下一個 Sync 載入時，`ptp_timer` 直接把時間**設成 t1**（不含延遲修正），`latch_sync` 清除。
-3. 之後的 Sync 才進 `ptp_calc` 算 offset，交給 DPLL 微調。
+3. **之後的 Sync 才進 `ptp_calc` 算 offset**，交給 DPLL 微調。
 
 `dpll`（PI 濾波器）：
 
@@ -191,7 +191,7 @@ mean_delay    = | (t1' − t2') + cf_dly + (t1 − t2 + cf_sync) | / 2   // E2E
 fa = (ofm >>> g1) + Σ (ofm >>> g2)       // g1 = dpll_cfg1[2:0]、g2 = dpll_cfg2[2:0]
 ```
 
-增益是算術右移；`ptp_ctrl[0]` / `[1]` 分別開關比例項與積分項。積分項關閉時累加器清 0；累加器沒有飽和處理。`fa` 每次 `ofm_vld`（每個 Sync）更新一次，延遲 3 拍。
+**增益是算術右移；`ptp_ctrl[0]` / `[1]` 分別開關比例項與積分項。** 積分項關閉時累加器清 0；累加器沒有飽和處理。`fa` 每次 `ofm_vld`（每個 Sync）更新一次，延遲 3 拍。
 
 **迴路增益估算**：
 

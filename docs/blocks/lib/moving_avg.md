@@ -24,7 +24,7 @@
 
 **2^N 點滑動平均（N = `i_cfg_avg_fact`）。**
 
-- 每個輸入樣本先加進累加和 `data_sum_r`，同時寫進延遲 FIFO `dly_buffer`。
+- **每個輸入樣本先加進累加和 `data_sum_r`**，同時寫進延遲 FIFO `dly_buffer`。
 - 收滿 2^N 個樣本後（`is_cnt`）每來一個新樣本：SUM 狀態讀出 FIFO 最舊的樣本，AVG 狀態把它取負放進 `data_reg`（下一拍從和中扣掉），並輸出 `avg_data = data_sum_r >> N`；SUB 狀態結束這一輪。
 - 改變 N 時清空和與 FIFO 重新累積；N = 0 時直接輸出輸入值。
 

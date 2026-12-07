@@ -30,7 +30,7 @@
 
 **雙時脈 FIFO 的指標與旗標邏輯。**
 
-- 寫入端：`wr_en = wr & ~full`（且 init_done）時寫 `lut_mem[wr_ptr]`，二進位指標 `wr_bin` 與 Gray 指標 `wr_gray` 同時前進；讀出端同理，`rd_en` 時讀出 `dout`，下一拍 `dval`。
+- **寫入端**：`wr_en = wr & ~full`（且 init_done）時寫 `lut_mem[wr_ptr]`，二進位指標 `wr_bin` 與 Gray 指標 `wr_gray` 同時前進；讀出端同理，`rd_en` 時讀出 `dout`，下一拍 `dval`。
 - Gray 指標經 `wr_ptr_sync_inst` / `rd_ptr_sync_inst` 同步到對方時脈，再以 XOR 還原成二進位（`rd_bin_wrsync`、`wr_bin_rdsync`）算出各自看到的數量 `wrcount` / `rdcount`。
 - `full` / `afull` / `empty` / `aempty` 都是暫存器輸出，用「下一拍的數量」加上本拍是否還在讀寫提前算好；對方的指標是經同步器延遲後的值。
 - `over` / `under` 標出在滿 / 空時的寫入 / 讀取請求。
@@ -58,7 +58,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 ### `RST_SYNC`
 
-`"TRUE"` 時產生 `cdc_reset_handshake`：兩端 reset 互相握手完成後才 `wr_init_done / rd_init_done`；指標與旗標用同步 reset，指標同步器 `data_sync` 也用同步 reset。其他值時 init_done 固定為 1，暫存器用非同步 reset。
+**`"TRUE"` 時產生 `cdc_reset_handshake`：兩端 reset 互相握手完成後才 `wr_init_done / rd_init_done`**；指標與旗標用同步 reset，指標同步器 `data_sync` 也用同步 reset。其他值時 init_done 固定為 1，暫存器用非同步 reset。
 
 | 條件 | 產生的子區塊 |
 |---|---|
@@ -66,7 +66,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | `RST_SYNC == "TRUE"` | `rd_ptr_sync_inst`（data_sync）、`wr_ptr_sync_inst`（data_sync） |
 | 以上條件都不成立（`else`） | `rd_ptr_sync_inst`（data_sync）、`wr_ptr_sync_inst`（data_sync） |
 
-只改變本模組自己邏輯的條件：以上條件都不成立（`else`）、`RST_SYNC == "TRUE"`。
+**只改變本模組自己邏輯的條件**：以上條件都不成立（`else`）、`RST_SYNC == "TRUE"`。
 
 設定值：
 
@@ -74,9 +74,9 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 ### `BUF_DEPTH` / `FIFO_DEPTH` / `MEM_STYLE`
 
-與 `sc_fifo` 相同：`MEM_STYLE` 為 `"LUT"` 或 `"AUTO"` 且深度小於 128 時用分散式 RAM，`"BLOCK"` 或 `"AUTO"` 且深度不小於 128 時用 block RAM。
+**與 `sc_fifo` 相同**：`MEM_STYLE` 為 `"LUT"` 或 `"AUTO"` 且深度小於 128 時用分散式 RAM，`"BLOCK"` 或 `"AUTO"` 且深度不小於 128 時用 block RAM。
 
-只改變本模組自己邏輯的條件：`((BUF_DEPTH < 128) && (MEM_STYLE == "AUTO")) || MEM_STYLE == "LUT"`、`((FIFO_DEPTH >= 128) && (MEM_STYLE == "AUTO")) || MEM_STYLE == "BLOCK"`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`((BUF_DEPTH < 128) && (MEM_STYLE == "AUTO")) || MEM_STYLE == "LUT"`、`((FIFO_DEPTH >= 128) && (MEM_STYLE == "AUTO")) || MEM_STYLE == "BLOCK"`、以上條件都不成立（`else`）。
 
 設定值：
 

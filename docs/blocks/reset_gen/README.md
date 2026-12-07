@@ -33,9 +33,9 @@ flowchart LR
   A -- "o_apb_rst" --> S["reset_sync × N（各 SIF RX / TX）"]
 ```
 
-- `reset_sync`：板級 reset（或 PLL 未鎖定）先經 `aasr_rst` → `aasr_rst_q` 兩級；第三級 `arst` 只給 `o_arst`。同步 reset `o_srst` 是 `aasr_rst_q` 再經 `srst[1:0]` 兩級，共 4 級。HSB 只用同步輸出。
+- **`reset_sync`**：板級 reset（或 PLL 未鎖定）先經 `aasr_rst` → `aasr_rst_q` 兩級；第三級 `arst` 只給 `o_arst`。同步 reset `o_srst` 是 `aasr_rst_q` 再經 `srst[1:0]` 兩級，共 4 級。HSB 只用同步輸出。
 - **串接**：只有 APB 的 `reset_sync` 直接看 `i_sys_rst | i_cfg_rst`，HIF、PTP、每個 SIF 的 reset 都以 `o_apb_rst` 作為同步 reset 來源，所以其他時脈域一定比 APB 晚釋放。
-- 某個 SIF 時脈沒有在跑時，它的 `reset_sync` 不會釋放（暫存器初值為 1），相關的 FIFO 經 `cdc_reset_handshake` 保持停用。
+- **某個 SIF 時脈沒有在跑時**，它的 `reset_sync` 不會釋放（暫存器初值為 1），相關的 FIFO 經 `cdc_reset_handshake` 保持停用。
 - **軟體 reset 會自我清除**：`hsb_ctrl[3]`（`glb_ctrl_top` 的控制暫存器，經 `reg_cdc` 到 HIF 時脈）→ APB reset → HIF reset → HIF 端的暫存器副本被 reset 成 0 → `hsb_ctrl[3]` 回到 0 → reset 釋放。整個脈衝約 6–8 個 APB 時脈。這也是 host 寫入 `0x04 = 0x8` 後不等 ECB 回應的原因：回應路徑本身正在 reset。
 
 ## 條件分支
@@ -46,13 +46,13 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 ### `NUM_SENSOR_RX`
 
-`> 0` 時為每個 sensor RX 時脈產生一個 `reset_sync`（以 `i_sys_rst` 非同步、`o_apb_rst` 同步），輸出 `o_sif_rx_rst[i]`；`0` 時 `o_sif_rx_rst = 0`。`HOLOLINK_top` 傳入 `SENSOR_RX_IF_INST`（未定義時 1）。
+**`> 0` 時為每個 sensor RX 時脈產生一個 `reset_sync`（以 `i_sys_rst` 非同步、`o_apb_rst` 同步）**，輸出 `o_sif_rx_rst[i]`；`0` 時 `o_sif_rx_rst = 0`。`HOLOLINK_top` 傳入 `SENSOR_RX_IF_INST`（未定義時 1）。
 
 | 條件 | 產生的子區塊 |
 |---|---|
 | `NUM_SENSOR_RX > 0` | `u_sif_rx_rst`（reset_sync） |
 
-只改變本模組自己邏輯的條件：以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：以上條件都不成立（`else`）。
 
 設定值：
 
@@ -61,13 +61,13 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 ### `NUM_SENSOR_TX`
 
-`> 0` 時為每個 sensor TX 時脈產生一個 `reset_sync`，輸出 `o_sif_tx_rst[i]`；`0` 時 `o_sif_tx_rst = 0`。`HOLOLINK_top` 傳入 `SENSOR_TX_IF_INST`（未定義時 0）。
+**`> 0` 時為每個 sensor TX 時脈產生一個 `reset_sync`，輸出 `o_sif_tx_rst[i]`；`0` 時 `o_sif_tx_rst = 0`。** `HOLOLINK_top` 傳入 `SENSOR_TX_IF_INST`（未定義時 0）。
 
 | 條件 | 產生的子區塊 |
 |---|---|
 | `NUM_SENSOR_TX > 0` | `u_sif_tx_rst`（reset_sync） |
 
-只改變本模組自己邏輯的條件：以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：以上條件都不成立（`else`）。
 
 設定值：
 

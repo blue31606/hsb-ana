@@ -6,7 +6,7 @@
 
 **每個 sensor TX 一份，把 host 時脈下以封包突發到達的資料，轉成感測器時脈下連續輸出的串流。** 
 
-資料先寫入雙時脈 FIFO，預填到 almost-full 後才開始輸出；FIFO 到 almost-full 時要求 host 暫停（PAUSE），降到 almost-empty 時解除。另記錄水位與溢位、欠位狀態。
+**資料先寫入雙時脈 FIFO**，預填到 almost-full 後才開始輸出；FIFO 到 almost-full 時要求 host 暫停（PAUSE），降到 almost-empty 時解除。另記錄水位與溢位、欠位狀態。
 
 ## 方塊圖
 
@@ -42,17 +42,17 @@
 
 ## 運作機制
 
-時脈：寫入 `i_hif_clk`、讀出 `i_sif_clk`、暫存器 `i_apb_clk`。
+**時脈**：寫入 `i_hif_clk`、讀出 `i_sif_clk`、暫存器 `i_apb_clk`。
 
 ### FIFO
 
 `axis_buffer_tx` 是 `lib_axis/axis_buffer` 的修改版（檔頭註解 ）：
 
-- 沒有 `WAIT2SEND`：不等整包，資料進來就可以出去。
-- 輸入端 `gbx_axis_tready` 綁 1：不能背壓。FIFO 滿時 `dc_fifo` 的 `wr_en = wr & ~full` 直接丟掉 beat。
+- **沒有 `WAIT2SEND`**：不等整包，資料進來就可以出去。
+- **輸入端 `gbx_axis_tready` 綁 1：不能背壓**。FIFO 滿時 `dc_fifo` 的 `wr_en = wr & ~full` 直接丟掉 beat。
 - 寬度轉換：中間 FIFO 的寬度取兩端較寬者。HOST 較寬時（CPNX100：64 → 32），轉換在 FIFO **之後**做，FIFO 吸收寬度差帶來的速率差。
-- `tkeep` 在 FIFO 裡存成「最高有效 byte 的 index」，假設 `tkeep` 是連續的低位 1。
-- 讀出端有 `axis_reg` skid buffer，讓 `tvalid` 不會因為 FIFO 讀取延遲而斷續。
+- **`tkeep` 在 FIFO 裡存成「最高有效 byte 的 index」**，假設 `tkeep` 是連續的低位 1。
+- **讀出端有 `axis_reg` skid buffer**，讓 `tvalid` 不會因為 FIFO 讀取延遲而斷續。
 
 ### 預填與輸出閘控
 
@@ -68,7 +68,7 @@ assign o_axis_tvalid         = afull_seen_sync & axis_buffer_tvalid;
 | `tx_data_output_ena = 0` | 清 0 |
 | `tx_data_output_ena = 1` 且 `buffer_afull` | 設 1，之後保持 |
 
-所以啟用後，FIFO 第一次達到 almost full 才開始輸出，之後就算水位下降也繼續輸出（不會再等預填）。`afull_seen` 在 HIF 時脈產生，經 2 級 `data_sync` 到 SIF 時脈。
+**所以啟用後，FIFO 第一次達到 almost full 才開始輸出，之後就算水位下降也繼續輸出（不會再等預填）。** `afull_seen` 在 HIF 時脈產生，經 2 級 `data_sync` 到 SIF 時脈。
 
 ### 門檻
 
@@ -91,16 +91,16 @@ assign o_eth_pause    = {NUM_HOSTS{pause}} & host_pause_mapping;
 assign o_stx_is_ready = !pause;
 ```
 
-遲滯：到 almost full 開始 pause，降到 almost empty 才解除。
+**遲滯**：到 almost full 開始 pause，降到 almost empty 才解除。
 
 `HOLOLINK_top` 把所有 SIF TX 的 `o_eth_pause` 依 host 埠 OR 起來，每個 host 埠一個 `pause_gen`。
 
 ### `pause_gen`
 
-- 產生 802.3x PAUSE：dest `01:80:C2:00:00:01`、EtherType `0x8808`、opcode `0x0001`、補到 60 byte。
+- **產生 802.3x PAUSE**：dest `01:80:C2:00:00:01`、EtherType `0x8808`、opcode `0x0001`、補到 60 byte。
 - `i_start` 期間依 quanta 倒數（每 quanta = 512 bit time，換算成時脈數），倒數完再送一次，維持 pause。
-- `i_start` 從 1 變 0 時送 quanta = 0 的 PAUSE，通知對方恢復。
-- quanta：`ctrl[4][15:0]` 的值沒有改變過時用 `0xFFFF`（寫入與 reset 值相同的 0 不算改變），寫過後用 `ctrl[4][15:0]`。
+- **`i_start` 從 1 變 0 時送 quanta = 0 的 PAUSE**，通知對方恢復。
+- **quanta**：`ctrl[4][15:0]` 的值沒有改變過時用 `0xFFFF`（寫入與 reset 值相同的 0 不算改變），寫過後用 `ctrl[4][15:0]`。
 
 ### 統計
 
@@ -117,10 +117,10 @@ assign o_stx_is_ready = !pause;
 
 ![tx_stream_buffer 時序](../timing/tx_stream_buffer.svg)
 
-預設門檻、`pause_ena = 1` 的示意。依 RTL 推導，未經模擬。重點：
+**預設門檻、`pause_ena = 1` 的示意。** 依 RTL 推導，未經模擬。重點：
 
-- 輸出在 `afull_seen_sync` 拉高後才開始（第 11 拍），比 `afull_seen` 晚 2 個 SIF 時脈。
-- Pause 從第 11 拍到第 21 拍：中間 `buffer_afull` 掉下又拉起都不影響，直到 `buffer_aempty` 才解除。
+- **輸出在 `afull_seen_sync` 拉高後才開始（第 11 拍）**，比 `afull_seen` 晚 2 個 SIF 時脈。
+- **Pause 從第 11 拍到第 21 拍**：中間 `buffer_afull` 掉下又拉起都不影響，直到 `buffer_aempty` 才解除。
 
 ## 暫存器
 

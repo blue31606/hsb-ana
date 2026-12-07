@@ -31,7 +31,7 @@
 **APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下，寫入且位址合法（`!reg_addrerr`）時把 `reg_wdata` 寫進 `reg_ctrl[reg_addr]`，同時 `reg_wdval` 拉一拍；reset 值來自參數 `RST_VAL` 的每 32 bit。**
 
 - `reg_ready` 在任何讀寫後一拍回應 APB。
-- 控制值再送到 `u_ctrl_cdc` 搬到使用端時脈（`i_pclk`）；同時脈設定下則直接用 `reg_ctrl_q` 打一拍輸出成 `o_ctrl`。
+- **控制值再送到 `u_ctrl_cdc` 搬到使用端時脈（`i_pclk`）**；同時脈設定下則直接用 `reg_ctrl_q` 打一拍輸出成 `o_ctrl`。
 
 ## 運作機制
 
@@ -43,7 +43,7 @@
 | 0x80 – 0xFC | `N_STAT` 個 RO 暫存器 |
 | 其他 | 讀回 `0xBADADD12`，`pserr = 1` |
 
-時序：APB setup 那拍記下位址與資料，下一拍寫入並回 `pready`，所以每次存取 2 個 APB 時脈（加上匯流排各級延遲）。
+**時序**：APB setup 那拍記下位址與資料，下一拍寫入並回 `pready`，所以每次存取 2 個 APB 時脈（加上匯流排各級延遲）。
 
 跨時脈：
 
@@ -75,7 +75,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | 以上條件都不成立（`else`） | `u_ctrl_cdc`（reg_cdc） |
 
-只改變本模組自己邏輯的條件：`SAME_CLK`、`SYNC_CLK`。
+**只改變本模組自己邏輯的條件**：`SAME_CLK`、`SYNC_CLK`。
 
 設定值：
 

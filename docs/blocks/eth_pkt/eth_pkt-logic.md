@@ -12,7 +12,7 @@ Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。
 
 #### 輸入 0 的背靠背間隔
 
-`data0_tlast_r` 在輸入 0 的 tlast 成交後拉高一拍（且不連續兩拍）。這一拍中，輸入 0 的 `tvalid` 送進仲裁器前被遮掉（`i_axis_tvalid_mux[0] = tvalid[0] & ~data0_tlast_r`），回給上游的 `tready[0]` 也被遮掉。結果是輸入 0 每個封包結束後至少空一拍，仲裁器可在這一拍改選其他輸入。
+**`data0_tlast_r` 在輸入 0 的 tlast 成交後拉高一拍（且不連續兩拍）。** 這一拍中，輸入 0 的 `tvalid` 送進仲裁器前被遮掉（`i_axis_tvalid_mux[0] = tvalid[0] & ~data0_tlast_r`），回給上游的 `tready[0]` 也被遮掉。結果是輸入 0 每個封包結束後至少空一拍，仲裁器可在這一拍改選其他輸入。
 
 #### PTP 送出通知
 

@@ -45,8 +45,8 @@
 **把外部事件訊號（GPIO 等）轉成送給 host 的中斷封包。**
 
 - `evt_vec_sync` 是經過 glitch filter 同步後的事件向量；每個 bit 依設定只偵測上升沿、下降沿或兩者（`rising_mask` / `falling_mask`），偵測到時拉一拍 `int_det` 並把 `int_active` 設起——在軟體清除（`clear_event_mask` 的上升沿）之前同一個 bit 不會重複觸發。
-- 有任何事件且 FIFO 未滿就把事件向量寫進 `u_ctrl_evt_fifo`；`int_det & apb_interrupt_en` 另外送給 APB 中斷。
-- 讀出狀態機：FIFO 不空時讀一筆（IDLE → TRIG），觸發 `int_to_axis` 送出一個 18 byte 的事件封包，依序對每個 host 埠各送一次（XFER 等送完再換下一埠），全部送完回 IDLE。
+- **有任何事件且 FIFO 未滿就把事件向量寫進 `u_ctrl_evt_fifo`**；`int_det & apb_interrupt_en` 另外送給 APB 中斷。
+- **讀出狀態機**：FIFO 不空時讀一筆（IDLE → TRIG），觸發 `int_to_axis` 送出一個 18 byte 的事件封包，依序對每個 host 埠各送一次（XFER 等送完再換下一埠），全部送完回 IDLE。
 
 ## 運作機制
 
@@ -69,13 +69,13 @@ bit 16 以上的實際接法由各板級 top 決定。
 
 ### 邊緣偵測與中斷封包（HIF 時脈）
 
-每個 bit 依 `rising` / `falling` 遮罩偵測上升、下降或兩者。偵測到時 `int_active[i]` 設 1 並保持，直到 `ctrl_evt_clear[i]` 出現上升緣。`int_active` 期間同一 bit 不再觸發。
+**每個 bit 依 `rising` / `falling` 遮罩偵測上升、下降或兩者。** 偵測到時 `int_active[i]` 設 1 並保持，直到 `ctrl_evt_clear[i]` 出現上升緣。`int_active` 期間同一 bit 不再觸發。
 
 每次有新事件，把 `{int_active, evt_vec, ptp_time[63:0]}`（16 byte）推入 FIFO；狀態機依序對**每個 host 埠**送一個 18 byte 的 UDP 封包到 `ctrl_evt_host_mac/ip/udp_port`。
 
 ### 序列器（APB 時脈）
 
-`int_det & apb_interrupt_en` 的事件經 `pulse_sync` 進入序列器（`ctrl_bus_evt_fsm.sv`）。多個事件同時發生時，用 `priority_arb` 依序服務（index 小的先），全部服務完才處理下一批。
+**`int_det & apb_interrupt_en` 的事件經 `pulse_sync` 進入序列器（`ctrl_bus_evt_fsm.sv`）。** 多個事件同時發生時，用 `priority_arb` 依序服務（index 小的先），全部服務完才處理下一批。
 
 **RAM 配置**（APB RAM 1，基底 `0x0000_2000`，host `APB_RAM`）：
 

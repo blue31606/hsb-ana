@@ -12,15 +12,15 @@
 
 點圖開原尺寸 SVG，可在瀏覽器內縮放與捲動。
 
-沒有子 instance：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
+**沒有子 instance**：圖上是本模組的埠，左邊輸入、右邊輸出（時脈與 reset 只列在「參考」的埠表）。
 
 標示 `if …` / `ifdef …` 的框，每個條件值產生的邏輯見「條件分支」。
 
 ## 運作機制
 
-在封包的固定位置（`BIT_OFFSET`）插入 `i_insert_data`。上一拍資料存在 `r_axis_tdata`，輸出每拍依 `data_state` 選一種拼法：`S_DATA` 原樣通過；`S_DATA_INSERT` 是插入點所在的那拍（插入值的前段接在原資料前 `BIT_OFFSET` bit 之後）；插入值很長時 `S_INSERT_FULL` 送整拍插入值、`S_INSERT_LAST` 送插入值的尾段接新資料；之後原資料整體往後錯位，用 `S_REG_DATA`（本拍低位接上拍高位）拼接；插入值完全落在一拍內時用 `S_DATA_INSERT_DATA`（原資料-插入值-原資料）。未致能（`effective_enable` 為 0）時整包原樣通過。
+**在封包的固定位置（`BIT_OFFSET`）插入 `i_insert_data`。** 上一拍資料存在 `r_axis_tdata`，輸出每拍依 `data_state` 選一種拼法：`S_DATA` 原樣通過；`S_DATA_INSERT` 是插入點所在的那拍（插入值的前段接在原資料前 `BIT_OFFSET` bit 之後）；插入值很長時 `S_INSERT_FULL` 送整拍插入值、`S_INSERT_LAST` 送插入值的尾段接新資料；之後原資料整體往後錯位，用 `S_REG_DATA`（本拍低位接上拍高位）拼接；插入值完全落在一拍內時用 `S_DATA_INSERT_DATA`（原資料-插入值-原資料）。未致能（`effective_enable` 為 0）時整包原樣通過。
 
-`axis_insert.sv`（逐行）：在封包的第 `INSERT_OFFSET` bit 插入 `INSERT_WIDTH` bit，之後的資料整體往後移。`eth_pkt` 用 `INSERT_OFFSET = 96`、`INSERT_WIDTH = 32`：在兩個 MAC 位址之後插入 4 byte VLAN tag。
+**`axis_insert.sv`（逐行）：在封包的第 `INSERT_OFFSET` bit 插入 `INSERT_WIDTH` bit，之後的資料整體往後移。** `eth_pkt` 用 `INSERT_OFFSET = 96`、`INSERT_WIDTH = 32`：在兩個 MAC 位址之後插入 4 byte VLAN tag。
 
 合成時依參數算出插入點落在哪一拍、哪個位置，選用不同的狀態路徑：
 
@@ -43,27 +43,27 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 相關 localparam（與 `axis_remove` 對稱）：`INSERT_IS_EVEN_START`（`BIT_OFFSET == 0`）、`INSERT_IS_EVEN_FILL`（插入後結束於拍邊界）、`INSERT_IS_ENCAPSULATED`（插入欄位在一拍內且不從 bit 0 開始）、`INSERT_IS_MULTI_CYCLE`（跨多拍）、`OFFSET_NEXT_CYCLE`（插入後原資料往下一拍錯位的位元數）。
 
-本組：`OFFSET_NEXT_CYCLE == 0` 時插入後資料不錯位，`d_reg_data` 直接用前一拍；否則為 `{輸入低 OFFSET_NEXT_CYCLE 位, 前一拍高位}`。
+**本組**：`OFFSET_NEXT_CYCLE == 0` 時插入後資料不錯位，`d_reg_data` 直接用前一拍；否則為 `{輸入低 OFFSET_NEXT_CYCLE 位, 前一拍高位}`。
 
-只改變本模組自己邏輯的條件：`OFFSET_NEXT_CYCLE == 0`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`OFFSET_NEXT_CYCLE == 0`、以上條件都不成立（`else`）。
 
 ### `INSERT_IS_EVEN_FILL` / `INSERT_IS_EVEN_START` / `INSERT_IS_MULTI_CYCLE`
 
-決定插入開始拍與整拍插入：不從 bit 0 開始且（結束於拍邊界或跨多拍）時 `d_data_insert = {插入資料低位, 原資料 BIT_OFFSET 以下}`；跨多拍或（從 bit 0 開始且結束於拍邊界）時 `d_insert_full` 逐拍取插入資料的整拍；跨多拍且兩端都不對齊時 `d_insert_last` 為 `{輸入低位, 插入資料最後一段}`。其他情況為原資料。
+**決定插入開始拍與整拍插入**：不從 bit 0 開始且（結束於拍邊界或跨多拍）時 `d_data_insert = {插入資料低位, 原資料 BIT_OFFSET 以下}`；跨多拍或（從 bit 0 開始且結束於拍邊界）時 `d_insert_full` 逐拍取插入資料的整拍；跨多拍且兩端都不對齊時 `d_insert_last` 為 `{輸入低位, 插入資料最後一段}`。其他情況為原資料。
 
-只改變本模組自己邏輯的條件：`(INSERT_IS_EVEN_FILL || (INSERT_IS_MULTI_CYCLE && !INSERT_IS_EVEN_START)) && !INSERT_IS_EVEN_START`、以上條件都不成立（`else`）、`INSERT_IS_MULTI_CYCLE || (INSERT_IS_EVEN_FILL && INSERT_IS_EVEN_START)`、`INSERT_IS_MULTI_CYCLE && !INSERT_IS_EVEN_START && !INSERT_IS_EVEN_FILL`。
+**只改變本模組自己邏輯的條件**：`(INSERT_IS_EVEN_FILL || (INSERT_IS_MULTI_CYCLE && !INSERT_IS_EVEN_START)) && !INSERT_IS_EVEN_START`、以上條件都不成立（`else`）、`INSERT_IS_MULTI_CYCLE || (INSERT_IS_EVEN_FILL && INSERT_IS_EVEN_START)`、`INSERT_IS_MULTI_CYCLE && !INSERT_IS_EVEN_START && !INSERT_IS_EVEN_FILL`。
 
 ### `INSERT_IS_EVEN_START`
 
 插入從 bit 0 開始時，`d_insert_data = {輸入低 LAST_BITS 位, 插入資料最高 LAST_BITS 位}`；否則為原資料。
 
-只改變本模組自己邏輯的條件：`INSERT_IS_EVEN_START`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`INSERT_IS_EVEN_START`、以上條件都不成立（`else`）。
 
 ### `INSERT_IS_ENCAPSULATED` / `INSERT_IS_MULTI_CYCLE`
 
 插入欄位在一拍內且不跨拍時，該拍為 `{原資料高位, 插入資料, 原資料 BIT_OFFSET 以下}`；其他情況為原資料。
 
-只改變本模組自己邏輯的條件：`!INSERT_IS_MULTI_CYCLE && INSERT_IS_ENCAPSULATED`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`!INSERT_IS_MULTI_CYCLE && INSERT_IS_ENCAPSULATED`、以上條件都不成立（`else`）。
 
 </details>
 

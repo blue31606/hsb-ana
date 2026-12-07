@@ -14,11 +14,11 @@
 
 ## `u_config_ram`（s_apb_ram）
 
-APB 可讀寫的 RAM：1024 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀出（APB 存取時優先）。基底 `0x00002000`（事件序列 RAM（APB RAM 1））。
+**APB 可讀寫的 RAM**：1024 字 × 32 bit，APB 寫入、使用端用 `i_addr` 讀出（APB 存取時優先）。基底 `0x00002000`（事件序列 RAM（APB RAM 1））。
 
 ### 位址對照表
 
-前 32 word 是每個事件的程式起點，其餘放程式本體（`R_CTRL = 1024` word）。程式格式與各指令的行為見 [`ctrl_bus_evt_int`](../rx_ls_parser/ctrl_bus_evt_int.md) 的序列器說明。
+**前 32 word 是每個事件的程式起點，其餘放程式本體（`R_CTRL = 1024` word）。** 程式格式與各指令的行為見 [`ctrl_bus_evt_int`](../rx_ls_parser/ctrl_bus_evt_int.md) 的序列器說明。
 
 | 位址 | 偏移 | 內容 | 位元 | 說明 |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ APB 可讀寫的 RAM：1024 字 × 32 bit，APB 寫入、使用端用 `i_addr` �
 
 ## 相關
 
-取自[暫存器總表](../system/registers.md)。多實例的區塊列實例 0 的位址。
+**取自[暫存器總表](../system/registers.md)。** 多實例的區塊列實例 0 的位址。
 
 | 基底 | 區塊 | RTL | 間距 / 數量 | 暫存器數 |
 |---|---|---|---|---:|

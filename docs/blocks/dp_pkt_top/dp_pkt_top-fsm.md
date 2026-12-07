@@ -4,15 +4,15 @@
 
 ## 概要
 
-一個 FSM 服務所有 VP 與 host 埠。IDLE 時 rrarb 選出 VP；LOAD_STS 到 CALC 逐拍讀這個 VP 的設定 word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。中間封包只讀 7 個 word，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊。紅色是 preempt：有 frame 結束待送時放棄資料封包的計算，改送 metadata。
+**一個 FSM 服務所有 VP 與 host 埠。** IDLE 時 rrarb 選出 VP；LOAD_STS 到 CALC 逐拍讀這個 VP 的設定 word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。中間封包只讀 7 個 word，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊。紅色是 preempt：有 frame 結束待送時放棄資料封包的計算，改送 metadata。
 
 ## 重點
 
-- 一個 `roce_state` FSM 處理所有 VP 與 host 埠，一次處理一個封包的 header；每個 VP 的進度存在狀態 RAM。
-- FSM 在 CALC 逐步讀設定 RAM 並算位址，到 commit 點（`fsm_cnt_target`）才啟動 `dp_pkt` 與 `dp_pkt_hdr`；host 埠忙或 VP 沒有資料時 `fsm_cnt` 停在 commit 點。
+- **一個 `roce_state` FSM 處理所有 VP 與 host 埠**，一次處理一個封包的 header；每個 VP 的進度存在狀態 RAM。
+- **FSM 在 CALC 逐步讀設定 RAM 並算位址**，到 commit 點（`fsm_cnt_target`）才啟動 `dp_pkt` 與 `dp_pkt_hdr`；host 埠忙或 VP 沒有資料時 `fsm_cnt` 停在 commit 點。
 - frame 中間的資料包讀 7 步（commit 點 `DUMP_CLK_CYCLES`），MAC / IP / checksum 取自 Eth RAM；frame 第一包、最後一包與 metadata 讀 18 步。
-- `fsm_preempt` 成立時 FSM 放棄目前資料包的計算回到 IDLE，狀態 RAM 不寫回。
-- 每個 frame 由資料包與一個 metadata 包組成；metadata 用 RDMA WRITE with Immediate（opcode `0x2B`）。
+- **`fsm_preempt` 成立時 FSM 放棄目前資料包的計算回到 IDLE**，狀態 RAM 不寫回。
+- **每個 frame 由資料包與一個 metadata 包組成**；metadata 用 RDMA WRITE with Immediate（opcode `0x2B`）。
 
 ## 圖
 
@@ -24,7 +24,7 @@
 
 ### 各狀態做什麼
 
-`roce_state`。`fsm_cnt` 是讀設定 RAM 的步數，也是 CALC 內的時間軸。
+**`roce_state`。** `fsm_cnt` 是讀設定 RAM 的步數，也是 CALC 內的時間軸。
 
 | 狀態 | 做什麼 | 往下一個狀態 |
 |---|---|---|

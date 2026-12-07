@@ -6,7 +6,7 @@
 
 **每個 host 埠一份，接收從 host（Ethernet MAC）來的封包，解析 header、分類後送到對應的處理路徑。** 
 
-封包整包先存進緩衝，同時逐欄位解析 Ethernet / VLAN / IPv4 / UDP / RoCE BTH，檢查目的位址、IPv4 checksum 與 FCS。整包收完後依分類送往五個輸出之一：sensor TX（RoCE 寫入）、PTP、bridge、低速控制路徑（ECB、ARP、ping、BOOTP），或丟棄。`ENABLE_ROCE_ACK = 1` 時還會對 RoCE RC 封包回 ACK。
+**封包整包先存進緩衝，同時逐欄位解析 Ethernet / VLAN / IPv4 / UDP / RoCE BTH，檢查目的位址、IPv4 checksum 與 FCS。** 整包收完後依分類送往五個輸出之一：sensor TX（RoCE 寫入）、PTP、bridge、低速控制路徑（ECB、ARP、ping、BOOTP），或丟棄。`ENABLE_ROCE_ACK = 1` 時還會對 RoCE RC 封包回 ACK。
 
 ## 方塊圖
 
@@ -48,7 +48,7 @@
 
 **封包資料緩衝。**
 
-- 輸入封包整包存入（`WAIT2SEND = 1`，存完整個封包才可讀），讓 header 解析先完成；讀出時依 `hdr_buffer` 的分類送往 sensor TX、PTP、bridge 或低速路徑。
+- **輸入封包整包存入（`WAIT2SEND = 1`**，存完整個封包才可讀），讓 header 解析先完成；讀出時依 `hdr_buffer` 的分類送往 sensor TX、PTP、bridge 或低速路徑。
 - 輸入端沒有背壓（`NO_BACKPRESSURE = 1`）。
 
 ### `u_vlan_remove`（[`axis_remove`](../lib/axis_remove.md)）
@@ -77,11 +77,11 @@
 
 ## 運作機制
 
-時脈：`host_clk`（= `i_hif_clk`）；暫存器在 `apb_clk`。
+**時脈**：`host_clk`（= `i_hif_clk`）；暫存器在 `apb_clk`。
 
 ### Header 攤平
 
-[`axis_to_vec`](../lib/axis_to_vec.md#axis_to_vec)把前 `HDR_BYTES` byte 收進暫存器，收滿（或封包提早結束）時 `hdr_valid` 脈衝一拍。`i_done` 綁 1，`o_axis_rx_tready` 沒接，所以它不會影響資料流。
+**[`axis_to_vec`](../lib/axis_to_vec.md#axis_to_vec)把前 `HDR_BYTES` byte 收進暫存器，收滿（或封包提早結束）時 `hdr_valid` 脈衝一拍。** `i_done` 綁 1，`o_axis_rx_tready` 沒接，所以它不會影響資料流。
 
 64-bit 匯流排時，58 byte 需要 8 個 beat，`hdr_valid` 在第 8 個 beat 的下一拍出現。
 
@@ -89,9 +89,9 @@
 
 組合邏輯：
 
-- `is_vlan = (byte[12:13] == 0x8100)`。是 VLAN 時，後面所有欄位 offset + 4。
+- **`is_vlan = (byte[12:13] == 0x8100)`**。是 VLAN 時，後面所有欄位 offset + 4。
 - IPv4、UDP、BTH 都是固定 offset。**假設 IPv4 IHL = 5**（沒有 IP option）。
-- ARP 的 TPA、ICMP type 與 UDP/BTH 欄位共用 byte，依封包種類解讀。
+- **ARP 的 TPA、ICMP type 與 UDP/BTH 欄位共用 byte**，依封包種類解讀。
 
 | 欄位 | 無 VLAN byte | 有 VLAN byte |
 |---|---|---|
@@ -136,7 +136,7 @@ bth_tx_opcode_match <= (opcode_is_uc && opcode_is_send)
 
 ### IPv4 checksum
 
-10 個 16-bit 字分 4 級相加（含進位回捲），第 5 級判斷結果是否為 `0xFFFF`。只有 EtherType == 0x0800 的封包會計算錯誤，錯誤時：
+**10 個 16-bit 字分 4 級相加（含進位回捲），第 5 級判斷結果是否為 `0xFFFF`。** 只有 EtherType == 0x0800 的封包會計算錯誤，錯誤時：
 
 - `ipv4_chksum_err_cnt` + 1（飽和）。
 - 結果寫入 `ipv4_buffer`，讀出時讓封包被丟棄。
@@ -156,7 +156,7 @@ assign ipv4_invld = ipv4_iserr | fcs_iserr | ack_is_err;
 assign buf_axis_tvalid = ipv4_invld ? '0 : w_buf_axis_tvalid && buf_axis_tready;
 ```
 
-- 三個 metadata FIFO 都有資料，代表封包已經收完（`fcs_buffer` 在 `tlast` 寫入）且 checksum 已經算完。
+- **三個 metadata FIFO 都有資料**，代表封包已經收完（`fcs_buffer` 在 `tlast` 寫入）且 checksum 已經算完。
 - 有錯（IPv4 checksum、FCS、`roce_ack` 判定）的封包照樣從 FIFO 讀出，但 `tvalid` 被遮成 0，等於丟棄。
 - `w_buf_axis_tready = buf_axis_tready && (i_btx_axis_tready || !buf_is_btx)`：只有 Bridge 封包會受下游背壓。
 
@@ -182,7 +182,7 @@ LS 封包另外在**進入** LS FIFO 時檢查空間：`fcs_buffer` 在封包 `t
 | [73:26] | dest MAC（byte 反轉） | `o_dest_info[47:0]` |
 | [97:74] | BTH dest QP | `o_dest_info[71:48]` |
 
-`is_ls = |tuser[5:0]`。PTP messageType（`hdr_dout[84:81]`）不放進 `tuser`，直接編碼成 `o_btx_axis_tuser`：Sync = 1、Follow_Up = 2、Delay_Resp = 3。
+**`is_ls = |tuser[5:0]`。** PTP messageType（`hdr_dout[84:81]`）不放進 `tuser`，直接編碼成 `o_btx_axis_tuser`：Sync = 1、Follow_Up = 2、Delay_Resp = 3。
 
 ### VLAN 移除
 
@@ -190,7 +190,7 @@ LS 封包另外在**進入** LS FIFO 時檢查空間：`fcs_buffer` 在封包 `t
 
 ### 未分類的封包
 
-`rx_parser` 只認得 ARP、BOOTP、PTP、ECB（UDP 8192）、RoCEv2（UDP 4791）。其他封包（例如未知 EtherType 或未知 UDP 埠）的結果：
+**`rx_parser` 只認得 ARP、BOOTP、PTP、ECB（UDP 8192）、RoCEv2（UDP 4791）。** 其他封包（例如未知 EtherType 或未知 UDP 埠）的結果：
 
 | dest MAC | 結果 |
 |---|---|
@@ -203,10 +203,10 @@ LS 封包另外在**進入** LS FIFO 時檢查空間：`fcs_buffer` 在封包 `t
 
 ![rx_parser 讀出時序](../timing/rx_parser_readout.svg)
 
-下圖是兩個背靠背的 10-beat 封包（HOST_WIDTH = 64）的讀出時序。重點：
+**下圖是兩個背靠背的 10-beat 封包（HOST_WIDTH = 64）的讀出時序。** 重點：
 
-- 64-bit 時 header 在第 8 拍（`D_CYCLES − 1`）收齊，`axis_to_vec` 的 `o_valid` 在下一拍，`proc_pipeline[0]` 再晚一拍寫入 `hdr_buffer`；10-beat 封包剛好與 `tlast` 同拍。
-- IPv4 checksum 結果在 `proc_pipeline[4]`，比 `hdr_buffer` 晚 4 拍。
+- **64-bit 時 header 在第 8 拍（`D_CYCLES − 1`）收齊**，`axis_to_vec` 的 `o_valid` 在下一拍，`proc_pipeline[0]` 再晚一拍寫入 `hdr_buffer`；10-beat 封包剛好與 `tlast` 同拍。
+- **IPv4 checksum 結果在 `proc_pipeline[4]`**，比 `hdr_buffer` 晚 4 拍。
 - metadata FIFO 的 `empty` 是暫存輸出（寫入後 2 拍才清除），再加 `hdr_ready` 暫存一拍，所以從 `tlast` 那一拍到第一個輸出 beat 是 **8 拍**。
 - 連續讀出時每個封包之間只有 **1 拍**空檔：`buf_axis_eop` 的下一拍 `buf_axis_tready = 0`、同一拍 `hdr_rden = 1`，再下一拍 `buf_axis_tready` 重新拉高，而下一個封包的第一拍已經由 `fifo_rden` 預取好。n 拍的封包讀出需要 n + 1 拍。
 
@@ -229,7 +229,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | 以上條件都不成立（`else`） | `u_vlan_remove`（axis_remove） |
 
-只改變本模組自己邏輯的條件：`VLAN_DISABLE`、以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：`VLAN_DISABLE`、以上條件都不成立（`else`）。
 
 設定值：
 
@@ -249,7 +249,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | `ENABLE_ROCE_ACK` | `u_roce_ack`（roce_ack） |
 
-只改變本模組自己邏輯的條件：以上條件都不成立（`else`）。
+**只改變本模組自己邏輯的條件**：以上條件都不成立（`else`）。
 
 設定值：
 

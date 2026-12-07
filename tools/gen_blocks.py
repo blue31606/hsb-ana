@@ -2319,6 +2319,72 @@ def strip_src(md):
     return md
 
 
+def _bold(piece):
+    piece = piece.strip()
+    if not piece or "**" in piece or piece.count("`") % 2 or piece.count("[") != piece.count("]"):
+        return None
+    return f"**{piece}**"
+
+
+def highlight(md):
+    """Mark the point of each prose paragraph in bold: its first sentence (or, for a long one, the
+    clause before the first comma), and the term of a 「term：explanation」 list item or paragraph.
+    Tables, code, headings, HTML and paragraphs that already have bold text are left alone."""
+    out, fence = [], False
+    for block in re.split(r"(\n{2,})", md):
+        if block.startswith("\n") or not block.strip():
+            out.append(block)
+            continue
+        if block.count("```") % 2:
+            fence = not fence
+            out.append(block)
+            continue
+        first = block.lstrip()[:1]
+        if fence or first in "|#<!>" or block.lstrip().startswith(("位置：", "**", "- **", "```")) or "**" in block.split("\n")[0]:
+            out.append(block)
+            continue
+        lines = block.split("\n")
+        if all(re.match(r"\s*([-*]|\d+\.)\s", l) for l in lines if l.strip()):   # a list: bold each item's term
+            new = []
+            for l in lines:
+                m = re.match(r"(\s*(?:[-*]|\d+\.)\s+)([^：\n]{2,24}?)(：)(.+)", l)
+                b = _bold(m.group(2)) if m and "**" not in l else None
+                if b:
+                    new.append(m.group(1) + b + m.group(3) + m.group(4))
+                    continue
+                m = re.match(r"(\s*(?:[-*]|\d+\.)\s+)(.+)", l)       # long item: its leading clause
+                c = [i for i, ch in enumerate(m.group(2)) if ch in "，；。"] if m and "**" not in l else []
+                b = _bold(m.group(2)[:c[0]]) if c and 6 <= c[0] <= 40 and len(m.group(2)) > 40 else None
+                new.append(m.group(1) + b + m.group(2)[c[0]:] if b else l)
+            out.append("\n".join(new))
+            continue
+        if len(lines) > 1:
+            out.append(block)
+            continue
+        text = block
+        m = re.match(r"([^：。\n]{2,24}?)(：)(.+)", text)              # 「term：…」
+        if m and not re.search(r"[（(`]", m.group(1)[:1]) and _bold(m.group(1)):
+            out.append(_bold(m.group(1)) + m.group(2) + m.group(3))
+            continue
+        parts = re.split(r"(?<=[。！？])", text, maxsplit=1)
+        head = parts[0]
+        if len(parts) < 2 or not parts[1].strip():
+            out.append(block)                                      # one sentence: nothing to pick out
+            continue
+        plain = re.sub(r"\([^)]*\)", "", head)
+        if len(plain) > 90:
+            c = [i for i, ch in enumerate(head) if ch in "，；" and i >= 8]
+            if not c:
+                out.append(block)
+                continue
+            b = _bold(head[:c[0]])
+            out.append(b + head[c[0]:] + parts[1] if b else block)
+            continue
+        b = _bold(head)
+        out.append(b + " " + parts[1].lstrip() if b else block)
+    return "".join(out)
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
     if not args:
@@ -2328,6 +2394,8 @@ def main():
     for p in list(out):
         if p.suffix == ".md" and p.parts[0] != "system":
             out[p] = strip_src(out[p])
+        if p.suffix == ".md" and p != Path("system/reading.md"):
+            out[p] = highlight(out[p])
     write = "--write" in sys.argv
     stale = []
     drawn = available()
