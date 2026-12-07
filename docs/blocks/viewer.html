@@ -126,15 +126,16 @@ const REPO = "https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/";
     art.innerHTML = d.html;
     art.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'tw'; t.replaceWith(w); w.appendChild(t); });
     art.querySelectorAll('a[data-path$=".svg"]').forEach(a => a.classList.add('figbtn'));
-    // every figure of the page is drawn in place: boxes open their page, the button opens the zoomable sheet
-    art.querySelectorAll('a.figbtn').forEach(btn => {
-      const own = FIGS.find(f => f.path === btn.dataset.path);
-      if (!own) return;
+    // the page's own block view is drawn in place: boxes open the sub-block's page, the button opens the zoomable sheet
+    const own = figOfDoc.get(path) && byKey.get(figOfDoc.get(path));
+    const mech = isMech(own);
+    const btn = own && [...art.querySelectorAll('a.figbtn')].find(a => a.dataset.path === own.path);
+    if (btn) {
       const box = document.createElement('div'); box.className = 'inlinefig'; box.innerHTML = own.svg;
       const svg = box.querySelector('svg'); const nw = +svg.getAttribute('width');
-      svg.style.width = `max(100%, ${Math.round(Math.min(nw, 2400) * 0.6)}px)`; svg.removeAttribute('height');
+      svg.style.width = `max(100%, ${Math.round(nw * 0.6)}px)`; svg.removeAttribute('height');
       const tools = document.createElement('div'); tools.className = 'figtools';
-      tools.innerHTML = '<a href="#" class="figbtn">⤢ 全螢幕檢視（可縮放）</a><span>點方塊開啟對應的頁面；寬圖可左右捲動。</span>';
+      tools.innerHTML = '<a href="#" class="figbtn">⤢ 全螢幕檢視（可縮放）</a><span>點方塊進入該子區塊的頁面；寬圖可左右捲動。</span>';
       tools.querySelector('a').addEventListener('click', e => { e.preventDefault(); show(own.key, true); });
       box.addEventListener('click', e => {
         const a = e.target.closest('a'); if (!a) return;
@@ -150,10 +151,10 @@ const REPO = "https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/";
       });
       const p = btn.closest('p') || btn;
       p.replaceWith(box); box.after(tools);
-    });
+    }
     docEl.classList.add('on'); stage.classList.add('off'); document.querySelector('.grp').hidden = true; pct.hidden = true;
     const fk = figOfDoc.get(path);
-    modeBtn.hidden = true;
+    modeBtn.textContent = '圖'; modeBtn.disabled = !fk; modeBtn.hidden = mech;
     chips.innerHTML = '';
     try { history.replaceState(null, '', '#' + key); } catch (e) {}
     try { localStorage.setItem('hsb-block-view', key); } catch (e) {}
@@ -161,11 +162,12 @@ const REPO = "https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/";
     if (el) el.scrollIntoView(); else docEl.scrollTop = 0;
     return true;
   }
+  const isMech = f => !!f && f.label.includes('：') && !/-regs\.svg$/.test(f.path);   // a mechanism page: figure and text on one page
   function open(k, push) { if (k && k.startsWith('doc:')) return showDoc(k.slice(4), '', push); show(k, push); }
   function show(key, push) {
     docEl.classList.remove('on'); stage.classList.remove('off'); document.querySelector('.grp').hidden = false; pct.hidden = false;
     const f = byKey.get(key) || FIGS[0];
-    modeBtn.textContent = '返回頁面'; modeBtn.hidden = !byPath.has(f.doc);
+    modeBtn.textContent = isMech(f) ? '返回頁面' : '文字'; modeBtn.disabled = !byPath.has(f.doc); modeBtn.hidden = false;
     if (push && cur && cur !== f.key) hist.push(cur);
     cur = f.key; back.disabled = !hist.length; pick.value = f.key;
     sheet.innerHTML = f.svg;
@@ -187,7 +189,7 @@ const REPO = "https://github.com/blue31606/hsb-ana/blob/main/docs/blocks/";
   }
   pick.addEventListener('change', () => {
     const f = byKey.get(pick.value);
-    if (!(f && showDoc(f.doc, '', true))) open(pick.value, true);
+    if (!(isMech(f) && showDoc(f.doc, '', true))) open(pick.value, true);
   });
   back.addEventListener('click', () => { if (hist.length) open(hist.pop(), false); });
   modeBtn.addEventListener('click', () => {
