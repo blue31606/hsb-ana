@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-AXIS 寬度轉換：輸入寬度小於輸出時累積多拍成一拍，大於時把一拍拆成多拍，相等時直接連線。
+**AXIS 寬度轉換：輸入寬度小於輸出時累積多拍成一拍，大於時把一拍拆成多拍，相等時直接連線。**
 
 ## 方塊圖
 
@@ -32,6 +32,8 @@ AXI-Stream 寬度轉換。
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>2 組條件：DIN_WIDTH / DOUT_WIDTH、EVEN_MULTIPLE</summary>
 
 ### `DIN_WIDTH` / `DOUT_WIDTH`
 
@@ -61,6 +63,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 寬度為整數倍時（`EVEN_MULTIPLE`），以比例 `MW_RATIO` 與計數器 `cnt` 直接定位每拍的位置；非整數倍時改用位元累積緩衝處理餘數。
 
 只改變本模組自己邏輯的條件：`EVEN_MULTIPLE`、以上條件都不成立（`else`）。
+
+</details>
 
 ## 相關
 

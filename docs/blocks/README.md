@@ -2,7 +2,7 @@
 
 ## 功能綜觀
 
-Holoscan Sensor Bridge IP 的頂層。一邊是 `HOST_IF_INST` 個 host 乙太網路埠（AXIS，`i_hif_axis_*` / `o_hif_axis_*`），另一邊是感測器介面（sensor RX、sensor TX）與周邊（SPI、I2C、UART、GPIO）。
+**Holoscan Sensor Bridge IP 的頂層。** 一邊是 `HOST_IF_INST` 個 host 乙太網路埠（AXIS，`i_hif_axis_*` / `o_hif_axis_*`），另一邊是感測器介面（sensor RX、sensor TX）與周邊（SPI、I2C、UART、GPIO）。
 
 資料與控制分成幾條路徑：
 
@@ -11,7 +11,7 @@ Holoscan Sensor Bridge IP 的頂層。一邊是 `HOST_IF_INST` 個 host 乙太�
 | 感測器資料上傳 | sensor RX → host | （`data_gen`）→ `packetizer_top` → `dp_pkt_top` → `eth_pkt` |
 | 感測器資料下傳 | host → sensor TX | `rx_parser` → `sensor_tx_pkt_proc` → `tx_stream_buffer`；`pause_gen` 依 buffer 水位送 PAUSE |
 | 控制平面 | host ↔ 暫存器 | `rx_parser` → `rx_ls_parser`（ECB 讀寫、ARP / ping、BOOTP、事件）→ `apb_intc_top` → 各模組 APB 暫存器；回應經 `eth_pkt` |
-| 時間同步 | host ↔ PTP | `rx_parser` → `ptp_top` → `eth_pkt`；PTP 時間經 `streaming_cdc` 送到 host 與 APB 時脈 |
+| 時間同步 | host ↔ PTP | `rx_parser` → `ptp_top` → `eth_pkt`；PTP 時間經 `streaming_cdc` 送到 HIF 時脈 |
 | Bridge 模式 | 封包轉送 | 定義 `BRIDGE_IF_INST` 時改用 `bridge_pkt_proc` / `routing_table`，取代 packetizer 與 sensor TX 路徑 |
 
 開機時 `reset_gen` 產生各時脈域的 reset，`sys_init` 依表寫入初始暫存器，`eeprom_info` 讀出 MAC / IP 等板級資訊；兩者都完成後 `init_done` 拉高，host 輸入才開始被接收。哪些子區塊存在由 `HOLOLINK_def.svh` 的巨集決定（見「條件分支」）。
@@ -28,138 +28,123 @@ Holoscan Sensor Bridge IP 的頂層。一邊是 `HOST_IF_INST` 個 host 乙太�
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_rst_gen` | [`reset_gen`](reset_gen/README.md) | 產生各時脈域的同步 reset。 |
-| `rx_parser` | [`rx_parser`](rx_parser/README.md) | 每個 host 埠一份，解析從 host 收到的封包並分流。 |
-| `u_rx_ls_parser` | [`rx_ls_parser`](rx_ls_parser/README.md) | 控制平面（low-speed）封包處理。 |
-| `u_sys_init` | [`sys_init`](sys_init/README.md) | 開機時的暫存器初始化。 |
-| `u_init_done_sync` | [`data_sync`](lib/data_sync.md) | 把 APB 時脈下的 `init_done` 同步到 HIF 時脈（`init_done_hif_clk`）。 |
-| `u_apb_intc` | [`apb_intc_top`](lib/apb_intc_top.md) | APB 互連。 |
-| `u_ptp_top` | [`ptp_top`](ptp_top/README.md) | IEEE 1588 PTP 時鐘。 |
-| `u_glb_ctrl` | [`glb_ctrl_top`](glb_ctrl_top/README.md) | 全域控制、狀態暫存器與 GPIO。 |
-| `u_eeprom_info` | [`eeprom_info`](eeprom_info/README.md) | 開機時經 I2C 讀取板上 EEPROM，取得 MAC 位址、序號、base IP 等板級資訊，並檢查 CRC。 |
-| `u_eeprom_ip_addr_vld_sync` | [`data_sync`](lib/data_sync.md) | 把 EEPROM 讀出的 IP 位址有效旗標從 APB 時脈同步到 HIF 時脈，送給 `rx_ls_parser`。 |
-| `u_eth_pkt` | [`eth_pkt`](eth_pkt/README.md) | 每個 host 埠一份，把所有要送往 host 的封包來源以優先順序仲裁成一條輸出串流… |
-| `u_ptp_hif_cdc` | [`streaming_cdc`](lib/streaming_cdc.md) | 把 PTP 時間（秒 + 奈秒，80 位元）從 PTP 時脈連續搬到 HIF 時脈… |
-| `u_ptp_apb_cdc` | [`streaming_cdc`](lib/streaming_cdc.md) | 把 PTP 時間從 PTP 時脈連續搬到 APB 時脈，供頂層邏輯與 APB 時脈下的模組使用。 |
-| `spi_ctrl_inst` | [`spi_ctrl_fsm`](spi_ctrl_fsm/README.md) | SPI 主控制器。 |
-| `i2c_ctrl_inst` | [`i2c_ctrl_fsm`](i2c_ctrl_fsm/README.md) | I2C 主控制器。 |
-| `uart_ctrl_inst` | [`uart_ctrl_fsm`](uart_ctrl_fsm/README.md) | UART 控制器，含收發 FIFO 與流量控制（CTS / RTS） |
-| `u_axis_sif_rx_buffer` | [`axis_buffer`](lib/axis_buffer.md) | Bridge 模式下每個感測器介面一份的輸入緩衝… |
-| `u_routing_table` | [`routing_table`](routing_table/README.md) | Bridge 模式的 MAC 位址表。 |
-| `u_bridge_pkt_proc` | [`bridge_pkt_proc`](bridge_pkt_proc/README.md) | Bridge 模式的封包轉送：把感測器介面收到的封包送往 host 埠、把 host 收到的封包送往感測器介面… |
-| `u_sen_rx_data_gen` | [`data_gen`](data_gen/README.md) | 每個 sensor RX 一份的測試資料產生器（PRBS 等）。 |
-| `packetizer_top_inst` | [`packetizer_top`](packetizer_top/README.md) | 每個 sensor RX 一份。 |
-| `u_dp_pkt_top` | [`dp_pkt_top`](dp_pkt_top/README.md) | 感測器資料的封包化。 |
-| `u_sensor_tx_pkt_proc` | [`sensor_tx_pkt_proc`](sensor_tx_pkt_proc/README.md) | host 往 sensor TX 的資料前處理：去掉封包 header 與 ICRC，依目的 QP 分到對應的 sensor TX 通道。 |
-| `u_tx_stream_buffer` | [`tx_stream_buffer`](tx_stream_buffer/README.md) | 每個 sensor TX 一份的輸出緩衝：從 HIF 時脈跨到感測器時脈，預填到 almost-full 後開始送出 |
-| `u_pause_gen` | [`pause_gen`](pause_gen/README.md) | 每個 host 埠一份，在 `tx_stream_buffer` 要求時產生乙太網路 PAUSE 封包，送往 `eth_pkt`。 |
-| 本層邏輯：頂層 glue | — | 頂層自己的 always / assign… |
+### `u_rst_gen`（[`reset_gen`](reset_gen/README.md)）
 
-### `u_rst_gen`（reset_gen）
+**產生各時脈域的同步 reset。** 輸入是非同步的系統 reset 與軟體 reset（`i_cfg_rst`），對 HIF、APB、PTP 與每個 sensor RX / TX 時脈各產生一個在該時脈下解除的 reset。
 
-產生各時脈域的同步 reset。輸入是非同步的系統 reset 與軟體 reset（`i_cfg_rst`），對 HIF、APB、PTP 與每個 sensor RX / TX 時脈各產生一個在該時脈下解除的 reset。
+### `rx_parser`（[`rx_parser`](rx_parser/README.md)）
 
-### `rx_parser`（rx_parser）
+**每個 host 埠一份，解析從 host 收到的封包並分流。**
 
-每個 host 埠一份，解析從 host 收到的封包並分流。依 Ethernet / IP / UDP / RoCE 欄位把封包送往：控制平面（`rx_ls_parser`）、PTP（`ptp_top`）、sensor TX（`sensor_tx_pkt_proc`）、bridge（`bridge_pkt_proc`）；RoCE ACK 送往 `eth_pkt`。`stx_is_ready` 為 0 時不接收 sensor TX 資料。
+- 依 Ethernet / IP / UDP / RoCE 欄位把封包送往：控制平面（`rx_ls_parser`）、PTP（`ptp_top`）、sensor TX（`sensor_tx_pkt_proc`）、bridge（`bridge_pkt_proc`）；RoCE ACK 送往 `eth_pkt`。
+- `stx_is_ready` 為 0 時不接收 sensor TX 資料。
 
-### `u_rx_ls_parser`（rx_ls_parser）
+### `u_rx_ls_parser`（[`rx_ls_parser`](rx_ls_parser/README.md)）
 
-控制平面（low-speed）封包處理。處理 ECB 暫存器讀寫（成為 APB master 1 存取全部暫存器）、ARP / ICMP ping、BOOTP、周邊事件通知，回應封包送往 `eth_pkt`；也輸出本機 IP 位址 `dev_ip_addr` 給 `rx_parser` 與 `dp_pkt_top`。
+**控制平面（low-speed）封包處理。** 處理 ECB 暫存器讀寫（成為 APB master 1 存取全部暫存器）、ARP / ICMP ping、BOOTP、周邊事件通知，回應封包送往 `eth_pkt`；也輸出本機 IP 位址 `dev_ip_addr` 給 `rx_parser` 與 `dp_pkt_top`。
 
-### `u_sys_init`（sys_init）
+### `u_sys_init`（[`sys_init`](sys_init/README.md)）
 
-開機時的暫存器初始化。依 `init_reg` 表以 APB master 寫入 `N_INIT_REG` 筆暫存器，完成後 `sys_init_done` 拉高。
+**開機時的暫存器初始化。** 依 `init_reg` 表以 APB master 寫入 `N_INIT_REG` 筆暫存器，完成後 `sys_init_done` 拉高。
 
-### `u_init_done_sync`（data_sync）
+### `u_init_done_sync`（[`data_sync`](lib/data_sync.md)）
 
-把 APB 時脈下的 `init_done` 同步到 HIF 時脈（`init_done_hif_clk`）。它為 0 時 `o_hif_axis_tready` 為 0，`rx_parser` 的輸入 `tvalid` 也被遮掉，host 封包不被接收。
+**把 APB 時脈下的 `init_done` 同步到 HIF 時脈（`init_done_hif_clk`）。** 它為 0 時 `o_hif_axis_tready` 為 0，`rx_parser` 的輸入 `tvalid` 也被遮掉，host 封包不被接收。
 
-### `u_apb_intc`（apb_intc_top）
+### `u_apb_intc`（[`apb_intc_top`](lib/apb_intc_top.md)）
 
-APB 互連。把各 APB master（ECB 的 `rx_ls_parser`、`sys_init`、`eeprom_info`）的存取，依位址分到各模組的暫存器：全域控制、周邊、PTP、每個 host 埠、每個 sensor RX / TX，以及頂層的使用者 APB 埠。
+**APB 互連。** 把各 APB master（ECB 的 `rx_ls_parser`、`sys_init`、`eeprom_info`）的存取，依位址分到各模組的暫存器：全域控制、周邊、PTP、每個 host 埠、每個 sensor RX / TX，以及頂層的使用者 APB 埠。
 
-### `u_ptp_top`（ptp_top）
+### `u_ptp_top`（[`ptp_top`](ptp_top/README.md)）
 
-IEEE 1588 PTP 時鐘。從 `rx_parser` 收 PTP 封包、經 `eth_pkt` 送出 PTP 封包，維護秒與奈秒時間（`ptp_sec`、`ptp_nano_sec`）並輸出到頂層。只在未定義 `EXT_PTP` 時存在。
+**IEEE 1588 PTP 時鐘。**
 
-### `u_glb_ctrl`（glb_ctrl_top）
+- 從 `rx_parser` 收 PTP 封包、經 `eth_pkt` 送出 PTP 封包，維護秒與奈秒時間（`ptp_sec`、`ptp_nano_sec`）並輸出到頂層。
+- 只在未定義 `EXT_PTP` 時存在。
 
-全域控制、狀態暫存器與 GPIO。輸出全域控制字 `hsb_ctrl` 給頂層邏輯，狀態字含 UUID；GPIO 的輸出值與方向也由它的暫存器設定。
+### `u_glb_ctrl`（[`glb_ctrl_top`](glb_ctrl_top/README.md)）
 
-### `u_eeprom_info`（eeprom_info）
+**全域控制、狀態暫存器與 GPIO。** 輸出全域控制字 `hsb_ctrl` 給頂層邏輯，狀態字含 UUID；GPIO 的輸出值與方向也由它的暫存器設定。
 
-開機時經 I2C 讀取板上 EEPROM，取得 MAC 位址、序號、base IP 等板級資訊，並檢查 CRC。讀取在 `sys_init_done` 之後進行，使用 APB master 2。只在定義 `ENUM_EEPROM` 時存在。
+### `u_eeprom_info`（[`eeprom_info`](eeprom_info/README.md)）
 
-### `u_eeprom_ip_addr_vld_sync`（data_sync）
+**開機時經 I2C 讀取板上 EEPROM，取得 MAC 位址、序號、base IP 等板級資訊，並檢查 CRC。**
 
-把 EEPROM 讀出的 IP 位址有效旗標從 APB 時脈同步到 HIF 時脈，送給 `rx_ls_parser`。
+- 讀取在 `sys_init_done` 之後進行，使用 APB master 2。
+- 只在定義 `ENUM_EEPROM` 時存在。
 
-### `u_eth_pkt`（eth_pkt）
+### `u_eeprom_ip_addr_vld_sync`（[`data_sync`](lib/data_sync.md)）
 
-每個 host 埠一份，把所有要送往 host 的封包來源以優先順序仲裁成一條輸出串流：感測器資料（`dp_pkt_top`）、PTP、RoCE ACK、控制平面回應、PAUSE、bridge。可選擇插入 VLAN tag，並輸出送出封包計數與 PTP 送出通知。
+**把 EEPROM 讀出的 IP 位址有效旗標從 APB 時脈同步到 HIF 時脈，送給 `rx_ls_parser`。**
 
-### `u_ptp_hif_cdc`（streaming_cdc）
+### `u_eth_pkt`（[`eth_pkt`](eth_pkt/README.md)）
 
-把 PTP 時間（秒 + 奈秒，80 位元）從 PTP 時脈連續搬到 HIF 時脈，給 `dp_pkt_top`（frame 時間戳）與 `rx_ls_parser` 使用。
+**每個 host 埠一份，把所有要送往 host 的封包來源以優先順序仲裁成一條輸出串流：感測器資料（`dp_pkt_top`）、PTP、RoCE ACK、控制平面回應、PAUSE、bridge。** 可選擇插入 VLAN tag，並輸出送出封包計數與 PTP 送出通知。
 
-### `u_ptp_apb_cdc`（streaming_cdc）
+### `u_ptp_hif_cdc`（[`streaming_cdc`](lib/streaming_cdc.md)）
 
-把 PTP 時間從 PTP 時脈連續搬到 APB 時脈，供頂層邏輯與 APB 時脈下的模組使用。
+**把 PTP 時間（秒 + 奈秒，80 位元）從 PTP 時脈連續搬到 HIF 時脈，給 `dp_pkt_top`（frame 時間戳）與 `rx_ls_parser` 使用。**
 
-### `spi_ctrl_inst`（spi_ctrl_fsm）
+### `spi_ctrl_inst`（[`spi_ctrl_fsm`](spi_ctrl_fsm/README.md)）
 
-SPI 主控制器。軟體經 APB 寫入命令與資料緩衝，由它產生 SPI 交易；完成時送事件給 `rx_ls_parser`。只在定義 `SPI_INST` 時存在。
+**SPI 主控制器。**
 
-### `i2c_ctrl_inst`（i2c_ctrl_fsm）
+- 軟體經 APB 寫入命令與資料緩衝，由它產生 SPI 交易；完成時送事件給 `rx_ls_parser`。
+- 只在定義 `SPI_INST` 時存在。
 
-I2C 主控制器。軟體經 APB 寫入命令與資料緩衝，由它產生 I2C 交易；完成時送事件給 `rx_ls_parser`。只在定義 `I2C_INST` 時存在。
+### `i2c_ctrl_inst`（[`i2c_ctrl_fsm`](i2c_ctrl_fsm/README.md)）
 
-### `uart_ctrl_inst`（uart_ctrl_fsm）
+**I2C 主控制器。**
 
-UART 控制器，含收發 FIFO 與流量控制（CTS / RTS）；事件送給 `rx_ls_parser`。只在定義 `UART_INST` 時存在。
+- 軟體經 APB 寫入命令與資料緩衝，由它產生 I2C 交易；完成時送事件給 `rx_ls_parser`。
+- 只在定義 `I2C_INST` 時存在。
 
-### `u_axis_sif_rx_buffer`（axis_buffer）
+### `uart_ctrl_inst`（[`uart_ctrl_fsm`](uart_ctrl_fsm/README.md)）
 
-Bridge 模式下每個感測器介面一份的輸入緩衝：把感測器時脈、`SIF_RX_WIDTH` 寬的串流轉成 HIF 時脈、`HOST_WIDTH` 寬，存滿完整封包才送出（`WAIT2SEND = 1`）。
+**UART 控制器，含收發 FIFO 與流量控制（CTS / RTS）；事件送給 `rx_ls_parser`。** 只在定義 `UART_INST` 時存在。
 
-### `u_routing_table`（routing_table）
+### `u_axis_sif_rx_buffer`（[`axis_buffer`](lib/axis_buffer.md)）
 
-Bridge 模式的 MAC 位址表。記錄每個 MAC 位址屬於哪個 host 埠或感測器介面，供 `bridge_pkt_proc` 查詢轉送目的地。
+**Bridge 模式下每個感測器介面一份的輸入緩衝：把感測器時脈、`SIF_RX_WIDTH` 寬的串流轉成 HIF 時脈、`HOST_WIDTH` 寬，存滿完整封包才送出（`WAIT2SEND = 1`）。**
 
-### `u_bridge_pkt_proc`（bridge_pkt_proc）
+### `u_routing_table`（[`routing_table`](routing_table/README.md)）
 
-Bridge 模式的封包轉送：把感測器介面收到的封包送往 host 埠、把 host 收到的封包送往感測器介面，目的地由 `routing_table` 查表決定。
+**Bridge 模式的 MAC 位址表。** 記錄每個 MAC 位址屬於哪個 host 埠或感測器介面，供 `bridge_pkt_proc` 查詢轉送目的地。
 
-### `u_sen_rx_data_gen`（data_gen）
+### `u_bridge_pkt_proc`（[`bridge_pkt_proc`](bridge_pkt_proc/README.md)）
 
-每個 sensor RX 一份的測試資料產生器（PRBS 等）。暫存器選擇時，`packetizer_top` 的輸入由感測器改接到它。只在定義 `SIF_RX_DATA_GEN` 時存在。
+**Bridge 模式的封包轉送：把感測器介面收到的封包送往 host 埠、把 host 收到的封包送往感測器介面，目的地由 `routing_table` 查表決定。**
 
-### `packetizer_top_inst`（packetizer_top）
+### `u_sen_rx_data_gen`（[`data_gen`](data_gen/README.md)）
 
-每個 sensor RX 一份。把感測器串流在位元層級重新排列、分到一或多個 Virtual Port，並從感測器時脈跨到 HIF 時脈；同時輸出 frame 開始脈衝 `sif_sof`。
+**每個 sensor RX 一份的測試資料產生器（PRBS 等）。**
 
-### `u_dp_pkt_top`（dp_pkt_top）
+- 暫存器選擇時，`packetizer_top` 的輸入由感測器改接到它。
+- 只在定義 `SIF_RX_DATA_GEN` 時存在。
 
-感測器資料的封包化。把所有 Virtual Port 的資料切成 RoCEv2（或 1722B CoE）封包，加上 Ethernet / IP / UDP / BTH 等 header 與 ICRC，依 config RAM 決定目的 host 與 buffer；frame 結束時另送 metadata 封包。
+### `packetizer_top_inst`（[`packetizer_top`](packetizer_top/README.md)）
 
-### `u_sensor_tx_pkt_proc`（sensor_tx_pkt_proc）
+**每個 sensor RX 一份。** 把感測器串流在位元層級重新排列、分到一或多個 Virtual Port，並從感測器時脈跨到 HIF 時脈；同時輸出 frame 開始脈衝 `sif_sof`。
 
-host 往 sensor TX 的資料前處理：去掉封包 header 與 ICRC，依目的 QP 分到對應的 sensor TX 通道。
+### `u_dp_pkt_top`（[`dp_pkt_top`](dp_pkt_top/README.md)）
 
-### `u_tx_stream_buffer`（tx_stream_buffer）
+**感測器資料的封包化。** 把所有 Virtual Port 的資料切成 RoCEv2（或 1722B CoE）封包，加上 Ethernet / IP / UDP / BTH 等 header 與 ICRC，依 config RAM 決定目的 host 與 buffer；frame 結束時另送 metadata 封包。
 
-每個 sensor TX 一份的輸出緩衝：從 HIF 時脈跨到感測器時脈，預填到 almost-full 後開始送出；依水位產生 PAUSE 請求與 `stx_is_ready`。
+### `u_sensor_tx_pkt_proc`（[`sensor_tx_pkt_proc`](sensor_tx_pkt_proc/README.md)）
 
-### `u_pause_gen`（pause_gen）
+**host 往 sensor TX 的資料前處理：去掉封包 header 與 ICRC，依目的 QP 分到對應的 sensor TX 通道。**
 
-每個 host 埠一份，在 `tx_stream_buffer` 要求時產生乙太網路 PAUSE 封包，送往 `eth_pkt`。
+### `u_tx_stream_buffer`（[`tx_stream_buffer`](tx_stream_buffer/README.md)）
+
+**每個 sensor TX 一份的輸出緩衝：從 HIF 時脈跨到感測器時脈，預填到 almost-full 後開始送出；依水位產生 PAUSE 請求與 `stx_is_ready`。**
+
+### `u_pause_gen`（[`pause_gen`](pause_gen/README.md)）
+
+**每個 host 埠一份，在 `tx_stream_buffer` 要求時產生乙太網路 PAUSE 封包，送往 `eth_pkt`。**
 
 ### 本層邏輯：頂層 glue
 
-頂層自己的 always / assign：`init_done` 閘控（初始化完成前擋住部分輸出）、裝置 MAC / IP 位址的組合，以及把各 SIF TX 的 pause 請求合併成每個 host 埠一個。
+**頂層自己的 always / assign：`init_done` 閘控（初始化完成前擋住部分輸出）、裝置 MAC / IP 位址的組合，以及把各 SIF TX 的 pause 請求合併成每個 host 埠一個。**
 
 ## 運作機制
 
@@ -190,6 +175,8 @@ Bridge 模式（`BRIDGE_IF_INST`）、測試資料產生器（`SIF_RX_DATA_GEN`�
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>19 組條件：REG_INST、ENUM_EEPROM、SENSOR_RX_IF_INST、SENSOR_TX_IF_INST、SPI_INST、I2C_INST、UART_INST、EXT_PTP、SYNC_CLK_HIF_APB、SYNC_CLK_HIF_PTP、DISABLE_VLAN、SIF_TX_ROCE_RC_ENABLE、N_INIT_REG、BRIDGE_IF_INST、PERI_RAM_DEPTH、SIF_RX_DATA_GEN、DATAPATH_WIDTH / SIF_RX_WIDTH、SIF_RX_PCK_PATTERNS、DISABLE_COE</summary>
 
 ### `REG_INST`
 
@@ -232,7 +219,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 |---|---|
 | 定義了 `SENSOR_RX_IF_INST` | `u_sen_rx_data_gen`（data_gen） |
 | 定義了 `SENSOR_RX_IF_INST` | `packetizer_top_inst`（packetizer_top）、`u_dp_pkt_top`（dp_pkt_top） |
-| 定義了 `SENSOR_RX_IF_INST` | `assert_sif_input_axis`（axis_checker） |
 
 只改變本模組自己邏輯的條件：定義了 `SENSOR_RX_IF_INST`、`else`：未定義 SENSOR_RX_IF_INST。
 
@@ -250,7 +236,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 | 條件 | 產生的子區塊 |
 |---|---|
 | 定義了 `SENSOR_TX_IF_INST` | `u_sensor_tx_pkt_proc`（sensor_tx_pkt_proc）、`u_tx_stream_buffer`（tx_stream_buffer）、`u_pause_gen`（pause_gen） |
-| 定義了 `SENSOR_TX_IF_INST` | `assert_sif_output_axis`（axis_checker） |
 
 只改變本模組自己邏輯的條件：定義了 `SENSOR_TX_IF_INST`、`else`：未定義 SENSOR_TX_IF_INST。
 
@@ -404,16 +389,6 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `PERI_RAM_DEPTH`：各板級都未定義
 
-### `SIMULATION`
-
-模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。
-
-只改變本模組自己邏輯的條件：定義了 `SIMULATION`、`else`：未定義 SIMULATION、未定義 `SIMULATION`、`else`：定義了 SIMULATION。
-
-設定值：
-
-- `SIMULATION`：各板級都未定義
-
 ### `SIF_RX_DATA_GEN`
 
 | 狀態 | RTL 行為 |
@@ -462,14 +437,4 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `DISABLE_COE`：定義於 s10_sensor_bridge（`1`）；未定義於 cpnx100-eth-sensor-bridge、mfp200-eth-sensor-bridge、mipi_cpnx_ref_design、rfsoc-pynq
 
-### `ASSERT_ON`
-
-定義時產生 assertion 相關邏輯（如 `axis_checker` instance 或 SVA），只用於驗證；未定義時這些邏輯不存在。各板級 `HOLOLINK_def.svh` 都未定義。
-
-| 條件 | 產生的子區塊 |
-|---|---|
-| 定義了 `ASSERT_ON` | `assert_sif_input_axis`（axis_checker）、`assert_sif_output_axis`（axis_checker）、`assert_hif_input_axis`（axis_checker）、`assert_hif_output_axis`（axis_checker） |
-
-設定值：
-
-- `ASSERT_ON`：各板級都未定義
+</details>

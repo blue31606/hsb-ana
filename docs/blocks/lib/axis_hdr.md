@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-在封包 payload 前面加上 header：第一拍時鎖存 header，依 header 與資料寬度的關係把 header 與 payload 拼接成連續的資料拍。
+**在封包 payload 前面加上 header：第一拍時鎖存 header，依 header 與資料寬度的關係把 header 與 payload 拼接成連續的資料拍。**
 
 ## 方塊圖
 
@@ -18,22 +18,23 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_axis_reg` | [`axis_reg`](axis_reg.md) | 輸出暫存級：header 與 payload 拼接後的資料打一拍輸出。 |
-| 本層邏輯：本層邏輯 | — | 在封包前面插入 header 的控制。 |
+### `u_axis_reg`（[`axis_reg`](axis_reg.md)）
 
-### `u_axis_reg`（axis_reg）
-
-輸出暫存級：header 與 payload 拼接後的資料打一拍輸出。
+**輸出暫存級：header 與 payload 拼接後的資料打一拍輸出。**
 
 ### 本層邏輯：本層邏輯
 
-在封包前面插入 header 的控制。封包第一拍（`i_axis_rx_tvalid && !is_packet`）時把 `i_hdr` 鎖進 `hdr`，並把 `is_packet` 設起來直到該包的 `tlast` 被接受；`r_axis_tuser` 在 FSM 啟動時取第一拍的 `tuser`。`append_state` 在下游 ready 時前進，`cnt` 計算目前送到 header 的第幾拍（回 IDLE 時清 0）。因為 header 讓資料往後錯位，原封包的 `tlast` 可能落在多出來的一拍：在非 HDR / IDLE 狀態看到輸入 `tlast` 就設 `tlast_flag`，並把錯位後的最後一拍 `tkeep`（`tkeep_final` 的上半）存在 `r_tkeep`，供多出的尾拍使用。
+**在封包前面插入 header 的控制。**
+
+- 封包第一拍（`i_axis_rx_tvalid && !is_packet`）時把 `i_hdr` 鎖進 `hdr`，並把 `is_packet` 設起來直到該包的 `tlast` 被接受；`r_axis_tuser` 在 FSM 啟動時取第一拍的 `tuser`。
+- `append_state` 在下游 ready 時前進，`cnt` 計算目前送到 header 的第幾拍（回 IDLE 時清 0）。
+- 因為 header 讓資料往後錯位，原封包的 `tlast` 可能落在多出來的一拍：在非 HDR / IDLE 狀態看到輸入 `tlast` 就設 `tlast_flag`，並把錯位後的最後一拍 `tkeep`（`tkeep_final` 的上半）存在 `r_tkeep`，供多出的尾拍使用。
 
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>1 組條件：DWIDTH / HDR_DATA_BITS / HDR_WIDTH</summary>
 
 ### `DWIDTH` / `HDR_DATA_BITS` / `HDR_WIDTH`
 
@@ -51,6 +52,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `rx_ls_parser` 的 `u_axis_hdr` 傳入 `AXI_LS_DWIDTH`
 - `HDR_WIDTH` 預設 `224`
 - `rx_ls_parser` 的 `u_axis_hdr` 傳入 `336`
+
+</details>
 
 ## 相關
 

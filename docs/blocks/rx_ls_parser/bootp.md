@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-BOOTP 用戶端，位於 `rx_ls_parser` 內。開機後週期性送出 BOOTP request 宣告本機（vendor 欄位含板級資訊、版本、狀態與 PTP 時間），收到 reply 時取得 IP 位址並輸出。
+**BOOTP 用戶端，位於 `rx_ls_parser` 內。** 開機後週期性送出 BOOTP request 宣告本機（vendor 欄位含板級資訊、版本、狀態與 PTP 時間），收到 reply 時取得 IP 位址並輸出。
 
 ## 方塊圖
 
@@ -16,38 +16,34 @@ BOOTP 用戶端，位於 `rx_ls_parser` 內。開機後週期性送出 BOOTP req
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_ctrl_cdc_apb` | [`reg_cdc`](../lib/reg_cdc.md) | 把 PTP 時間與 PPS 從外部時脈搬到本模組時脈，放進 BOOTP 封包的 vendor 欄位。 |
-| `bootp_to_axis` | [`vec_to_axis`](../lib/vec_to_axis.md) | 把 BOOTP request 的固定部分（UDP / BOOTP 欄位，含本機 MAC）從向量轉成 AXIS 拍。 |
-| `u_hsb_stat_sync` | [`data_sync`](../lib/data_sync.md) | 把 `i_hsb_stat`（裝置狀態）同步到本模組時脈，放進 vendor 欄位。 |
-| `bootp_vend_to_axis` | [`vec_to_axis`](../lib/vec_to_axis.md) | 把 vendor 欄位（板級資訊、版本、狀態、PTP 時間等）轉成 AXIS 拍，接在 BOOTP 固定部分之後。 |
-| `axis_to_ciaddr` | [`axis_to_vec`](../lib/axis_to_vec.md) | 收集收到的 BOOTP reply header，本層邏輯從中取出分配給本機的 IP 位址。 |
-| 本層邏輯：本層邏輯 | — | 開機時主動宣告自己、並取得 IP 位址。 |
+### `u_ctrl_cdc_apb`（[`reg_cdc`](../lib/reg_cdc.md)）
 
-### `u_ctrl_cdc_apb`（reg_cdc）
+**把 PTP 時間與 PPS 從外部時脈搬到本模組時脈，放進 BOOTP 封包的 vendor 欄位。**
 
-把 PTP 時間與 PPS 從外部時脈搬到本模組時脈，放進 BOOTP 封包的 vendor 欄位。
+### `bootp_to_axis`（[`vec_to_axis`](../lib/vec_to_axis.md)）
 
-### `bootp_to_axis`（vec_to_axis）
+**把 BOOTP request 的固定部分（UDP / BOOTP 欄位，含本機 MAC）從向量轉成 AXIS 拍。**
 
-把 BOOTP request 的固定部分（UDP / BOOTP 欄位，含本機 MAC）從向量轉成 AXIS 拍。
+### `u_hsb_stat_sync`（[`data_sync`](../lib/data_sync.md)）
 
-### `u_hsb_stat_sync`（data_sync）
+**把 `i_hsb_stat`（裝置狀態）同步到本模組時脈，放進 vendor 欄位。**
 
-把 `i_hsb_stat`（裝置狀態）同步到本模組時脈，放進 vendor 欄位。
+### `bootp_vend_to_axis`（[`vec_to_axis`](../lib/vec_to_axis.md)）
 
-### `bootp_vend_to_axis`（vec_to_axis）
+**把 vendor 欄位（板級資訊、版本、狀態、PTP 時間等）轉成 AXIS 拍，接在 BOOTP 固定部分之後。**
 
-把 vendor 欄位（板級資訊、版本、狀態、PTP 時間等）轉成 AXIS 拍，接在 BOOTP 固定部分之後。
+### `axis_to_ciaddr`（[`axis_to_vec`](../lib/axis_to_vec.md)）
 
-### `axis_to_ciaddr`（axis_to_vec）
-
-收集收到的 BOOTP reply header，本層邏輯從中取出分配給本機的 IP 位址。
+**收集收到的 BOOTP reply header，本層邏輯從中取出分配給本機的 IP 位址。**
 
 ### 本層邏輯：本層邏輯
 
-開機時主動宣告自己、並取得 IP 位址。狀態機：`i_init` 後進 BOOTP_REQ，觸發 `bootp_to_axis`（以及帶廠商資訊的 `bootp_vend_to_axis`）送出一個 BOOTP request，依序對每個 host 埠各送一次（`out_host_idx` 輪流）；BOOTP_WAIT 等送完；所有埠都送過後在 BOOTP_RPT 等待，直到 PTP 同步事件（`ptp_sync_vld`，約每秒一次）才再送一輪，同時 `psn` 加一——所以 BOOTP request 也充當週期性的廣播宣告。request 內容（`axis_data`）包含裝置 MAC、目前 IP、每個埠的封包計數 `pkt_cnt` 等。IP 位址 `ciaddr` 的來源：收到 BOOTP reply（opcode 2）時採用 reply 中的 ciaddr；或 EEPROM 讀到有效 IP 時（上升沿），各埠取 EEPROM IP 加上埠號。輸出的 host MAC / IP 固定為全 1（廣播），UDP port 固定 12267 / 12268，payload 長度固定 0x12C。
+**開機時主動宣告自己、並取得 IP 位址。**
+
+- 狀態機：`i_init` 後進 BOOTP_REQ，觸發 `bootp_to_axis`（以及帶廠商資訊的 `bootp_vend_to_axis`）送出一個 BOOTP request，依序對每個 host 埠各送一次（`out_host_idx` 輪流）；BOOTP_WAIT 等送完；所有埠都送過後在 BOOTP_RPT 等待，直到 PTP 同步事件（`ptp_sync_vld`，約每秒一次）才再送一輪，同時 `psn` 加一——所以 BOOTP request 也充當週期性的廣播宣告。
+- request 內容（`axis_data`）包含裝置 MAC、目前 IP、每個埠的封包計數 `pkt_cnt` 等。
+- IP 位址 `ciaddr` 的來源：收到 BOOTP reply（opcode 2）時採用 reply 中的 ciaddr；或 EEPROM 讀到有效 IP 時（上升沿），各埠取 EEPROM IP 加上埠號。
+- 輸出的 host MAC / IP 固定為全 1（廣播），UDP port 固定 12267 / 12268，payload 長度固定 0x12C。
 
 ## 運作機制
 

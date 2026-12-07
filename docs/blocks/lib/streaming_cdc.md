@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-持續變化的多位元值（例如 PTP 時間）的跨時脈：來源端把值寫入雙時脈 FIFO，目的端連續讀出；來源較快時以相位累加器限制寫入速率。
+**持續變化的多位元值（例如 PTP 時間）的跨時脈：來源端把值寫入雙時脈 FIFO，目的端連續讀出；來源較快時以相位累加器限制寫入速率。**
 
 ## 方塊圖
 
@@ -18,23 +18,20 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_dst_ready_sync` | [`data_sync`](data_sync.md) | 把目的端可接收（`dst_ready`）同步到來源時脈。 |
-| `u_dc_fifo_stub` | [`dc_fifo_stub`](dc_fifo_stub.md) | 雙時脈 FIFO：來源時脈寫入每筆資料，目的時脈讀出並輸出 `o_dst_data` / `o_dst_valid`。 |
-| 本層邏輯：本層邏輯 | — | 固定速率的跨時脈串流：來源端在目的端就緒（`dst_ready` 經 `u_dst_ready_sync` 同步）且 FIFO 未接近滿時寫… |
+### `u_dst_ready_sync`（[`data_sync`](data_sync.md)）
 
-### `u_dst_ready_sync`（data_sync）
+**把目的端可接收（`dst_ready`）同步到來源時脈。**
 
-把目的端可接收（`dst_ready`）同步到來源時脈。
+### `u_dc_fifo_stub`（[`dc_fifo_stub`](dc_fifo_stub.md)）
 
-### `u_dc_fifo_stub`（dc_fifo_stub）
-
-雙時脈 FIFO：來源時脈寫入每筆資料，目的時脈讀出並輸出 `o_dst_data` / `o_dst_valid`。
+**雙時脈 FIFO：來源時脈寫入每筆資料，目的時脈讀出並輸出 `o_dst_data` / `o_dst_valid`。**
 
 ### 本層邏輯：本層邏輯
 
-固定速率的跨時脈串流：來源端在目的端就緒（`dst_ready` 經 `u_dst_ready_sync` 同步）且 FIFO 未接近滿時寫入。有 `PHASE_INCREMENT` 設定時用相位累加器控制寫入速率：每拍加上增量，進位時才產生一次 `src_valid`。目的端只要 FIFO 不空就讀（`fifo_rd_en = !fifo_empty`）。
+**固定速率的跨時脈串流：來源端在目的端就緒（`dst_ready` 經 `u_dst_ready_sync` 同步）且 FIFO 未接近滿時寫入。**
+
+- 有 `PHASE_INCREMENT` 設定時用相位累加器控制寫入速率：每拍加上增量，進位時才產生一次 `src_valid`。
+- 目的端只要 FIFO 不空就讀（`fifo_rd_en = !fifo_empty`）。
 
 ## 運作機制
 
@@ -60,6 +57,8 @@ RTL 沒有補償這段延遲；`dp_pkt_top` 的 metadata 與 CoE 時間戳都取
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
+<details markdown="1"><summary>1 組條件：DST_FREQ / SRC_FREQ</summary>
+
 ### `DST_FREQ` / `SRC_FREQ`
 
 | 條件 | RTL 行為 |
@@ -73,11 +72,11 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `DST_FREQ` 預設 `100000000`
 - `HOLOLINK_top` 的 `u_ptp_hif_cdc` 傳入 ``HIF_CLK_FREQ`
-- `HOLOLINK_top` 的 `u_ptp_apb_cdc` 傳入 ``APB_CLK_FREQ`
 - `SRC_FREQ` 預設 `100000000`
 - `HOLOLINK_top` 的 `u_ptp_hif_cdc` 傳入 ``PTP_CLK_FREQ`
-- `HOLOLINK_top` 的 `u_ptp_apb_cdc` 傳入 ``PTP_CLK_FREQ`
+
+</details>
 
 ## 相關
 
-被誰使用：[`HOLOLINK_top`](../README.md)（`u_ptp_hif_cdc`、`u_ptp_apb_cdc`）
+被誰使用：[`HOLOLINK_top`](../README.md)（`u_ptp_hif_cdc`）

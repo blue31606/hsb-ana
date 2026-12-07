@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-ECB（Ethernet Control Bus）命令處理器，位於 `rx_ls_parser` 內。host 以 UDP（或 RoCE WRITE）封包送來一串「APB 位址 + 資料」，本模組逐筆以 APB master 執行讀寫，再回一個帶狀態與讀回資料的回應封包。
+**ECB（Ethernet Control Bus）命令處理器，位於 `rx_ls_parser` 內。** host 以 UDP（或 RoCE WRITE）封包送來一串「APB 位址 + 資料」，本模組逐筆以 APB master 執行讀寫，再回一個帶狀態與讀回資料的回應封包。
 
 ## 方塊圖
 
@@ -16,38 +16,36 @@ ECB（Ethernet Control Bus）命令處理器，位於 `rx_ls_parser` 內。host 
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | ECB 的 APB 暫存器：統計字，以及回應封包的 RoCE header 內容（`roce_hdr_data`）。 |
-| `u_axis_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | ECB 命令封包的緩衝。 |
-| `ecb_to_axis_rdresp` | [`vec_to_axis`](../lib/vec_to_axis.md) | 把回應的固定欄位（命令、序號、狀態碼等）從向量轉成 AXIS 拍，作為回應封包的開頭。 |
-| `ecb_to_axis_roce_hdr` | [`vec_to_axis`](../lib/vec_to_axis.md) | 命令以 RoCE 封包送來時，把 RoCE header（來自 `u_reg_map`）轉成 AXIS 拍，放在回應封包前面。 |
-| `u_apb_stat_sync`、`u_apb_ctrl_sync`、`u_rddata_sync`、`u_cmd_addr_sync` | [`data_sync`](../lib/data_sync.md) | HIF 時脈（封包處理）與 APB 時脈（暫存器存取）之間的同步器… |
-| 本層邏輯：本層邏輯 | — | ECB（Ethernet Control Bus）命令的解碼與執行… |
+### `u_reg_map`（[`s_apb_reg`](../lib/s_apb_reg.md)）
 
-### `u_reg_map`（s_apb_reg）
+**ECB 的 APB 暫存器：統計字，以及回應封包的 RoCE header 內容（`roce_hdr_data`）。**
 
-ECB 的 APB 暫存器：統計字，以及回應封包的 RoCE header 內容（`roce_hdr_data`）。
+### `u_axis_buffer`（[`axis_buffer`](../lib/axis_buffer.md)）
 
-### `u_axis_buffer`（axis_buffer）
+**ECB 命令封包的緩衝。** 收到的命令封包先存入，本層邏輯逐筆讀出命令（位址、資料），讀出的暫存器值也經由它組回回應的 payload。
 
-ECB 命令封包的緩衝。收到的命令封包先存入，本層邏輯逐筆讀出命令（位址、資料），讀出的暫存器值也經由它組回回應的 payload。
+### `ecb_to_axis_rdresp`（[`vec_to_axis`](../lib/vec_to_axis.md)）
 
-### `ecb_to_axis_rdresp`（vec_to_axis）
+**把回應的固定欄位（命令、序號、狀態碼等）從向量轉成 AXIS 拍，作為回應封包的開頭。**
 
-把回應的固定欄位（命令、序號、狀態碼等）從向量轉成 AXIS 拍，作為回應封包的開頭。
+### `ecb_to_axis_roce_hdr`（[`vec_to_axis`](../lib/vec_to_axis.md)）
 
-### `ecb_to_axis_roce_hdr`（vec_to_axis）
+**命令以 RoCE 封包送來時，把 RoCE header（來自 `u_reg_map`）轉成 AXIS 拍，放在回應封包前面。**
 
-命令以 RoCE 封包送來時，把 RoCE header（來自 `u_reg_map`）轉成 AXIS 拍，放在回應封包前面。
+### `u_apb_stat_sync`、`u_apb_ctrl_sync`、`u_rddata_sync`、`u_cmd_addr_sync`（[`data_sync`](../lib/data_sync.md)）
 
-### `u_apb_stat_sync`、`u_apb_ctrl_sync`、`u_rddata_sync`、`u_cmd_addr_sync`（data_sync）
-
-HIF 時脈（封包處理）與 APB 時脈（暫存器存取）之間的同步器：`u_apb_ctrl_sync` 把「送出 APB 命令」送到 APB 時脈，`u_cmd_addr_sync` 送命令位址與資料，`u_apb_stat_sync` 把「命令完成 / 錯誤」送回 HIF 時脈，`u_rddata_sync` 把讀回的資料送回 HIF 時脈。
+**HIF 時脈（封包處理）與 APB 時脈（暫存器存取）之間的同步器：`u_apb_ctrl_sync` 把「送出 APB 命令」送到 APB 時脈，`u_cmd_addr_sync` 送命令位址與資料，`u_apb_stat_sync` 把「命令完成 / 錯誤」送回 HIF 時脈，`u_rddata_sync` 把讀回的資料送回 HIF 時脈。**
 
 ### 本層邏輯：本層邏輯
 
-ECB（Ethernet Control Bus）命令的解碼與執行：host 用 UDP（或 RoCE WRITE）封包送來「APB 位址 + 資料」對，FPGA 逐對執行 APB 讀寫，再回一個回應封包。(1) header 解碼（DCD_HDR）：逐 byte 計數，取出 host 的 MAC（byte 6–11）、IP（26–29）、UDP port（34–37，ECB 與 RoCE 兩種情況下 host / device 的 port 方向相反）、UDP 長度（38–39），以及 ECB 命令、旗標、序號（一般 ECB 在 byte 42–45，RoCE 封裝在 54–57，因為前面多了 BTH）。由 UDP 長度扣掉 header 算出這個封包帶幾對位址 / 資料（`total_pairs`）。(2) DCD_CHK_HDR 檢查命令與序號：序號不連續或命令不合法時不執行，直接回錯誤回應（DCD_FLUSH 丟掉其餘資料）；正確則記下序號。(3) DCD_DATA 每 8 byte 取一對：前 4 byte 是 `cmd_addr`、後 4 byte 是寫入資料 `cmd_dout`；DCD_WAIT 透過 `u_apb_ctrl_sync` 發 `apb_send_cmd` 跨到 APB 時脈執行，等 `apb_cmd_done` 回來；DCD_WAIT_STATUS 看是否出錯，若是區塊命令（`ecb_block`）且還有下一對就繼續，否則觸發回應。(4) 回應：`ecb_to_axis_roce_hdr`（RoCE 時）與 `ecb_to_axis_rdresp` 組出回應封包，讀命令帶回讀到的資料 `cmd_rddata`；APB 的讀值也經 `u_axis_buffer` 暫存。輸出的 host MAC / IP / port 與 `o_pld_len` 用來填回應封包的 header。
+**ECB（Ethernet Control Bus）命令的解碼與執行：host 用 UDP（或 RoCE WRITE）封包送來「APB 位址 + 資料」對，FPGA 逐對執行 APB 讀寫，再回一個回應封包。**
+
+- (1) header 解碼（DCD_HDR）：逐 byte 計數，取出 host 的 MAC（byte 6–11）、IP（26–29）、UDP port（34–37，ECB 與 RoCE 兩種情況下 host / device 的 port 方向相反）、UDP 長度（38–39），以及 ECB 命令、旗標、序號（一般 ECB 在 byte 42–45，RoCE 封裝在 54–57，因為前面多了 BTH）。
+- 由 UDP 長度扣掉 header 算出這個封包帶幾對位址 / 資料（`total_pairs`）。
+- (2) DCD_CHK_HDR 檢查命令與序號：序號不連續或命令不合法時不執行，直接回錯誤回應（DCD_FLUSH 丟掉其餘資料）；正確則記下序號。
+- (3) DCD_DATA 每 8 byte 取一對：前 4 byte 是 `cmd_addr`、後 4 byte 是寫入資料 `cmd_dout`；DCD_WAIT 透過 `u_apb_ctrl_sync` 發 `apb_send_cmd` 跨到 APB 時脈執行，等 `apb_cmd_done` 回來；DCD_WAIT_STATUS 看是否出錯，若是區塊命令（`ecb_block`）且還有下一對就繼續，否則觸發回應。
+- (4) 回應：`ecb_to_axis_roce_hdr`（RoCE 時）與 `ecb_to_axis_rdresp` 組出回應封包，讀命令帶回讀到的資料 `cmd_rddata`；APB 的讀值也經 `u_axis_buffer` 暫存。
+- 輸出的 host MAC / IP / port 與 `o_pld_len` 用來填回應封包的 header。
 
 ## 運作機制
 

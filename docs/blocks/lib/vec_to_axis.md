@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-把一個固定長度的向量轉成 AXIS 封包：`trigger` 上升沿啟動，資料佔若干拍，必要時補 padding 到最小長度。
+**把一個固定長度的向量轉成 AXIS 封包：`trigger` 上升沿啟動，資料佔若干拍，必要時補 padding 到最小長度。**
 
 ## 方塊圖
 
@@ -24,6 +24,8 @@
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
+<details markdown="1"><summary>1 組條件：REG_DATA</summary>
+
 ### `REG_DATA`
 
 `REG_DATA = 1` 時，在 `AXI_IDLE` 狀態把輸入向量鎖存到 `r_data`，之後各拍從鎖存值切出；`0` 時直接使用輸入向量。
@@ -35,6 +37,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `REG_DATA` 預設 `1`
 - `ctrl_bus_evt_int` 的 `int_to_axis` 傳入 `0`
 - `arp_ping_pkt_proc` 的 `hdr_to_axis` 傳入 `0`
+
+</details>
 
 ## 相關
 

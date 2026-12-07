@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-通用的 AXIS 封包緩衝：輸入端寬度轉換 → FIFO（單時脈或雙時脈）→ 輸出暫存 → 輸出端寬度轉換。可選擇存滿整包才送（`WAIT2SEND`）、封包間延遲（`LATENCY_CNT`）、無背壓模式。
+**通用的 AXIS 封包緩衝：輸入端寬度轉換 → FIFO（單時脈或雙時脈）→ 輸出暫存 → 輸出端寬度轉換。** 可選擇存滿整包才送（`WAIT2SEND`）、封包間延遲（`LATENCY_CNT`）、無背壓模式。
 
 ## 方塊圖
 
@@ -18,58 +18,49 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_axis_in_gearbox` | [`axis_gearbox`](axis_gearbox.md) | 輸入端的寬度轉換：`IN_DWIDTH` 轉成 FIFO 的寬度。 |
-| `axis_buffer_cdc` | [`dc_fifo_stub`](dc_fifo_stub.md) | `DUAL_CLOCK = 1` 時的資料 FIFO：輸入時脈寫、輸出時脈讀。 |
-| `axis_buffer_sc` | [`sc_fifo`](sc_fifo.md) | `DUAL_CLOCK = 0` 時的資料 FIFO：單一時脈。 |
-| `u_pkt_cnt_sync` | [`data_sync`](data_sync.md) | `WAIT2SEND` 且雙時脈時，把寫入端的封包計數（Gray code）同步到讀出端，用來判斷 FIFO 內是否有完整封包。 |
-| `latency_buffer` | [`dc_fifo_stub`](dc_fifo_stub.md) | `LATENCY_CNT > 0` 時存每個封包的延遲偏移 |
-| `u_latency_cdc` | [`reg_cdc`](reg_cdc.md) | 把延遲計數從輸出時脈送回輸入時脈。 |
-| `latency_buffer` | [`sc_fifo`](sc_fifo.md) | `LATENCY_CNT > 0` 時存每個封包的延遲偏移 |
-| `u_axis_reg` | [`axis_reg`](axis_reg.md) | FIFO 讀出端的暫存級（可設定是否有 skid buffer）。 |
-| `u_axis_out_gearbox` | [`axis_gearbox`](axis_gearbox.md) | 輸出端的寬度轉換：FIFO 寬度轉成 `OUT_DWIDTH`。 |
-| 本層邏輯：本層邏輯 | — | 這段是 axis_buffer 的封包計數與延遲控制。 |
+### `u_axis_in_gearbox`（[`axis_gearbox`](axis_gearbox.md)）
 
-### `u_axis_in_gearbox`（axis_gearbox）
+**輸入端的寬度轉換：`IN_DWIDTH` 轉成 FIFO 的寬度。**
 
-輸入端的寬度轉換：`IN_DWIDTH` 轉成 FIFO 的寬度。
+### `axis_buffer_cdc`（[`dc_fifo_stub`](dc_fifo_stub.md)）
 
-### `axis_buffer_cdc`（dc_fifo_stub）
+**`DUAL_CLOCK = 1` 時的資料 FIFO：輸入時脈寫、輸出時脈讀。**
 
-`DUAL_CLOCK = 1` 時的資料 FIFO：輸入時脈寫、輸出時脈讀。
+### `axis_buffer_sc`（[`sc_fifo`](sc_fifo.md)）
 
-### `axis_buffer_sc`（sc_fifo）
+**`DUAL_CLOCK = 0` 時的資料 FIFO：單一時脈。**
 
-`DUAL_CLOCK = 0` 時的資料 FIFO：單一時脈。
+### `u_pkt_cnt_sync`（[`data_sync`](data_sync.md)）
 
-### `u_pkt_cnt_sync`（data_sync）
+**`WAIT2SEND` 且雙時脈時，把寫入端的封包計數（Gray code）同步到讀出端，用來判斷 FIFO 內是否有完整封包。**
 
-`WAIT2SEND` 且雙時脈時，把寫入端的封包計數（Gray code）同步到讀出端，用來判斷 FIFO 內是否有完整封包。
+### `latency_buffer`（[`dc_fifo_stub`](dc_fifo_stub.md)）
 
-### `latency_buffer`（dc_fifo_stub）
+**`LATENCY_CNT > 0` 時存每個封包的延遲偏移；雙時脈時用 `dc_fifo_stub`，單時脈時用 `sc_fifo`。**
 
-`LATENCY_CNT > 0` 時存每個封包的延遲偏移；雙時脈時用 `dc_fifo_stub`，單時脈時用 `sc_fifo`。
+### `u_latency_cdc`（[`reg_cdc`](reg_cdc.md)）
 
-### `u_latency_cdc`（reg_cdc）
+**把延遲計數從輸出時脈送回輸入時脈。**
 
-把延遲計數從輸出時脈送回輸入時脈。
+### `latency_buffer`（[`sc_fifo`](sc_fifo.md)）
 
-### `latency_buffer`（sc_fifo）
+**`LATENCY_CNT > 0` 時存每個封包的延遲偏移；雙時脈時用 `dc_fifo_stub`，單時脈時用 `sc_fifo`。**
 
-`LATENCY_CNT > 0` 時存每個封包的延遲偏移；雙時脈時用 `dc_fifo_stub`，單時脈時用 `sc_fifo`。
+### `u_axis_reg`（[`axis_reg`](axis_reg.md)）
 
-### `u_axis_reg`（axis_reg）
+**FIFO 讀出端的暫存級（可設定是否有 skid buffer）。**
 
-FIFO 讀出端的暫存級（可設定是否有 skid buffer）。
+### `u_axis_out_gearbox`（[`axis_gearbox`](axis_gearbox.md)）
 
-### `u_axis_out_gearbox`（axis_gearbox）
-
-輸出端的寬度轉換：FIFO 寬度轉成 `OUT_DWIDTH`。
+**輸出端的寬度轉換：FIFO 寬度轉成 `OUT_DWIDTH`。**
 
 ### 本層邏輯：本層邏輯
 
-這段是 axis_buffer 的封包計數與延遲控制。(1) `gbx_axis_tkcnt` 把 gearbox 輸出的 `tkeep` 轉成「最後一個有效 byte 的索引」，跟資料一起存進 FIFO；讀出端再把 `reg_axis_tkcnt` 還原成連續的 `reg_axis_tkeep`（索引以下全 1）——FIFO 裡只存索引，省寬度。(2) 寫入端每寫完一個封包，封包計數（Gray code）`in_pkt_cnt_gray` 打一拍成 `in_pkt_cnt_gray_r` 送到 `u_pkt_cnt_sync` 跨到讀出端；讀出端比較同步後的計數與自己的 `out_pkt_cnt_gray_nxt`，不同就表示有完整封包可讀（`packet_available`），所以輸出一律是整包。(3) `wait_latency` / `latency_cnt`：FIFO 空或剛送完一包時進入等待，計數到 `LATENCY_CNT` 才再開始讀；之後的封包用 `latency_buffer` 存下的偏移（`latency_offset_out`）接續，讓封包之間保持固定延遲。
+**這段是 axis_buffer 的封包計數與延遲控制。**
+
+- (1) `gbx_axis_tkcnt` 把 gearbox 輸出的 `tkeep` 轉成「最後一個有效 byte 的索引」，跟資料一起存進 FIFO；讀出端再把 `reg_axis_tkcnt` 還原成連續的 `reg_axis_tkeep`（索引以下全 1）——FIFO 裡只存索引，省寬度。
+- (2) 寫入端每寫完一個封包，封包計數（Gray code）`in_pkt_cnt_gray` 打一拍成 `in_pkt_cnt_gray_r` 送到 `u_pkt_cnt_sync` 跨到讀出端；讀出端比較同步後的計數與自己的 `out_pkt_cnt_gray_nxt`，不同就表示有完整封包可讀（`packet_available`），所以輸出一律是整包。
+- (3) `wait_latency` / `latency_cnt`：FIFO 空或剛送完一包時進入等待，計數到 `LATENCY_CNT` 才再開始讀；之後的封包用 `latency_buffer` 存下的偏移（`latency_offset_out`）接續，讓封包之間保持固定延遲。
 
 ## 運作機制
 
@@ -87,6 +78,8 @@ FIFO 讀出端的暫存級（可設定是否有 skid buffer）。
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>3 組條件：DUAL_CLOCK、WAIT2SEND、LATENCY_CNT</summary>
 
 ### `DUAL_CLOCK`
 
@@ -159,6 +152,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 設定值：
 
 - `LATENCY_CNT` 預設 `0`
+
+</details>
 
 ## 相關
 

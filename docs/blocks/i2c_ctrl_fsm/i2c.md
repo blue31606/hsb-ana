@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-I2C byte 層控制器：一次處理一個 byte，產生 START / STOP、逐位元收送資料與 ACK，以 open-drain 致能驅動 SCL / SDA，並支援 clock stretching。
+**I2C byte 層控制器：一次處理一個 byte，產生 START / STOP、逐位元收送資料與 ACK，以 open-drain 致能驅動 SCL / SDA，並支援 clock stretching。**
 
 ## 方塊圖
 

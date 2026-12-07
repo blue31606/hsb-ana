@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-雙埠 RAM 的行為模型：依 `MEM_STYLE` 選分散式或 block RAM，依 `RAM_TYPE` 選真雙埠（兩埠都可寫）或簡單雙埠（A 寫 B 讀）。
+**雙埠 RAM 的行為模型：依 `MEM_STYLE` 選分散式或 block RAM，依 `RAM_TYPE` 選真雙埠（兩埠都可寫）或簡單雙埠（A 寫 B 讀）。**
 
 ## 方塊圖
 
@@ -23,6 +23,8 @@
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>2 組條件：MEM_STYLE、RAM_TYPE</summary>
 
 ### `MEM_STYLE`
 
@@ -49,6 +51,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `dp_pkt_ts` 的 `u_dp_ram` 傳入 `"SIMPLE"`
 - `i2c_ctrl_fsm` 的 `data_buffer` 傳入 `"SIMPLE"`
 - `spi_ctrl_fsm` 的 `data_buffer` 傳入 `"SIMPLE"`
+
+</details>
 
 ## 相關
 

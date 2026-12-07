@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-`PACKETIZER_ENABLE = 2` 時的固定 pattern 資料路徑，位於 `packetizer_top` 內。
+**`PACKETIZER_ENABLE = 2` 時的固定 pattern 資料路徑，位於 `packetizer_top` 內。** 
 
 依 `pack_scratch` 選定的 pattern ID，從合成時產生的 catalog 查出該 pattern 的排程（列數、每列是否讀新輸入、latency）與逐位元路由；每個輸出位元固定取自最近幾拍輸入中的某一位元。不支援的 ID 走 bypass。
 
@@ -20,18 +20,18 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_vp` | [`virtual_port`](virtual_port.md) | 每個 VP 一份的 `virtual_port`：寫入路由後的輸出位元，跨到 HIF 時脈輸出。 |
-| 本層邏輯：本層邏輯 | — | 固定樣式（static pattern）的 packetizer。 |
+### `u_vp`（[`virtual_port`](virtual_port.md)）
 
-### `u_vp`（virtual_port）
-
-每個 VP 一份的 `virtual_port`：寫入路由後的輸出位元，跨到 HIF 時脈輸出。
+**每個 VP 一份的 `virtual_port`：寫入路由後的輸出位元，跨到 HIF 時脈輸出。**
 
 ### 本層邏輯：本層邏輯
 
-固定樣式（static pattern）的 packetizer。`pattern_select` 經 `fixed_pattern_map` 查表，得到該樣式的參數：需要的列數、每列是否讀取新輸入的 `pattern_ld_arr`、最大列號 `pattern_max_addr`、延遲 `pattern_latency`；樣式不在 `ENABLED_PATTERNS` 或查無此樣式時 `pattern_supported` 為 0。輸入資料在 `adv_pipe`（有資料且未被 stall，或處於 wait）時推進 `NUM_CYCLES` 級的歷史管線 `din_pipe`，`sort_dout` 依樣式從這些歷史拍中挑出位元組重新排列（bypass 時樣式 0 = 不排列）。`din_valid` / `din_tlast` / `pattern_cycle` 各延遲兩拍與排序結果對齊，`vp_ctrl` 標出這一拍要寫到哪個虛擬埠（第 0 個，或 `duplicate` 時全部）。與可程式版的差別：樣式寫死在 RTL，不用 RAM。
+**固定樣式（static pattern）的 packetizer。**
+
+- `pattern_select` 經 `fixed_pattern_map` 查表，得到該樣式的參數：需要的列數、每列是否讀取新輸入的 `pattern_ld_arr`、最大列號 `pattern_max_addr`、延遲 `pattern_latency`；樣式不在 `ENABLED_PATTERNS` 或查無此樣式時 `pattern_supported` 為 0。
+- 輸入資料在 `adv_pipe`（有資料且未被 stall，或處於 wait）時推進 `NUM_CYCLES` 級的歷史管線 `din_pipe`，`sort_dout` 依樣式從這些歷史拍中挑出位元組重新排列（bypass 時樣式 0 = 不排列）。
+- `din_valid` / `din_tlast` / `pattern_cycle` 各延遲兩拍與排序結果對齊，`vp_ctrl` 標出這一拍要寫到哪個虛擬埠（第 0 個，或 `duplicate` 時全部）。
+- 與可程式版的差別：樣式寫死在 RTL，不用 RAM。
 
 ## 運作機制
 
@@ -48,6 +48,8 @@
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>3 組條件：ENABLED_PATTERNS / pat_id、PATTERN_ROWS、FLAT_DIN_WIDTH / PATTERN_ROWS / SELECT / row</summary>
 
 ### `ENABLED_PATTERNS` / `pat_id`
 
@@ -74,6 +76,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 見上一節 `ENABLED_PATTERNS`：在 row 數內且 `SELECT < FLAT_DIN_WIDTH` 的輸出位元接到 `sorter_din[SELECT]`，其餘填 0。
 
 只改變本模組自己邏輯的條件：`(row < PATTERN_ROWS) && (SELECT < FLAT_DIN_WIDTH)`、以上條件都不成立（`else`）。
+
+</details>
 
 ## 相關
 

@@ -10,7 +10,6 @@
 | [`apb_intc_top`](apb_intc_top.md) | 控制・暫存器・周邊 | `fpga/nv_hsb_ip/lib_apb/apb_intc_top.sv` |
 | [`streaming_cdc`](streaming_cdc.md) | 時間・跨時脈・reset | `fpga/nv_hsb_ip/misc/streaming_cdc.sv` |
 | [`axis_buffer`](axis_buffer.md) | 資料路徑・緩衝 | `fpga/nv_hsb_ip/lib_axis/axis_buffer.sv` |
-| [`axis_checker`](axis_checker.md) | 資料路徑・緩衝 | `fpga/nv_hsb_ip/lib_axis/axis_checker.sv` |
 | [`reset_sync`](reset_sync.md) | 時間・跨時脈・reset | `fpga/nv_hsb_ip/misc/reset_sync.sv` |
 | [`s_apb_reg`](s_apb_reg.md) | 控制・暫存器・周邊 | `fpga/nv_hsb_ip/lib_apb/s_apb_reg.sv` |
 | [`reg_cdc`](reg_cdc.md) | 時間・跨時脈・reset | `fpga/nv_hsb_ip/misc/reg_cdc.sv` |
@@ -70,7 +69,6 @@
 | `axis_gearbox` | 345 | 寬度轉換 | `axis_buffer`、`axis_buffer_tx` |
 | `axis_arb` | 168 | 封包級仲裁（`ROUND_ROBIN` / `PRIORITY`），可選 skid / 暫存 | `eth_pkt`、`rx_ls_parser` |
 | `axis_reg` | 104 | AXIS 暫存級，`SKID = 1` 時為 skid buffer | 多處 |
-| `axis_checker` | 126 | 斷言：`tvalid` 時資料穩定、`tlast` 規則、封包長度（`ASSERT_ON` 時） | `HOLOLINK_top`、`eth_pkt`、`dp_pkt_top`、`ptp_*` |
 
 ### 其他元件（`misc`）
 

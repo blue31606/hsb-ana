@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-APB 可讀寫的 RAM，同時給使用端讀寫（config RAM、QP RAM 等）。APB 端的讀寫請求同步到使用端時脈執行，完成後同步回 APB 時脈產生 `pready`。
+**APB 可讀寫的 RAM，同時給使用端讀寫（config RAM、QP RAM 等）。** APB 端的讀寫請求同步到使用端時脈執行，完成後同步回 APB 時脈產生 `pready`。
 
 ## 方塊圖
 
@@ -16,28 +16,25 @@ APB 可讀寫的 RAM，同時給使用端讀寫（config RAM、QP RAM 等）。A
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_wr_en_sync` | [`data_sync`](data_sync.md) | 把 APB 時脈的寫入致能同步到使用端時脈。 |
-| `u_rd_en_sync` | [`data_sync`](data_sync.md) | 把 APB 時脈的讀取致能同步到使用端時脈。 |
-| `u_rdy_sync` | [`data_sync`](data_sync.md) | 把使用端完成的訊號同步回 APB 時脈，產生 `pready`。 |
-| 本層邏輯：本層邏輯 | — | APB 可存取的 RAM，同時給使用端讀寫。 |
+### `u_wr_en_sync`（[`data_sync`](data_sync.md)）
 
-### `u_wr_en_sync`（data_sync）
+**把 APB 時脈的寫入致能同步到使用端時脈。**
 
-把 APB 時脈的寫入致能同步到使用端時脈。
+### `u_rd_en_sync`（[`data_sync`](data_sync.md)）
 
-### `u_rd_en_sync`（data_sync）
+**把 APB 時脈的讀取致能同步到使用端時脈。**
 
-把 APB 時脈的讀取致能同步到使用端時脈。
+### `u_rdy_sync`（[`data_sync`](data_sync.md)）
 
-### `u_rdy_sync`（data_sync）
-
-把使用端完成的訊號同步回 APB 時脈，產生 `pready`。
+**把使用端完成的訊號同步回 APB 時脈，產生 `pready`。**
 
 ### 本層邏輯：本層邏輯
 
-APB 可存取的 RAM，同時給使用端讀寫。APB 端（`i_aclk`）把 `psel & penable` 轉成一拍的 `reg_wren` / `reg_rden`，並鎖存位址與寫入值；這兩個脈衝經 `u_wr_en_sync` / `u_rd_en_sync` 同步到使用端時脈（`i_pclk`）。使用端時脈下 RAM 只有一個埠，所以 APB 存取優先：同步後的 APB 讀寫那一拍，RAM 位址、資料、致能都改用 APB 的值；這時 `o_rd_data_valid` 為 0，使用端的讀取被擋下，之後再用 `addr_prev` 重讀一次。APB 讀值暫存在 `reg_rdata_q`，經 `u_rdy_sync` 回到 APB 時脈當 `pready`；位址超過 `R_CTRL` 時讀值是 `0xBADADD12`。
+**APB 可存取的 RAM，同時給使用端讀寫。**
+
+- APB 端（`i_aclk`）把 `psel & penable` 轉成一拍的 `reg_wren` / `reg_rden`，並鎖存位址與寫入值；這兩個脈衝經 `u_wr_en_sync` / `u_rd_en_sync` 同步到使用端時脈（`i_pclk`）。
+- 使用端時脈下 RAM 只有一個埠，所以 APB 存取優先：同步後的 APB 讀寫那一拍，RAM 位址、資料、致能都改用 APB 的值；這時 `o_rd_data_valid` 為 0，使用端的讀取被擋下，之後再用 `addr_prev` 重讀一次。
+- APB 讀值暫存在 `reg_rdata_q`，經 `u_rdy_sync` 回到 APB 時脈當 `pready`；位址超過 `R_CTRL` 時讀值是 `0xBADADD12`。
 
 ## 運作機制
 

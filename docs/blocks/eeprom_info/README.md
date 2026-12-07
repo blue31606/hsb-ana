@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-開機時經 I2C 從板上 EEPROM 讀出板級資訊（MAC 位址、序號、base IP 等）並檢查 CRC，整個 IP 一份（定義 `ENUM_EEPROM` 時存在）。
+**開機時經 I2C 從板上 EEPROM 讀出板級資訊（MAC 位址、序號、base IP 等）並檢查 CRC，整個 IP 一份（定義 `ENUM_EEPROM` 時存在）。** 
 
 讀取期間由本模組以 APB master 控制 I2C 控制器；讀完後把 APB 交還給系統，並輸出讀到的資訊與有效旗標。
 
@@ -58,20 +58,6 @@
 - `eeprom_crc_err` 在 `HOLOLINK_top` 中**沒有連到任何地方**，CRC 結果不影響開機，欄位不論 CRC 是否正確都會被使用。
 
 沒有定義 `ENUM_EEPROM` 時不實例化，改由板級從 `i_mac_addr`、`i_board_sn`、`i_enum_vld` 提供。
-
-## 條件分支
-
-RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
-
-### `DV_REDUCED`
-
-定義時 `SCALE_TIMERS_BY = 11`，否則 0；用於縮短內部計時器（如 `FIVE_MS_CNT` 等等待時間）以加快模擬。
-
-只改變本模組自己邏輯的條件：定義了 `DV_REDUCED`、`else`：未定義 DV_REDUCED。
-
-設定值：
-
-- `DV_REDUCED`：各板級都未定義
 
 ## 相關
 

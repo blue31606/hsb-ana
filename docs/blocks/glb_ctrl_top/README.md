@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-全域控制與狀態暫存器，以及 GPIO，整個 IP 一份。控制字輸出全域控制（`hsb_ctrl`）與 GPIO 的輸出值、方向；狀態字提供版本、UUID 與 GPIO 輸入。
+**全域控制與狀態暫存器，以及 GPIO，整個 IP 一份。** 控制字輸出全域控制（`hsb_ctrl`）與 GPIO 的輸出值、方向；狀態字提供版本、UUID 與 GPIO 輸入。
 
 ## 方塊圖
 
@@ -18,13 +18,9 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | 全域控制的 APB 暫存器：控制字輸出為全域控制、GPIO 輸出值與方向 |
+### `u_reg_map`（[`s_apb_reg`](../lib/s_apb_reg.md)）
 
-### `u_reg_map`（s_apb_reg）
-
-全域控制的 APB 暫存器：控制字輸出為全域控制、GPIO 輸出值與方向；狀態字為版本、UUID 與 GPIO 輸入。
+**全域控制的 APB 暫存器：控制字輸出為全域控制、GPIO 輸出值與方向；狀態字為版本、UUID 與 GPIO 輸入。**
 
 ## 運作機制
 
@@ -40,6 +36,8 @@ reset 時 `gpio_o` = `GPIO_RESET_VALUE`（`HOLOLINK_def.svh`），`gpio_t` = 0�
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
+<details markdown="1"><summary>1 組條件：UUID_VAL</summary>
+
 ### `UUID_VAL`
 
 `UUID_VAL != 0` 時，狀態暫存器 `uuid_0`～`uuid_3` 依序為 `UUID_VAL` 的 [31:0]、[63:32]、[95:64]、[127:96]；`UUID_VAL = 0` 時這四個暫存器不被指定（維持狀態暫存器的預設值）。
@@ -49,6 +47,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 設定值：
 
 - `UUID_VAL` 預設 `'0`
+
+</details>
 
 ## 暫存器
 

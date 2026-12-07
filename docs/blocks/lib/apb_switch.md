@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-APB 位址解碼與多工：多個 master 時先以 `rrarb` 選出一個，再依位址選出一個 slave，把請求送過去、把該 slave 的回應送回；逾時時回應錯誤與固定值。
+**APB 位址解碼與多工：多個 master 時先以 `rrarb` 選出一個，再依位址選出一個 slave，把請求送過去、把該 slave 的回應送回；逾時時回應錯誤與固定值。**
 
 ## 方塊圖
 
@@ -18,18 +18,18 @@ APB 位址解碼與多工：多個 master 時先以 `rrarb` 選出一個，再�
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `rrarb_inst` | [`rrarb`](rrarb.md) | 多個 APB master 同時存取時，輪流選出一個 master（`apb_midx`）。 |
-| 本層邏輯：本層邏輯 | — | APB 一對多（以及可選的多對一）交換。 |
+### `rrarb_inst`（[`rrarb`](rrarb.md)）
 
-### `rrarb_inst`（rrarb）
-
-多個 APB master 同時存取時，輪流選出一個 master（`apb_midx`）。
+**多個 APB master 同時存取時，輪流選出一個 master（`apb_midx`）。**
 
 ### 本層邏輯：本層邏輯
 
-APB 一對多（以及可選的多對一）交換。目標從端由位址高位決定：`apb_sidx = paddr[W_OFSET+W_SW-1:W_OFSET]`，超出 `N_SPORT` 時不選任何從端；送給從端的 `paddr` 只保留低 `W_OFSET` 位。有多個主端時由 `rrarb_inst` 輪流授權（`apb_midx`），單主端時固定為 0。暫存版本的狀態機：IDLE 看到授權的 `psel` 就鎖存位址與資料並選中從端 → REQUESTED 拉 `penable` 等 `pready`（或逾時 / 主端放棄）→ 清掉輸出 → DELAY 等 10 拍再回 IDLE（讓同一主端有時間排下一筆，維持仲裁）。回應方向把選中從端的 `pready` / `prdata` / `pserr` 送回；`i_apb_timeout` 時強制回 `pready`、`pserr` 與讀值 `0xBADADD12`。
+**APB 一對多（以及可選的多對一）交換。**
+
+- 目標從端由位址高位決定：`apb_sidx = paddr[W_OFSET+W_SW-1:W_OFSET]`，超出 `N_SPORT` 時不選任何從端；送給從端的 `paddr` 只保留低 `W_OFSET` 位。
+- 有多個主端時由 `rrarb_inst` 輪流授權（`apb_midx`），單主端時固定為 0。
+- 暫存版本的狀態機：IDLE 看到授權的 `psel` 就鎖存位址與資料並選中從端 → REQUESTED 拉 `penable` 等 `pready`（或逾時 / 主端放棄）→ 清掉輸出 → DELAY 等 10 拍再回 IDLE（讓同一主端有時間排下一筆，維持仲裁）。
+- 回應方向把選中從端的 `pready` / `prdata` / `pserr` 送回；`i_apb_timeout` 時強制回 `pready`、`pserr` 與讀值 `0xBADADD12`。
 
 ## 運作機制
 
@@ -66,6 +66,8 @@ flowchart TB
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>2 組條件：N_MPORT、MERGE_COMPLETER_SIG / N_MPORT</summary>
 
 ### `N_MPORT`
 
@@ -119,6 +121,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `apb_intc_top` 的 `u_apb_switch_sensor_tx` 傳入 `1`
 - `apb_intc_top` 的 `u_apb_switch_host_ch` 傳入 `1`
 - `apb_intc_top` 的 `u_apb_switch_host` 傳入 `1`
+
+</details>
 
 ## 相關
 

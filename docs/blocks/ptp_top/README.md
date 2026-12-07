@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-IEEE 1588 / gPTP 的 slave 時鐘，整個 IP 一份。
+**IEEE 1588 / gPTP 的 slave 時鐘，整個 IP 一份。** 
 
 從 host 收 PTP 訊息（Sync、Follow_Up、Delay_Resp、Pdelay 類），量測與 master 的時間差與路徑延遲，再以數位 PLL 調整本地計時器的頻率；首次同步時直接載入 master 時間。輸出秒、奈秒與 PPS，供時間戳與其他模組使用。Delay_Req / Pdelay_Req 經 `eth_pkt` 送出。
 
@@ -18,63 +18,54 @@ IEEE 1588 / gPTP 的 slave 時鐘，整個 IP 一份。
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | PTP 的 APB 暫存器：設定 profile（1588 / gPTP、E2E / P2P）、domain、DPLL 參數、平均係數 |
-| `u_tx_vld_pulse_sync` | [`pulse_sync`](../lib/pulse_sync.md) | 把外部送出時間戳有效脈衝 `i_ptp_tx_ts_vld` 同步到 PTP 時脈，送給 `u_ptp_dly`。 |
-| `u_ptp_ingress` | [`ptp_ingress`](ptp_ingress.md) | 從 host 收到的 PTP 封包中取出 PTP 訊息部分（去掉前面的 header），並記錄接收時間。 |
-| `u_ptp_parser` | [`ptp_parser`](ptp_parser.md) | 解析 PTP 訊息：依 messageType 分出 Sync、Follow_Up、Delay_Resp、Pdelay 類訊息… |
-| `u_ptp_timer` | [`ptp_timer`](ptp_timer.md) | 本地 PTP 時鐘（秒 + 奈秒 + 小數奈秒）。 |
-| `u_ptp_sync` | [`ptp_sync`](ptp_sync.md) | 處理 Sync / Follow_Up… |
-| `u_ptp_dly` | [`ptp_dly`](ptp_dly.md) | 延遲量測：產生 Delay_Req（E2E）或 Pdelay_Req（P2P）訊息… |
-| `u_ptp_calc` | [`ptp_calc`](ptp_calc.md) | 由四個時間戳計算 mean path delay 與 offset from master（`ofm`），含移動平均，輸出給 DPLL。 |
-| `u_dpll` | [`dpll`](dpll.md) | 數位鎖相迴路：以 offset 為誤差，計算本地時鐘的頻率 / 相位調整值 `fa_adj` 送給 `u_ptp_timer`。 |
-| `u_ptp_egress` | [`ptp_egress`](ptp_egress.md) | 把要送出的 PTP 訊息組成完整封包（加上 Ethernet / IP / UDP header）… |
-| 本層邏輯：本層邏輯 | — | PTP 鎖定流程的控制旗標。 |
+### `u_reg_map`（[`s_apb_reg`](../lib/s_apb_reg.md)）
 
-### `u_reg_map`（s_apb_reg）
+**PTP 的 APB 暫存器：設定 profile（1588 / gPTP、E2E / P2P）、domain、DPLL 參數、平均係數；狀態字收集各子區塊的量測值（offset、mean delay、計時器）。**
 
-PTP 的 APB 暫存器：設定 profile（1588 / gPTP、E2E / P2P）、domain、DPLL 參數、平均係數；狀態字收集各子區塊的量測值（offset、mean delay、計時器）。
+### `u_tx_vld_pulse_sync`（[`pulse_sync`](../lib/pulse_sync.md)）
 
-### `u_tx_vld_pulse_sync`（pulse_sync）
+**把外部送出時間戳有效脈衝 `i_ptp_tx_ts_vld` 同步到 PTP 時脈，送給 `u_ptp_dly`。**
 
-把外部送出時間戳有效脈衝 `i_ptp_tx_ts_vld` 同步到 PTP 時脈，送給 `u_ptp_dly`。
+### `u_ptp_ingress`（[`ptp_ingress`](ptp_ingress.md)）
 
-### `u_ptp_ingress`（ptp_ingress）
+**從 host 收到的 PTP 封包中取出 PTP 訊息部分（去掉前面的 header），並記錄接收時間。**
 
-從 host 收到的 PTP 封包中取出 PTP 訊息部分（去掉前面的 header），並記錄接收時間。
+### `u_ptp_parser`（[`ptp_parser`](ptp_parser.md)）
 
-### `u_ptp_parser`（ptp_parser）
+**解析 PTP 訊息：依 messageType 分出 Sync、Follow_Up、Delay_Resp、Pdelay 類訊息，取出時間戳、correctionField、source port 等欄位，檢查 domain 與 profile。**
 
-解析 PTP 訊息：依 messageType 分出 Sync、Follow_Up、Delay_Resp、Pdelay 類訊息，取出時間戳、correctionField、source port 等欄位，檢查 domain 與 profile。
+### `u_ptp_timer`（[`ptp_timer`](ptp_timer.md)）
 
-### `u_ptp_timer`（ptp_timer）
+**本地 PTP 時鐘（秒 + 奈秒 + 小數奈秒）。** 每拍依頻率調整值 `fa_adj` 前進；收到 Sync 時可直接載入主時鐘時間（`sync_ld`）。
 
-本地 PTP 時鐘（秒 + 奈秒 + 小數奈秒）。每拍依頻率調整值 `fa_adj` 前進；收到 Sync 時可直接載入主時鐘時間（`sync_ld`）。
+### `u_ptp_sync`（[`ptp_sync`](ptp_sync.md)）
 
-### `u_ptp_sync`（ptp_sync）
+**處理 Sync / Follow_Up：記錄 t1（主時鐘送出時間）與 t2（本地接收時間），首次同步時載入時鐘，並觸發送出 Delay_Req。**
 
-處理 Sync / Follow_Up：記錄 t1（主時鐘送出時間）與 t2（本地接收時間），首次同步時載入時鐘，並觸發送出 Delay_Req。
+### `u_ptp_dly`（[`ptp_dly`](ptp_dly.md)）
 
-### `u_ptp_dly`（ptp_dly）
+**延遲量測：產生 Delay_Req（E2E）或 Pdelay_Req（P2P）訊息，記錄 t3 / t4（或 Pdelay 的四個時間戳），交給 `u_ptp_calc`。**
 
-延遲量測：產生 Delay_Req（E2E）或 Pdelay_Req（P2P）訊息，記錄 t3 / t4（或 Pdelay 的四個時間戳），交給 `u_ptp_calc`。
+### `u_ptp_calc`（[`ptp_calc`](ptp_calc.md)）
 
-### `u_ptp_calc`（ptp_calc）
+**由四個時間戳計算 mean path delay 與 offset from master（`ofm`），含移動平均，輸出給 DPLL。**
 
-由四個時間戳計算 mean path delay 與 offset from master（`ofm`），含移動平均，輸出給 DPLL。
+### `u_dpll`（[`dpll`](dpll.md)）
 
-### `u_dpll`（dpll）
+**數位鎖相迴路：以 offset 為誤差，計算本地時鐘的頻率 / 相位調整值 `fa_adj` 送給 `u_ptp_timer`。**
 
-數位鎖相迴路：以 offset 為誤差，計算本地時鐘的頻率 / 相位調整值 `fa_adj` 送給 `u_ptp_timer`。
+### `u_ptp_egress`（[`ptp_egress`](ptp_egress.md)）
 
-### `u_ptp_egress`（ptp_egress）
-
-把要送出的 PTP 訊息組成完整封包（加上 Ethernet / IP / UDP header），從 `o_axis_*` 送往 `eth_pkt`。
+**把要送出的 PTP 訊息組成完整封包（加上 Ethernet / IP / UDP header），從 `o_axis_*` 送往 `eth_pkt`。**
 
 ### 本層邏輯：本層邏輯
 
-PTP 鎖定流程的控制旗標。`pps_det` 是一個 3 位移位暫存器：每個 PPS 移入 1，收到 Sync（`sync_ld`）就清 0——連續 3 個 PPS 都沒收到 Sync（`pps_det[2]`）視為失鎖。`latch_sync` / `latch_dly` 在 DPLL 致能的上升沿或失鎖時拉起，表示「下一個 Sync / Delay 結果要拿來重新粗同步」；用掉後清 0。`first_sync_rx` / `first_dly_rx` 記錄是否收到過 Sync / Delay 結果，`*_dpll_en` 版本表示 DPLL 致能後是否已完成第一次，失鎖或關閉 DPLL 時清除。`first_sync_rx_dpll_en` 輸出成 `o_ptp_en_sync_rx`，這四個旗標也放在狀態暫存器 `ptp_sync_stat` 供軟體查詢。
+**PTP 鎖定流程的控制旗標。**
+
+- `pps_det` 是一個 3 位移位暫存器：每個 PPS 移入 1，收到 Sync（`sync_ld`）就清 0——連續 3 個 PPS 都沒收到 Sync（`pps_det[2]`）視為失鎖。
+- `latch_sync` / `latch_dly` 在 DPLL 致能的上升沿或失鎖時拉起，表示「下一個 Sync / Delay 結果要拿來重新粗同步」；用掉後清 0。
+- `first_sync_rx` / `first_dly_rx` 記錄是否收到過 Sync / Delay 結果，`*_dpll_en` 版本表示 DPLL 致能後是否已完成第一次，失鎖或關閉 DPLL 時清除。
+- `first_sync_rx_dpll_en` 輸出成 `o_ptp_en_sync_rx`，這四個旗標也放在狀態暫存器 `ptp_sync_stat` 供軟體查詢。
 
 ## 運作機制
 

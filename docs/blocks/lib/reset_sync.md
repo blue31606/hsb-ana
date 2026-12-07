@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-reset 同步器：非同步拉入 reset、同步解除；軟體 reset 或 PLL 未鎖定時也維持 reset。
+**reset 同步器：非同步拉入 reset、同步解除；軟體 reset 或 PLL 未鎖定時也維持 reset。**
 
 ## 方塊圖
 

@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-雙時脈 FIFO 的轉接層：把參數與埠直接轉給 `dc_fifo_generic`。
+**雙時脈 FIFO 的轉接層：把參數與埠直接轉給 `dc_fifo_generic`。**
 
 ## 方塊圖
 
@@ -18,31 +18,13 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_dc_fifo` | [`dc_fifo_generic`](dc_fifo_generic.md) | 實際的雙時脈 FIFO 實作 |
+### `u_dc_fifo`（[`dc_fifo_generic`](dc_fifo_generic.md)）
 
-### `u_dc_fifo`（dc_fifo_generic）
-
-實際的雙時脈 FIFO 實作；`dc_fifo_stub` 只是把參數與埠轉接過去。
+**實際的雙時脈 FIFO 實作；`dc_fifo_stub` 只是把參數與埠轉接過去。**
 
 ## 運作機制
 
 `dc_fifo_generic` 的包裝：把埠名改成 `wren` / `wrdin` / `rden` / `rddout` 等，並把非同步 reset `rst` 固定為 0（只用兩端各自的同步 reset）。模擬時加上溢位 / 讀空的 assertion。被 `axis_buffer`、`axis_buffer_tx`、`streaming_cdc` 用作跨時脈 FIFO；指標與旗標的運作見 [`dc_fifo_generic`](../lib/dc_fifo_generic.md)。
-
-## 條件分支
-
-RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
-
-### `ASSERT_ON`
-
-定義時產生 assertion 相關邏輯（如 `axis_checker` instance 或 SVA），只用於驗證；未定義時這些邏輯不存在。各板級 `HOLOLINK_def.svh` 都未定義。
-
-只改變本模組自己邏輯的條件：定義了 `ASSERT_ON`。
-
-設定值：
-
-- `ASSERT_ON`：各板級都未定義
 
 ## 相關
 

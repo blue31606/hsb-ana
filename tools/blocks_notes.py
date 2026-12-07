@@ -1175,7 +1175,7 @@ Holoscan Sensor Bridge IP 的頂層。一邊是 `HOST_IF_INST` 個 host 乙太�
 | 感測器資料上傳 | sensor RX → host | （`data_gen`）→ `packetizer_top` → `dp_pkt_top` → `eth_pkt` |
 | 感測器資料下傳 | host → sensor TX | `rx_parser` → `sensor_tx_pkt_proc` → `tx_stream_buffer`；`pause_gen` 依 buffer 水位送 PAUSE |
 | 控制平面 | host ↔ 暫存器 | `rx_parser` → `rx_ls_parser`（ECB 讀寫、ARP / ping、BOOTP、事件）→ `apb_intc_top` → 各模組 APB 暫存器；回應經 `eth_pkt` |
-| 時間同步 | host ↔ PTP | `rx_parser` → `ptp_top` → `eth_pkt`；PTP 時間經 `streaming_cdc` 送到 host 與 APB 時脈 |
+| 時間同步 | host ↔ PTP | `rx_parser` → `ptp_top` → `eth_pkt`；PTP 時間經 `streaming_cdc` 送到 HIF 時脈 |
 | Bridge 模式 | 封包轉送 | 定義 `BRIDGE_IF_INST` 時改用 `bridge_pkt_proc` / `routing_table`，取代 packetizer 與 sensor TX 路徑 |
 
 開機時 `reset_gen` 產生各時脈域的 reset，`sys_init` 依表寫入初始暫存器，`eeprom_info` 讀出 MAC / IP 等板級資訊；兩者都完成後 `init_done` 拉高，host 輸入才開始被接收。哪些子區塊存在由 `HOLOLINK_def.svh` 的巨集決定（見「條件分支」）。"""
@@ -1193,7 +1193,6 @@ SUBBLOCK.update({
     ("HOLOLINK_top", "u_eeprom_ip_addr_vld_sync"): "把 EEPROM 讀出的 IP 位址有效旗標從 APB 時脈同步到 HIF 時脈，送給 `rx_ls_parser`。",
     ("HOLOLINK_top", "u_eth_pkt"): "每個 host 埠一份，把所有要送往 host 的封包來源以優先順序仲裁成一條輸出串流：感測器資料（`dp_pkt_top`）、PTP、RoCE ACK、控制平面回應、PAUSE、bridge。可選擇插入 VLAN tag，並輸出送出封包計數與 PTP 送出通知。",
     ("HOLOLINK_top", "u_ptp_hif_cdc"): "把 PTP 時間（秒 + 奈秒，80 位元）從 PTP 時脈連續搬到 HIF 時脈，給 `dp_pkt_top`（frame 時間戳）與 `rx_ls_parser` 使用。",
-    ("HOLOLINK_top", "u_ptp_apb_cdc"): "把 PTP 時間從 PTP 時脈連續搬到 APB 時脈，供頂層邏輯與 APB 時脈下的模組使用。",
     ("HOLOLINK_top", "spi_ctrl_inst"): "SPI 主控制器。軟體經 APB 寫入命令與資料緩衝，由它產生 SPI 交易；完成時送事件給 `rx_ls_parser`。只在定義 `SPI_INST` 時存在。",
     ("HOLOLINK_top", "i2c_ctrl_inst"): "I2C 主控制器。軟體經 APB 寫入命令與資料緩衝，由它產生 I2C 交易；完成時送事件給 `rx_ls_parser`。只在定義 `I2C_INST` 時存在。",
     ("HOLOLINK_top", "uart_ctrl_inst"): "UART 控制器，含收發 FIFO 與流量控制（CTS / RTS）；事件送給 `rx_ls_parser`。只在定義 `UART_INST` 時存在。",

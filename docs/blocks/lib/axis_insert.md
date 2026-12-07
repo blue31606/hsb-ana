@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-在封包固定位置（`BIT_OFFSET`）插入一段資料（例如 VLAN tag），之後的資料往後錯位；只對 `i_insert` 為 1 的封包作用。
+**在封包固定位置（`BIT_OFFSET`）插入一段資料（例如 VLAN tag），之後的資料往後錯位；只對 `i_insert` 為 1 的封包作用。**
 
 ## 方塊圖
 
@@ -37,6 +37,8 @@
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
+<details markdown="1"><summary>4 組條件：OFFSET_NEXT_CYCLE、INSERT_IS_EVEN_FILL / INSERT_IS_EVEN_START / INSERT_IS_MULTI_CYCLE、INSERT_IS_EVEN_START、INSERT_IS_ENCAPSULATED / INSERT_IS_MULTI_CYCLE</summary>
+
 ### `OFFSET_NEXT_CYCLE`
 
 相關 localparam（與 `axis_remove` 對稱）：`INSERT_IS_EVEN_START`（`BIT_OFFSET == 0`）、`INSERT_IS_EVEN_FILL`（插入後結束於拍邊界）、`INSERT_IS_ENCAPSULATED`（插入欄位在一拍內且不從 bit 0 開始）、`INSERT_IS_MULTI_CYCLE`（跨多拍）、`OFFSET_NEXT_CYCLE`（插入後原資料往下一拍錯位的位元數）。
@@ -62,6 +64,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 插入欄位在一拍內且不跨拍時，該拍為 `{原資料高位, 插入資料, 原資料 BIT_OFFSET 以下}`；其他情況為原資料。
 
 只改變本模組自己邏輯的條件：`!INSERT_IS_MULTI_CYCLE && INSERT_IS_ENCAPSULATED`、以上條件都不成立（`else`）。
+
+</details>
 
 ## 相關
 

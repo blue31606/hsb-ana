@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-單拍脈衝跨時脈：來源端每個脈衝把一個電位翻轉，翻轉後的電位經同步器送到目的端，目的端偵測變化還原成單拍脈衝。
+**單拍脈衝跨時脈：來源端每個脈衝把一個電位翻轉，翻轉後的電位經同步器送到目的端，目的端偵測變化還原成單拍脈衝。**
 
 ## 方塊圖
 
@@ -16,23 +16,20 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_cdc_reset_handshake` | [`cdc_reset_handshake`](cdc_reset_handshake.md) | 兩端 reset 解除的握手：兩邊都完成後才開始傳遞脈衝。 |
-| `src_pulse_to_dst_sync` | [`data_sync`](data_sync.md) | 來源端每個脈衝翻轉一次電位（toggle），這個同步器把電位送到目的時脈，目的端偵測變化還原成脈衝。 |
-| 本層邏輯：本層邏輯 | — | 單拍脈衝跨時脈（toggle 式）：來源端每收到一個 `i_src_pulse` 就把 `src_pulse_reg` 翻轉一次 |
+### `u_cdc_reset_handshake`（[`cdc_reset_handshake`](cdc_reset_handshake.md)）
 
-### `u_cdc_reset_handshake`（cdc_reset_handshake）
+**兩端 reset 解除的握手：兩邊都完成後才開始傳遞脈衝。**
 
-兩端 reset 解除的握手：兩邊都完成後才開始傳遞脈衝。
+### `src_pulse_to_dst_sync`（[`data_sync`](data_sync.md)）
 
-### `src_pulse_to_dst_sync`（data_sync）
-
-來源端每個脈衝翻轉一次電位（toggle），這個同步器把電位送到目的時脈，目的端偵測變化還原成脈衝。
+**來源端每個脈衝翻轉一次電位（toggle），這個同步器把電位送到目的時脈，目的端偵測變化還原成脈衝。**
 
 ### 本層邏輯：本層邏輯
 
-單拍脈衝跨時脈（toggle 式）：來源端每收到一個 `i_src_pulse` 就把 `src_pulse_reg` 翻轉一次；這個電位經同步器到目的端成 `dst_pulse_sync`，目的端再與前一拍比較（XOR），每次翻轉就產生一拍 `o_dst_pulse`。兩端都要等 `u_cdc_reset_handshake` 回報 init_done 才開始動作。兩個脈衝間隔小於同步延遲時，兩次翻轉互相抵消。
+**單拍脈衝跨時脈（toggle 式）：來源端每收到一個 `i_src_pulse` 就把 `src_pulse_reg` 翻轉一次；這個電位經同步器到目的端成 `dst_pulse_sync`，目的端再與前一拍比較（XOR），每次翻轉就產生一拍 `o_dst_pulse`。**
+
+- 兩端都要等 `u_cdc_reset_handshake` 回報 init_done 才開始動作。
+- 兩個脈衝間隔小於同步延遲時，兩次翻轉互相抵消。
 
 ## 運作機制
 

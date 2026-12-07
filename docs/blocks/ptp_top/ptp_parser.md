@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-解析 PTP 訊息，位於 `ptp_top` 內。依 messageType 分出 Sync、Follow_Up、Delay_Resp、Pdelay 類訊息，取出時間戳、correctionField、sequenceId 與 source port，檢查 domain 與 profile 後送給 `ptp_sync` / `ptp_dly`。
+**解析 PTP 訊息，位於 `ptp_top` 內。** 依 messageType 分出 Sync、Follow_Up、Delay_Resp、Pdelay 類訊息，取出時間戳、correctionField、sequenceId 與 source port，檢查 domain 與 profile 後送給 `ptp_sync` / `ptp_dly`。
 
 ## 方塊圖
 

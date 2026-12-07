@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-產生 IP 內各時脈域的 reset，整個 IP 一份。系統 reset 與軟體 reset 非同步進入，對 APB、HIF、PTP 與每個 sensor RX / TX 時脈各以一個 `reset_sync` 在該時脈下同步解除。
+**產生 IP 內各時脈域的 reset，整個 IP 一份。** 系統 reset 與軟體 reset 非同步進入，對 APB、HIF、PTP 與每個 sensor RX / TX 時脈各以一個 `reset_sync` 在該時脈下同步解除。
 
 ## 方塊圖
 
@@ -18,13 +18,9 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_apb_rst` 等 5 個 | [`reset_sync`](../lib/reset_sync.md) | 每個時脈域一份的 reset 同步器（APB、HIF、PTP、sensor RX、sensor TX）… |
+### `u_apb_rst` 等 5 個（[`reset_sync`](../lib/reset_sync.md)）
 
-### `u_apb_rst` 等 5 個（reset_sync）
-
-每個時脈域一份的 reset 同步器（APB、HIF、PTP、sensor RX、sensor TX）：reset 非同步進入，在該時脈下同步解除。
+**每個時脈域一份的 reset 同步器（APB、HIF、PTP、sensor RX、sensor TX）：reset 非同步進入，在該時脈下同步解除。**
 
 ## 運作機制
 
@@ -45,6 +41,8 @@ flowchart LR
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>2 組條件：NUM_SENSOR_RX、NUM_SENSOR_TX</summary>
 
 ### `NUM_SENSOR_RX`
 
@@ -75,6 +73,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `NUM_SENSOR_TX` 預設 `1`
 - `HOLOLINK_top` 的 `u_rst_gen` 傳入 `NUM_SENSOR_TX`
+
+</details>
 
 ## 相關
 

@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-每個 sensor TX 一份，把 host 時脈下以封包突發到達的資料，轉成感測器時脈下連續輸出的串流。
+**每個 sensor TX 一份，把 host 時脈下以封包突發到達的資料，轉成感測器時脈下連續輸出的串流。** 
 
 資料先寫入雙時脈 FIFO，預填到 almost-full 後才開始輸出；FIFO 到 almost-full 時要求 host 暫停（PAUSE），降到 almost-empty 時解除。另記錄水位與溢位、欠位狀態。
 
@@ -18,33 +18,25 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_sensor_tx_data_regs` | [`s_apb_reg`](../lib/s_apb_reg.md) | 本模組的 APB 暫存器：輸出致能、pause 致能、軟體門檻、pause 對應的 host 埠、pause quanta |
-| `u_afull_seen_sync` | [`data_sync`](../lib/data_sync.md) | 把「已預填到 almost-full」旗標從 HIF 時脈同步到感測器時脈 |
-| `u_axis_tx_buffer` | [`axis_buffer_tx`](axis_buffer_tx.md) | 雙時脈資料 FIFO：HIF 時脈寫入、感測器時脈讀出，並做寬度轉換（`HOST_DWIDTH` → `SENSOR_DWIDTH`） |
-| `u_dbg_en_sync` | [`data_sync`](../lib/data_sync.md) | 把 debug 輸出致能同步到感測器時脈 |
-| 本層邏輯：水位門檻・預填・PAUSE 遲滯 | — | 緩衝門檻、預填與 pause 遲滯：FIFO 高於門檻時發出 pause 請求，低於下限才解除（`afull_seen`）。 |
+### `u_sensor_tx_data_regs`（[`s_apb_reg`](../lib/s_apb_reg.md)）
 
-### `u_sensor_tx_data_regs`（s_apb_reg）
+**本模組的 APB 暫存器：輸出致能、pause 致能、軟體門檻、pause 對應的 host 埠、pause quanta；狀態字為水位與溢位記錄。**
 
-本模組的 APB 暫存器：輸出致能、pause 致能、軟體門檻、pause 對應的 host 埠、pause quanta；狀態字為水位與溢位記錄。
+### `u_afull_seen_sync`（[`data_sync`](../lib/data_sync.md)）
 
-### `u_afull_seen_sync`（data_sync）
+**把「已預填到 almost-full」旗標從 HIF 時脈同步到感測器時脈；同步後才允許 FIFO 讀出。**
 
-把「已預填到 almost-full」旗標從 HIF 時脈同步到感測器時脈；同步後才允許 FIFO 讀出。
+### `u_axis_tx_buffer`（[`axis_buffer_tx`](axis_buffer_tx.md)）
 
-### `u_axis_tx_buffer`（axis_buffer_tx）
+**雙時脈資料 FIFO：HIF 時脈寫入、感測器時脈讀出，並做寬度轉換（`HOST_DWIDTH` → `SENSOR_DWIDTH`）；目前的資料量 `buffer_count` 給本層邏輯。**
 
-雙時脈資料 FIFO：HIF 時脈寫入、感測器時脈讀出，並做寬度轉換（`HOST_DWIDTH` → `SENSOR_DWIDTH`）；目前的資料量 `buffer_count` 給本層邏輯。
+### `u_dbg_en_sync`（[`data_sync`](../lib/data_sync.md)）
 
-### `u_dbg_en_sync`（data_sync）
-
-把 debug 輸出致能同步到感測器時脈；為 1 時不等預填直接放行 FIFO 輸出。
+**把 debug 輸出致能同步到感測器時脈；為 1 時不等預填直接放行 FIFO 輸出。**
 
 ### 本層邏輯：水位門檻・預填・PAUSE 遲滯
 
-緩衝門檻、預填與 pause 遲滯：FIFO 高於門檻時發出 pause 請求，低於下限才解除（`afull_seen`）。
+**緩衝門檻、預填與 pause 遲滯：FIFO 高於門檻時發出 pause 請求，低於下限才解除（`afull_seen`）。**
 
 詳細說明見「[水位門檻・預填・PAUSE 遲滯](tx_stream_buffer-logic.md)」。
 

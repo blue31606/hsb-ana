@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-APB 請求的一級暫存：`psel`、`penable`、`paddr`、`pwdata`、`pwrite` 晚一拍送出，用來切斷 APB 匯流排上的長路徑。
+**APB 請求的一級暫存：`psel`、`penable`、`paddr`、`pwdata`、`pwrite` 晚一拍送出，用來切斷 APB 匯流排上的長路徑。**
 
 ## 方塊圖
 

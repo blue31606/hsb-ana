@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-去掉每個封包開頭 `DROP_WIDTH` 位元（例如 header），其餘資料往前對齊後輸出；`tuser` 可跟著資料走。
+**去掉每個封包開頭 `DROP_WIDTH` 位元（例如 header），其餘資料往前對齊後輸出；`tuser` 可跟著資料走。**
 
 ## 方塊圖
 
@@ -35,6 +35,8 @@
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
+<details markdown="1"><summary>1 組條件：DWIDTH / VAL_BITS</summary>
+
 ### `DWIDTH` / `VAL_BITS`
 
 `VAL_BITS == DWIDTH`（保留部分剛好是整拍）時，狀態機在丟棄 `DROP_CYCLES` 拍後進入 `STATE_SEND_EVEN` 直接輸出輸入資料；否則需把前後兩拍拼接後輸出。
@@ -47,6 +49,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `ptp_ingress` 的 `ptp_axis_drop` 傳入 `AXI_DWIDTH`
 - `roce_icrc` 的 `axis_drop_hdr` 傳入 `W_DATA`
 - `sensor_tx_pkt_proc` 的 `stx_axis_drop` 傳入 `AXI_DWIDTH`
+
+</details>
 
 ## 相關
 

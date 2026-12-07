@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-APB slave 暫存器組：`N_CTRL` 個控制字（APB 可讀寫）與 `N_STAT` 個狀態字（唯讀），幾乎每個模組都用它當暫存器。依 APB 與使用端時脈的關係（同一時脈、同源、不同源）選擇直接連線、打一拍或 `reg_cdc` 跨時脈。
+**APB slave 暫存器組：`N_CTRL` 個控制字（APB 可讀寫）與 `N_STAT` 個狀態字（唯讀），幾乎每個模組都用它當暫存器。** 依 APB 與使用端時脈的關係（同一時脈、同源、不同源）選擇直接連線、打一拍或 `reg_cdc` 跨時脈。
 
 ## 方塊圖
 
@@ -18,23 +18,20 @@ APB slave 暫存器組：`N_CTRL` 個控制字（APB 可讀寫）與 `N_STAT` �
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_ctrl_cdc` | [`reg_cdc`](reg_cdc.md) | 時脈不同源時（非 `SAME_CLK` 也非 `SYNC_CLK`）的跨時脈暫存器：控制字以 APB 寫入事件為更新點送到使用端時脈 |
-| `u_ctrl_cdc` | [`reg_cdc`](reg_cdc.md) | 時脈不同源時（非 `SAME_CLK` 也非 `SYNC_CLK`）的跨時脈暫存器：控制字以 APB 寫入事件為更新點送到使用端時脈 |
-| 本層邏輯：本層邏輯 | — | APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下… |
+### `u_ctrl_cdc`（[`reg_cdc`](reg_cdc.md)）
 
-### `u_ctrl_cdc`（reg_cdc）
+**時脈不同源時（非 `SAME_CLK` 也非 `SYNC_CLK`）的跨時脈暫存器：控制字以 APB 寫入事件為更新點送到使用端時脈；狀態字每拍從使用端時脈送回 APB 時脈。**
 
-時脈不同源時（非 `SAME_CLK` 也非 `SYNC_CLK`）的跨時脈暫存器：控制字以 APB 寫入事件為更新點送到使用端時脈；狀態字每拍從使用端時脈送回 APB 時脈。
+### `u_ctrl_cdc`（[`reg_cdc`](reg_cdc.md)）
 
-### `u_ctrl_cdc`（reg_cdc）
-
-時脈不同源時（非 `SAME_CLK` 也非 `SYNC_CLK`）的跨時脈暫存器：控制字以 APB 寫入事件為更新點送到使用端時脈；狀態字每拍從使用端時脈送回 APB 時脈。
+**時脈不同源時（非 `SAME_CLK` 也非 `SYNC_CLK`）的跨時脈暫存器：控制字以 APB 寫入事件為更新點送到使用端時脈；狀態字每拍從使用端時脈送回 APB 時脈。**
 
 ### 本層邏輯：本層邏輯
 
-APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下，寫入且位址合法（`!reg_addrerr`）時把 `reg_wdata` 寫進 `reg_ctrl[reg_addr]`，同時 `reg_wdval` 拉一拍；reset 值來自參數 `RST_VAL` 的每 32 bit。`reg_ready` 在任何讀寫後一拍回應 APB。控制值再送到 `u_ctrl_cdc` 搬到使用端時脈（`i_pclk`）；同時脈設定下則直接用 `reg_ctrl_q` 打一拍輸出成 `o_ctrl`。
+**APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下，寫入且位址合法（`!reg_addrerr`）時把 `reg_wdata` 寫進 `reg_ctrl[reg_addr]`，同時 `reg_wdval` 拉一拍；reset 值來自參數 `RST_VAL` 的每 32 bit。**
+
+- `reg_ready` 在任何讀寫後一拍回應 APB。
+- 控制值再送到 `u_ctrl_cdc` 搬到使用端時脈（`i_pclk`）；同時脈設定下則直接用 `reg_ctrl_q` 打一拍輸出成 `o_ctrl`。
 
 ## 運作機制
 
@@ -61,6 +58,8 @@ APB 控制暫存器本體：在 APB 時脈（`i_aclk`）下，寫入且位址合
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>1 組條件：SAME_CLK / SYNC_CLK</summary>
 
 ### `SAME_CLK` / `SYNC_CLK`
 
@@ -93,6 +92,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `ptp_top` 的 `u_reg_map` 傳入 `SYNC_CLK`
 - `bridge_pkt_proc` 的 `u_reg_map` 傳入 `SYNC_CLK`
 - `rx_parser` 的 `u_reg_map` 傳入 `SYNC_CLK`
+
+</details>
 
 ## 相關
 

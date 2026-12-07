@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-把一個 AXIS 封包（或其開頭）收集成一個寬向量，完成時輸出 `o_valid` 與 byte 數；常用來取出 header 欄位。
+**把一個 AXIS 封包（或其開頭）收集成一個寬向量，完成時輸出 `o_valid` 與 byte 數；常用來取出 header 欄位。**
 
 ## 方塊圖
 
@@ -25,6 +25,8 @@
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>2 組條件：迴圈內條件、AXI_DWIDTH / DATA_WIDTH</summary>
 
 ### `i == 0`（generate 迴圈內）
 
@@ -52,6 +54,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `routing_table` 的 `axis_to_destmac` 傳入 `128`
 - `arp_ping_pkt_proc` 的 `axis_to_ciaddr` 傳入 `HDR_BYTES*8`
 - `rx_parser` 的 `axis_to_hdr` 傳入 `HDR_BYTES*8`
+
+</details>
 
 ## 相關
 

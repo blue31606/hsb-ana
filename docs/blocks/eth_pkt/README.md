@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-每個 host 埠一份，是封包送進 Ethernet MAC 前的最後一級。
+**每個 host 埠一份，是封包送進 Ethernet MAC 前的最後一級。** 
 
 把所有送往這個 host 埠的來源（感測器資料、PTP、RoCE ACK、控制平面回應、PAUSE、bridge）以封包為單位做優先權仲裁，合成一條輸出串流；視設定插入 VLAN tag；MAC 長時間不接收時丟棄資料，並輸出送出封包計數與 PTP 送出通知。
 
@@ -20,38 +20,29 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | 本模組的 APB 暫存器：控制字給本層邏輯（資料封包間隔、MAC 逾時等設定），狀態字是送出統計。 |
-| `u_data_cmd_arb` | [`axis_arb`](../lib/axis_arb.md) | 優先權仲裁器：在所有送往這個 host 埠的封包來源中選出一個，以封包為單位授權（tlast 前不換），同時輸出被選中的來源索引。 |
-| `u_arb_axis_reg` | [`axis_reg`](../lib/axis_reg.md) | 仲裁輸出的暫存級，資料與來源索引一起打一拍 |
-| `u_vlan_add` | [`axis_insert`](../lib/axis_insert.md) | 在封包的 byte 12 處插入 4 byte VLAN tag（`0x8100` + `tuser` 的 TCI）… |
-| `u_ins_axis_reg` | [`axis_reg`](../lib/axis_reg.md) | 插入 VLAN 之後的輸出暫存級，與來源索引一起輸出。 |
-| 本層邏輯：資料封包間隔・MAC 逾時・統計 | — | Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。 |
+### `u_reg_map`（[`s_apb_reg`](../lib/s_apb_reg.md)）
 
-### `u_reg_map`（s_apb_reg）
+**本模組的 APB 暫存器：控制字給本層邏輯（資料封包間隔、MAC 逾時等設定），狀態字是送出統計。**
 
-本模組的 APB 暫存器：控制字給本層邏輯（資料封包間隔、MAC 逾時等設定），狀態字是送出統計。
+### `u_data_cmd_arb`（[`axis_arb`](../lib/axis_arb.md)）
 
-### `u_data_cmd_arb`（axis_arb）
+**優先權仲裁器：在所有送往這個 host 埠的封包來源中選出一個，以封包為單位授權（tlast 前不換），同時輸出被選中的來源索引。**
 
-優先權仲裁器：在所有送往這個 host 埠的封包來源中選出一個，以封包為單位授權（tlast 前不換），同時輸出被選中的來源索引。
+### `u_arb_axis_reg`（[`axis_reg`](../lib/axis_reg.md)）
 
-### `u_arb_axis_reg`（axis_reg）
+**仲裁輸出的暫存級，資料與來源索引一起打一拍；下游停滯過久時，本層邏輯強制它的 ready 為 1 以丟棄資料。**
 
-仲裁輸出的暫存級，資料與來源索引一起打一拍；下游停滯過久時，本層邏輯強制它的 ready 為 1 以丟棄資料。
+### `u_vlan_add`（[`axis_insert`](../lib/axis_insert.md)）
 
-### `u_vlan_add`（axis_insert）
+**在封包的 byte 12 處插入 4 byte VLAN tag（`0x8100` + `tuser` 的 TCI），只對 `tuser[16]` 為 1 的封包作用。** 只在 `VLAN_DISABLE = 0` 時存在。
 
-在封包的 byte 12 處插入 4 byte VLAN tag（`0x8100` + `tuser` 的 TCI），只對 `tuser[16]` 為 1 的封包作用。只在 `VLAN_DISABLE = 0` 時存在。
+### `u_ins_axis_reg`（[`axis_reg`](../lib/axis_reg.md)）
 
-### `u_ins_axis_reg`（axis_reg）
-
-插入 VLAN 之後的輸出暫存級，與來源索引一起輸出。只在 `VLAN_DISABLE = 0` 時存在。
+**插入 VLAN 之後的輸出暫存級，與來源索引一起輸出。** 只在 `VLAN_DISABLE = 0` 時存在。
 
 ### 本層邏輯：資料封包間隔・MAC 逾時・統計
 
-Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。
+**Data Plane 封包間隔控制、MAC 逾時偵測與統計計數。**
 
 詳細說明見「[資料封包間隔・MAC 逾時・統計](eth_pkt-logic.md)」。
 
@@ -96,15 +87,7 @@ assign ins_vlan        = reg_axis_tuser[16];
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
-### `SIMULATION`
-
-模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。
-
-只改變本模組自己邏輯的條件：定義了 `SIMULATION`、`else`：未定義 SIMULATION。
-
-設定值：
-
-- `SIMULATION`：各板級都未定義
+<details markdown="1"><summary>2 組條件：VLAN_DISABLE、W_DATA</summary>
 
 ### `VLAN_DISABLE`
 
@@ -143,17 +126,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `W_DATA` 預設 `64`
 - `HOLOLINK_top` 的 `u_eth_pkt` 傳入 ``HOST_WIDTH`
 
-### `ASSERT_ON`
-
-定義時產生 assertion 相關邏輯（如 `axis_checker` instance 或 SVA），只用於驗證；未定義時這些邏輯不存在。各板級 `HOLOLINK_def.svh` 都未定義。
-
-| 條件 | 產生的子區塊 |
-|---|---|
-| 定義了 `ASSERT_ON` | `assert_input_axis`（axis_checker）、`assert_output_axis`（axis_checker） |
-
-設定值：
-
-- `ASSERT_ON`：各板級都未定義
+</details>
 
 ## 暫存器
 

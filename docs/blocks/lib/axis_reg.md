@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-一級 AXIS 暫存（register slice），可選擇有無 skid buffer：有 skid 時 `tready` 也被暫存，切斷前後兩級的組合路徑。
+**一級 AXIS 暫存（register slice），可選擇有無 skid buffer：有 skid 時 `tready` 也被暫存，切斷前後兩級的組合路徑。**
 
 ## 方塊圖
 

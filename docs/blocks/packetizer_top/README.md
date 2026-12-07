@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-每個 sensor RX 通道一份，位於 sensor RX 介面與 `dp_pkt_top` 之間。輸入是感測器時脈（SIF）下的一條 AXIS 串流，一個 AXIS 封包就是一個 frame；輸出是 host 時脈（HIF）下 `VP_COUNT` 條 AXIS 串流（Virtual Port，VP），每個 VP 之後由 `dp_pkt_top` 各自封包化送往 host。
+**每個 sensor RX 通道一份，位於 sensor RX 介面與 `dp_pkt_top` 之間。** 輸入是感測器時脈（SIF）下的一條 AXIS 串流，一個 AXIS 封包就是一個 frame；輸出是 host 時脈（HIF）下 `VP_COUNT` 條 AXIS 串流（Virtual Port，VP），每個 VP 之後由 `dp_pkt_top` 各自封包化送往 host。
 
 本模組做三件事：
 
@@ -26,53 +26,70 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | 本模組的 APB 暫存器。 |
-| `u_wr_en_sync` | [`data_sync`](../lib/data_sync.md) | 把設定 RAM 的寫入脈衝從 APB 時脈同步到 SIF 時脈。 |
-| `u_sof_sync` | [`pulse_sync`](../lib/pulse_sync.md) | 把 frame 開始脈衝從 SIF 時脈同步到 HIF 時脈。 |
-| `u_eof_sync` | [`pulse_sync`](../lib/pulse_sync.md) | 把 VP 0 的 frame 結束脈衝從 HIF 時脈同步回 SIF 時脈。 |
-| `packetizer_static_inst` | [`packetizer_static`](packetizer_static.md) | `PACKETIZER_ENABLE = 2` 時的資料路徑。 |
-| `packetizer_inst` | [`packetizer`](packetizer.md) | `PACKETIZER_ENABLE = 1` 時的資料路徑。 |
-| `bypass_vp` | [`virtual_port`](virtual_port.md) | `PACKETIZER_ENABLE = 0` 時每個 VP 一份 `virtual_port`。 |
-| 本層邏輯：輸入接收・SOF 偵測・背壓 | — | 接收輸入、追蹤 frame 邊界並產生輸入背壓。 |
-| 本層邏輯：排程 FSM | — | 依排程逐拍控制資料路徑。 |
+### `u_reg_map`（[`s_apb_reg`](../lib/s_apb_reg.md)）
 
-### `u_reg_map`（s_apb_reg）
+**本模組的 APB 暫存器。**
 
-本模組的 APB 暫存器。控制字：`pack_scratch`（固定 pattern ID）、`pack_ram_addr`、`pack_ram_data`、`pack_ctrl`（`ld_arr`、`pad_enable`、`duplicate`、`max_addr`、`latency`、啟用位元）；狀態字：輸入 `tvalid` 拍數與 frame 數。APB 時脈寫入，輸出端（`i_pclk`）接 SIF 時脈，控制字直接給排程 FSM 與資料路徑使用。
+- 控制字：`pack_scratch`（固定 pattern ID）、`pack_ram_addr`、`pack_ram_data`、`pack_ctrl`（`ld_arr`、`pad_enable`、`duplicate`、`max_addr`、`latency`、啟用位元）；狀態字：輸入 `tvalid` 拍數與 frame 數。
+- APB 時脈寫入，輸出端（`i_pclk`）接 SIF 時脈，控制字直接給排程 FSM 與資料路徑使用。
 
-### `u_wr_en_sync`（data_sync）
+### `u_wr_en_sync`（[`data_sync`](../lib/data_sync.md)）
 
-把設定 RAM 的寫入脈衝從 APB 時脈同步到 SIF 時脈。寫入 `pack_ram_data`（offset 0x08）的 APB 交易在 APB 時脈產生單拍脈衝 `wr_en_r`；這個 3 級同步器把它送到 SIF 時脈。本層取同步後訊號的下降緣 `wr_en_fall` 作為設定 RAM 的寫入致能，送進 `packetizer_inst`。
+**把設定 RAM 的寫入脈衝從 APB 時脈同步到 SIF 時脈。**
 
-### `u_sof_sync`（pulse_sync）
+- 寫入 `pack_ram_data`（offset 0x08）的 APB 交易在 APB 時脈產生單拍脈衝 `wr_en_r`；這個 3 級同步器把它送到 SIF 時脈。
+- 本層取同步後訊號的下降緣 `wr_en_fall` 作為設定 RAM 的寫入致能，送進 `packetizer_inst`。
 
-把 frame 開始脈衝從 SIF 時脈同步到 HIF 時脈。SIF 時脈下的 frame 開始脈衝 `sif_sof` 轉成 HIF 時脈的單拍脈衝，輸出為 `o_sof`（所有 VP 共用同一個）。`dp_pkt_top` 的 `dp_pkt_ts` 用它記錄 frame 開始時的 PTP 時間。
+### `u_sof_sync`（[`pulse_sync`](../lib/pulse_sync.md)）
 
-### `u_eof_sync`（pulse_sync）
+**把 frame 開始脈衝從 SIF 時脈同步到 HIF 時脈。**
 
-把 VP 0 的 frame 結束脈衝從 HIF 時脈同步回 SIF 時脈。VP 0 在 HIF 時脈送出 frame 最後一拍時（`out_is_last`）產生脈衝，同步回 SIF 時脈後讓 `last_buf` 減 1。`last_buf` 計算已收進來、還沒從 VP 0 送出的 frame 結尾數，到 2 時輸入端暫停接收。
+- SIF 時脈下的 frame 開始脈衝 `sif_sof` 轉成 HIF 時脈的單拍脈衝，輸出為 `o_sof`（所有 VP 共用同一個）。
+- `dp_pkt_top` 的 `dp_pkt_ts` 用它記錄 frame 開始時的 PTP 時間。
 
-### `packetizer_static_inst`（packetizer_static）
+### `u_eof_sync`（[`pulse_sync`](../lib/pulse_sync.md)）
 
-`PACKETIZER_ENABLE = 2` 時的資料路徑。依 `pack_scratch` 選定的固定 pattern，把最近幾拍輸入中的位元逐一路由到輸出位置，再寫入各 VP（VP 在它內部）。該 pattern 的排程長度（`latency`、`max_addr`、`ld_arr`）也由它查表後回傳給排程 FSM，取代 `pack_ctrl` 的對應欄位。
+**把 VP 0 的 frame 結束脈衝從 HIF 時脈同步回 SIF 時脈。**
 
-### `packetizer_inst`（packetizer）
+- VP 0 在 HIF 時脈送出 frame 最後一拍時（`out_is_last`）產生脈衝，同步回 SIF 時脈後讓 `last_buf` 減 1。
+- `last_buf` 計算已收進來、還沒從 VP 0 送出的 frame 結尾數，到 2 時輸入端暫停接收。
 
-`PACKETIZER_ENABLE = 1` 時的資料路徑。內含設定 RAM（由 `wr_en_fall` 與 `pack_ram_addr` 寫入），每一列記錄：排序網路如何置換位元、輸出各段取最近哪一拍、寫入哪個 VP。排程 FSM 每拍給出列號與有效旗標，它依該列產生輸出並寫入 VP（VP 在它內部）。
+### `packetizer_static_inst`（[`packetizer_static`](packetizer_static.md)）
 
-### `bypass_vp`（virtual_port）
+**`PACKETIZER_ENABLE = 2` 時的資料路徑。**
 
-`PACKETIZER_ENABLE = 0` 時每個 VP 一份 `virtual_port`。資料不重排：`pack_dvalid` 為 1 的每一拍把整個輸入字寫入 VP。VP 0 一律寫入；其他 VP 只有 `pack_ctrl` 的 `duplicate` 為 1 時才寫入同一份資料。
+- 依 `pack_scratch` 選定的固定 pattern，把最近幾拍輸入中的位元逐一路由到輸出位置，再寫入各 VP（VP 在它內部）。
+- 該 pattern 的排程長度（`latency`、`max_addr`、`ld_arr`）也由它查表後回傳給排程 FSM，取代 `pack_ctrl` 的對應欄位。
+
+### `packetizer_inst`（[`packetizer`](packetizer.md)）
+
+**`PACKETIZER_ENABLE = 1` 時的資料路徑。**
+
+- 內含設定 RAM（由 `wr_en_fall` 與 `pack_ram_addr` 寫入），每一列記錄：排序網路如何置換位元、輸出各段取最近哪一拍、寫入哪個 VP。
+- 排程 FSM 每拍給出列號與有效旗標，它依該列產生輸出並寫入 VP（VP 在它內部）。
+
+### `bypass_vp`（[`virtual_port`](virtual_port.md)）
+
+**`PACKETIZER_ENABLE = 0` 時每個 VP 一份 `virtual_port`。**
+
+- 資料不重排：`pack_dvalid` 為 1 的每一拍把整個輸入字寫入 VP。
+- VP 0 一律寫入；其他 VP 只有 `pack_ctrl` 的 `duplicate` 為 1 時才寫入同一份資料。
 
 ### 本層邏輯：輸入接收・SOF 偵測・背壓
 
-接收輸入、追蹤 frame 邊界並產生輸入背壓。`pkt_active` 表示正在 frame 中，`sif_sof` 是 frame 第一拍；`last_buf` 計數在途的 frame 結尾。`o_axis_tready` 由三者決定：在途 frame 結尾未滿 2、VP 沒有快滿、排程 FSM 這拍要讀輸入。`pack_ctrl` 的啟用位元為 0 時，所有輸入拍都標成 bypass。
+**接收輸入、追蹤 frame 邊界並產生輸入背壓。**
+
+- `pkt_active` 表示正在 frame 中，`sif_sof` 是 frame 第一拍；`last_buf` 計數在途的 frame 結尾。
+- `o_axis_tready` 由三者決定：在途 frame 結尾未滿 2、VP 沒有快滿、排程 FSM 這拍要讀輸入。
+- `pack_ctrl` 的啟用位元為 0 時，所有輸入拍都標成 bypass。
 
 ### 本層邏輯：排程 FSM
 
-依排程逐拍控制資料路徑。它決定三件事：要不要從輸入讀一拍、目前在排程的第幾列、送進資料路徑的這一拍是否有效。依據是 `ld_arr`（每列是否讀新輸入）、`max_addr`（排程列數減 1）、`latency`（先累積幾拍）；固定 pattern 模式改用查表值。狀態為 IDLE、WAIT、RUN、WAIT2、PATTERN、PAD：line 結束時以 PATTERN 跑完剩下的列，`pad_enable` 時以 PAD 把 line 的輸出補到 64 byte 的倍數。
+**依排程逐拍控制資料路徑。**
+
+- 它決定三件事：要不要從輸入讀一拍、目前在排程的第幾列、送進資料路徑的這一拍是否有效。
+- 依據是 `ld_arr`（每列是否讀新輸入）、`max_addr`（排程列數減 1）、`latency`（先累積幾拍）；固定 pattern 模式改用查表值。
+- 狀態為 IDLE、WAIT、RUN、WAIT2、PATTERN、PAD：line 結束時以 PATTERN 跑完剩下的列，`pad_enable` 時以 PAD 把 line 的輸出補到 64 byte 的倍數。
 
 詳細說明見「[排程 FSM](packetizer-prog.md)」。
 
@@ -138,6 +155,8 @@
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
+<details markdown="1"><summary>1 組條件：PACKETIZER_ENABLE</summary>
+
 ### `PACKETIZER_ENABLE`
 
 `PACKETIZER_ENABLE` 在 RTL 中有三個值，各自產生不同的資料路徑：
@@ -164,6 +183,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `PACKETIZER_ENABLE` 預設 `0`
 - `HOLOLINK_top` 的 `packetizer_top_inst` 傳入 `SIF_RX_PACKETIZER_EN[i]`；各板級：cpnx100-eth-sensor-bridge `{0 , 1 , 1 }`、mfp200-eth-sensor-bridge `{0 , 0 }`、mipi_cpnx_ref_design `'{default:1}`、rfsoc-pynq `'{default:'0}`、s10_sensor_bridge `'{default:'1}`
+
+</details>
 
 ## 暫存器
 

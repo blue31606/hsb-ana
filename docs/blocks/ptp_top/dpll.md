@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-數位 PLL 的迴路濾波器（PI 控制器），位於 `ptp_top` 內。以 offset from master 為相位誤差，比例與積分兩條路徑相加得到頻率調整值 `fa_adj`，送給 `ptp_timer`。
+**數位 PLL 的迴路濾波器（PI 控制器），位於 `ptp_top` 內。** 以 offset from master 為相位誤差，比例與積分兩條路徑相加得到頻率調整值 `fa_adj`，送給 `ptp_timer`。
 
 ## 方塊圖
 

@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-並行 CRC / LFSR 計算：每拍處理 `DATA_WIDTH` 位元，依目前狀態與輸入資料以展開的 XOR 方程式算出下一個狀態。
+**並行 CRC / LFSR 計算：每拍處理 `DATA_WIDTH` 位元，依目前狀態與輸入資料以展開的 XOR 方程式算出下一個狀態。**
 
 ## 方塊圖
 
@@ -30,6 +30,8 @@
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
+<details markdown="1"><summary>1 組條件：DATA_WIDTH</summary>
+
 ### `DATA_WIDTH`
 
 依 `DATA_WIDTH`（8 / 16 / 32 / 64）選擇一組展開後的 XOR 方程式計算 `lfsr_c`，每拍處理 `DATA_WIDTH` 位元；只有列出的寬度有實作。
@@ -41,6 +43,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `DATA_WIDTH` 預設 `8`
 - `dp_pkt` 的 `frame_crc_inst` 傳入 `W_DATA`
 - `roce_icrc` 的 `eth_crc_inst` 傳入 `W_DATA/W_KEEP*(i+1)`
+
+</details>
 
 ## 相關
 

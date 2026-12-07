@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-處理 Sync / Follow_Up，位於 `ptp_top` 內。記下本地接收時間 t2 與 master 送出時間 t1（one-step 取自 Sync、two-step 取自 Follow_Up），首次同步時要求 `ptp_timer` 直接載入時間；E2E 模式下觸發 Delay_Req。
+**處理 Sync / Follow_Up，位於 `ptp_top` 內。** 記下本地接收時間 t2 與 master 送出時間 t1（one-step 取自 Sync、two-step 取自 Follow_Up），首次同步時要求 `ptp_timer` 直接載入時間；E2E 模式下觸發 Delay_Req。
 
 ## 方塊圖
 

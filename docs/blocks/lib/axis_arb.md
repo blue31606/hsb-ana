@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-AXIS 封包仲裁器：多路輸入以封包為單位仲裁成一路輸出，並帶出來源索引。仲裁方式由 `ARB_TYPE` 選擇輪流或優先權；每一路可選擇加輸入暫存。
+**AXIS 封包仲裁器：多路輸入以封包為單位仲裁成一路輸出，並帶出來源索引。** 仲裁方式由 `ARB_TYPE` 選擇輪流或優先權；每一路可選擇加輸入暫存。
 
 ## 方塊圖
 
@@ -18,33 +18,25 @@ AXIS 封包仲裁器：多路輸入以封包為單位仲裁成一路輸出，並
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_in_axis_reg` | [`axis_reg`](axis_reg.md) | 兩種用途、同名的 `axis_reg`：在輸入端，`REG[i] = 1` 時第 i 個輸入的暫存級 |
-| `axis_arb` | [`rrarb`](rrarb.md) | 仲裁器本體：`ARB_TYPE = "ROUND_ROBIN"` 時為 `rrarb`（輪流）… |
-| `axis_arb` | [`priority_arb`](priority_arb.md) | 仲裁器本體：`ARB_TYPE = "ROUND_ROBIN"` 時為 `rrarb`（輪流）… |
-| `u_in_axis_reg` | [`axis_reg`](axis_reg.md) | 兩種用途、同名的 `axis_reg`：在輸入端，`REG[i] = 1` 時第 i 個輸入的暫存級 |
-| 本層邏輯：本層邏輯 | — | `pkt_active` 記住「目前得到授權的輸入正在送一個封包」… |
+### `u_in_axis_reg`（[`axis_reg`](axis_reg.md)）
 
-### `u_in_axis_reg`（axis_reg）
+**兩種用途、同名的 `axis_reg`：在輸入端，`REG[i] = 1` 時第 i 個輸入的暫存級；在輸出端，仲裁結果（資料與來源索引）的暫存級。**
 
-兩種用途、同名的 `axis_reg`：在輸入端，`REG[i] = 1` 時第 i 個輸入的暫存級；在輸出端，仲裁結果（資料與來源索引）的暫存級。
+### `axis_arb`（[`rrarb`](rrarb.md)）
 
-### `axis_arb`（rrarb）
+**仲裁器本體：`ARB_TYPE = "ROUND_ROBIN"` 時為 `rrarb`（輪流），否則為 `priority_arb`（編號小者優先）；封包進行中保持授權。**
 
-仲裁器本體：`ARB_TYPE = "ROUND_ROBIN"` 時為 `rrarb`（輪流），否則為 `priority_arb`（編號小者優先）；封包進行中保持授權。
+### `axis_arb`（[`priority_arb`](priority_arb.md)）
 
-### `axis_arb`（priority_arb）
+**仲裁器本體：`ARB_TYPE = "ROUND_ROBIN"` 時為 `rrarb`（輪流），否則為 `priority_arb`（編號小者優先）；封包進行中保持授權。**
 
-仲裁器本體：`ARB_TYPE = "ROUND_ROBIN"` 時為 `rrarb`（輪流），否則為 `priority_arb`（編號小者優先）；封包進行中保持授權。
+### `u_in_axis_reg`（[`axis_reg`](axis_reg.md)）
 
-### `u_in_axis_reg`（axis_reg）
-
-兩種用途、同名的 `axis_reg`：在輸入端，`REG[i] = 1` 時第 i 個輸入的暫存級；在輸出端，仲裁結果（資料與來源索引）的暫存級。
+**兩種用途、同名的 `axis_reg`：在輸入端，`REG[i] = 1` 時第 i 個輸入的暫存級；在輸出端，仲裁結果（資料與來源索引）的暫存級。**
 
 ### 本層邏輯：本層邏輯
 
-`pkt_active` 記住「目前得到授權的輸入正在送一個封包」：授權輸入（`gnt_idx`）有 `tvalid` 就設 1，看到同一輸入的 `tlast` 就清 0。這個旗標送回仲裁器（rrarb / priority_arb）當 idle 的反相，讓授權在封包中途不會被換掉——仲裁以封包為單位，而不是以 beat 為單位。
+**`pkt_active` 記住「目前得到授權的輸入正在送一個封包」：授權輸入（`gnt_idx`）有 `tvalid` 就設 1，看到同一輸入的 `tlast` 就清 0。** 這個旗標送回仲裁器（rrarb / priority_arb）當 idle 的反相，讓授權在封包中途不會被換掉——仲裁以封包為單位，而不是以 beat 為單位。
 
 ## 運作機制
 
@@ -55,6 +47,8 @@ AXIS 封包仲裁器：多路輸入以封包為單位仲裁成一路輸出，並
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>2 組條件：REG、ARB_TYPE</summary>
 
 ### `REG`
 
@@ -90,6 +84,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `eth_pkt` 的 `u_data_cmd_arb` 傳入 `"PRIORITY"`
 - `rx_ls_parser` 的 `u_inp_axis_arb` 傳入 `"ROUND_ROBIN"`
 - `rx_ls_parser` 的 `u_out_axis_arb` 傳入 `"ROUND_ROBIN"`
+
+</details>
 
 ## 相關
 

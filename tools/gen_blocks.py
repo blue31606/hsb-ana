@@ -445,6 +445,34 @@ def group_port(p):
     return "其他"
 
 
+DROPPED = []        # (parent, instance, module): instances left out because nothing uses their outputs
+DECL_RE = re.compile(r"^\s*(wire|logic|reg|bit|integer|var|input|output|inout)\b[^;]*;", re.M)
+
+
+def drop_unloaded(mods):
+    """Leave out instances that drive nothing (no output read anywhere in the parent, so synthesis
+    removes them) and assertion checkers; repeat, since removing one can leave its source unused."""
+    changed = True
+    while changed:
+        changed = False
+        for m in mods.values():
+            keep = []
+            for i in m.insts:
+                outs = [e for p, e in i.conns.items() if i.mod.ports.get(p) == "output" and e.strip()]
+                body = m.text
+                for j in [i] + [x for x in m.insts if x not in keep and x is not i and m.insts.index(x) < m.insts.index(i)]:
+                    body = body.replace(m.text[j.pos:m.text.find(";", j.pos)], " ")
+                body = DECL_RE.sub(" ", body)
+                used = any(re.search(r"\b" + x + r"\b", body) or m.ports.get(x) == "output"
+                           for e in outs for x in set(re.findall(r"[A-Za-z_]\w*", e)) if x not in KEYWORDS)
+                if is_assert(i) or (outs and not used):
+                    DROPPED.append((m.name, i.name, i.mod.name))
+                    changed = True
+                else:
+                    keep.append(i)
+            m.insts = keep
+
+
 def is_assert(inst):
     return inst.mod.name == "axis_checker" or inst.name.startswith("assert")
 
@@ -1152,6 +1180,21 @@ def logic_used(k, b, edges, note):
     return any(k in e for e in edges) or any(b["id"] in l[:2] for l in note.get("links", []))
 
 
+def emphasize(text):
+    """A one-paragraph description: its first sentence in bold (the point), the rest as short items."""
+    text = text.strip()
+    if "\n" in text or not text:
+        return text
+    parts = [p for p in re.split(r"(?<=。)", text) if p.strip()]
+    head = parts[0].strip()
+    if head.count("`") % 2 == 0 and "**" not in head:
+        head = f"**{head}**"
+    rest = [p.strip() for p in parts[1:]]
+    if len(rest) >= 2:
+        return head + "\n\n" + "\n".join(f"- {p}" for p in rest)
+    return " ".join([head] + rest)
+
+
 def first_sentence(text):
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
     m = re.match(r"(.+?[。；])", text)
@@ -1642,9 +1685,9 @@ def subblock_section(mod, page, pages, drawn, edges, labels, note):
         title = "、".join(f"`{i.name}`" for i in insts) if len(insts) <= 4 else f"`{first.name}` 等 {len(insts)} 個"
         mlink = f"[`{child}`]({link(page, pages[child])})" if child in pages else f"`{child}`"
         summary.append(f"| {title} | {mlink} | {first_sentence(relink(role, page)) if role else '—'} |")
-        body += [f"### {title}（{child}）", ""]
+        body += [f"### {title}（{mlink}）", ""]
         if role:
-            body += [relink(role, page) + ("（模組本身的功能）" if auto else ""), ""]
+            body += [emphasize(relink(role, page)), ""]
 
     seen = set()
     for k, b in labels.items():
@@ -1663,13 +1706,13 @@ def subblock_section(mod, page, pages, drawn, edges, labels, note):
         summary.append(f"| 本層邏輯：{lbl} | — | {first_sentence(relink(text, page)) if text else '本模組自己的 assign / always'} |")
         body += [f"### 本層邏輯：{lbl}", ""]
         if text:
-            body += [relink(text, page), ""]
+            body += [emphasize(relink(text, page)), ""]
         if lp:
             body += [f"詳細說明見「[{lbl}]({lp.name})」。", ""]
 
     if not summary:
         return []
-    return (["## 子區塊", "", "| 子區塊 | 模組 | 功能 |", "|---|---|---|"] + summary + [""] + body)
+    return ["## 子區塊", ""] + body
 
 
 def render(mod, mods, pages, crumbs):
@@ -1686,7 +1729,8 @@ def render(mod, mods, pages, crumbs):
         out += ["位置：" + " › ".join(trail + [f"**`{mod.name}`**（`{inst}`）"]), ""]
     # 1. overview
     ov = overview_of(mod.name)
-    out += ["## 功能綜觀", "", relink(ov, page) if ov else "（無）", ""]
+    out += ["## 功能綜觀", "", emphasize(relink(ov, page)) if ov and "\n" not in ov else
+            re.sub(r"^([^\n]*?。)", lambda m: m.group(1) if "**" in m.group(1) or m.group(1).count("`") % 2 else f"**{m.group(1)}** ", relink(ov, page), count=1) if ov else "（無）", ""]
     # 2. block view
     panel = block_panel(mod, drawn, edges, note, labels, pages) if drawn else symbol_panel(mod, pages)
     out += ["## 方塊圖", ""] + figure(page.stem, f"{mod.name} block view")
@@ -1917,6 +1961,14 @@ def branch_section(mod, page, params, over):
     lnk = lambda a, z: f"[L{a}–L{z}]({URL}{src}#L{a}-L{z})"
     md = ["## 條件分支", "",
           "RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。", ""]
+    SIM_ONLY = {"ASSERT_ON", "SIMULATION", "FV_ASSERT_ON", "DV_REDUCED"}
+    for key in list(groups):                 # verification-only branches generate nothing in hardware
+        kind, names = key
+        note = COND_NOTES.get((mod.name, "/".join(names))) or next((COND_NOTES[(mod.name, n)] for n in names if (mod.name, n) in COND_NOTES), "")
+        if (names and set(names) <= SIM_ONLY) or note.startswith("SVA") or mod.name == "axis_checker":
+            del groups[key]
+    if not groups:
+        return []
     for (kind, names), cs in groups.items():
         md += [f"### " + (" / ".join(f"`{n}`" for n in names) or f"`{cs[0]['items'][0][0]}`（generate 迴圈內）"), ""]
         note = COND_NOTES.get((mod.name, "/".join(names))) or \
@@ -1963,7 +2015,9 @@ def branch_section(mod, page, params, over):
                             ("；未定義於 " + "、".join(off) if on and off else ""))
         if vals:
             md += ["設定值：", ""] + [f"- {v}" for v in vals] + [""]
-    return md
+    names_all = [g[1] for g in groups]
+    title = "、".join(" / ".join(nm) or "迴圈內條件" for nm in names_all)
+    return md[:4] + [f'<details markdown="1"><summary>{len(groups)} 組條件：{title}</summary>', ""] + md[4:] + ["</details>", ""]
 
 
 def reading_page():
@@ -2115,6 +2169,8 @@ def build(up):
     files = sorted(f for f in list(ip.rglob("*.sv")) + list(ip.rglob("*.v")) if "simple_tb" not in str(f))
     mods = parse(files)
     find_instances(mods)
+    DROPPED.clear()
+    drop_unloaded(mods)
     pages = plan_pages(mods)
     crumbs = breadcrumbs(mods, pages)
     REGS.clear()

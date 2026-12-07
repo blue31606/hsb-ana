@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-每個 host 埠一份，接收從 host（Ethernet MAC）來的封包，解析 header、分類後送到對應的處理路徑。
+**每個 host 埠一份，接收從 host（Ethernet MAC）來的封包，解析 header、分類後送到對應的處理路徑。** 
 
 封包整包先存進緩衝，同時逐欄位解析 Ethernet / VLAN / IPv4 / UDP / RoCE BTH，檢查目的位址、IPv4 checksum 與 FCS。整包收完後依分類送往五個輸出之一：sensor TX（RoCE 寫入）、PTP、bridge、低速控制路徑（ECB、ARP、ping、BOOTP），或丟棄。`ENABLE_ROCE_ACK = 1` 時還會對 RoCE RC 封包回 ACK。
 
@@ -20,73 +20,60 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | 本模組的 APB 暫存器。 |
-| `axis_to_hdr` | [`axis_to_vec`](../lib/axis_to_vec.md) | 把封包開頭 `HDR_BYTES` byte 收集成一個 header 向量（`hdr`）… |
-| `ipv4_buffer` | [`sc_fifo`](../lib/sc_fifo.md) | 每個封包一筆的 1 位元 FIFO：存 IPv4 header checksum 是否錯誤。 |
-| `fcs_buffer` | [`sc_fifo`](../lib/sc_fifo.md) | 每個封包一筆的 2 位元 FIFO… |
-| `hdr_buffer` | [`sc_fifo`](../lib/sc_fifo.md) | 每個封包一筆的 header 結果 FIFO：存解析出的分類旗標與欄位（`hdr_din`）。 |
-| `u_roce_ack` | [`roce_ack`](roce_ack.md) | RoCE RC 的 ACK 產生器… |
-| `u_axis_inp_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | 封包資料緩衝。 |
-| `u_vlan_remove` | [`axis_remove`](../lib/axis_remove.md) | 從讀出的封包中移除 4 byte VLAN tag（位於 byte 12–15），只對帶 VLAN 的封包作用。 |
-| `u_axis_out_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | 低速（控制平面）路徑的緩衝與寬度轉換：把要送往 `rx_ls_parser` 的封包從 `AXI_DWIDTH` 轉成 8 位元。 |
-| `u_ls_axis_reg` | [`axis_reg`](../lib/axis_reg.md) | 低速輸出的暫存級，把資料、tlast、tuser、tkeep 一起打一拍後輸出到 `o_ls_axis_*`。 |
-| 本層邏輯：欄位抽取・分類・IPv4 checksum | — | 從封包開頭（`axis_to_vec` 取前 58 byte）抽出 Ethernet、VLAN、IPv4、UDP、BTH 欄位… |
-| 本層邏輯：讀出控制・分流 | — | 讀出控制：metadata FIFO 有資料（`hdr_ready`）時讀一筆（`hdr_rden`）… |
-| 本層邏輯：暫存器・統計 | — | 只接狀態暫存器：`stat_reg` 的 `inst_dec_stat` 固定為 0… |
+### `u_reg_map`（[`s_apb_reg`](../lib/s_apb_reg.md)）
 
-### `u_reg_map`（s_apb_reg）
+**本模組的 APB 暫存器。** 狀態字是各類封包的接收統計；控制字中的 RoCE ACK 設定（`cfg_ack_ctrl`）送給 `u_roce_ack`。
 
-本模組的 APB 暫存器。狀態字是各類封包的接收統計；控制字中的 RoCE ACK 設定（`cfg_ack_ctrl`）送給 `u_roce_ack`。
+### `axis_to_hdr`（[`axis_to_vec`](../lib/axis_to_vec.md)）
 
-### `axis_to_hdr`（axis_to_vec）
+**把封包開頭 `HDR_BYTES` byte 收集成一個 header 向量（`hdr`），供 `u_roce_ack` 取出 BTH 等欄位產生 ACK。**
 
-把封包開頭 `HDR_BYTES` byte 收集成一個 header 向量（`hdr`），供 `u_roce_ack` 取出 BTH 等欄位產生 ACK。
+### `ipv4_buffer`（[`sc_fifo`](../lib/sc_fifo.md)）
 
-### `ipv4_buffer`（sc_fifo）
+**每個封包一筆的 1 位元 FIFO：存 IPv4 header checksum 是否錯誤。** header 解析完成時寫入，輸出端讀出封包時（`hdr_rden`）同步讀出，作為丟包判斷之一。
 
-每個封包一筆的 1 位元 FIFO：存 IPv4 header checksum 是否錯誤。header 解析完成時寫入，輸出端讀出封包時（`hdr_rden`）同步讀出，作為丟包判斷之一。
+### `fcs_buffer`（[`sc_fifo`](../lib/sc_fifo.md)）
 
-### `fcs_buffer`（sc_fifo）
+**每個封包一筆的 2 位元 FIFO：在輸入封包最後一拍寫入 `{低速路徑快滿, FCS 錯誤}`，輸出端讀出封包時同步讀出，用來決定該封包是否丟棄。**
 
-每個封包一筆的 2 位元 FIFO：在輸入封包最後一拍寫入 `{低速路徑快滿, FCS 錯誤}`，輸出端讀出封包時同步讀出，用來決定該封包是否丟棄。
+### `hdr_buffer`（[`sc_fifo`](../lib/sc_fifo.md)）
 
-### `hdr_buffer`（sc_fifo）
+**每個封包一筆的 header 結果 FIFO：存解析出的分類旗標與欄位（`hdr_din`）。** 輸出端以它的非空作為「有封包可讀」，讀出後決定這個封包送往哪個輸出。
 
-每個封包一筆的 header 結果 FIFO：存解析出的分類旗標與欄位（`hdr_din`）。輸出端以它的非空作為「有封包可讀」，讀出後決定這個封包送往哪個輸出。
+### `u_roce_ack`（[`roce_ack`](roce_ack.md)）
 
-### `u_roce_ack`（roce_ack）
+**RoCE RC 的 ACK 產生器：依收到封包的 BTH（QP、PSN、opcode）與 QP RAM 的狀態產生 ACK 封包，從 `o_ack_axis_*` 送往 `eth_pkt`。** 只在 `ENABLE_ROCE_ACK = 1` 時存在。
 
-RoCE RC 的 ACK 產生器：依收到封包的 BTH（QP、PSN、opcode）與 QP RAM 的狀態產生 ACK 封包，從 `o_ack_axis_*` 送往 `eth_pkt`。只在 `ENABLE_ROCE_ACK = 1` 時存在。
+### `u_axis_inp_buffer`（[`axis_buffer`](../lib/axis_buffer.md)）
 
-### `u_axis_inp_buffer`（axis_buffer）
+**封包資料緩衝。**
 
-封包資料緩衝。輸入封包整包存入（`WAIT2SEND = 1`，存完整個封包才可讀），讓 header 解析先完成；讀出時依 `hdr_buffer` 的分類送往 sensor TX、PTP、bridge 或低速路徑。輸入端沒有背壓（`NO_BACKPRESSURE = 1`）。
+- 輸入封包整包存入（`WAIT2SEND = 1`，存完整個封包才可讀），讓 header 解析先完成；讀出時依 `hdr_buffer` 的分類送往 sensor TX、PTP、bridge 或低速路徑。
+- 輸入端沒有背壓（`NO_BACKPRESSURE = 1`）。
 
-### `u_vlan_remove`（axis_remove）
+### `u_vlan_remove`（[`axis_remove`](../lib/axis_remove.md)）
 
-從讀出的封包中移除 4 byte VLAN tag（位於 byte 12–15），只對帶 VLAN 的封包作用。只在 `VLAN_DISABLE = 0` 時存在。
+**從讀出的封包中移除 4 byte VLAN tag（位於 byte 12–15），只對帶 VLAN 的封包作用。** 只在 `VLAN_DISABLE = 0` 時存在。
 
-### `u_axis_out_buffer`（axis_buffer）
+### `u_axis_out_buffer`（[`axis_buffer`](../lib/axis_buffer.md)）
 
-低速（控制平面）路徑的緩衝與寬度轉換：把要送往 `rx_ls_parser` 的封包從 `AXI_DWIDTH` 轉成 8 位元。只寫入分類為低速、且沒有被標記為「緩衝快滿」的封包；快滿旗標回送給 `fcs_buffer` 記錄。
+**低速（控制平面）路徑的緩衝與寬度轉換：把要送往 `rx_ls_parser` 的封包從 `AXI_DWIDTH` 轉成 8 位元。** 只寫入分類為低速、且沒有被標記為「緩衝快滿」的封包；快滿旗標回送給 `fcs_buffer` 記錄。
 
-### `u_ls_axis_reg`（axis_reg）
+### `u_ls_axis_reg`（[`axis_reg`](../lib/axis_reg.md)）
 
-低速輸出的暫存級，把資料、tlast、tuser、tkeep 一起打一拍後輸出到 `o_ls_axis_*`。
+**低速輸出的暫存級，把資料、tlast、tuser、tkeep 一起打一拍後輸出到 `o_ls_axis_*`。**
 
 ### 本層邏輯：欄位抽取・分類・IPv4 checksum
 
-從封包開頭（`axis_to_vec` 取前 58 byte）抽出 Ethernet、VLAN、IPv4、UDP、BTH 欄位，計算 IPv4 header checksum，把封包分類成 `is_stx`（感測器 TX）、`is_ls`（控制）、`is_ptp`、`is_btx`（bridge）等旗標，寫進 metadata FIFO。
+**從封包開頭（`axis_to_vec` 取前 58 byte）抽出 Ethernet、VLAN、IPv4、UDP、BTH 欄位，計算 IPv4 header checksum，把封包分類成 `is_stx`（感測器 TX）、`is_ls`（控制）、`is_ptp`、`is_btx`（bridge）等旗標，寫進 metadata FIFO。**
 
 ### 本層邏輯：讀出控制・分流
 
-讀出控制：metadata FIFO 有資料（`hdr_ready`）時讀一筆（`hdr_rden`），依分類把資料 FIFO 的封包送往對應的出口（`rx_ls_parser`、PTP、`sensor_tx_pkt_proc`、bridge、`eth_pkt`）。
+**讀出控制：metadata FIFO 有資料（`hdr_ready`）時讀一筆（`hdr_rden`），依分類把資料 FIFO 的封包送往對應的出口（`rx_ls_parser`、PTP、`sensor_tx_pkt_proc`、bridge、`eth_pkt`）。**
 
 ### 本層邏輯：暫存器・統計
 
-只接狀態暫存器：`stat_reg` 的 `inst_dec_stat` 固定為 0，`ipv4_chksum_err_cnt` 接到 IPv4 checksum 錯誤計數器 `parser_ipv4_chksum_err_cnt` 的低 32 bit，軟體可經 `u_reg_map` 讀到。rx_parser 主要的解析與分流邏輯在另外兩個六角形（欄位抽取・分類・IPv4 checksum，以及讀出控制・分流）。
+**只接狀態暫存器：`stat_reg` 的 `inst_dec_stat` 固定為 0，`ipv4_chksum_err_cnt` 接到 IPv4 checksum 錯誤計數器 `parser_ipv4_chksum_err_cnt` 的低 32 bit，軟體可經 `u_reg_map` 讀到。** rx_parser 主要的解析與分流邏輯在另外兩個六角形（欄位抽取・分類・IPv4 checksum，以及讀出控制・分流）。
 
 ## 運作機制
 
@@ -227,6 +214,8 @@ LS 封包另外在**進入** LS FIFO 時檢查空間：`fcs_buffer` 在封包 `t
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
+<details markdown="1"><summary>2 組條件：VLAN_DISABLE、ENABLE_ROCE_ACK</summary>
+
 ### `VLAN_DISABLE`
 
 | 值 | RTL 行為 |
@@ -265,6 +254,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 設定值：
 
 - `ENABLE_ROCE_ACK` 預設 `0`
+
+</details>
 
 ## 暫存器
 

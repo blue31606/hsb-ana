@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-RoCEv2 ICRC 的計算與附加：封包複製一份去掉 Ethernet header、遮蔽規定的欄位後計算 CRC-32，原封包讀到尾端時把 ICRC 附加上去。
+**RoCEv2 ICRC 的計算與附加：封包複製一份去掉 Ethernet header、遮蔽規定的欄位後計算 CRC-32，原封包讀到尾端時把 ICRC 附加上去。**
 
 ## 方塊圖
 
@@ -16,48 +16,41 @@ RoCEv2 ICRC 的計算與附加：封包複製一份去掉 Ethernet header、遮�
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `axis_drop_hdr` | [`axis_drop`](axis_drop.md) | 去掉 ICRC 不涵蓋的封包開頭（Ethernet header），只把要計算 CRC 的部分往下送。 |
-| `axis_mask_data` | [`axis_mask`](axis_mask.md) | 把 ICRC 規定要遮蔽的欄位（IP TTL / TOS / checksum、UDP checksum、BTH 保留位元等）改成全 1。 |
-| `u_axis_reg_crc` | [`axis_reg`](axis_reg.md) | CRC 計算前的暫存級。 |
-| `eth_crc_inst` | [`lfsr_hc`](lfsr_hc.md) | 並行 CRC-32 計算：每拍依 `crc_s` 與資料算出 `crc_next`。 |
-| `crc_buffer` | [`reg_fifo`](reg_fifo.md) | 每個封包一筆：存算好的 ICRC，等原封包讀到結尾時取出附加。 |
-| `u_axis_reg_ftr` | [`axis_reg`](axis_reg.md) | 原封包（未遮蔽、未去 header）的暫存級，與 CRC 計算路徑並行。 |
-| `axis_append_ftr` | [`axis_ftr`](axis_ftr.md) | 在原封包尾端附加 4 byte ICRC（`crc_en` 為 0 的封包不附加），輸出到 `o_axis_tx_*`。 |
-| 本層邏輯：本層邏輯 | — | RoCEv2 ICRC 計算。 |
+### `axis_drop_hdr`（[`axis_drop`](axis_drop.md)）
 
-### `axis_drop_hdr`（axis_drop）
+**去掉 ICRC 不涵蓋的封包開頭（Ethernet header），只把要計算 CRC 的部分往下送。**
 
-去掉 ICRC 不涵蓋的封包開頭（Ethernet header），只把要計算 CRC 的部分往下送。
+### `axis_mask_data`（[`axis_mask`](axis_mask.md)）
 
-### `axis_mask_data`（axis_mask）
+**把 ICRC 規定要遮蔽的欄位（IP TTL / TOS / checksum、UDP checksum、BTH 保留位元等）改成全 1。**
 
-把 ICRC 規定要遮蔽的欄位（IP TTL / TOS / checksum、UDP checksum、BTH 保留位元等）改成全 1。
+### `u_axis_reg_crc`（[`axis_reg`](axis_reg.md)）
 
-### `u_axis_reg_crc`（axis_reg）
+**CRC 計算前的暫存級。**
 
-CRC 計算前的暫存級。
+### `eth_crc_inst`（[`lfsr_hc`](lfsr_hc.md)）
 
-### `eth_crc_inst`（lfsr_hc）
+**並行 CRC-32 計算：每拍依 `crc_s` 與資料算出 `crc_next`。**
 
-並行 CRC-32 計算：每拍依 `crc_s` 與資料算出 `crc_next`。
+### `crc_buffer`（[`reg_fifo`](reg_fifo.md)）
 
-### `crc_buffer`（reg_fifo）
+**每個封包一筆：存算好的 ICRC，等原封包讀到結尾時取出附加。**
 
-每個封包一筆：存算好的 ICRC，等原封包讀到結尾時取出附加。
+### `u_axis_reg_ftr`（[`axis_reg`](axis_reg.md)）
 
-### `u_axis_reg_ftr`（axis_reg）
+**原封包（未遮蔽、未去 header）的暫存級，與 CRC 計算路徑並行。**
 
-原封包（未遮蔽、未去 header）的暫存級，與 CRC 計算路徑並行。
+### `axis_append_ftr`（[`axis_ftr`](axis_ftr.md)）
 
-### `axis_append_ftr`（axis_ftr）
-
-在原封包尾端附加 4 byte ICRC（`crc_en` 為 0 的封包不附加），輸出到 `o_axis_tx_*`。
+**在原封包尾端附加 4 byte ICRC（`crc_en` 為 0 的封包不附加），輸出到 `o_axis_tx_*`。**
 
 ### 本層邏輯：本層邏輯
 
-RoCEv2 ICRC 計算。進來的封包先經 `axis_mask_data` 把 IP / UDP / BTH 中規定不參與 ICRC 的欄位（TTL、checksum、FECN 等）以 `mask`（由六段 `hdr_mask` 組成）蓋成 1，再進 CRC：每個成交的 beat 由 `eth_crc_inst` 算出「累積到第 j 個 byte」的 `crc_next[j]`，`crc_s` 存整拍之後的值；最後一拍依 `tkeep` 找到最後一個有效 byte，取該位置的 CRC 取反成 `fcs_w`。`tkeep_reduced` 把幾種已知的 RoCE 尾拍長度（WRITE、WRITE IMM、AETH）對應成固定樣式。算好的 ICRC 寫進 `crc_buffer`，資料路徑到封包尾端時（`crc_pkt_done`）彈出，附加到封包後面。
+**RoCEv2 ICRC 計算。**
+
+- 進來的封包先經 `axis_mask_data` 把 IP / UDP / BTH 中規定不參與 ICRC 的欄位（TTL、checksum、FECN 等）以 `mask`（由六段 `hdr_mask` 組成）蓋成 1，再進 CRC：每個成交的 beat 由 `eth_crc_inst` 算出「累積到第 j 個 byte」的 `crc_next[j]`，`crc_s` 存整拍之後的值；最後一拍依 `tkeep` 找到最後一個有效 byte，取該位置的 CRC 取反成 `fcs_w`。
+- `tkeep_reduced` 把幾種已知的 RoCE 尾拍長度（WRITE、WRITE IMM、AETH）對應成固定樣式。
+- 算好的 ICRC 寫進 `crc_buffer`，資料路徑到封包尾端時（`crc_pkt_done`）彈出，附加到封包後面。
 
 ## 運作機制
 

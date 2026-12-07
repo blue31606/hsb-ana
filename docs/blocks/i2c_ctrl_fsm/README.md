@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-I2C 主控制器（定義 `I2C_INST` 時存在）。軟體在資料緩衝寫好一筆交易（裝置位址、寫入 byte 數、讀取 byte 數）後啟動，本模組把交易拆成一連串 byte 命令交給 `i2c` byte 層執行，讀回的資料寫回緩衝；完成時送出事件。
+**I2C 主控制器（定義 `I2C_INST` 時存在）。** 軟體在資料緩衝寫好一筆交易（裝置位址、寫入 byte 數、讀取 byte 數）後啟動，本模組把交易拆成一連串 byte 命令交給 `i2c` byte 層執行，讀回的資料寫回緩衝；完成時送出事件。
 
 ## 方塊圖
 
@@ -16,28 +16,27 @@ I2C 主控制器（定義 `I2C_INST` 時存在）。軟體在資料緩衝寫好�
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | I2C 控制器的 APB 暫存器：除頻值、裝置位址、讀寫長度等設定，以及忙碌 / 完成 / NACK 狀態。 |
-| `data_buffer` | [`dp_ram`](../lib/dp_ram.md) | 資料緩衝 RAM：APB 寫入要送出的資料，I2C 讀回的資料也寫回這裡供 APB 讀取。 |
-| `i2c_ctrl_byte_inst` | [`i2c`](i2c.md) | I2C byte 層：產生 START / STOP、逐位元收送一個 byte 與 ACK… |
-| 本層邏輯：本層邏輯 | — | I2C 交易層：把軟體寫在 data buffer 裡的一筆交易（裝置位址、要寫的 byte 數、要讀的 byte 數）拆成一連串 byte… |
+### `u_reg_map`（[`s_apb_reg`](../lib/s_apb_reg.md)）
 
-### `u_reg_map`（s_apb_reg）
+**I2C 控制器的 APB 暫存器：除頻值、裝置位址、讀寫長度等設定，以及忙碌 / 完成 / NACK 狀態。**
 
-I2C 控制器的 APB 暫存器：除頻值、裝置位址、讀寫長度等設定，以及忙碌 / 完成 / NACK 狀態。
+### `data_buffer`（[`dp_ram`](../lib/dp_ram.md)）
 
-### `data_buffer`（dp_ram）
+**資料緩衝 RAM：APB 寫入要送出的資料，I2C 讀回的資料也寫回這裡供 APB 讀取。**
 
-資料緩衝 RAM：APB 寫入要送出的資料，I2C 讀回的資料也寫回這裡供 APB 讀取。
+### `i2c_ctrl_byte_inst`（[`i2c`](i2c.md)）
 
-### `i2c_ctrl_byte_inst`（i2c）
-
-I2C byte 層：產生 START / STOP、逐位元收送一個 byte 與 ACK，驅動 SCL / SDA 的 open-drain 致能。
+**I2C byte 層：產生 START / STOP、逐位元收送一個 byte 與 ACK，驅動 SCL / SDA 的 open-drain 致能。**
 
 ### 本層邏輯：本層邏輯
 
-I2C 交易層：把軟體寫在 data buffer 裡的一筆交易（裝置位址、要寫的 byte 數、要讀的 byte 數）拆成一連串 byte 命令交給 `i2c_ctrl_byte_inst`。`ctrl_reg[0][0]` 且 `i_start` 時開始：先送裝置位址（10 bit 位址多一個 `I2C_10b_DEV_ADDR`），寫 `num_wr_bytes` 個 byte；若還要讀，送 repeated start + 位址（`I2C_RS_DEV_ADDR`），再讀 `num_rd_bytes` 個 byte，最後一個讀取 byte 回 NACK（`ack_in`）並送 STOP。狀態只在 byte 層回報完成（`ack_rise`）時前進；寫入時從端 NACK 進 `I2C_PERI_NACK` 記錄錯誤並結束，arbitration lost 直接到 DONE。可連續做 `num_trans` 筆交易。讀回的 byte 依位址低 2 位寫進 32 bit 字的對應 byte（`db_wr_data`）；交易進行中 data buffer 由本 FSM 使用，閒置時才給 APB 讀寫。`o_busy` 同時放在狀態暫存器 bit 0。
+**I2C 交易層：把軟體寫在 data buffer 裡的一筆交易（裝置位址、要寫的 byte 數、要讀的 byte 數）拆成一連串 byte 命令交給 `i2c_ctrl_byte_inst`。**
+
+- `ctrl_reg[0][0]` 且 `i_start` 時開始：先送裝置位址（10 bit 位址多一個 `I2C_10b_DEV_ADDR`），寫 `num_wr_bytes` 個 byte；若還要讀，送 repeated start + 位址（`I2C_RS_DEV_ADDR`），再讀 `num_rd_bytes` 個 byte，最後一個讀取 byte 回 NACK（`ack_in`）並送 STOP。
+- 狀態只在 byte 層回報完成（`ack_rise`）時前進；寫入時從端 NACK 進 `I2C_PERI_NACK` 記錄錯誤並結束，arbitration lost 直接到 DONE。
+- 可連續做 `num_trans` 筆交易。
+- 讀回的 byte 依位址低 2 位寫進 32 bit 字的對應 byte（`db_wr_data`）；交易進行中 data buffer 由本 FSM 使用，閒置時才給 APB 讀寫。
+- `o_busy` 同時放在狀態暫存器 bit 0。
 
 ## 運作機制
 

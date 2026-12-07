@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-host 往感測器（sensor TX）方向的封包前處理，整個 IP 一份，服務所有 host 埠。
+**host 往感測器（sensor TX）方向的封包前處理，整個 IP 一份，服務所有 host 埠。** 
 
 `rx_parser` 送來的 RoCE 寫入封包在這裡去掉 header 與 ICRC，只留 payload；再依 BTH 目的 QP 的 [8:1] 把 payload 送到對應的 sensor TX 通道。
 
@@ -18,23 +18,17 @@ host 往感測器（sensor TX）方向的封包前處理，整個 IP 一份，�
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `stx_axis_drop` | [`axis_drop`](../lib/axis_drop.md) | 每個 host 埠一份：去掉封包開頭 `HDR_BYTES` byte 的 header |
-| `stx_axis_drop_tail` | [`axis_drop_tail`](../lib/axis_drop_tail.md) | 每個 host 埠一份：去掉封包最後 4 byte（ICRC）。 |
-| 本層邏輯：依 QP 分流 | — | 依 BTH 的目的 QP 分流：`QP[8:1] == i + 1` 的封包送往第 i 個感測器 TX。 |
+### `stx_axis_drop`（[`axis_drop`](../lib/axis_drop.md)）
 
-### `stx_axis_drop`（axis_drop）
+**每個 host 埠一份：去掉封包開頭 `HDR_BYTES` byte 的 header；目的 QP 的 [8:1] 放在 `tuser` 跟著資料往下走。**
 
-每個 host 埠一份：去掉封包開頭 `HDR_BYTES` byte 的 header；目的 QP 的 [8:1] 放在 `tuser` 跟著資料往下走。
+### `stx_axis_drop_tail`（[`axis_drop_tail`](../lib/axis_drop_tail.md)）
 
-### `stx_axis_drop_tail`（axis_drop_tail）
-
-每個 host 埠一份：去掉封包最後 4 byte（ICRC）。
+**每個 host 埠一份：去掉封包最後 4 byte（ICRC）。**
 
 ### 本層邏輯：依 QP 分流
 
-依 BTH 的目的 QP 分流：`QP[8:1] == i + 1` 的封包送往第 i 個感測器 TX。
+**依 BTH 的目的 QP 分流：`QP[8:1] == i + 1` 的封包送往第 i 個感測器 TX。**
 
 詳細說明見「[依 QP 分流](sensor_tx_pkt_proc-logic.md)」。
 

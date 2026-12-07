@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-開機時依初始化表寫入暫存器，整個 IP 一份（定義 `N_INIT_REG` 時存在）。`i_init` 上升後啟動 APB master `m_apb_reg`，依序寫入 `N_INIT_REG` 筆位址 / 資料，完成後 `o_done` 拉高。
+**開機時依初始化表寫入暫存器，整個 IP 一份（定義 `N_INIT_REG` 時存在）。** `i_init` 上升後啟動 APB master `m_apb_reg`，依序寫入 `N_INIT_REG` 筆位址 / 資料，完成後 `o_done` 拉高。
 
 ## 方塊圖
 
@@ -16,18 +16,13 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_reg_init` | [`m_apb_reg`](../lib/m_apb_reg.md) | APB master：依序取出 `init_addr` / `init_data`… |
-| 本層邏輯：本層邏輯 | — | 開機初始化的觸發與完成旗標：`i_init` 的上升沿產生 `init_en`（一旦拉起就保持）… |
+### `u_reg_init`（[`m_apb_reg`](../lib/m_apb_reg.md)）
 
-### `u_reg_init`（m_apb_reg）
-
-APB master：依序取出 `init_addr` / `init_data`，對每筆發出一次 APB 寫入，全部完成後回報 `init_done`（錯誤時 `init_err`）。
+**APB master：依序取出 `init_addr` / `init_data`，對每筆發出一次 APB 寫入，全部完成後回報 `init_done`（錯誤時 `init_err`）。**
 
 ### 本層邏輯：本層邏輯
 
-開機初始化的觸發與完成旗標：`i_init` 的上升沿產生 `init_en`（一旦拉起就保持），啟動 `u_reg_init`（m_apb_reg）依序寫入初始暫存器表；`u_reg_init` 回報 `init_done` 後，`o_done` 被設起並保持到 reset。
+**開機初始化的觸發與完成旗標：`i_init` 的上升沿產生 `init_en`（一旦拉起就保持），啟動 `u_reg_init`（m_apb_reg）依序寫入初始暫存器表；`u_reg_init` 回報 `init_done` 後，`o_done` 被設起並保持到 reset。**
 
 ## 運作機制
 

@@ -4,7 +4,10 @@
 
 ## 功能綜觀
 
-APB 互連，整個 IP 一份。把各 APB master（ECB、`sys_init`、`eeprom_info`、事件序列器）的存取依位址分層解碼到所有模組的暫存器：第一層分大區塊，第二層再分到各 host 埠、sensor RX / TX、周邊與 RoCE。另有逾時看門狗：slave 太久沒回應時回錯誤。
+**APB 互連，整個 IP 一份。**
+
+- 把各 APB master（ECB、`sys_init`、`eeprom_info`、事件序列器）的存取依位址分層解碼到所有模組的暫存器：第一層分大區塊，第二層再分到各 host 埠、sensor RX / TX、周邊與 RoCE。
+- 另有逾時看門狗：slave 太久沒回應時回錯誤。
 
 ## 方塊圖
 
@@ -18,27 +21,27 @@ APB 互連，整個 IP 一份。把各 APB master（ECB、`sys_init`、`eeprom_i
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_apb_switch` 等 12 個 | [`apb_switch`](apb_switch.md) | APB 位址解碼與多工：每個 switch 依位址把上游存取分到下游的一組 slave（第一層分大區塊… |
-| `u_apb_ff_lvl2` | [`apb_ff`](apb_ff.md) | 第一層與第二層 switch 之間的 APB 暫存級，切斷長路徑的時序。 |
-| 本層邏輯：本層邏輯 | — | 兩件事。 |
+### `u_apb_switch` 等 12 個（[`apb_switch`](apb_switch.md)）
 
-### `u_apb_switch` 等 12 個（apb_switch）
+**APB 位址解碼與多工：每個 switch 依位址把上游存取分到下游的一組 slave（第一層分大區塊，第二層再分到各 host 埠、sensor RX / TX、周邊、RoCE 等），並把被選中 slave 的回應送回；逾時時回應錯誤。**
 
-APB 位址解碼與多工：每個 switch 依位址把上游存取分到下游的一組 slave（第一層分大區塊，第二層再分到各 host 埠、sensor RX / TX、周邊、RoCE 等），並把被選中 slave 的回應送回；逾時時回應錯誤。
+### `u_apb_ff_lvl2`（[`apb_ff`](apb_ff.md)）
 
-### `u_apb_ff_lvl2`（apb_ff）
-
-第一層與第二層 switch 之間的 APB 暫存級，切斷長路徑的時序。
+**第一層與第二層 switch 之間的 APB 暫存級，切斷長路徑的時序。**
 
 ### 本層邏輯：本層邏輯
 
-兩件事。(1) APB 逾時看門狗：`penable` 拉起後 `err_wd_cnt` 每拍加一，數到 256（`err_wd_cnt[8]`）時 `apb_timeout` 成立並停止計數；這個旗標送到每一個 `apb_switch`；逾時時 `apb_switch` 以錯誤結束該筆存取。請求結束後計數清零。(2) 外部 APB 埠的打包：把 `N_EXT_APB` 個外接從端的 `psel` 拉成輸出向量 `o_apb_psel`，並把外部送回的 `pready`、`prdata`、`pserr` 組回內部的 `apb_s2m_ext` 結構；沒有外接埠的設定下 `o_apb_psel` 固定為 0。
+**兩件事。**
+
+- (1) APB 逾時看門狗：`penable` 拉起後 `err_wd_cnt` 每拍加一，數到 256（`err_wd_cnt[8]`）時 `apb_timeout` 成立並停止計數；這個旗標送到每一個 `apb_switch`；逾時時 `apb_switch` 以錯誤結束該筆存取。
+- 請求結束後計數清零。
+- (2) 外部 APB 埠的打包：把 `N_EXT_APB` 個外接從端的 `psel` 拉成輸出向量 `o_apb_psel`，並把外部送回的 `pready`、`prdata`、`pserr` 組回內部的 `apb_s2m_ext` 結構；沒有外接埠的設定下 `o_apb_psel` 固定為 0。
 
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>2 組條件：N_SENSOR_TX、N_EXT_APB</summary>
 
 ### `N_SENSOR_TX`
 
@@ -65,6 +68,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `N_EXT_APB` 預設 `2`
 - `HOLOLINK_top` 的 `u_apb_intc` 傳入 `NUM_REG_INST`
+
+</details>
 
 ## 相關
 

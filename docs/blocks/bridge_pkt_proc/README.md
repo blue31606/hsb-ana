@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-Bridge 模式（定義 `BRIDGE_IF_INST`）的封包轉送，整個 IP 一份。
+**Bridge 模式（定義 `BRIDGE_IF_INST`）的封包轉送，整個 IP 一份。** 
 
 此模式下感測器介面被當作額外的 Ethernet 埠：host 埠收到的封包依 `routing_table` 查得的目的地送往感測器介面或其他 host 埠，感測器介面收到的封包送往 host 埠；PTP Delay_Req / Delay_Resp 另有對應處理。
 
@@ -20,58 +20,51 @@ Bridge 模式（定義 `BRIDGE_IF_INST`）的封包轉送，整個 IP 一份。
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | bridge 的 APB 暫存器：轉送設定與統計。 |
-| `u_axis_hif_rx_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | 每個 host 埠一份的接收緩衝：存下 host 送來的封包，等目的地決定後送往感測器介面或其他 host 埠。 |
-| `dest_buffer` | [`sc_fifo`](../lib/sc_fifo.md) | 每個 host 埠一份、每個封包一筆的目的地 FIFO：存 `rx_parser` 查得的目的埠，與封包資料一起讀出。 |
-| `u_rrarb_host` | [`rrarb`](../lib/rrarb.md) | 輪流授權要送往 host 埠的來源。 |
-| `u_rrarb_sensor` | [`rrarb`](../lib/rrarb.md) | 輪流授權要送往感測器介面的來源，並輸出授權索引。 |
-| `u_axis_hif_tx_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | 每個 host 埠一份的送出緩衝：收集感測器介面或其他 host 埠轉來的封包，送往 `o_hif_axis_*`。 |
-| `axis_ptp_mask` | [`axis_mask`](../lib/axis_mask.md) | 每個感測器介面一份：轉送 PTP 封包時，依 `ptp_mask` 改寫封包中的指定位元組（例如 PTP 欄位）。 |
-| `u_axis_sif_tx_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | 每個感測器介面一份的送出緩衝，輸出到 `o_sif_axis_*`。 |
-| `ptp_del_req_buffer` | [`sc_fifo`](../lib/sc_fifo.md) | 記錄感測器端送出的 PTP Delay_Req，供本層邏輯在轉送 Delay_Resp 時比對回應的對象。 |
-| 本層邏輯：本層邏輯 | — | bridge 模式的本層邏輯，分四部分。 |
+### `u_reg_map`（[`s_apb_reg`](../lib/s_apb_reg.md)）
 
-### `u_reg_map`（s_apb_reg）
+**bridge 的 APB 暫存器：轉送設定與統計。**
 
-bridge 的 APB 暫存器：轉送設定與統計。
+### `u_axis_hif_rx_buffer`（[`axis_buffer`](../lib/axis_buffer.md)）
 
-### `u_axis_hif_rx_buffer`（axis_buffer）
+**每個 host 埠一份的接收緩衝：存下 host 送來的封包，等目的地決定後送往感測器介面或其他 host 埠。**
 
-每個 host 埠一份的接收緩衝：存下 host 送來的封包，等目的地決定後送往感測器介面或其他 host 埠。
+### `dest_buffer`（[`sc_fifo`](../lib/sc_fifo.md)）
 
-### `dest_buffer`（sc_fifo）
+**每個 host 埠一份、每個封包一筆的目的地 FIFO：存 `rx_parser` 查得的目的埠，與封包資料一起讀出。**
 
-每個 host 埠一份、每個封包一筆的目的地 FIFO：存 `rx_parser` 查得的目的埠，與封包資料一起讀出。
+### `u_rrarb_host`（[`rrarb`](../lib/rrarb.md)）
 
-### `u_rrarb_host`（rrarb）
+**輪流授權要送往 host 埠的來源。**
 
-輪流授權要送往 host 埠的來源。
+### `u_rrarb_sensor`（[`rrarb`](../lib/rrarb.md)）
 
-### `u_rrarb_sensor`（rrarb）
+**輪流授權要送往感測器介面的來源，並輸出授權索引。**
 
-輪流授權要送往感測器介面的來源，並輸出授權索引。
+### `u_axis_hif_tx_buffer`（[`axis_buffer`](../lib/axis_buffer.md)）
 
-### `u_axis_hif_tx_buffer`（axis_buffer）
+**每個 host 埠一份的送出緩衝：收集感測器介面或其他 host 埠轉來的封包，送往 `o_hif_axis_*`。**
 
-每個 host 埠一份的送出緩衝：收集感測器介面或其他 host 埠轉來的封包，送往 `o_hif_axis_*`。
+### `axis_ptp_mask`（[`axis_mask`](../lib/axis_mask.md)）
 
-### `axis_ptp_mask`（axis_mask）
+**每個感測器介面一份：轉送 PTP 封包時，依 `ptp_mask` 改寫封包中的指定位元組（例如 PTP 欄位）。**
 
-每個感測器介面一份：轉送 PTP 封包時，依 `ptp_mask` 改寫封包中的指定位元組（例如 PTP 欄位）。
+### `u_axis_sif_tx_buffer`（[`axis_buffer`](../lib/axis_buffer.md)）
 
-### `u_axis_sif_tx_buffer`（axis_buffer）
+**每個感測器介面一份的送出緩衝，輸出到 `o_sif_axis_*`。**
 
-每個感測器介面一份的送出緩衝，輸出到 `o_sif_axis_*`。
+### `ptp_del_req_buffer`（[`sc_fifo`](../lib/sc_fifo.md)）
 
-### `ptp_del_req_buffer`（sc_fifo）
-
-記錄感測器端送出的 PTP Delay_Req，供本層邏輯在轉送 Delay_Resp 時比對回應的對象。
+**記錄感測器端送出的 PTP Delay_Req，供本層邏輯在轉送 Delay_Resp 時比對回應的對象。**
 
 ### 本層邏輯：本層邏輯
 
-bridge 模式的本層邏輯，分四部分。(1) host 端目的地查詢：每個 host 埠封包第一拍時發 `mac_req`，把目的 MAC 送 CAM 查詢（`o_mac_addr`）；CAM 回應前若封包已結束（或是單拍封包）就拉低 `hif_axis_tready` 反壓，等回應（`i_dest_val` 上升）才放行。查到的 `dest_info` 若是廣播，只有 `ctrl_reg[0]` 中該埠允許廣播時才送，否則清 0（丟棄）。(2) 輸出仲裁：sensor 與 host 兩組 rrarb 的授權合成 `gnt_idx`（host 優先覆蓋），`sif_tx_busy` / `hif_tx_busy` 記錄各輸出埠是否正在被一個封包佔用，封包結束（`tx_eop`）時清除；host buffer 讀出時用 `dest_buf_rd_active` 從 `dest_buffer` 取出該包的目的地。(3) PTP 駐留時間（transparent clock）：host 側在收到 Sync 時開始計時 `hif_res_time`，SIF 送出 PTP 封包時停止，乘上 `default_inc` 得到 `hif_correction_val`；SIF 側 `sif_res_time` 對 Delay_Req 做相同處理，結果用來修正 PTP 的 correctionField。(4) `r_sif_gnt` 把 SIF 授權延遲 `IS_PTP_DEL` 拍，對齊 `ptp_del_req_buffer` 的判斷結果；狀態暫存器目前固定為 0。
+**bridge 模式的本層邏輯，分四部分。**
+
+- (1) host 端目的地查詢：每個 host 埠封包第一拍時發 `mac_req`，把目的 MAC 送 CAM 查詢（`o_mac_addr`）；CAM 回應前若封包已結束（或是單拍封包）就拉低 `hif_axis_tready` 反壓，等回應（`i_dest_val` 上升）才放行。
+- 查到的 `dest_info` 若是廣播，只有 `ctrl_reg[0]` 中該埠允許廣播時才送，否則清 0（丟棄）。
+- (2) 輸出仲裁：sensor 與 host 兩組 rrarb 的授權合成 `gnt_idx`（host 優先覆蓋），`sif_tx_busy` / `hif_tx_busy` 記錄各輸出埠是否正在被一個封包佔用，封包結束（`tx_eop`）時清除；host buffer 讀出時用 `dest_buf_rd_active` 從 `dest_buffer` 取出該包的目的地。
+- (3) PTP 駐留時間（transparent clock）：host 側在收到 Sync 時開始計時 `hif_res_time`，SIF 送出 PTP 封包時停止，乘上 `default_inc` 得到 `hif_correction_val`；SIF 側 `sif_res_time` 對 Delay_Req 做相同處理，結果用來修正 PTP 的 correctionField。
+- (4) `r_sif_gnt` 把 SIF 授權延遲 `IS_PTP_DEL` 拍，對齊 `ptp_del_req_buffer` 的判斷結果；狀態暫存器目前固定為 0。
 
 ## 運作機制
 
@@ -129,20 +122,6 @@ two-step 透明時鐘：把 Sync 與 Delay_Req 在 bridge 內停留的時間（r
 - 計時以 HIF 時脈拍數計（16 bit，`W_RES`），乘上 `default_inc`（每拍奈秒數，含 24 bit 小數）後取整數奈秒的低 24 bit（`W_NS_RES`）。
 - 修正值放在 Ethernet frame 的 byte 22–27（`ptp_mask[223:176]`）：14 byte Ethernet header + PTP header 的 offset 8，也就是 correctionField 的高 48 bit（整數奈秒）。這是 Layer 2 PTP（EtherType `0x88F7`、沒有 VLAN）封包中 correctionField 的位置；修正一律寫在這個固定 byte 位置。
 - 修正用 `axis_mask` 的 OR。
-
-## 條件分支
-
-RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
-
-### `SIMULATION`
-
-模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。
-
-只改變本模組自己邏輯的條件：定義了 `SIMULATION`、`else`：未定義 SIMULATION。
-
-設定值：
-
-- `SIMULATION`：各板級都未定義
 
 ## 暫存器
 

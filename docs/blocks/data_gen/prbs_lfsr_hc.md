@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-並行 PRBS 產生器：每拍依目前狀態以展開的 XOR 方程式產生 `DATA_WIDTH` 位元的偽隨機序列。
+**並行 PRBS 產生器：每拍依目前狀態以展開的 XOR 方程式產生 `DATA_WIDTH` 位元的偽隨機序列。**
 
 ## 方塊圖
 
@@ -24,6 +24,8 @@ PRBS31 產生器的一步（純組合邏輯）：多項式 x³¹ + x²⁸ + 1，
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
+<details markdown="1"><summary>1 組條件：DATA_WIDTH</summary>
+
 ### `DATA_WIDTH`
 
 依 `DATA_WIDTH` 選擇一組展開後的 PRBS XOR 方程式，每拍產生 `DATA_WIDTH` 位元；只有列出的寬度有實作。
@@ -34,6 +36,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `DATA_WIDTH` 預設 `8`
 - `data_gen` 的 `u_prbs_lfsr_hc` 傳入 `GEN_DWIDTH`
+
+</details>
 
 ## 相關
 

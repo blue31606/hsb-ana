@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-Bridge 模式的 MAC 位址表，整個 IP 一份。
+**Bridge 模式的 MAC 位址表，整個 IP 一份。** 
 
 從各感測器介面收到的封包學習來源 MAC（寫入 CAM），`bridge_pkt_proc` 以目的 MAC 查詢時回傳對應的感測器介面；並判斷封包是否為 PTP Delay_Req。
 
@@ -18,33 +18,29 @@ Bridge 模式的 MAC 位址表，整個 IP 一份。
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `axis_to_destmac` | [`axis_to_vec`](../lib/axis_to_vec.md) | 每個感測器輸入一份：收集封包開頭的 header，取出來源 MAC 位址，並判斷是否為 PTP Delay_Req。 |
-| `u_rrarb_host` | [`rrarb`](../lib/rrarb.md) | 在多個 host 埠的查表請求（`i_mac_req`）之間輪流授權，一次處理一個查詢。 |
-| `u_rrarb_sensor` | [`rrarb`](../lib/rrarb.md) | 在多個感測器輸入的來源 MAC 之間輪流授權，被選中的 MAC 寫入 CAM（`wr_idx` 為該輸入編號）。 |
-| `routing_cam` | [`cam`](../lib/cam.md) | MAC 位址的 CAM（深度 `DEPTH`）：寫入時記錄 MAC → 感測器輸入編號，讀取時以目的 MAC 查出對應的輸入。 |
-| 本層邏輯：本層邏輯 | — | bridge 模式的 MAC 學習與查詢表。 |
+### `axis_to_destmac`（[`axis_to_vec`](../lib/axis_to_vec.md)）
 
-### `axis_to_destmac`（axis_to_vec）
+**每個感測器輸入一份：收集封包開頭的 header，取出來源 MAC 位址，並判斷是否為 PTP Delay_Req。**
 
-每個感測器輸入一份：收集封包開頭的 header，取出來源 MAC 位址，並判斷是否為 PTP Delay_Req。
+### `u_rrarb_host`（[`rrarb`](../lib/rrarb.md)）
 
-### `u_rrarb_host`（rrarb）
+**在多個 host 埠的查表請求（`i_mac_req`）之間輪流授權，一次處理一個查詢。**
 
-在多個 host 埠的查表請求（`i_mac_req`）之間輪流授權，一次處理一個查詢。
+### `u_rrarb_sensor`（[`rrarb`](../lib/rrarb.md)）
 
-### `u_rrarb_sensor`（rrarb）
+**在多個感測器輸入的來源 MAC 之間輪流授權，被選中的 MAC 寫入 CAM（`wr_idx` 為該輸入編號）。**
 
-在多個感測器輸入的來源 MAC 之間輪流授權，被選中的 MAC 寫入 CAM（`wr_idx` 為該輸入編號）。
+### `routing_cam`（[`cam`](../lib/cam.md)）
 
-### `routing_cam`（cam）
-
-MAC 位址的 CAM（深度 `DEPTH`）：寫入時記錄 MAC → 感測器輸入編號，讀取時以目的 MAC 查出對應的輸入。
+**MAC 位址的 CAM（深度 `DEPTH`）：寫入時記錄 MAC → 感測器輸入編號，讀取時以目的 MAC 查出對應的輸入。**
 
 ### 本層邏輯：本層邏輯
 
-bridge 模式的 MAC 學習與查詢表。學習：每個 sensor 輸入收到封包 header（`hdr_valid` 上升）時取出來源 MAC（`hdr_data[95:48]`）放進 `mac_data`，`mac_valid` 等待 `u_rrarb_sensor` 授權；CAM 空閒時（沒有查詢請求）把「來源 MAC → 這個輸入的 one-hot」寫進 `routing_cam`。查詢：host 端送來 `i_mac_req` 時（查詢優先於學習），用 `u_rrarb_host` 選一個 host 埠，以它的目的 MAC 查 CAM；兩拍後得到結果 `o_dest_port`：廣播 MAC 或 PTP 多播位址送所有埠、全 0 MAC 丟棄、其餘用 CAM 查到的埠。另外偵測 PTP：目的位址是可轉發的 PTP 多播時拉 `o_chk_del_req`，Ethernet type 是 PTP 且訊息型別是 Delay_Req 時拉 `o_is_del_req`，給 bridge 計算駐留時間。
+**bridge 模式的 MAC 學習與查詢表。**
+
+- 學習：每個 sensor 輸入收到封包 header（`hdr_valid` 上升）時取出來源 MAC（`hdr_data[95:48]`）放進 `mac_data`，`mac_valid` 等待 `u_rrarb_sensor` 授權；CAM 空閒時（沒有查詢請求）把「來源 MAC → 這個輸入的 one-hot」寫進 `routing_cam`。
+- 查詢：host 端送來 `i_mac_req` 時（查詢優先於學習），用 `u_rrarb_host` 選一個 host 埠，以它的目的 MAC 查 CAM；兩拍後得到結果 `o_dest_port`：廣播 MAC 或 PTP 多播位址送所有埠、全 0 MAC 丟棄、其餘用 CAM 查到的埠。
+- 另外偵測 PTP：目的位址是可轉發的 PTP 多播時拉 `o_chk_del_req`，Ethernet type 是 PTP 且訊息型別是 Delay_Req 時拉 `o_is_del_req`，給 bridge 計算駐留時間。
 
 ## 運作機制
 

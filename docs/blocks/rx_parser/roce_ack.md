@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-RoCE RC 接收端的 ACK / NAK 產生器，位於 `rx_parser` 內（`ENABLE_ROCE_ACK = 1` 時存在）。依收到封包的 BTH（QP、PSN、opcode）與 QP RAM 中的期望 PSN 判斷是否正確，產生 ACK 或 NAK 封包並附加 ICRC。
+**RoCE RC 接收端的 ACK / NAK 產生器，位於 `rx_parser` 內（`ENABLE_ROCE_ACK = 1` 時存在）。** 依收到封包的 BTH（QP、PSN、opcode）與 QP RAM 中的期望 PSN 判斷是否正確，產生 ACK 或 NAK 封包並附加 ICRC。
 
 ## 方塊圖
 
@@ -16,38 +16,33 @@ RoCE RC 接收端的 ACK / NAK 產生器，位於 `rx_parser` 內（`ENABLE_ROCE
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `err_fifo` | [`sc_fifo`](../lib/sc_fifo.md) | 每個封包一筆：記錄 PSN / QP 檢查是否錯誤，供 `rx_parser` 決定是否丟棄該封包。 |
-| `roce_ack_to_axis` | [`vec_to_axis`](../lib/vec_to_axis.md) | 把 ACK 封包的內容（header 欄位與 AETH）從向量轉成 AXIS 拍。 |
-| `u_host_qp_ram` | [`s_apb_ram`](../lib/s_apb_ram.md) | host QP RAM（APB 可讀寫）：每個 QP 的對方位址、期望 PSN 等，產生 ACK 時讀出。 |
-| `u_roce_icrc` | [`roce_icrc`](../lib/roce_icrc.md) | 計算 ACK 封包的 ICRC 並附加在尾端。 |
-| `u_axis_out_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | ACK 封包的輸出緩衝，輸出到 `o_axis_*`。 |
-| 本層邏輯：本層邏輯 | — | RoCE RC（可靠連線）接收端的 ACK / NAK 產生。 |
+### `err_fifo`（[`sc_fifo`](../lib/sc_fifo.md)）
 
-### `err_fifo`（sc_fifo）
+**每個封包一筆：記錄 PSN / QP 檢查是否錯誤，供 `rx_parser` 決定是否丟棄該封包。**
 
-每個封包一筆：記錄 PSN / QP 檢查是否錯誤，供 `rx_parser` 決定是否丟棄該封包。
+### `roce_ack_to_axis`（[`vec_to_axis`](../lib/vec_to_axis.md)）
 
-### `roce_ack_to_axis`（vec_to_axis）
+**把 ACK 封包的內容（header 欄位與 AETH）從向量轉成 AXIS 拍。**
 
-把 ACK 封包的內容（header 欄位與 AETH）從向量轉成 AXIS 拍。
+### `u_host_qp_ram`（[`s_apb_ram`](../lib/s_apb_ram.md)）
 
-### `u_host_qp_ram`（s_apb_ram）
+**host QP RAM（APB 可讀寫）：每個 QP 的對方位址、期望 PSN 等，產生 ACK 時讀出。**
 
-host QP RAM（APB 可讀寫）：每個 QP 的對方位址、期望 PSN 等，產生 ACK 時讀出。
+### `u_roce_icrc`（[`roce_icrc`](../lib/roce_icrc.md)）
 
-### `u_roce_icrc`（roce_icrc）
+**計算 ACK 封包的 ICRC 並附加在尾端。**
 
-計算 ACK 封包的 ICRC 並附加在尾端。
+### `u_axis_out_buffer`（[`axis_buffer`](../lib/axis_buffer.md)）
 
-### `u_axis_out_buffer`（axis_buffer）
-
-ACK 封包的輸出緩衝，輸出到 `o_axis_*`。
+**ACK 封包的輸出緩衝，輸出到 `o_axis_*`。**
 
 ### 本層邏輯：本層邏輯
 
-RoCE RC（可靠連線）接收端的 ACK / NAK 產生。每個封包的 header（Ethernet / IP / UDP / BTH）在 `i_hdr_valid` 時鎖存；`pending_*` 記住這個封包的資訊（是不是 STX 資料、是否為訊息的第一 / 最後封包、屬於哪個 sensor 通道），等封包收完（`i_pkt_done`，並帶有是否出錯）再決定回應。決策（依優先順序）：(1) 該通道尚未初始化——採用這個封包的 PSN 作為起點並 ACK；(2) 錯誤注入（測試用）——回 NAK 或 RNR NAK；(3) 啟用 RNR 且下游 STX 通道未就緒——回 RNR NAK（請對方稍後重送）；(4) PSN 等於期望值——接受，期望 PSN 加一、訊息結束時 MSN 加一，若封包要求 ACK（`ack_req`）就回 ACK；(5) PSN 大於期望值（中間掉包）——丟棄並回 NAK（sequence error，同一段只回一次，`has_nacked`）；(6) PSN 小於期望值（重複）——丟棄、不回應。新的 PSN / MSN 寫回每通道的狀態 RAM（`sts_ram_*`），回應封包由 `roce_ack_to_axis` 產生，丟棄判定（`pkt_err`）寫進 `err_fifo` 給資料路徑丟包。
+**RoCE RC（可靠連線）接收端的 ACK / NAK 產生。**
+
+- 每個封包的 header（Ethernet / IP / UDP / BTH）在 `i_hdr_valid` 時鎖存；`pending_*` 記住這個封包的資訊（是不是 STX 資料、是否為訊息的第一 / 最後封包、屬於哪個 sensor 通道），等封包收完（`i_pkt_done`，並帶有是否出錯）再決定回應。
+- 決策（依優先順序）：(1) 該通道尚未初始化——採用這個封包的 PSN 作為起點並 ACK；(2) 錯誤注入（測試用）——回 NAK 或 RNR NAK；(3) 啟用 RNR 且下游 STX 通道未就緒——回 RNR NAK（請對方稍後重送）；(4) PSN 等於期望值——接受，期望 PSN 加一、訊息結束時 MSN 加一，若封包要求 ACK（`ack_req`）就回 ACK；(5) PSN 大於期望值（中間掉包）——丟棄並回 NAK（sequence error，同一段只回一次，`has_nacked`）；(6) PSN 小於期望值（重複）——丟棄、不回應。
+- 新的 PSN / MSN 寫回每通道的狀態 RAM（`sts_ram_*`），回應封包由 `roce_ack_to_axis` 產生，丟棄判定（`pkt_err`）寫進 `err_fifo` 給資料路徑丟包。
 
 ## 運作機制
 

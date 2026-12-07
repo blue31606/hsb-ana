@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-多級同步器：每個位元一條 `SYNC_DEPTH` 級的移位暫存器，帶合成屬性讓工具把它們放在一起、不做最佳化，用於單一位元或 Gray code 跨時脈。
+**多級同步器：每個位元一條 `SYNC_DEPTH` 級的移位暫存器，帶合成屬性讓工具把它們放在一起、不做最佳化，用於單一位元或 Gray code 跨時脈。**
 
 ## 方塊圖
 
@@ -26,6 +26,8 @@
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
+<details markdown="1"><summary>1 組條件：RST_SYNC</summary>
+
 ### `RST_SYNC`
 
 | 值 | RTL 行為 |
@@ -46,6 +48,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `dc_fifo_generic` 的 `rd_ptr_sync_inst` 傳入 `RST_SYNC`
 - `dc_fifo_generic` 的 `wr_ptr_sync_inst` 傳入 `RST_SYNC`
 - `streaming_cdc` 的 `u_dst_ready_sync` 傳入 `"TRUE"`
+
+</details>
 
 ## 相關
 

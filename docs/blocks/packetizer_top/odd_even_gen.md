@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-Batcher odd-even merge 排序網路，在 `packetizer` 中當作可程式化的置換網路：依每級的選擇訊號交換相鄰元素，把 `SORT_RESOLUTION` 位元的單位重新排列。每 `PIPE_DEPTH` 級插一級暫存器。
+**Batcher odd-even merge 排序網路，在 `packetizer` 中當作可程式化的置換網路：依每級的選擇訊號交換相鄰元素，把 `SORT_RESOLUTION` 位元的單位重新排列。** 每 `PIPE_DEPTH` 級插一級暫存器。
 
 ## 方塊圖
 
@@ -24,6 +24,8 @@ Batcher odd-even merge 排序網路，在 `packetizer` 中當作可程式化的�
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
+<details markdown="1"><summary>1 組條件：PIPE_DEPTH / SORT_DEPTH</summary>
+
 ### `PIPE_DEPTH` / `SORT_DEPTH`
 
 排序網路每 `PIPE_DEPTH` 級（或 `SORT_DEPTH == 1` 時每級）插入一級暫存器，資料、bypass 與選擇訊號一起打拍；其餘級為組合邏輯。
@@ -36,6 +38,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `packetizer` 的 `sort_inst` 傳入 `SORT_PIPE_DEPTH`
 - `SORT_DEPTH` 預設 `21`
 - `packetizer` 的 `sort_inst` 傳入 `SORT_DEPTH`
+
+</details>
 
 ## 相關
 

@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-去掉每個封包最後 `DROP_WIDTH` 位元（例如 FCS、ICRC）：資料延遲幾拍，看到 `tlast` 時就能決定尾端位置，修正最後一拍的 `tkeep` 與 `tlast`。
+**去掉每個封包最後 `DROP_WIDTH` 位元（例如 FCS、ICRC）：資料延遲幾拍，看到 `tlast` 時就能決定尾端位置，修正最後一拍的 `tkeep` 與 `tlast`。**
 
 ## 方塊圖
 

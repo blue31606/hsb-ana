@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-SPI 主控制器（定義 `SPI_INST` 時存在）。軟體在資料緩衝寫好一筆交易（命令、寫入、讀取、turnaround 長度）後啟動，本模組把交易拆成一連串 byte 命令交給 `spi` 位元層執行，讀回的資料寫回緩衝；完成時送出事件。
+**SPI 主控制器（定義 `SPI_INST` 時存在）。** 軟體在資料緩衝寫好一筆交易（命令、寫入、讀取、turnaround 長度）後啟動，本模組把交易拆成一連串 byte 命令交給 `spi` 位元層執行，讀回的資料寫回緩衝；完成時送出事件。
 
 ## 方塊圖
 
@@ -16,28 +16,25 @@ SPI 主控制器（定義 `SPI_INST` 時存在）。軟體在資料緩衝寫好�
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | SPI 控制器的 APB 暫存器：除頻值、命令長度、致能等設定，以及忙碌 / 完成狀態。 |
-| `data_buffer` | [`dp_ram`](../lib/dp_ram.md) | 資料緩衝 RAM：APB 寫入要送出的資料，SPI 讀回的資料也寫回這裡供 APB 讀取。 |
-| `spi` | [`spi`](spi.md) | SPI 位元層：依設定產生 CS、SCLK，逐位元移出 / 移入 SDIO 資料。 |
-| 本層邏輯：本層邏輯 | — | SPI 交易層：把軟體寫在 data buffer 裡的一筆交易（命令長度、寫入長度、讀取長度、turnaround 長度）拆成一連串 by… |
+### `u_reg_map`（[`s_apb_reg`](../lib/s_apb_reg.md)）
 
-### `u_reg_map`（s_apb_reg）
+**SPI 控制器的 APB 暫存器：除頻值、命令長度、致能等設定，以及忙碌 / 完成狀態。**
 
-SPI 控制器的 APB 暫存器：除頻值、命令長度、致能等設定，以及忙碌 / 完成狀態。
+### `data_buffer`（[`dp_ram`](../lib/dp_ram.md)）
 
-### `data_buffer`（dp_ram）
+**資料緩衝 RAM：APB 寫入要送出的資料，SPI 讀回的資料也寫回這裡供 APB 讀取。**
 
-資料緩衝 RAM：APB 寫入要送出的資料，SPI 讀回的資料也寫回這裡供 APB 讀取。
+### `spi`（[`spi`](spi.md)）
 
-### `spi`（spi）
-
-SPI 位元層：依設定產生 CS、SCLK，逐位元移出 / 移入 SDIO 資料。
+**SPI 位元層：依設定產生 CS、SCLK，逐位元移出 / 移入 SDIO 資料。**
 
 ### 本層邏輯：本層邏輯
 
-SPI 交易層：把軟體寫在 data buffer 裡的一筆交易（命令長度、寫入長度、讀取長度、turnaround 長度）拆成一連串 byte 命令交給 `spi`。`fsm_start` 時若設定合法就開始（`busy`，同時放在狀態暫存器 bit 0），否則設 `cmd_err`。狀態依序 SPI_CMD（送命令 / 位址 byte）→ SPI_WRITE（寫入資料 byte）→ SPI_TURN（需要時插入 turnaround）→ SPI_READ（讀取 byte）→ SPI_DONE，每個 byte 完成（`cmd_ack` 上升）才前進，`transaction_cnt` 計數已送的 byte，最後一個 byte 拉 `stop` 讓 CS 拉高。讀到的 byte 依位址低 2 位寫進 32 bit 字的對應 byte（`db_wr_data`），交易進行中 data buffer 由本 FSM 使用，閒置時才給 APB 存取。
+**SPI 交易層：把軟體寫在 data buffer 裡的一筆交易（命令長度、寫入長度、讀取長度、turnaround 長度）拆成一連串 byte 命令交給 `spi`。**
+
+- `fsm_start` 時若設定合法就開始（`busy`，同時放在狀態暫存器 bit 0），否則設 `cmd_err`。
+- 狀態依序 SPI_CMD（送命令 / 位址 byte）→ SPI_WRITE（寫入資料 byte）→ SPI_TURN（需要時插入 turnaround）→ SPI_READ（讀取 byte）→ SPI_DONE，每個 byte 完成（`cmd_ack` 上升）才前進，`transaction_cnt` 計數已送的 byte，最後一個 byte 拉 `stop` 讓 CS 拉高。
+- 讀到的 byte 依位址低 2 位寫進 32 bit 字的對應 byte（`db_wr_data`），交易進行中 data buffer 由本 FSM 使用，閒置時才給 APB 存取。
 
 ## 運作機制
 

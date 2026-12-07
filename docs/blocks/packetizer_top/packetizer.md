@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-`PACKETIZER_ENABLE = 1` 時的可程式化資料路徑，位於 `packetizer_top` 內。
+**`PACKETIZER_ENABLE = 1` 時的可程式化資料路徑，位於 `packetizer_top` 內。** 
 
 保留最近 `NUM_CYCLES` 拍輸入（`din_pipe`），依設定 RAM 每一列的內容：以排序網路置換各拍的位元單位、決定每個輸出區段取哪一拍、決定寫入哪個 VP。設定 RAM 由 APB 寫入，排程 FSM 每拍給出列號。
 
@@ -20,30 +20,29 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `sort_inst` | [`odd_even_gen`](odd_even_gen.md) | 每個保留拍（`NUM_CYCLES` 個）一份的排序網路… |
-| `vp_inst` | [`virtual_port`](virtual_port.md) | 每個 VP 一份的 `virtual_port`：依設定 RAM 的 VP 欄位決定這拍是否寫入，寫入重排後的資料並跨到 HIF 時脈。 |
-| 本層邏輯：輸入歷史 din_pipe | — | 排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列… |
-| 本層邏輯：設定 RAM | — | 排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列… |
+### `sort_inst`（[`odd_even_gen`](odd_even_gen.md)）
 
-### `sort_inst`（odd_even_gen）
+**每個保留拍（`NUM_CYCLES` 個）一份的排序網路：依設定 RAM 的 `sort_sel` 置換該拍的 `SORT_RESOLUTION` 單位。** 只在 `SORT_ENABLE = 1` 時存在。
 
-每個保留拍（`NUM_CYCLES` 個）一份的排序網路：依設定 RAM 的 `sort_sel` 置換該拍的 `SORT_RESOLUTION` 單位。只在 `SORT_ENABLE = 1` 時存在。
+### `vp_inst`（[`virtual_port`](virtual_port.md)）
 
-### `vp_inst`（virtual_port）
-
-每個 VP 一份的 `virtual_port`：依設定 RAM 的 VP 欄位決定這拍是否寫入，寫入重排後的資料並跨到 HIF 時脈。
+**每個 VP 一份的 `virtual_port`：依設定 RAM 的 VP 欄位決定這拍是否寫入，寫入重排後的資料並跨到 HIF 時脈。**
 
 ### 本層邏輯：輸入歷史 din_pipe
 
-排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列，每一列決定這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。CLEAR 與 VP 的列號延遲 `PACK_PIPE_COUNT` 拍，和排序網路的輸出對齊。RAW10 排程的逐拍時序見 [packetizer_raw10](../timing/packetizer_raw10.svg)。
+**排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列，每一列決定這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。**
+
+- CLEAR 與 VP 的列號延遲 `PACK_PIPE_COUNT` 拍，和排序網路的輸出對齊。
+- RAW10 排程的逐拍時序見 [packetizer_raw10](../timing/packetizer_raw10.svg)。
 
 詳細說明見「[輸入歷史 din_pipe](packetizer-prog.md)」。
 
 ### 本層邏輯：設定 RAM
 
-排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列，每一列決定這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。CLEAR 與 VP 的列號延遲 `PACK_PIPE_COUNT` 拍，和排序網路的輸出對齊。RAW10 排程的逐拍時序見 [packetizer_raw10](../timing/packetizer_raw10.svg)。
+**排程 FSM 依 `pack_ctrl` 的 `ld_arr`、`max_addr`、`latency` 走過 0 到 `max_addr` 列，每一列決定這拍讀不讀新的輸入；同一個列號同時查三組 RAM：SORT 決定每個歷史拍怎麼置換位元，CLEAR 決定每個輸出單位取哪個歷史拍（cycle select），VP 決定結果寫進哪個 VP、取哪一段。**
+
+- CLEAR 與 VP 的列號延遲 `PACK_PIPE_COUNT` 拍，和排序網路的輸出對齊。
+- RAW10 排程的逐拍時序見 [packetizer_raw10](../timing/packetizer_raw10.svg)。
 
 詳細說明見「[設定 RAM](packetizer-prog.md)」。
 
@@ -90,6 +89,8 @@ bypass 的副作用：`VP_SIZE < DIN_WIDTH` 時，bypass beat 只把 `din[VP_SIZ
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
+<details markdown="1"><summary>2 組條件：SORT_ENABLE、CTRL_WIDTH_VP / W_USER</summary>
+
 ### `SORT_ENABLE`
 
 | 值 | RTL 行為 |
@@ -120,6 +121,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 
 - `W_USER` 預設 `1`
 - `packetizer_top` 的 `packetizer_inst` 傳入 `W_USER`
+
+</details>
 
 ## 相關
 

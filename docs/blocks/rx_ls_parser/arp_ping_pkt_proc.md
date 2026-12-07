@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-回應 ARP 請求與 ICMP echo（ping），位於 `rx_ls_parser` 內。收到目的位址為本機的請求時，改寫 header（交換來源 / 目的位址、改 opcode / type）後把封包原路送回，來源 MAC 為本機 MAC。
+**回應 ARP 請求與 ICMP echo（ping），位於 `rx_ls_parser` 內。** 收到目的位址為本機的請求時，改寫 header（交換來源 / 目的位址、改 opcode / type）後把封包原路送回，來源 MAC 為本機 MAC。
 
 ## 方塊圖
 
@@ -16,33 +16,25 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_axis_in_reg` | [`axis_reg`](../lib/axis_reg.md) | 輸入暫存級，把 ARP、ping、loopback 等輸入合併成一條並打一拍。 |
-| `axis_to_ciaddr` | [`axis_to_vec`](../lib/axis_to_vec.md) | 收集輸入封包的 header 成向量，供產生回應 header（交換來源 / 目的位址）。 |
-| `hdr_to_axis` | [`vec_to_axis`](../lib/vec_to_axis.md) | 把改寫後的回應 header 轉回 AXIS 拍。 |
-| `u_axis_reg` | [`axis_reg`](../lib/axis_reg.md) | 輸出暫存級：回應 header 之後接原封包的其餘內容，輸出到 `o_axis_*`。 |
-| 本層邏輯：本層邏輯 | — | 把裝置 MAC 位址 `i_dev_mac_addr` 逐 host 埠打一拍成 `dev_mac_addr`… |
+### `u_axis_in_reg`（[`axis_reg`](../lib/axis_reg.md)）
 
-### `u_axis_in_reg`（axis_reg）
+**輸入暫存級，把 ARP、ping、loopback 等輸入合併成一條並打一拍。**
 
-輸入暫存級，把 ARP、ping、loopback 等輸入合併成一條並打一拍。
+### `axis_to_ciaddr`（[`axis_to_vec`](../lib/axis_to_vec.md)）
 
-### `axis_to_ciaddr`（axis_to_vec）
+**收集輸入封包的 header 成向量，供產生回應 header（交換來源 / 目的位址）。**
 
-收集輸入封包的 header 成向量，供產生回應 header（交換來源 / 目的位址）。
+### `hdr_to_axis`（[`vec_to_axis`](../lib/vec_to_axis.md)）
 
-### `hdr_to_axis`（vec_to_axis）
+**把改寫後的回應 header 轉回 AXIS 拍。**
 
-把改寫後的回應 header 轉回 AXIS 拍。
+### `u_axis_reg`（[`axis_reg`](../lib/axis_reg.md)）
 
-### `u_axis_reg`（axis_reg）
-
-輸出暫存級：回應 header 之後接原封包的其餘內容，輸出到 `o_axis_*`。
+**輸出暫存級：回應 header 之後接原封包的其餘內容，輸出到 `o_axis_*`。**
 
 ### 本層邏輯：本層邏輯
 
-把裝置 MAC 位址 `i_dev_mac_addr` 逐 host 埠打一拍成 `dev_mac_addr`，給 ARP / ICMP 回覆封包的 header 使用（回覆封包的來源 MAC 就是本裝置的 MAC）。其餘的封包判斷與回覆邏輯在本模組的子模組中。
+**把裝置 MAC 位址 `i_dev_mac_addr` 逐 host 埠打一拍成 `dev_mac_addr`，給 ARP / ICMP 回覆封包的 header 使用（回覆封包的來源 MAC 就是本裝置的 MAC）。** 其餘的封包判斷與回覆邏輯在本模組的子模組中。
 
 ## 運作機制
 

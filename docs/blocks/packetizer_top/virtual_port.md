@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-Virtual Port（VP）：把資料路徑的輸出累積成 `VP_SIZE` 單位寫入雙時脈 FIFO，從感測器時脈跨到 host 時脈輸出。
+**Virtual Port（VP）：把資料路徑的輸出累積成 `VP_SIZE` 單位寫入雙時脈 FIFO，從感測器時脈跨到 host 時脈輸出。** 
 
 寫入方式由 `DYNAMIC_VP` 決定（固定大小或可變長度累積）。輸出端在 FIFO 內有完整 frame 結尾或資料足夠時才放行，並回報 almost-full / empty 給上游做背壓。
 
@@ -20,30 +20,23 @@ Virtual Port（VP）：把資料路徑的輸出累積成 `VP_SIZE` 單位寫入�
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_in_is_last_sync` | [`pulse_sync`](../lib/pulse_sync.md) | 寫入端寫入 frame 最後一筆時產生脈衝，同步到輸出時脈，讓輸出閘控知道 FIFO 內已有完整 frame 結尾。 |
-| `axis_buffer` | [`axis_buffer`](../lib/axis_buffer.md) | VP 的雙時脈 FIFO：SIF 時脈寫入、HIF 時脈讀出，並把 `VP_SIZE` 寬度轉成輸出寬度。 |
-| 本層邏輯：寫入選擇 | — | 從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO |
-| 本層邏輯：輸出閘控 | — | 從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO |
+### `u_in_is_last_sync`（[`pulse_sync`](../lib/pulse_sync.md)）
 
-### `u_in_is_last_sync`（pulse_sync）
+**寫入端寫入 frame 最後一筆時產生脈衝，同步到輸出時脈，讓輸出閘控知道 FIFO 內已有完整 frame 結尾。**
 
-寫入端寫入 frame 最後一筆時產生脈衝，同步到輸出時脈，讓輸出閘控知道 FIFO 內已有完整 frame 結尾。
+### `axis_buffer`（[`axis_buffer`](../lib/axis_buffer.md)）
 
-### `axis_buffer`（axis_buffer）
-
-VP 的雙時脈 FIFO：SIF 時脈寫入、HIF 時脈讀出，並把 `VP_SIZE` 寬度轉成輸出寬度。
+**VP 的雙時脈 FIFO：SIF 時脈寫入、HIF 時脈讀出，並把 `VP_SIZE` 寬度轉成輸出寬度。**
 
 ### 本層邏輯：寫入選擇
 
-從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO；輸出 `tvalid` 要等 FIFO 夠一包、下游正在取，或已有 frame 結尾時才放行，所以 `dp_pkt_top` 取一包時不會斷流。
+**從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO；輸出 `tvalid` 要等 FIFO 夠一包、下游正在取，或已有 frame 結尾時才放行，所以 `dp_pkt_top` 取一包時不會斷流。**
 
 詳細說明見「[寫入選擇](virtual_port-flow.md)」。
 
 ### 本層邏輯：輸出閘控
 
-從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO；輸出 `tvalid` 要等 FIFO 夠一包、下游正在取，或已有 frame 結尾時才放行，所以 `dp_pkt_top` 取一包時不會斷流。
+**從 packetizer 的每拍輸出挑出屬於自己的那一段寫進跨時脈 FIFO；輸出 `tvalid` 要等 FIFO 夠一包、下游正在取，或已有 frame 結尾時才放行，所以 `dp_pkt_top` 取一包時不會斷流。**
 
 詳細說明見「[輸出閘控](virtual_port-flow.md)」。
 
@@ -64,6 +57,8 @@ FIFO 大小：
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>2 組條件：DYNAMIC_VP、DSP_SHIFT</summary>
 
 ### `DYNAMIC_VP`
 
@@ -97,6 +92,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 設定值：
 
 - `DSP_SHIFT` 預設 `1`
+
+</details>
 
 ## 相關
 

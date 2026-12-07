@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-單時脈 FIFO：讀寫同一時脈，提供 full / empty、almost-full / almost-empty、筆數與溢位、欠位旗標；記憶體樣式依 `MEM_STYLE` 與深度選擇。
+**單時脈 FIFO：讀寫同一時脈，提供 full / empty、almost-full / almost-empty、筆數與溢位、欠位旗標；記憶體樣式依 `MEM_STYLE` 與深度選擇。**
 
 ## 方塊圖
 
@@ -28,15 +28,7 @@
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
-### `SIMULATION`
-
-模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。
-
-只改變本模組自己邏輯的條件：定義了 `SIMULATION`。
-
-設定值：
-
-- `SIMULATION`：各板級都未定義
+<details markdown="1"><summary>2 組條件：RST_SYNC、BUF_DEPTH / MEM_STYLE</summary>
 
 ### `RST_SYNC`
 
@@ -67,6 +59,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `axis_buffer_tx` 的 `axis_buffer_sc` 傳入 `"BLOCK"`
 - `uart_ctrl_fsm` 的 `tx_fifo` 傳入 `"BLOCK"`
 - `uart_ctrl_fsm` 的 `rx_fifo` 傳入 `"BLOCK"`
+
+</details>
 
 ## 相關
 

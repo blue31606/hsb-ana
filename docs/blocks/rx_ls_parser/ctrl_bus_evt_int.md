@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-周邊事件通知，位於 `rx_ls_parser` 內。周邊（I2C、SPI 等）的事件依暫存器致能觸發：先由 `ctrl_bus_evt_fsm` 執行事先設定的 APB 操作，再把事件內容組成通知封包送往 host。
+**周邊事件通知，位於 `rx_ls_parser` 內。** 周邊（I2C、SPI 等）的事件依暫存器致能觸發：先由 `ctrl_bus_evt_fsm` 執行事先設定的 APB 操作，再把事件內容組成通知封包送往 host。
 
 ## 方塊圖
 
@@ -16,43 +16,37 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `data_glitch_filter`、`fsm_timeout_sync_inst`、`timeout_sync_inst`、`evt_vec_timeout_sync_inst` | [`data_sync`](../lib/data_sync.md) | 時脈之間的同步器：`data_glitch_filter` 把事件向量同步到本模組時脈… |
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | 事件中斷的 APB 暫存器：事件致能、逾時、目的 UDP port 等設定，以及錯誤 / 逾時狀態。 |
-| `int_det_sync_inst` | [`pulse_sync`](../lib/pulse_sync.md) | 偵測到事件時的脈衝（`int_det_apb`），同步後觸發 `u_ctrl_bus_evt_fsm`。 |
-| `u_ctrl_bus_evt_fsm` | [`ctrl_bus_evt_fsm`](ctrl_bus_evt_fsm.md) | 事件觸發後依 config RAM 執行一串 APB 操作（例如讀出周邊狀態），結果寫入事件 FIFO。 |
-| `u_ctrl_evt_fifo` | [`sc_fifo`](../lib/sc_fifo.md) | 事件內容 FIFO：存待送出的事件資料，本層邏輯讀出後交給 `int_to_axis` 組成通知封包。 |
-| `int_to_axis` | [`vec_to_axis`](../lib/vec_to_axis.md) | 把一筆事件資料從向量轉成 AXIS 拍，從 `o_int_axis_tx_*` 送出。 |
-| 本層邏輯：本層邏輯 | — | 把外部事件訊號（GPIO 等）轉成送給 host 的中斷封包。 |
+### `data_glitch_filter`、`fsm_timeout_sync_inst`、`timeout_sync_inst`、`evt_vec_timeout_sync_inst`（[`data_sync`](../lib/data_sync.md)）
 
-### `data_glitch_filter`、`fsm_timeout_sync_inst`、`timeout_sync_inst`、`evt_vec_timeout_sync_inst`（data_sync）
+**時脈之間的同步器：`data_glitch_filter` 把事件向量同步到本模組時脈，`timeout_sync_inst` 把逾時設定送給 FSM，`evt_vec_timeout_sync_inst` 與 `fsm_timeout_sync_inst` 把逾時與錯誤狀態送回暫存器。**
 
-時脈之間的同步器：`data_glitch_filter` 把事件向量同步到本模組時脈，`timeout_sync_inst` 把逾時設定送給 FSM，`evt_vec_timeout_sync_inst` 與 `fsm_timeout_sync_inst` 把逾時與錯誤狀態送回暫存器。
+### `u_reg_map`（[`s_apb_reg`](../lib/s_apb_reg.md)）
 
-### `u_reg_map`（s_apb_reg）
+**事件中斷的 APB 暫存器：事件致能、逾時、目的 UDP port 等設定，以及錯誤 / 逾時狀態。**
 
-事件中斷的 APB 暫存器：事件致能、逾時、目的 UDP port 等設定，以及錯誤 / 逾時狀態。
+### `int_det_sync_inst`（[`pulse_sync`](../lib/pulse_sync.md)）
 
-### `int_det_sync_inst`（pulse_sync）
+**偵測到事件時的脈衝（`int_det_apb`），同步後觸發 `u_ctrl_bus_evt_fsm`。**
 
-偵測到事件時的脈衝（`int_det_apb`），同步後觸發 `u_ctrl_bus_evt_fsm`。
+### `u_ctrl_bus_evt_fsm`（[`ctrl_bus_evt_fsm`](ctrl_bus_evt_fsm.md)）
 
-### `u_ctrl_bus_evt_fsm`（ctrl_bus_evt_fsm）
+**事件觸發後依 config RAM 執行一串 APB 操作（例如讀出周邊狀態），結果寫入事件 FIFO。**
 
-事件觸發後依 config RAM 執行一串 APB 操作（例如讀出周邊狀態），結果寫入事件 FIFO。
+### `u_ctrl_evt_fifo`（[`sc_fifo`](../lib/sc_fifo.md)）
 
-### `u_ctrl_evt_fifo`（sc_fifo）
+**事件內容 FIFO：存待送出的事件資料，本層邏輯讀出後交給 `int_to_axis` 組成通知封包。**
 
-事件內容 FIFO：存待送出的事件資料，本層邏輯讀出後交給 `int_to_axis` 組成通知封包。
+### `int_to_axis`（[`vec_to_axis`](../lib/vec_to_axis.md)）
 
-### `int_to_axis`（vec_to_axis）
-
-把一筆事件資料從向量轉成 AXIS 拍，從 `o_int_axis_tx_*` 送出。
+**把一筆事件資料從向量轉成 AXIS 拍，從 `o_int_axis_tx_*` 送出。**
 
 ### 本層邏輯：本層邏輯
 
-把外部事件訊號（GPIO 等）轉成送給 host 的中斷封包。`evt_vec_sync` 是經過 glitch filter 同步後的事件向量；每個 bit 依設定只偵測上升沿、下降沿或兩者（`rising_mask` / `falling_mask`），偵測到時拉一拍 `int_det` 並把 `int_active` 設起——在軟體清除（`clear_event_mask` 的上升沿）之前同一個 bit 不會重複觸發。有任何事件且 FIFO 未滿就把事件向量寫進 `u_ctrl_evt_fifo`；`int_det & apb_interrupt_en` 另外送給 APB 中斷。讀出狀態機：FIFO 不空時讀一筆（IDLE → TRIG），觸發 `int_to_axis` 送出一個 18 byte 的事件封包，依序對每個 host 埠各送一次（XFER 等送完再換下一埠），全部送完回 IDLE。
+**把外部事件訊號（GPIO 等）轉成送給 host 的中斷封包。**
+
+- `evt_vec_sync` 是經過 glitch filter 同步後的事件向量；每個 bit 依設定只偵測上升沿、下降沿或兩者（`rising_mask` / `falling_mask`），偵測到時拉一拍 `int_det` 並把 `int_active` 設起——在軟體清除（`clear_event_mask` 的上升沿）之前同一個 bit 不會重複觸發。
+- 有任何事件且 FIFO 未滿就把事件向量寫進 `u_ctrl_evt_fifo`；`int_det & apb_interrupt_en` 另外送給 APB 中斷。
+- 讀出狀態機：FIFO 不空時讀一筆（IDLE → TRIG），觸發 `int_to_axis` 送出一個 18 byte 的事件封包，依序對每個 host 埠各送一次（XFER 等送完再換下一埠），全部送完回 IDLE。
 
 ## 運作機制
 

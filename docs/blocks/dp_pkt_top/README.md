@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-感測器資料的封包化，整個 IP 一份，服務所有 Virtual Port 與 host 埠。
+**感測器資料的封包化，整個 IP 一份，服務所有 Virtual Port 與 host 埠。** 
 
 輪流選出有資料的 Virtual Port，依 config RAM 中該 sensor 的設定（目的 MAC / IP / port、QP、RoCE buffer）決定封包長度與 header，把 payload 切成 RoCEv2（或 1722B CoE）封包；加上 header 與 ICRC 後送往對應的 host 埠。frame 結束時另送 metadata 封包，內含 frame 開始時間戳、CRC 與計數。
 
@@ -20,81 +20,81 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_reg_map` | [`s_apb_reg`](../lib/s_apb_reg.md) | 每個 host 埠一份的 APB 暫存器：控制字給 header FSM（啟用、封包長度等設定），狀態字是該 host 埠的送出統計。 |
-| `dp_data_inst` | [`dp_pkt`](dp_pkt.md) | 每個 host 埠一份的 payload 切割器。 |
-| `u_dp_pkt_ts` | [`dp_pkt_ts`](dp_pkt_ts.md) | frame 開始時間戳。 |
-| `u_config_ram` | [`s_apb_ram`](../lib/s_apb_ram.md) | config RAM（APB 可讀寫）… |
-| `axis_sif_arb` | [`rrarb`](../lib/rrarb.md) | 在有資料待送的輸入（`sif_req`）之間輪流授權 |
-| `hdr_formation` | [`dp_pkt_hdr`](dp_pkt_hdr.md) | 依 header FSM 給的欄位組出封包 header（RoCEv2… |
-| `u_axis_reg` | [`axis_reg`](../lib/axis_reg.md) | 每個 host 埠一份、在 ICRC 之前的暫存級。 |
-| `u_roce_icrc` | [`roce_icrc`](../lib/roce_icrc.md) | 每個 host 埠一份：計算 RoCEv2 的 ICRC 並附加在封包尾端（`crc_en` 為 0 的封包… |
-| 本層邏輯：header FSM（roce_state） | — | 一個 FSM 服務所有 VP 與 host 埠。 |
-| 本層邏輯：狀態 RAM（sts_ram） | — | 每個 VP 一筆、89 bit 的**狀態 RAM**（分散式 RAM… |
-| 本層邏輯：CRC RAM（crc_ram） | — | 每個 VP 一筆 32 bit 的 **frame CRC 中間值**（`crc_ram[N_INPT]`，L332–L353）。 |
-| 本層邏輯：Eth RAM（eth_ram） | — | 每個 VP 一筆的 **Ethernet / IPv4 / UDP 標頭快取**（`eth_ram[N_INPT]`… |
-| 本層邏輯：header + payload 拼接 | — | FSM 讀設定、狀態、Eth RAM 與位址計算的結果… |
+### `u_reg_map`（[`s_apb_reg`](../lib/s_apb_reg.md)）
 
-### `u_reg_map`（s_apb_reg）
+**每個 host 埠一份的 APB 暫存器：控制字給 header FSM（啟用、封包長度等設定），狀態字是該 host 埠的送出統計。**
 
-每個 host 埠一份的 APB 暫存器：控制字給 header FSM（啟用、封包長度等設定），狀態字是該 host 埠的送出統計。
+### `dp_data_inst`（[`dp_pkt`](dp_pkt.md)）
 
-### `dp_data_inst`（dp_pkt）
+**每個 host 埠一份的 payload 切割器。** 從獲得授權的輸入（Virtual Port）讀出目前封包長度（`cur_pkt_len`）的資料，產生 payload 串流與 tlast，同時以 `lfsr_hc` 計算 payload 的 CRC，並回報該輸入是否已失去 frame 同步。
 
-每個 host 埠一份的 payload 切割器。從獲得授權的輸入（Virtual Port）讀出目前封包長度（`cur_pkt_len`）的資料，產生 payload 串流與 tlast，同時以 `lfsr_hc` 計算 payload 的 CRC，並回報該輸入是否已失去 frame 同步。
+### `u_dp_pkt_ts`（[`dp_pkt_ts`](dp_pkt_ts.md)）
 
-### `u_dp_pkt_ts`（dp_pkt_ts）
+**frame 開始時間戳。** 每個輸入的 `i_sof` 到來時記下當時的 PTP 時間，header FSM 讀取（`ram_rd`）被授權輸入的時間戳，放進 metadata 封包。
 
-frame 開始時間戳。每個輸入的 `i_sof` 到來時記下當時的 PTP 時間，header FSM 讀取（`ram_rd`）被授權輸入的時間戳，放進 metadata 封包。
+### `u_config_ram`（[`s_apb_ram`](../lib/s_apb_ram.md)）
 
-### `u_config_ram`（s_apb_ram）
+**config RAM（APB 可讀寫）：每個 sensor 輸入 16 個 word，記錄目的 MAC / IP / UDP port、QP、RoCE buffer 位址與長度等。** header FSM 在每個封包開始前讀取被授權輸入的設定。
 
-config RAM（APB 可讀寫）：每個 sensor 輸入 16 個 word，記錄目的 MAC / IP / UDP port、QP、RoCE buffer 位址與長度等。header FSM 在每個封包開始前讀取被授權輸入的設定。
+### `axis_sif_arb`（[`rrarb`](../lib/rrarb.md)）
 
-### `axis_sif_arb`（rrarb）
+**在有資料待送的輸入（`sif_req`）之間輪流授權；header FSM 閒置（`arb_idle`）時才換下一個，授權索引決定這次封包屬於哪個輸入。**
 
-在有資料待送的輸入（`sif_req`）之間輪流授權；header FSM 閒置（`arb_idle`）時才換下一個，授權索引決定這次封包屬於哪個輸入。
+### `hdr_formation`（[`dp_pkt_hdr`](dp_pkt_hdr.md)）
 
-### `hdr_formation`（dp_pkt_hdr）
+**依 header FSM 給的欄位組出封包 header（RoCEv2：Ethernet / IP / UDP / BTH / RETH，或 1722B CoE），以 AXIS 輸出；header 組完前 `hdr_is_busy` 為 1。**
 
-依 header FSM 給的欄位組出封包 header（RoCEv2：Ethernet / IP / UDP / BTH / RETH，或 1722B CoE），以 AXIS 輸出；header 組完前 `hdr_is_busy` 為 1。
+### `u_axis_reg`（[`axis_reg`](../lib/axis_reg.md)）
 
-### `u_axis_reg`（axis_reg）
+**每個 host 埠一份、在 ICRC 之前的暫存級。** 只在 `N_INPT > 16` 時存在，其他情況直接連線。
 
-每個 host 埠一份、在 ICRC 之前的暫存級。只在 `N_INPT > 16` 時存在，其他情況直接連線。
+### `u_roce_icrc`（[`roce_icrc`](../lib/roce_icrc.md)）
 
-### `u_roce_icrc`（roce_icrc）
-
-每個 host 埠一份：計算 RoCEv2 的 ICRC 並附加在封包尾端（`crc_en` 為 0 的封包，例如 1722B，不附加），輸出到 `o_axis_*`。
+**每個 host 埠一份：計算 RoCEv2 的 ICRC 並附加在封包尾端（`crc_en` 為 0 的封包，例如 1722B，不附加），輸出到 `o_axis_*`。**
 
 ### 本層邏輯：header FSM（roce_state）
 
-一個 FSM 服務所有 VP 與 host 埠。IDLE 時 rrarb 選出 VP；LOAD_STS 到 CALC 逐拍讀這個 VP 的設定 word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。中間封包只讀 7 個 word，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊。紅色是 preempt：有 frame 結束待送時放棄資料封包的計算，改送 metadata。
+**一個 FSM 服務所有 VP 與 host 埠。**
+
+- IDLE 時 rrarb 選出 VP；LOAD_STS 到 CALC 逐拍讀這個 VP 的設定 word 並算出位址與 header 欄位；到 `fsm_cnt_target` 時做 commit 握手，同時啟動 `dp_pkt`（payload）與 `dp_pkt_hdr`（header）；STORE 回寫狀態 RAM；HDR_WAIT 等共用的 header 產生器空下來。
+- 中間封包只讀 7 個 word，而且 commit 可以等上一包快送完時才發生，所以 header 計算與上一包的傳送重疊。
+- 紅色是 preempt：有 frame 結束待送時放棄資料封包的計算，改送 metadata。
 
 詳細說明見「[header FSM（roce_state）](dp_pkt_top-fsm.md)」。
 
 ### 本層邏輯：狀態 RAM（sts_ram）
 
-每個 VP 一筆、89 bit 的**狀態 RAM**（分散式 RAM，`sts_ram[N_INPT]`），記住這個 VP 送到哪裡了。header FSM 在 IDLE 選出 VP 後，下一拍以 VP 編號讀出（`sts_ram_rden`）；在 STORE 把算好的下一個狀態寫回（`sts_ram_wren`）。欄位見下表（讀出 `sts_ram_data` 寫回 `sts_ram_wrdata` ）。`vaddr` 以 128 byte page 為單位，是這個 VP 下一包要寫進 host buffer 的位置；新 frame（bit 3 = 0）時 FSM 不用 `vaddr`，改從設定 RAM 算 buffer 起點；frame 結束送 metadata（imm 封包）時 `buf_ptr` 換到下一個 buffer、`frame_num` 加一。reset 清 0，所以每個 VP 的第一包一定是新 frame。
+每個 VP 一筆、89 bit 的**狀態 RAM**（分散式 RAM，`sts_ram[N_INPT]`），記住這個 VP 送到哪裡了。
+
+- header FSM 在 IDLE 選出 VP 後，下一拍以 VP 編號讀出（`sts_ram_rden`）；在 STORE 把算好的下一個狀態寫回（`sts_ram_wren`）。
+- 欄位見下表（讀出 `sts_ram_data` 寫回 `sts_ram_wrdata` ）。
+- `vaddr` 以 128 byte page 為單位，是這個 VP 下一包要寫進 host buffer 的位置；新 frame（bit 3 = 0）時 FSM 不用 `vaddr`，改從設定 RAM 算 buffer 起點；frame 結束送 metadata（imm 封包）時 `buf_ptr` 換到下一個 buffer、`frame_num` 加一。
+- reset 清 0，所以每個 VP 的第一包一定是新 frame。
 
 詳細說明見「[狀態 RAM（sts_ram）](dp_pkt_top-sts.md)」。
 
 ### 本層邏輯：CRC RAM（crc_ram）
 
-每個 VP 一筆 32 bit 的 **frame CRC 中間值**（`crc_ram[N_INPT]`）。CRC 涵蓋整個 frame 的 payload，但 frame 被切成很多個封包、而且不同 VP 的封包交錯送出，所以每個 VP 的進度要存起來。流程：header FSM 啟動一個封包時，`dp_pkt` 以 `crc_idx`（這個 VP）讀出存著的 CRC 當起始值——新 frame 時改用全 1（`crc_in = is_new ? '1 : crc_ram_data`）；封包送完時 `dp_pkt` 回報 `crc_valid`，把算到這一包為止的 CRC（`crc_out`）寫回同一格。frame 最後送 metadata 時讀出最終值，與暫存器 `dp_pkt_crc_xor` 做 XOR 成 `frame_crc`，放進 metadata 讓 host 檢查資料完整。
+每個 VP 一筆 32 bit 的 **frame CRC 中間值**（`crc_ram[N_INPT]`）。
+
+- CRC 涵蓋整個 frame 的 payload，但 frame 被切成很多個封包、而且不同 VP 的封包交錯送出，所以每個 VP 的進度要存起來。
+- 流程：header FSM 啟動一個封包時，`dp_pkt` 以 `crc_idx`（這個 VP）讀出存著的 CRC 當起始值——新 frame 時改用全 1（`crc_in = is_new ? '1 : crc_ram_data`）；封包送完時 `dp_pkt` 回報 `crc_valid`，把算到這一包為止的 CRC（`crc_out`）寫回同一格。
+- frame 最後送 metadata 時讀出最終值，與暫存器 `dp_pkt_crc_xor` 做 XOR 成 `frame_crc`，放進 metadata 讓 host 檢查資料完整。
 
 詳細說明見「[CRC RAM（crc_ram）](dp_pkt_top-crcram.md)」。
 
 ### 本層邏輯：Eth RAM（eth_ram）
 
-每個 VP 一筆的 **Ethernet / IPv4 / UDP 標頭快取**（`eth_ram[N_INPT]`），欄位見下表。目的 MAC、IP、UDP 埠與 VLAN 是設定 RAM 的內容，IPv4 header checksum 由加法樹算出；header FSM 只在 frame 第一包把整段設定讀完、算好 checksum，在 CALC 狀態的 `fsm_cnt` = 17 那拍寫進 Eth RAM；同一個 frame 的中間封包只讀前 7 個設定 word，MAC / IP / UDP / checksum / VLAN 直接從這裡讀出（FSM 不在 IDLE 時持續讀）。例外：單包模式（`md_disable`）送 imm 封包時保留舊的 checksum。
+每個 VP 一筆的 **Ethernet / IPv4 / UDP 標頭快取**（`eth_ram[N_INPT]`），欄位見下表。
+
+- 目的 MAC、IP、UDP 埠與 VLAN 是設定 RAM 的內容，IPv4 header checksum 由加法樹算出；header FSM 只在 frame 第一包把整段設定讀完、算好 checksum，在 CALC 狀態的 `fsm_cnt` = 17 那拍寫進 Eth RAM；同一個 frame 的中間封包只讀前 7 個設定 word，MAC / IP / UDP / checksum / VLAN 直接從這裡讀出（FSM 不在 IDLE 時持續讀）。
+- 例外：單包模式（`md_disable`）送 imm 封包時保留舊的 checksum。
 
 詳細說明見「[Eth RAM（eth_ram）](dp_pkt_top-ethram.md)」。
 
 ### 本層邏輯：header + payload 拼接
 
-FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B）、CoE（46 B）、ImmDt 與 metadata 四種向量，位元組反轉後交給唯一一個 `hdr_formation` 依 header 類型逐拍送出；每個 host 埠的 `gen_hdr_mux` 再把 header 與 `dp_pkt` 的 payload 接成一個封包，經 `roce_icrc` 送往 `eth_pkt`。
+**FSM 讀設定、狀態、Eth RAM 與位址計算的結果，組成 RoCE（70 B）、CoE（46 B）、ImmDt 與 metadata 四種向量，位元組反轉後交給唯一一個 `hdr_formation` 依 header 類型逐拍送出；每個 host 埠的 `gen_hdr_mux` 再把 header 與 `dp_pkt` 的 payload 接成一個封包，經 `roce_icrc` 送往 `eth_pkt`。**
 
 詳細說明見「[header + payload 拼接](dp_pkt_top-header.md)」。
 
@@ -372,6 +372,8 @@ Frame CRC：`lfsr_hc`（CRC-32，每拍 `W_DATA` bit），只累加非補 0 的�
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
 
+<details markdown="1"><summary>4 組條件：BUFFER_4K_REG、W_DATA、WIDE_DATA、N_INPT</summary>
+
 ### `BUFFER_4K_REG`
 
 決定 config RAM 每個 sensor 16 個 word 的排列與 RoCE buffer 的定址方式（完整對照見本頁「暫存器」的 config RAM 表）：
@@ -434,27 +436,7 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 - `N_INPT` 預設 `2`
 - `HOLOLINK_top` 的 `u_dp_pkt_top` 傳入 `TOTAL_VP_WIDTH`
 
-### `ASSERT_ON`
-
-定義時產生 assertion 相關邏輯（如 `axis_checker` instance 或 SVA），只用於驗證；未定義時這些邏輯不存在。各板級 `HOLOLINK_def.svh` 都未定義。
-
-| 條件 | 產生的子區塊 |
-|---|---|
-| 定義了 `ASSERT_ON` | `assert_dp_pkt_input_axis`（axis_checker）、`assert_dp_pkt_output_axis`（axis_checker） |
-
-設定值：
-
-- `ASSERT_ON`：各板級都未定義
-
-### `SIMULATION`
-
-模擬工具定義此巨集時使用的程式（例如顯示訊息、改用模擬用的預設值）；合成時未定義。
-
-只改變本模組自己邏輯的條件：定義了 `SIMULATION`。
-
-設定值：
-
-- `SIMULATION`：各板級都未定義
+</details>
 
 ## 暫存器
 

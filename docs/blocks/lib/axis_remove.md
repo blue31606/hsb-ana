@@ -4,7 +4,7 @@
 
 ## 功能綜觀
 
-從封包固定位置（`BIT_OFFSET`）移除一段資料（例如 VLAN tag），之後的資料往前對齊；被移除的內容另外輸出。
+**從封包固定位置（`BIT_OFFSET`）移除一段資料（例如 VLAN tag），之後的資料往前對齊；被移除的內容另外輸出。**
 
 ## 方塊圖
 
@@ -18,18 +18,16 @@
 
 ## 子區塊
 
-| 子區塊 | 模組 | 功能 |
-|---|---|---|
-| `u_axis_reg` | [`axis_reg`](axis_reg.md) | 輸出暫存級：移除欄位後的資料、tkeep、tlast 打一拍輸出。 |
-| 本層邏輯：本層邏輯 | — | 從封包固定位置（`BIT_OFFSET`）移除 `REMOVE_WIDTH` bit（例如 VLAN tag）。 |
+### `u_axis_reg`（[`axis_reg`](axis_reg.md)）
 
-### `u_axis_reg`（axis_reg）
-
-輸出暫存級：移除欄位後的資料、tkeep、tlast 打一拍輸出。
+**輸出暫存級：移除欄位後的資料、tkeep、tlast 打一拍輸出。**
 
 ### 本層邏輯：本層邏輯
 
-從封包固定位置（`BIT_OFFSET`）移除 `REMOVE_WIDTH` bit（例如 VLAN tag）。輸入資料經 `R_CYCLES` 級暫存（`r_axis_tdata[]`），輸出每拍依 `data_state` 拼接：移除點之前原樣（`S_REG_FILL`），移除點所在那拍把前段接上後段（`S_REG_FIRST`，封裝型用 `S_REG_FIRST_ENCAP`），之後每拍都是「本拍低位 + 上拍高位」往前補齊（`S_REG_STEADY`），封包結束時可能少一拍（`S_REG_LAST` / `S_REG_EMPTY`）。被移除的內容存在 `r_removed_data` 輸出成 `o_removed_data`（例如取出的 VLAN TCI），未致能時清 0。
+**從封包固定位置（`BIT_OFFSET`）移除 `REMOVE_WIDTH` bit（例如 VLAN tag）。**
+
+- 輸入資料經 `R_CYCLES` 級暫存（`r_axis_tdata[]`），輸出每拍依 `data_state` 拼接：移除點之前原樣（`S_REG_FILL`），移除點所在那拍把前段接上後段（`S_REG_FIRST`，封裝型用 `S_REG_FIRST_ENCAP`），之後每拍都是「本拍低位 + 上拍高位」往前補齊（`S_REG_STEADY`），封包結束時可能少一拍（`S_REG_LAST` / `S_REG_EMPTY`）。
+- 被移除的內容存在 `r_removed_data` 輸出成 `o_removed_data`（例如取出的 VLAN TCI），未致能時清 0。
 
 ## 運作機制
 
@@ -40,6 +38,8 @@
 ## 條件分支
 
 RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：每個值產生什麼邏輯，以及各處的設定值。
+
+<details markdown="1"><summary>6 組條件：REMOVE_IS_ENCAPSULATED / REMOVE_IS_FIRST_CYCLE / REMOVE_IS_MULTI_CYCLE、REMOVE_ENDS_ON_CYCLE_BOUNDARY / REMOVE_IS_EVEN_START、REMOVE_IS_EVEN_FILL / REMOVE_IS_EVEN_START / REMOVE_IS_MULTI_CYCLE、REMOVE_IS_ENCAPSULATED / REMOVE_IS_MULTI_CYCLE、REMOVE_FITS_IN_FIRST_CYCLE、REG</summary>
 
 ### `REMOVE_IS_ENCAPSULATED` / `REMOVE_IS_FIRST_CYCLE` / `REMOVE_IS_MULTI_CYCLE`
 
@@ -96,6 +96,8 @@ RTL 中的 generate if 與 `ifdef，依決定分支的參數或巨集分組：�
 設定值：
 
 - `REG` 預設 `1`
+
+</details>
 
 ## 相關
 
