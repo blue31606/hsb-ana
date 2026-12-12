@@ -157,4 +157,4 @@ for n, d in sorted(sheets.items(), key=lambda kv: kv[1]['addr']):
                                title=title if len(d['rams']) > 1 else None)
             r = lr + 3
         if len(d['rams']) == 1: ws.freeze_panes = ws.cell(hr + 1, 1)
-wb.save(os.path.join(SYS, 'HSB_register_map.xlsx')); print('ok')
+wb.save(os.path.join(SYS, '..', '..', 'HSB_register_map.xlsx')); print('ok')
