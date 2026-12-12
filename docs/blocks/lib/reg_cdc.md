@@ -32,6 +32,19 @@
 
 在 `s_apb_reg` 中，每個控制暫存器各有一個 `reg_cdc`，`i_a_val` 都接同一個 `reg_wdval`，區塊內任何一個暫存器被寫入時，所有暫存器同時發起握手。
 
+### 時序
+
+![reg_cdc 四相握手時序](../timing/reg_cdc_handshake.svg)
+
+**單次寫入的逐拍時序（A 時脈 10 ns、B 時脈 17 ns，寫入 `0xA5`）。** 圖上的編號：
+
+1. `i_a_val` 拉高一拍，`i_a_reg` 帶新值。
+2. **`a_val_q && !a_val_qq`**：`a_reg_q` 複製到 `a_reg_qq`，請求 `a_val_qq` 拉高。
+3. **請求經 `a2b_val_sync[0..1]` 同步後**，B 端在 `[1] && ![2]` 那一拍把 `a_reg_qq` 鎖進 `o_b_reg`；`o_b_val`（`a2b_val_sync[2]`）與 `b2a_ack` 同拍拉高（兩者都由 `a2b_val_sync[1]` 打一拍）。
+4. **ack 經 `b2a_ack_sync` 兩級回到 A 端**，`b2a_ack_sync[1]` 拉高後 `a_val_qq` 清除。
+5. 請求放下同步到 B 端，`b2a_ack` 放下。
+6. ack 放下同步回 A 端，握手結束。
+
 ## 相關
 
 被誰使用：[`bootp`](../rx_ls_parser/bootp.md)（`u_ctrl_cdc_apb`）；[`s_apb_reg`](s_apb_reg.md)（`u_ctrl_cdc`、`u_ctrl_cdc`）；[`axis_buffer`](axis_buffer.md)（`u_latency_cdc`）；[`ptp_dly`](../ptp_top/ptp_dly.md)（`u_ptp_egress_data_cdc`）
